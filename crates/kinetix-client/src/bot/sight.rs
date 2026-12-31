@@ -55,11 +55,11 @@ impl Sight<'_> {
     }
 
     /// Only who matters to what is on is looked for.
-    pub fn crowd(&self, healing: &Healing, combat: &Combat) -> Crowd {
+    pub fn crowd(&self, healing: &Healing, combat: &Combat, hunts: bool) -> Crowd {
         let mut crowd = Crowd::default();
         let heals = healing.friends.row.limit.is_on;
         let counts = healing.support.row.limit.is_on && matches!(healing.support.when, When::Monsters(_));
-        let fights = combat.is_on();
+        let fights = combat.is_on() || hunts;
         if !heals && !counts && !fights {
             return crowd;
         }

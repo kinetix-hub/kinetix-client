@@ -5,8 +5,9 @@
 
 pub mod combat;
 pub mod healing;
+pub mod hunt;
 
-use kinetix_bot::{Combat, Healing, Limit, SpellRow};
+use kinetix_bot::{Combat, Healing, Hunt, Limit, SpellRow};
 use kinetix_ui::Value;
 use toml::Value as Kind;
 
@@ -17,6 +18,9 @@ const FORMAT: i64 = 1;
 pub struct Choices {
     pub healing: Healing,
     pub combat: Combat,
+    pub hunt: Hunt,
+    /// The name of the one that is hunted on.
+    pub route: String,
 }
 
 /// The rows of a part, with their names.
@@ -25,7 +29,7 @@ type Rows = Vec<(&'static str, Value)>;
 impl Choices {
     /// As it begins, with everything off.
     pub fn first() -> Self {
-        Self { healing: healing::first(), combat: combat::first() }
+        Self { healing: healing::first(), combat: combat::first(), hunt: hunt::first(), route: String::new() }
     }
 
     /// What was kept, or the beginning when it is of a format that is not known here.
@@ -37,7 +41,8 @@ impl Choices {
     /// Anything can be there: the file is of the player, and a field is empty while it is written. What is not
     /// understood is as in the beginning.
     pub fn read(value: &Value) -> Self {
-        Self { healing: healing::read(Given(value)), combat: combat::read(Given(value)) }
+        let (hunt, route) = hunt::read(Given(value));
+        Self { healing: healing::read(Given(value)), combat: combat::read(Given(value)), hunt, route }
     }
 
     pub fn kept(&self, has_agreed: bool) -> Kind {
@@ -52,12 +57,14 @@ impl Choices {
 
     /// As the windows have it.
     pub fn value(&self) -> Value {
-        Value::map([healing::rows(&self.healing), combat::rows(&self.combat)].concat())
+        Value::map(
+            [healing::rows(&self.healing), combat::rows(&self.combat), hunt::rows(&self.hunt, &self.route)].concat(),
+        )
     }
 
     /// Something of it is on.
     pub fn is_on(&self) -> bool {
-        self.healing.is_on() || self.combat.is_on()
+        self.healing.is_on() || self.combat.is_on() || self.hunt.is_on
     }
 }
 

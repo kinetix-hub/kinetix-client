@@ -14,7 +14,7 @@ use std::time::Instant;
 
 use kinetix_assets::Appearances;
 use kinetix_core::{GROUND_FLOOR, Position};
-use kinetix_explored::{Explored, Marks};
+use kinetix_explored::{BLOCKED, Explored, Marks};
 use kinetix_protocol::{Message, Order};
 use kinetix_render::Point;
 use kinetix_script::GameCommand;
@@ -23,7 +23,7 @@ use kinetix_ui::Value;
 
 use crate::hands::Button;
 use crate::stage::{Asker, Stage};
-use journey::Journey;
+pub use journey::Journey;
 use marks::Notes;
 use view::{HEIGHT, View, WIDTH};
 
@@ -190,10 +190,15 @@ impl Minimap {
         self.journey.give_up();
     }
 
+    /// How slow a tile is for who walks by itself. With `crosses`, also through what is avoided.
+    pub fn cost(&self, state: &State, files: &Appearances, at: Position, crosses: bool) -> u8 {
+        self.seen.as_ref().map_or(BLOCKED, |seen| seen::cost(state, files, &seen.explored, at, crosses))
+    }
+
     /// The next part of the way, or why there is none.
     pub fn travel(&mut self, state: &State, files: &Appearances) -> (Option<Order>, Option<&'static str>) {
         let (Some(own), Some(seen)) = (state.map().center(), &self.seen) else { return (None, None) };
-        self.journey.next(own, |at| seen::cost(state, files, &seen.explored, at))
+        self.journey.next(own, |at| seen::cost(state, files, &seen.explored, at, false))
     }
 
     /// Before the interface knows of it, so that a press that closes a menu does nothing else.

@@ -190,7 +190,7 @@ fn what_is_remembered_is_what_stays() {
     let explored = &player.map.seen.as_ref().unwrap().explored;
     let known = |x, y| {
         let at = HOME.moved(x, y, 0).unwrap();
-        (explored.color(at), explored.cost(at), seen::cost(&player.state, &player.files, explored, at))
+        (explored.color(at), explored.cost(at), seen::cost(&player.state, &player.files, explored, at, false))
     };
     assert_eq!(known(2, 2), (24, 100, 100));
     assert_eq!(known(1, 0), (86, 255, 255));

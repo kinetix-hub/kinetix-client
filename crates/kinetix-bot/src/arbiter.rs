@@ -7,6 +7,7 @@ use kinetix_assets::Spell;
 
 use crate::combat::{Combat, Rest, is_attack};
 use crate::healing::Healing;
+use crate::hunt::Act;
 use crate::view::View;
 
 /// How long the answer of the server may take. A potion that was drunk also makes the next one wait this long.
@@ -16,6 +17,8 @@ const GIVEN_BACK: u64 = 1_500;
 /// How long what did not work is left alone, and after how many times in a row for a spell.
 const REST: u64 = 5_000;
 const REFUSALS: u32 = 3;
+/// How long who was let go is left alone.
+const SPARED: u64 = 15_000;
 /// More than the screen has of monsters that cannot be reached.
 const MOST_RESTING: usize = 64;
 
@@ -41,6 +44,8 @@ pub enum Doing {
     Attack {
         creature: u32,
     },
+    /// Because of the hunt, which knows by itself whether it worked.
+    Act(Act),
 }
 
 /// What is done only once at a time. The server lets the kinds go together.
@@ -70,6 +75,7 @@ impl Doing {
             // A rune is used as a potion is, and hits as a spell does.
             Self::Throw { .. } => &[Kind::Use, Kind::Hit],
             Self::Attack { .. } => &[Kind::Target],
+            Self::Act(_) => &[],
         }
     }
 }
@@ -128,7 +134,7 @@ impl Bot {
                     view.game.spell(*spell).is_none_or(|spell| !view.game.is_rune_ready(spell))
                 }
                 // Who is attacked is known as soon as it is asked for.
-                Doing::Attack { .. } => true,
+                Doing::Attack { .. } | Doing::Act(_) => true,
             };
             let is_late = now >= at + ANSWER;
             if let Doing::Cast { spell, .. } | Doing::Throw { spell, .. } = &doing
@@ -165,8 +171,21 @@ impl Bot {
     }
 
     fn rest(&mut self, what: Rest, now: u64) {
+        self.rest_until(what, now + REST);
+    }
+
+    /// This monster cannot be reached.
+    pub fn spare(&mut self, creature: u32, now: u64) {
+        self.rest_until(Rest::Monster(creature), now + SPARED);
+    }
+
+    pub fn is_spared(&self, creature: u32) -> bool {
+        self.resting.iter().any(|(rest, _)| *rest == Rest::Monster(creature))
+    }
+
+    fn rest_until(&mut self, what: Rest, until: u64) {
         if self.resting.len() < MOST_RESTING {
-            self.resting.push((what, now + REST));
+            self.resting.push((what, until));
         }
     }
 

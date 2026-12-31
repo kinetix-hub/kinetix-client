@@ -100,18 +100,23 @@ impl App {
         let Some((_, Shown::Session(session))) = &mut self.map else { return };
         let (now, waits) = (Instant::now(), self.action_bars.waits());
         let by_hand = session.take_by_hand();
+        let (minimap, state, files) = (&self.minimap, &session.game.state, &session.game.appearances);
         let game = Seen {
-            state: &session.game.state,
-            files: &session.game.appearances,
+            state,
+            files,
             fight: &session.game.fight,
             waits,
             by_hand: &by_hand,
+            cost: &|at, crosses| minimap.cost(state, files, at, crosses),
         };
         for (doing, order) in self.bot.update(now, game, &mut self.stage, &self.layouts) {
             if session.ask_by_itself(order) {
                 self.bot.did(&doing, now, &session.game.appearances);
                 self.session_at = Some(now);
             }
+        }
+        if self.bot.take_warning() {
+            self.sound.warn();
         }
     }
 
@@ -140,7 +145,7 @@ impl App {
         self.spell_list.close(&mut self.stage);
         self.pvp.close(&mut self.stage);
         self.analysers.close(&mut self.stage);
-        self.bot.close(&mut self.stage);
+        self.bot.close(&mut self.stage, &self.layouts);
         self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;

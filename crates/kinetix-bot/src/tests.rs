@@ -9,6 +9,7 @@ use kinetix_core::{Direction, Position};
 use super::*;
 
 mod combat;
+mod hunt;
 
 const SPELLS: &str = include_str!("../../../tests/samples/spells.json");
 const LIFE_POTION: u16 = 266;
@@ -119,6 +120,7 @@ fn words(doing: &[Doing]) -> Vec<String> {
         Doing::Drink { potion } => potion.to_string(),
         Doing::Throw { rune, creature, .. } => format!("{rune} on {creature}"),
         Doing::Attack { creature } => format!("attack {creature}"),
+        Doing::Act(act) => format!("{act:?}"),
     };
     doing.iter().map(of).collect()
 }

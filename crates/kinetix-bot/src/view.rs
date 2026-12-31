@@ -123,6 +123,11 @@ pub enum Obstacle {
     NoneLeft,
     NoNames,
     InProtection,
+    NoRoute,
+    /// Nobody is chosen to be attacked, so nobody is fought.
+    NoTargets,
+    /// Nowhere is chosen for what is looted, so the server gives nothing.
+    NoPlace,
 }
 
 impl Obstacle {
@@ -140,6 +145,9 @@ impl Obstacle {
             Self::NoneLeft => "none-left",
             Self::NoNames => "no-names",
             Self::InProtection => "in-protection",
+            Self::NoRoute => "no-route",
+            Self::NoTargets => "no-targets",
+            Self::NoPlace => "no-place",
         }
     }
 

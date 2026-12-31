@@ -7,7 +7,10 @@
 
 mod choices;
 mod chooser;
+mod ground;
 mod hands;
+mod hunting;
+mod routes;
 mod shown;
 mod sight;
 mod stances;
@@ -16,14 +19,16 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use kinetix_assets::{Appearances, Spells};
-use kinetix_bot::{Bot, Doing};
+use kinetix_bot::{Act, Bot, Doing};
 use kinetix_protocol::{Aim, Message, Order, Spot, Target};
 use kinetix_state::State;
 use kinetix_ui::Value;
 
 use self::choices::Choices;
 use self::chooser::Chooser;
+use self::ground::{Cost, Ground};
 use self::hands::ByHand;
+use self::hunting::{Around, Hunting};
 use self::sight::Sight;
 use self::stances::Stances;
 use crate::action_bars::Waits;
@@ -37,6 +42,10 @@ const PLACES: &str = "layout.bot";
 /// Which part of it is seen.
 const PAGE: &str = "layout.bot.page";
 const ON: &str = "layout.bot.on";
+/// The hunt turns itself off when it cannot go on.
+const HUNTS: &str = "layout.bot.hunt.on";
+/// How often the hunt looks around even if nothing happens.
+const LOOK: Duration = Duration::from_millis(250);
 /// Where it is kept. Only of this character: another one has other spells.
 const PART: &str = "bot";
 pub const WINDOW: &str = "bot";
@@ -54,6 +63,7 @@ pub struct Seen<'a> {
     pub fight: &'a Fight,
     pub waits: &'a Waits,
     pub by_hand: &'a [Order],
+    pub cost: Cost<'a>,
 }
 
 pub struct Runner {
@@ -67,6 +77,7 @@ pub struct Runner {
     chooser: Chooser,
     hands: ByHand,
     stances: Stances,
+    hunting: Hunting,
     /// The choices as they were last read.
     read: Value,
     shown: Value,
@@ -89,6 +100,7 @@ impl Runner {
             chooser: Chooser::default(),
             hands: ByHand::default(),
             stances: Stances::default(),
+            hunting: Hunting::default(),
             read: Value::Nil,
             shown: Value::Nil,
             last: None,
@@ -103,6 +115,7 @@ impl Runner {
         self.choices = Choices::open(kept);
         self.is_on = false;
         self.chooser = Chooser::default();
+        self.hunting.open(stage, layouts);
         [DATA, TERMS, chooser::WINDOW].iter().for_each(|data| stage.change(data, Value::Nil));
         stage.change(PLACES, self.choices.value());
         stage.change(PAGE, "healing".into());
@@ -111,7 +124,8 @@ impl Runner {
     }
 
     /// Nothing of who played stays for the next character.
-    pub fn close(&mut self, stage: &mut Stage) {
+    pub fn close(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        self.hunting.close(stage, layouts);
         [WINDOW, STATUS, TERMS, chooser::WINDOW].iter().for_each(|window| stage.close(window));
         stage.change(DATA, Value::Nil);
         stage.change(PLACES, Value::Nil);
@@ -137,6 +151,14 @@ impl Runner {
 
     pub fn hear(&mut self, message: &Message) {
         self.stances.hear(message, &self.spells);
+        if let Message::StepRefused(_) = message {
+            self.hunting.refused();
+        }
+    }
+
+    /// Something stopped by itself, and the player may be looking at something else.
+    pub fn take_warning(&mut self) -> bool {
+        self.hunting.take_warning()
     }
 
     fn milliseconds(&self, now: Instant) -> u64 {
@@ -155,28 +177,61 @@ impl Runner {
             return Vec::new();
         }
         let (spells, stances, milliseconds) = (self.spells.clone(), self.stances.clone(), self.milliseconds(now));
-        let Seen { state, files, fight, waits, by_hand } = seen;
+        let Seen { state, files, fight, waits, by_hand, cost } = seen;
+        let ground = Ground { state, files };
         self.hands.follow(by_hand, state.map().center(), &spells, now);
         let sight = Sight { state, files, spells: &spells, waits, fight, stances: &stances, now };
         self.chooser.update(&sight, stage);
         self.follow(stage, layouts);
+        self.hunting.follow(&self.choices.route, state.map().center(), stage, layouts);
+        self.hunting.record(by_hand, ground, &spells, milliseconds, layouts);
+        let hunts = self.is_on && self.choices.hunt.is_on;
+        let mut orders = Vec::new();
+        if !hunts && self.hunting.rest() {
+            orders.push((Doing::Act(Act::Halt), Order::StopWalking));
+        }
         if self.is_on && !stage.interface.is_open(STATUS) {
             stage.open_window(STATUS);
         }
         let is_seen = [WINDOW, STATUS].iter().any(|window| stage.interface.is_open(window));
         self.next = None;
         if !self.is_on && !is_seen {
-            return Vec::new();
+            return orders;
         }
-        let Choices { healing, combat } = &self.choices;
-        let crowd = sight.crowd(healing, combat);
-        let view = sight.view(&crowd, &self.hands);
+        let Choices { healing, combat, hunt, .. } = &self.choices;
+        let crowd = sight.crowd(healing, combat, hunts);
+        let mut view = sight.view(&crowd, &self.hands);
+        if hunts && let Some(field) = &mut view.field {
+            let around = Around {
+                ground,
+                field,
+                is_by_hand: self.hands.moves() || fight.followed().is_some(),
+                is_safe: view.is_safe,
+                has_targets: combat.targets,
+                is_spared: &|creature| self.bot.is_spared(creature),
+                amount: &|thing| view.game.amount(thing),
+                cost,
+            };
+            let wanted = self.hunting.decide(hunt, &around, milliseconds);
+            orders.extend(wanted.map(|(act, order)| (Doing::Act(act), order)));
+            field.can_choose &= self.hunting.fights();
+            if self.hunting.take_end() {
+                stage.change(HUNTS, false.into());
+            }
+        }
         if is_seen {
-            let shown = shown::data(&self.choices, &view, files, &stage.interface);
+            let shown = shown::data(
+                &self.choices,
+                (self.hunting.has_route(), ground.has_place()),
+                &view,
+                files,
+                &stage.interface,
+            );
             if shown != self.shown {
                 stage.change(&format!("{DATA}.details"), shown.clone());
                 self.shown = shown;
             }
+            self.hunting.show(hunts, ground, stage);
             self.tell_state(stage);
             let target = fight.attacked().and_then(|id| state.creatures().get(id)).map(|target| target.name.clone());
             let (path, target) = (format!("{DATA}.target"), target.map_or(Value::Nil, Value::from));
@@ -185,10 +240,11 @@ impl Runner {
             }
         }
         if !self.is_on {
-            return Vec::new();
+            return orders;
         }
         let wanted = self.bot.decide(healing, combat, &view, milliseconds);
-        self.next = sight.next().into_iter().chain(self.hands.next()).min();
+        let look = hunts.then(|| now + LOOK);
+        self.next = sight.next().into_iter().chain(self.hands.next()).chain(look).min();
         let own = state.greeting().map(|greeting| greeting.player);
         let order = |doing: Doing| {
             let order = match &doing {
@@ -198,6 +254,8 @@ impl Runner {
                 Doing::Throw { rune, creature, .. } => {
                     Order::UseOn { what: Target { spot: ANYWHERE, id: *rune }, creature: *creature }
                 }
+                // The hunt says by itself what to ask for.
+                Doing::Act(_) => return None,
                 Doing::Attack { creature } => Order::Attack { creature: *creature, count: 0 },
                 Doing::Drink { potion } => {
                     Order::UseOn { what: Target { spot: ANYWHERE, id: *potion }, creature: own? }
@@ -205,17 +263,25 @@ impl Runner {
             };
             Some((doing, order))
         };
-        wanted.into_iter().filter_map(order).collect()
+        orders.extend(wanted.into_iter().filter_map(order));
+        orders
     }
 
     /// What was asked for will leave.
     pub fn did(&mut self, doing: &Doing, now: Instant, files: &Appearances) {
-        self.bot.did(doing, self.milliseconds(now));
+        let milliseconds = self.milliseconds(now);
+        if let Doing::Act(act) = doing {
+            if let Act::LetGo { creature } = act {
+                self.bot.spare(*creature, milliseconds);
+            }
+            return self.hunting.did(act, milliseconds);
+        }
+        self.bot.did(doing, milliseconds);
         self.last = match doing {
             Doing::Cast { words, .. } => Some(words.clone()),
             Doing::Drink { potion: thing } | Doing::Throw { rune: thing, .. } => Some(shown::name_of(*thing, files)),
             // It is said as who is attacked.
-            Doing::Attack { .. } => return,
+            Doing::Attack { .. } | Doing::Act(_) => return,
         };
     }
 

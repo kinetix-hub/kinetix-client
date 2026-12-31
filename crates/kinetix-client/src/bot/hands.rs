@@ -7,9 +7,9 @@ use std::time::{Duration, Instant};
 
 use kinetix_assets::{SpellGroup, Spells};
 use kinetix_core::Position;
-use kinetix_protocol::Order;
+use kinetix_protocol::{Order, Spot, Target};
 
-/// After an attack of the player, long enough for the next one of the player to go first.
+/// After an attack or a step of the player, long enough for the next one of the player to go first.
 const HOLD: Duration = Duration::from_secs(3);
 /// A character that did not move for this long is no longer on its way.
 const STOPPED: Duration = Duration::from_secs(1);
@@ -20,6 +20,8 @@ pub struct ByHand {
     at: Option<Position>,
     /// The last time that the character moved or was sent somewhere, until it stops.
     goes: Option<Instant>,
+    /// The same for who walks with the keys, who has the character for a while after it stops.
+    walks: Option<Instant>,
 }
 
 impl ByHand {
@@ -27,16 +29,19 @@ impl ByHand {
         if self.at != at {
             self.at = at;
             self.goes = self.goes.map(|_| now);
+            self.walks = self.walks.map(|_| now);
         }
         for order in orders {
             match order {
-                Order::Path(_) => self.goes = Some(now),
+                Order::Step(_) => self.walks = Some(now),
                 order if is_attack(order, spells) => self.until = Some(now + HOLD),
+                order if sends(order) => self.goes = Some(now),
                 _ => {}
             }
         }
         self.until = self.until.filter(|until| *until > now);
         self.goes = self.goes.filter(|at| *at + STOPPED > now);
+        self.walks = self.walks.filter(|at| *at + HOLD > now);
     }
 
     pub fn attacks(&self) -> bool {
@@ -48,9 +53,26 @@ impl ByHand {
         self.goes.is_some()
     }
 
+    /// The player has the legs of the character.
+    pub fn moves(&self) -> bool {
+        self.goes() || self.walks.is_some()
+    }
+
     /// When one of them is over.
     pub fn next(&self) -> Option<Instant> {
-        self.until.into_iter().chain(self.goes.map(|at| at + STOPPED)).min()
+        let walks = self.walks.map(|at| at + HOLD);
+        self.until.into_iter().chain(self.goes.map(|at| at + STOPPED)).chain(walks).min()
+    }
+}
+
+/// The server walks to what is on the map before it does something with it.
+fn sends(order: &Order) -> bool {
+    let is_far = |what: &Target| matches!(what.spot, Spot::Tile { .. });
+    match order {
+        Order::Path(_) => true,
+        Order::Use { what, .. } | Order::Loot { what, .. } => is_far(what),
+        Order::UseWith(what, on) => is_far(what) || is_far(on),
+        _ => false,
     }
 }
 

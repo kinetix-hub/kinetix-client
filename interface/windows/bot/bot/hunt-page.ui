@@ -1,0 +1,66 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="hunt-page" class="page">
+  <column class="side">
+    <frame caption="{tr('bot.hunt.route')}">
+      <row class="line">
+        <select class="route" value="{layout.bot.hunt.route}" items="{bot.hunt.names}" none="{tr('bot.hunt.no-route')}" />
+        <icon-button icon="erase" set="{bot-route.asked}" to="ask" disabled="{!layout.bot.hunt.route}" hint="{tr('bot.hunt.forget')}" />
+      </row>
+      <row class="line">
+        <input class="wide" value="{bot-route.name}" prompt="{tr('bot.hunt.name-prompt')}" most="40" />
+        <button text="{tr('bot.hunt.new')}" set="{bot-route.asked}" to="new" />
+      </row>
+      <table>
+        <table-head><table-title class="number" text="{tr('bot.hunt.number')}" /><table-title class="what" text="{tr('bot.hunt.step')}" /></table-head>
+        <table-rows>
+          <table-row for="step in bot.hunt.steps" set="{bot-route.chosen}" to="{step.number}" checked="{bot-route.chosen == step.number}">
+            <table-cell class="number point-{bot.hunt.point == step.number}" text="{number(step.number)}" />
+            <table-cell class="what point-{bot.hunt.point == step.number}" text="{tr('bot.steps.' + step.kind, what: step.what, at: step.at)}" />
+          </table-row>
+        </table-rows>
+      </table>
+      <row class="line">
+        <icon-button icon="up" set="{bot-route.asked}" to="up" hint="{tr('bot.hunt.up')}" />
+        <icon-button icon="down" set="{bot-route.asked}" to="down" hint="{tr('bot.hunt.down')}" />
+        <icon-button icon="erase" set="{bot-route.asked}" to="erase" hint="{tr('bot.hunt.erase')}" />
+        <button class="begin" text="{tr('bot.hunt.begin')}" set="{bot-route.asked}" to="begin" />
+        <button class="record" text="{tr('bot.hunt.record-' + bot.hunt.recording)}" set="{bot-route.asked}" to="record" checked="{bot.hunt.recording}" />
+      </row>
+      <row class="line">
+        <select class="kind" value="{bot-route.kind}" items="{bot.hunt.kinds}" texts="bot.hunt.kinds" />
+        <input class="wide" value="{bot-route.text}" prompt="{tr('bot.hunt.prompts.' + bot-route.kind)}" most="20" disabled="{bot-route.kind == 'walk'}" />
+        <button text="{tr('bot.hunt.add')}" set="{bot-route.asked}" to="add" />
+      </row>
+      <label class="problem" text="{tr('bot.hunt.problems.' + bot-route.problem)}" if="{bot-route.problem}" />
+      <label class="problem" text="{tr('bot.hunt.problems.refused')}" if="{bot.hunt.refused}" />
+      <help text="{tr('bot.hunt.route-help')}" />
+    </frame>
+  </column>
+  <column class="side narrow">
+    <frame caption="{tr('bot.hunt.walk')}">
+      <checkbox text="{tr('bot.hunt.on')}" value="{layout.bot.hunt.on}" />
+      <label class="where" text="{tr('bot.hunt.states.' + bot.hunt.state, point: bot.hunt.point, count: bot.hunt.count)}" />
+      <bot-obstacle of="{bot.details.rows.hunt}" />
+      <checkbox text="{tr('bot.hunt.repeats')}" value="{layout.bot.hunt.repeats}" />
+      <checkbox text="{tr('bot.hunt.crosses')}" value="{layout.bot.hunt.crosses}" />
+      <help text="{tr('bot.hunt.walk-help')}" />
+    </frame>
+    <frame caption="{tr('bot.hunt.monsters')}">
+      <row class="line">
+        <select value="{layout.bot.hunt.does}" items="{bot.details.lists.monsters}" texts="bot.lists.monsters" />
+      </row>
+      <row class="line" if="{layout.bot.hunt.does == 'fight'}">
+        <label text="{tr('bot.hunt.least')}" />
+        <stepper value="{layout.bot.hunt.monsters}" least="{1}" most="{10}" />
+      </row>
+      <help text="{tr('bot.hunt.monsters-help')}" />
+    </frame>
+    <frame caption="{tr('bot.hunt.loot')}">
+      <checkbox text="{tr('bot.hunt.loots')}" value="{layout.bot.hunt.loots}" />
+      <bot-obstacle of="{bot.details.rows.loot}" />
+      <button text="{tr('loot.title')}" id="places" />
+      <help text="{tr('bot.hunt.loot-help')}" />
+    </frame>
+  </column>
+</component>

@@ -614,7 +614,7 @@ target = "Demon"
 
 [bot.details]
 problems = ["Potion 2: You have none left."]
-lists = { pages = ["healing", "combat"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
+lists = { pages = ["healing", "combat", "hunt"], monsters = ["fight", "pass"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
 
 [bot.details.rows]
 heal-1 = { icon = 5, name = "Light Healing", about = "exura" }
@@ -634,8 +634,33 @@ attack-4 = { icon = 31, name = "Ice Strike", about = "exori frigo" }
 attack-5 = {}
 attack-6 = {}
 stance = {}
+hunt = {}
+loot = {}
+
+[bot.hunt]
+state = "walking"
+point = 3
+count = 7
+recording = false
+refused = false
+names = ["Rats of the sewer", "Wolves"]
+kinds = ["walk", "label", "jump", "wait"]
+steps = [
+    { number = 1, kind = "walk", what = "", at = "32368, 32215, 7" },
+    { number = 2, kind = "stairs-south-west", what = "", at = "32376, 32215, 7" },
+    { number = 3, kind = "walk", what = "", at = "32376, 32216, 8" },
+    { number = 4, kind = "use-with", what = "Rope", at = "32380, 32220, 8" },
+    { number = 5, kind = "label", what = "hunt", at = "" },
+    { number = 6, kind = "wait", what = "5", at = "" },
+    { number = 7, kind = "jump", what = "hunt", at = "" },
+]
+
+[bot-route]
+kind = "label"
+chosen = 4
 
 [layout.bot]
+hunt = { on = true, route = "Wolves", does = "fight", monsters = 2, loots = true, repeats = true, crosses = false }
 on = true
 page = "healing"
 heal-1 = { on = true, below = 80, choice = 1 }

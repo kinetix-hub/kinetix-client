@@ -6,6 +6,7 @@ use kinetix_core::Position;
 use kinetix_protocol::{Carried, Greeting, Message, Player, Standing};
 
 mod combat;
+mod hunt;
 
 use super::*;
 use crate::arguments::Arguments;
@@ -84,7 +85,7 @@ impl Playing {
         self.stage.update();
         let by_hand = std::mem::take(&mut self.by_hand);
         let Self { stage, state, files, fight, waits, layouts, runner, now, .. } = self;
-        let game = Seen { state, files, fight, waits, by_hand: &by_hand };
+        let game = Seen { state, files, fight, waits, by_hand: &by_hand, cost: &|_, _| 100 };
         let wanted = runner.update(*now, game, stage, layouts);
         wanted.iter().for_each(|(doing, _)| self.runner.did(doing, self.now, &self.files));
         self.stage.update();
@@ -202,7 +203,7 @@ fn it_is_off_after_a_death_and_the_panel_is_there_while_it_is_on() {
     Runner::toggle(&mut playing.stage);
     playing.step();
     assert_eq!(playing.state(), "idle");
-    playing.runner.close(&mut playing.stage);
+    playing.runner.close(&mut playing.stage, &playing.layouts);
     assert!(!playing.is_open(STATUS) && playing.stage.value(DATA) == Value::Nil && playing.step().is_empty());
 }
 

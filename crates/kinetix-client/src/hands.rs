@@ -28,8 +28,7 @@ use crate::map::Sight;
 use crate::stage::{Asker, Stage};
 use amount::Amount;
 use entries::Act;
-pub use pick::Found;
-use pick::Pile;
+pub use pick::{Found, Pile};
 pub use preset::Held;
 use preset::{Deed, Press, deed};
 

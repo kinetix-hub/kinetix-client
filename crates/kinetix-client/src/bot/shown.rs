@@ -10,13 +10,15 @@ use kinetix_ui::{Interface, Value};
 use super::choices::Choices;
 use super::choices::combat::{ATTACKS, PREFERS, STANCE};
 use super::choices::healing::{FRIEND, POTIONS, SPELLS, SUPPORT};
+use super::choices::hunt::MONSTERS;
 
 /// What the lists of the window have, by the names of their texts.
-const LISTS: [(&str, &[&str]); 4] = [
-    ("pages", &["healing", "combat"]),
+const LISTS: [(&str, &[&str]); 5] = [
+    ("pages", &["healing", "combat", "hunt"]),
     ("watches", &["life", "mana"]),
     ("who", &["party", "names"]),
     ("when", &["life", "monsters"]),
+    ("monsters", &MONSTERS),
 ];
 
 /// The name of a thing, which the files have in small letters.
@@ -46,7 +48,8 @@ pub fn attack(of: &Spell, view: &View<'_>, files: &Appearances, interface: &Inte
 }
 
 pub fn data(
-    Choices { healing, combat }: &Choices,
+    Choices { healing, combat, hunt, .. }: &Choices,
+    (has_route, has_place): (bool, bool),
     view: &View<'_>,
     files: &Appearances,
     interface: &Interface,
@@ -70,6 +73,14 @@ pub fn data(
         rows.push((name, about, row.obstacle(view)));
     }
     rows.push((STANCE, of_spell(combat.stance.spell), combat.stance_obstacle(view)));
+    let obstacle = match hunt {
+        hunt if !hunt.is_on => None,
+        _ if !has_route => Some(Obstacle::NoRoute),
+        hunt => (hunt.fights && !combat.targets).then_some(Obstacle::NoTargets),
+    };
+    rows.push(("hunt", Vec::new(), obstacle));
+    let is_lost = hunt.is_on && hunt.loots && !has_place;
+    rows.push(("loot", Vec::new(), is_lost.then_some(Obstacle::NoPlace)));
     let problems = rows.iter().filter_map(|(name, _, obstacle)| {
         // What goes away by itself would come and go all the time.
         let obstacle = obstacle.filter(|obstacle| !obstacle.is_passing())?;

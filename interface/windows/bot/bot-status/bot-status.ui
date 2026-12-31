@@ -7,6 +7,7 @@
     <button id="open" text="{tr('bot.open')}" />
   </row>
   <label class="state {bot.state}" text="{tr('bot.states.' + bot.state)}" />
+  <label class="last" text="{tr('bot.hunt.states.' + bot.hunt.state, point: bot.hunt.point, count: bot.hunt.count)}" if="{!(bot.hunt.state == 'off')}" />
   <label class="last" text="{tr('bot.target', name: bot.target)}" if="{bot.target}" />
   <label class="last" text="{tr('bot.last', what: bot.last)}" if="{bot.last}" />
   <label class="problem" for="problem in bot.details.problems" text="{problem}" />

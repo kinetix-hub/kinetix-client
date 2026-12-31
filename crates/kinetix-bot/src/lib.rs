@@ -9,13 +9,17 @@ mod arbiter;
 mod areas;
 mod combat;
 mod healing;
+mod hunt;
 mod potions;
+mod route;
 mod view;
 
 pub use arbiter::{Bot, Doing};
 pub use combat::{AttackRow, Combat, Prefers, hits_many, is_attack, is_stance};
 pub use healing::{Friends, Healing, Limit, PotionRow, SpellRow, Support, Use, Watched, When, fits};
+pub use hunt::{Act, Ended, Hunt, Hunter, Land, Phase, Ready};
 pub use potions::{POTIONS, Potion, potion};
+pub use route::{LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Recorder, Step};
 pub use view::{Field, Friend, Game, Monster, Obstacle, Target, View};
 
 #[cfg(test)]

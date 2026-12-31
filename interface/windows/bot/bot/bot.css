@@ -43,3 +43,15 @@ attack-row > stepper > .number { width: 32px; }
 bot-obstacle { flex-direction: row; align-items: center; gap: var(--margin-label); min-width: 0; }
 bot-obstacle > .warning { width: 12px; height: 12px; flex-shrink: 0; background-image: url(windows/bot/bot/warning.png); }
 bot-obstacle > .why { flex: 1; min-width: 0; color: var(--text-worse); white-space: nowrap; text-overflow: ellipsis; }
+
+hunt-page table { flex: 1; min-height: 220px; max-height: 220px; }
+hunt-page .number { width: 40px; flex-shrink: 0; }
+hunt-page .what { flex: 1; min-width: 0; }
+hunt-page .point-true { color: var(--text-better); }
+hunt-page .wide { flex: 1; min-width: 0; }
+hunt-page .line > .route { flex: 1; width: auto; }
+hunt-page .line > .kind { width: 150px; }
+hunt-page .where { color: var(--text-highlight); }
+hunt-page .problem { color: var(--text-worse); }
+.record { width: 120px; }
+.begin { width: 120px; }

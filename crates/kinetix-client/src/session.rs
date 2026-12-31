@@ -227,11 +227,25 @@ impl Session {
 
     /// Asks the server for something. False when it cannot be asked now.
     pub fn ask(&mut self, order: Order) -> bool {
-        let is_of_bot = matches!(order, Order::Cast { .. } | Order::UseOn { .. } | Order::UseWith(..) | Order::Path(_));
-        if is_of_bot && self.by_hand.len() < MOST_BY_HAND {
-            self.by_hand.push(order.clone());
+        let is_of_bot = matches!(
+            order,
+            Order::Cast { .. }
+                | Order::Use { .. }
+                | Order::UseOn { .. }
+                | Order::UseWith(..)
+                | Order::Path(_)
+                | Order::Loot { .. }
+        );
+        if is_of_bot {
+            self.did_by_hand(order.clone());
         }
         self.ask_as(Asker::Player, order)
+    }
+
+    fn did_by_hand(&mut self, order: Order) {
+        if self.by_hand.len() < MOST_BY_HAND {
+            self.by_hand.push(order);
+        }
     }
 
     pub fn take_by_hand(&mut self) -> Vec<Order> {
@@ -255,6 +269,7 @@ impl Session {
     /// A key to walk went down.
     pub fn press(&mut self, way: Way) {
         if self.is_on() {
+            self.did_by_hand(Order::Step(way));
             self.actions.press(way, self.game.now());
         }
     }

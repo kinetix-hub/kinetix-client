@@ -43,7 +43,7 @@ pub fn record(state: &State, files: &Appearances, explored: &mut Explored) {
 }
 
 /// How slow a tile is, with what is there now: who stands on it and what can be taken away are not remembered.
-pub fn cost(state: &State, files: &Appearances, explored: &Explored, at: Position) -> u8 {
+pub fn cost(state: &State, files: &Appearances, explored: &Explored, at: Position, crosses: bool) -> u8 {
     let is_in_sight = state.map().center().is_some_and(|center| View { center }.contains(at));
     if !is_in_sight {
         return explored.cost(at);
@@ -54,6 +54,7 @@ pub fn cost(state: &State, files: &Appearances, explored: &Explored, at: Positio
         Thing::Creature(id) if Some(*id) != own => state.creatures().get(*id).is_some_and(|someone| someone.blocks),
         _ => false,
     });
-    let is_closed = |object: &Appearance| object.flags.has(Flags::BLOCKS_WAY) || object.flags.has(Flags::AVOIDED);
+    let is_closed =
+        |object: &Appearance| object.flags.has(Flags::BLOCKS_WAY) || (object.flags.has(Flags::AVOIDED) && !crosses);
     if is_someone || objects(things, files).any(is_closed) { BLOCKED } else { explored.cost(at) }
 }
