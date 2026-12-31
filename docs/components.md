@@ -35,6 +35,7 @@ beside it.
 | `condition-bar` | the frame with an image for each one, and what each means | `conditions` |
 | `combat-controls` | how the character fights, beside the inventory | `small`: in one line |
 | `spell-icon` | the picture of a spell, or of a kind of spell with `class="group"` | `icon`: its number |
+| `passive-icon` | the picture of what helps the character by itself | `icon`: its place in the image, from 0 |
 | `map-mark-icon` | the picture of a mark of the small map | `icon`: its number, from 0 to 39; `new`: with a light behind it |
 | `action-bar` | a bar with buttons that do something | `of`: path of the bar; `side`; `back`, `forward`, `start` and `end`: the icons of its ends |
 | `action-button` | one of those buttons | `of`: path of the button |

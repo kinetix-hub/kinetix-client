@@ -2,6 +2,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="interface-page" class="options-page">
   <frame caption="{tr('options.interface.title')}">
+    <option id="mark-pointed" text="{tr('options.interface.mark-pointed')}"
+      help="{tr('options.help.mark-pointed')}" value="{options.mark-pointed}" />
     <option text="{tr('options.interface.native-pointer')}"
       help="{tr('options.help.native-pointer')}" value="{options.native-pointer}" />
     <option id="waiting-bar" text="{tr('options.interface.waiting-bar')}"

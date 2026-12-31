@@ -3,9 +3,11 @@
 
 //! What the mouse does with creatures: attacks them, follows them and talks to who has something to say.
 
-use kinetix_protocol::{Kind, Order};
+use kinetix_protocol::{Kind, Order, Spot};
 
+use super::preset::Deed;
 use super::{Hands, Place, Reach};
+use crate::fight::Mark;
 use crate::stage::Stage;
 
 /// How far one can be from who is greeted. The official client does not even ask from farther.
@@ -66,5 +68,21 @@ impl Hands {
             return None;
         }
         reach.someone(reach.place(stage, self.pointer)?)
+    }
+
+    /// The tile under the pointer and what one press would use on it. With something in the hands, only the tile.
+    // ASSUMED(15.40): the official client says that only what can be used gets the color; which things are those, is by
+    // what the smart mouse does with them.
+    pub fn mark(&self, reach: &Reach<'_>, stage: &Stage) -> Option<Mark> {
+        if stage.interface.has_popup() {
+            return None;
+        }
+        let place @ Place::Tile(at) = reach.place(stage, self.pointer)? else { return None };
+        let is_used = !self.is_busy() && reach.first_deed(place) == Deed::Use;
+        let item = reach.to_use(place).filter(|_| is_used).and_then(|found| match found.target.spot {
+            Spot::Tile { index, .. } => Some(index),
+            _ => None,
+        });
+        Some(Mark { at, item })
     }
 }

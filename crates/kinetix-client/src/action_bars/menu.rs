@@ -33,13 +33,14 @@ impl ActionBars {
                 Kind::Spell => is_spell(action),
                 Kind::Object => matches!(action, Action::Use { .. }),
                 Kind::Text => matches!(action, Action::Say { .. }) && !is_spell(action),
+                Kind::Passive => matches!(action, Action::Passive(_)),
                 Kind::Hotkey => false,
             })
         };
         let mut acts = Vec::new();
         // ASSUMED(15.40): a button with many actions only has the entries that are of all of it.
         if !is_many {
-            acts.extend([Kind::Spell, Kind::Object, Kind::Text].map(|kind| {
+            acts.extend([Kind::Spell, Kind::Object, Kind::Text, Kind::Passive].map(|kind| {
                 let verb = if has(kind) { "edit" } else { "assign" };
                 (Act::Edit(kind), verb, kind.name())
             }));

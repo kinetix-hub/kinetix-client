@@ -9,6 +9,7 @@ use kinetix_protocol::{Aim, Carried, Greeting, Item, Order, Spot, Thing, Tile};
 use kinetix_render::Rect;
 use kinetix_state::State;
 
+mod arrivals;
 mod keys_page;
 mod options;
 
@@ -87,7 +88,7 @@ impl Client {
             stage.change(data, Value::Nil);
         }
         let mut new = Self {
-            bars: ActionBars { spells: Spells::read(SPELLS).unwrap(), ..ActionBars::default() },
+            bars: ActionBars { spells: Spells::read(SPELLS).unwrap().into(), ..ActionBars::default() },
             stage,
             state: State::default(),
             files: Appearances::read(&[]).unwrap(),
@@ -337,7 +338,8 @@ fn a_spell_is_cast_where_it_was_chosen() {
     client.put("1.2", say("exevo far", Toward::Own));
     assert_eq!(client.press(KeyCode::F2, NONE).1, cast("exevo far", Aim::Own));
     client.put("1.2", say("exevo far", Toward::Target));
-    assert_eq!(client.press(KeyCode::F2, NONE), (true, Vec::new()), "nobody is attacked");
+    // Nobody is attacked, and the server gives it to the own character.
+    assert_eq!(client.press(KeyCode::F2, NONE), (true, cast("exevo far", Aim::Target)));
 }
 
 #[test]
@@ -447,7 +449,10 @@ fn of_many_actions_the_first_that_can_be_is_done() {
     assert_eq!(client.bars.under(&client.stage), Some(slot("1.5.1")));
     assert_eq!(client.click(Mouse::Left, first), []);
     client.click(Mouse::Right, first);
-    assert_eq!(client.menu(), ["Edit Spell", "Assign Object", "Assign Text", "", "Clear Action"]);
+    assert_eq!(
+        client.menu(),
+        ["Edit Spell", "Assign Object", "Assign Text", "Assign Passive Ability", "", "Clear Action"]
+    );
     client.stage.close("context-menu");
     client.choose("1.5", "Close Multi-Action");
     assert_eq!(client.bars.opened, None);

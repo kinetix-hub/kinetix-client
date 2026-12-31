@@ -3,7 +3,7 @@
 
 //! What the action bars count on: the spells that the character knows, how long to wait for each, and what it carries.
 
-use super::{Message, Result};
+use super::{Message, MessageProblem, Result};
 use crate::bytes::Input;
 
 /// Something that makes a spell different for this character.
@@ -34,7 +34,32 @@ pub struct Carried {
     pub amount: u32,
 }
 
+/// What helps the character without being asked, and when it can help again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Passive {
+    pub id: u8,
+    pub state: PassiveState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PassiveState {
+    /// Seconds. Without `runs`, the time stands still.
+    Wait { left: u32, whole: u32, runs: bool },
+    /// How many times it can still help, and the most that it can.
+    Count { left: u8, most: u8 },
+}
+
 impl Input<'_> {
+    pub(super) fn passive(&mut self) -> Result<Message> {
+        let (id, kind) = (self.u8()?, self.u8()?);
+        let state = match kind {
+            0 => PassiveState::Wait { left: self.u32()?, whole: self.u32()?, runs: self.flag()? },
+            1 => PassiveState::Count { left: self.u8()?, most: self.u8()? },
+            value => return Err(MessageProblem::Value { what: "the kind of a passive ability", value: value.into() }),
+        };
+        Ok(Message::Passive(Passive { id, state }))
+    }
+
     pub(super) fn spells(&mut self) -> Result<Message> {
         let count = self.u16()?;
         Ok(Message::Spells((0..count).map(|_| Ok(self.u16()?)).collect::<Result<_>>()?))

@@ -37,6 +37,8 @@ pub struct Conditions {
     /// Of a monk: points, and whether it is at peace.
     pub harmony: u8,
     pub is_serene: bool,
+    /// The spell of the virtue that it follows.
+    pub virtue: Option<u16>,
 }
 
 /// The places of the body, from 1. The first of the list is not used.
@@ -185,6 +187,7 @@ impl State {
             Message::Rests(rests) => self.conditions.rests = *rests,
             Message::Monk(Monk::Harmony(points)) => self.conditions.harmony = *points,
             Message::Monk(Monk::IsSerene(is_serene)) => self.conditions.is_serene = *is_serene,
+            Message::Monk(Monk::Virtue(spell)) => self.conditions.virtue = *spell,
             Message::Worn { slot, item } => {
                 // The place of a bag of the shop, which is not on the body, may come as another number.
                 if let Some(place) = self.worn.get_mut(usize::from(*slot)) {
@@ -215,12 +218,13 @@ impl State {
             | Message::ChannelVisit { .. }
             | Message::PrivateOpened(_)
             | Message::MapMark { .. }
-            | Message::Monk(Monk::Virtue)
+            | Message::Passive(_)
             | Message::Tactics(_)
             | Message::TargetLost
             | Message::SpellWaits { .. }
             | Message::GroupWaits { .. }
             | Message::UseWaits(_)
+            | Message::Died { .. }
             | Message::Later(_) => {}
         }
         Ok(())

@@ -1,0 +1,50 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The spells of the game, and all about the one that is chosen. What is hidden is in `layout.spell-list`. -->
+<side-panel id="spell-list" dock="right" title="{tr('spell-list.title')}" menu="{true}"
+  menu-hint="{tr('spell-list.configure')}">
+  <search value="{spell-list.search}" />
+  <column class="spells">
+    <row class="spell" for="spell in spell-list.rows" set="{spell-list.chosen}" to="{spell.number}"
+      checked="{spell.number == spell-list.chosen}" reveal="{spell.number == spell-list.chosen}">
+      <item class="picture" of="{spell}" set="{spell-list.chosen}" to="{spell.number}">
+        <spell-icon icon="{spell.icon}" through="" />
+        <box class="dim" through="" if="{spell.dim}" />
+      </item>
+      <column class="names" through="">
+        <label class="name" text="{spell.name}" through="" />
+        <label class="name" text="{spell.words}" through="" />
+      </column>
+    </row>
+  </column>
+  <separator />
+  <column class="about">
+    <label class="title" text="{spell-list.about.name}" />
+    <row class="details">
+      <column class="captions">
+        <label class="caption formula" text="{tr('spell-list.formula') + ':'}" />
+        <label class="caption" text="{tr('spell-list.vocation') + ':'}" />
+        <label class="caption" text="{tr('spell-list.group') + ':'}" hint="{tr('spell-list.group-hint')}" />
+        <label class="caption" text="{tr('spell-list.type') + ':'}" />
+        <label class="caption" text="{tr('spell-list.magic') + ':'}" />
+        <label class="caption" text="{tr('spell-list.wait') + ':'}" hint="{tr('spell-list.wait-hint')}" />
+        <label class="caption" text="{tr('spell-list.cost') + ':'}" hint="{tr('spell-list.cost-hint')}" />
+        <label class="caption" text="{tr('spell-list.level') + ':'}" />
+        <label class="caption" text="{tr('spell-list.premium') + ':'}" />
+      </column>
+      <column class="values">
+        <label class="value formula" text="{spell-list.about.words}" />
+        <label class="value" text="{spell-list.about.vocation}" />
+        <label class="value" text="{spell-list.about.group}" />
+        <label class="value" text="{spell-list.about.type}" />
+        <label class="value" text="{spell-list.about.magic}" />
+        <label class="value" text="{spell-list.about.wait}" />
+        <label class="value" text="{spell-list.about.cost}" />
+        <label class="value" text="{spell-list.about.level}" />
+        <label class="value" text="{spell-list.about.premium}" />
+      </column>
+    </row>
+  </column>
+  <!-- Opens the archive of the spells, which is not there yet. -->
+  <row class="more"><button id="show-more" text="{tr('spell-list.show-more')}" disabled="{true}" /></row>
+</side-panel>

@@ -4,5 +4,6 @@
 #assign-object { width: 300px; }
 #assign-object > .content { gap: var(--margin-unrelated); }
 .what { gap: var(--margin-unrelated); align-items: center; }
-.ways { gap: var(--margin-related); }
+.ways, .way { gap: var(--margin-related); }
+.smart { margin-left: var(--margin-content); }
 .answers { justify-content: end; gap: var(--margin-unrelated); }

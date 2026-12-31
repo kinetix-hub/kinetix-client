@@ -8,7 +8,7 @@ use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
 use super::board::{Action, How, OWN, Toward};
-use super::view::{Scene, is_used_with, towards};
+use super::view::{PASSIVES, Scene, is_used_with, place_of_passive, towards};
 use crate::hands::Held;
 use crate::hotkeys::{Combo, Does};
 use crate::stage::Stage;
@@ -22,6 +22,7 @@ pub enum Kind {
     Spell,
     Object,
     Text,
+    Passive,
     Hotkey,
 }
 
@@ -32,6 +33,7 @@ impl Kind {
             Self::Spell => "spell",
             Self::Object => "object",
             Self::Text => "text",
+            Self::Passive => "passive",
             Self::Hotkey => "hotkey",
         }
     }
@@ -41,6 +43,7 @@ impl Kind {
             Self::Spell => "assign-spell",
             Self::Object => "assign-object",
             Self::Text => "assign-text",
+            Self::Passive => "assign-passive",
             Self::Hotkey => "edit-hotkey",
         }
     }
@@ -64,6 +67,8 @@ pub struct Draft {
     /// The spell that is chosen, and what decides which ones are in the list.
     spell: Option<u16>,
     listed: Option<(String, bool)>,
+    /// Whether the object becomes another one when it is worn, which is only looked for once.
+    smart: Option<(u16, bool)>,
 }
 
 fn path(name: &str) -> String {
@@ -89,12 +94,26 @@ fn options(names: impl Iterator<Item = (&'static str, String, bool)>) -> Value {
     Value::List(names.map(option).collect())
 }
 
+fn chosen_passive(stage: &Stage) -> Option<u8> {
+    let chosen = stage.number(&path("chosen"))? as u8;
+    PASSIVES.iter().any(|(id, _)| *id == chosen).then_some(chosen)
+}
+
+fn follow_passive(scene: &Scene<'_>, stage: &Stage) -> Vec<(String, Value)> {
+    let chosen = chosen_passive(stage);
+    vec![
+        (path("name"), chosen.map_or(Value::Nil, |id| scene.passive(id).into())),
+        (path("icon"), chosen.map_or(Value::Nil, place_of_passive)),
+        (path("ready"), chosen.is_some().into()),
+    ]
+}
+
 impl Draft {
     /// Prepares the window, with what there already is.
     pub fn new(kind: Kind, key: KeyPlace, scene: &Scene<'_>) -> (Self, Value) {
         let tr = |key: &str, values: &[(&str, Value)]| scene.interface.translate(&format!("actions.{key}"), values);
         let name = called(key.does, scene);
-        let mut draft = Self { kind, key, object: None, combo: None, spell: None, listed: None };
+        let mut draft = Self { kind, key, object: None, combo: None, spell: None, listed: None, smart: None };
         let action = match key.does {
             Does::Press(slot) => scene.board.action(slot),
             Does::Deed(_) => None,
@@ -118,7 +137,9 @@ impl Draft {
             Kind::Object => {
                 if let Some(Action::Use { id, tier, how }) = action {
                     draft.object = Some((*id, *tier));
-                    parts.push(("how", how.name().into()));
+                    let is_smart = *how == How::Smart;
+                    let how = if is_smart { How::Equip } else { *how };
+                    parts.extend([("how", how.name().into()), ("smart", is_smart.into())]);
                 }
             }
             Kind::Text => {
@@ -127,6 +148,16 @@ impl Draft {
                     _ => ("", true),
                 };
                 parts.extend([("text", text.into()), ("sent", is_sent.into())]);
+            }
+            Kind::Passive => {
+                let list = PASSIVES.iter().map(|(id, _)| {
+                    let name = scene.passive(*id);
+                    Value::map([("id", u32::from(*id).into()), ("name", name.into()), ("icon", place_of_passive(*id))])
+                });
+                parts.push(("passives", Value::List(list.collect())));
+                if let Some(Action::Passive(id)) = action {
+                    parts.push(("chosen", u32::from(*id).into()));
+                }
             }
             Kind::Hotkey => {
                 draft.combo = scene.board.keys.of(key.does, key.is_chat_on).get(key.place).copied().flatten();
@@ -154,6 +185,7 @@ impl Draft {
             Kind::Spell => self.follow_spell(scene, stage),
             Kind::Object => self.follow_object(scene, stage),
             Kind::Text => vec![(path("ready"), (!stage.text(&path("text")).trim().is_empty()).into())],
+            Kind::Passive => follow_passive(scene, stage),
             Kind::Hotkey => self.follow_hotkey(scene),
         }
     }
@@ -211,10 +243,15 @@ impl Draft {
         changes
     }
 
-    fn follow_object(&self, scene: &Scene<'_>, stage: &Stage) -> Vec<(String, Value)> {
+    fn follow_object(&mut self, scene: &Scene<'_>, stage: &Stage) -> Vec<(String, Value)> {
         let Some((id, tier)) = self.object else {
             return vec![(path("options"), self.ways(scene)), (path("ready"), false.into())];
         };
+        let can_be_smart = match self.smart {
+            Some((known, can)) if known == id => can,
+            _ => scene.files.changes_when_worn(id),
+        };
+        self.smart = Some((id, can_be_smart));
         let possible = self.possible(scene);
         let how = How::named(&stage.text(&path("how"))).filter(|how| possible.contains(how));
         let how = how.or_else(|| self.first_way(scene));
@@ -227,6 +264,7 @@ impl Draft {
             (path("thing"), thing),
             (path("options"), self.ways(scene)),
             (path("how"), how.map_or(Value::Nil, |how| how.name().into())),
+            (path("can-be-smart"), can_be_smart.into()),
             (path("ready"), how.is_some().into()),
         ]
     }
@@ -298,9 +336,11 @@ impl Draft {
             Kind::Object => {
                 let (id, tier) = self.object?;
                 let how = How::named(&stage.text(&path("how"))).filter(|how| self.possible(scene).contains(how))?;
-                Some(Action::Use { id, tier, how })
+                let is_smart = how == How::Equip && stage.is_true(&path("smart")) && scene.files.changes_when_worn(id);
+                Some(Action::Use { id, tier, how: if is_smart { How::Smart } else { how } })
             }
             Kind::Text => Action::say(&stage.text(&path("text")), stage.is_true(&path("sent")), Toward::Ahead),
+            Kind::Passive => chosen_passive(stage).map(Action::Passive),
             Kind::Hotkey => None,
         }
     }

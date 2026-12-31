@@ -3,10 +3,11 @@
 
 //! How each button is seen.
 
+use std::collections::BTreeSet;
 use std::time::Instant;
 
 use kinetix_assets::{Appearances, Spell, SpellGroup, Spells};
-use kinetix_protocol::SpellPart;
+use kinetix_protocol::{Item, SpellPart};
 use kinetix_state::State;
 use kinetix_ui::{Interface, Value};
 
@@ -24,6 +25,7 @@ pub struct Scene<'a> {
     pub files: &'a Appearances,
     pub spells: &'a Spells,
     pub board: &'a Board,
+    pub news: &'a BTreeSet<Slot>,
     pub waits: &'a Waits,
     pub is_chat_on: bool,
     pub wanted: Buttons,
@@ -40,7 +42,7 @@ impl Scene<'_> {
     pub fn spell<'a>(&'a self, action: &'a Action) -> Option<(&'a Spell, &'a str)> {
         match action {
             Action::Say { text, .. } => self.spells.find(text),
-            Action::Use { .. } => None,
+            Action::Use { .. } | Action::Passive(_) => None,
         }
     }
 
@@ -48,7 +50,8 @@ impl Scene<'_> {
     pub fn wait(&self, action: &Action) -> Option<Wait> {
         let wait = match action {
             Action::Say { .. } => self.waits.of_spell(self.spell(action)?.0),
-            Action::Use { how: How::Equip, .. } => None,
+            Action::Passive(id) => self.waits.passive(*id, self.now).1,
+            Action::Use { how: How::Equip | How::Smart, .. } => None,
             Action::Use { id, .. } => {
                 let rune = self.spells.of_rune(*id);
                 let is_shared = rune.is_some() || is_used_with(self.files, *id);
@@ -69,21 +72,19 @@ impl Scene<'_> {
         }
     }
 
-    fn is_worn(&self, id: u16, tier: u8) -> bool {
-        WORN.into_iter().any(|slot| self.state.worn(slot).is_some_and(|item| item.id == id && item.tier == tier))
+    fn is_worn(&self, action: &Action) -> bool {
+        let Action::Use { id, tier, how } = action else { return false };
+        how.is_worn() && worn_as(*id, *tier, *how, self.state, self.files).is_some()
     }
 
     /// Whether the character has what it needs.
-    // ASSUMED(15.40): the help says "a spell which your character cannot use". Here it was not learned, or the level or
-    // the mana are not enough.
     fn is_possible(&self, action: &Action) -> bool {
         match action {
-            Action::Use { id, tier, how } => self.state.carried(*id, (*how == How::Equip).then_some(*tier)) > 0,
-            Action::Say { .. } => self.spell(action).is_none_or(|(spell, _)| {
-                let player = self.state.player();
-                let mana = i64::from(spell.mana) + self.state.change_of(spell.id, SpellPart::Mana);
-                self.state.knows(spell.id) && u32::from(player.level) >= spell.level && i64::from(player.mana) >= mana
-            }),
+            Action::Use { id, tier, how } => {
+                self.state.carried(*id, how.is_worn().then_some(*tier)) > 0 || self.is_worn(action)
+            }
+            Action::Passive(id) => self.waits.passive(*id, self.now).0,
+            Action::Say { .. } => self.spell(action).is_none_or(|(spell, _)| can_cast(spell, self.state)),
         }
     }
 
@@ -98,11 +99,16 @@ impl Scene<'_> {
                 };
                 self.tr(&format!("hint.use.{}", how.name()), &[("name", name.into())])
             }
+            Action::Passive(id) => self.passive(*id),
             Action::Say { text, .. } => match self.spell(action) {
                 Some((spell, _)) => self.tr("hint.cast", &[("name", spell.name.as_str().into())]),
                 None => self.tr("hint.say", &[("text", text.as_str().into())]),
             },
         }
+    }
+
+    pub fn passive(&self, id: u8) -> String {
+        PASSIVES.iter().find(|(known, _)| *known == id).map_or_else(String::new, |(_, name)| self.tr(name, &[]))
     }
 
     /// The keys that press a button now.
@@ -127,6 +133,7 @@ impl Scene<'_> {
                 }
                 add("hint.sent", self.tr(if *is_sent { "hint.yes" } else { "hint.no" }, &[]));
             }
+            Some(action @ Action::Passive(_)) => add("hint.passive", self.describe(action)),
             None => {}
         }
         let keys: Vec<_> = self.keys(slot).map(|combo| combo.to_string()).collect();
@@ -141,7 +148,7 @@ impl Scene<'_> {
         let action = self.current(slot);
         let button = self.board.button(slot);
         let is_many = slot.part.is_none() && matches!(button, Some(Button::Many(_)));
-        let is_worn = matches!(action, Some(Action::Use { id, tier, how: How::Equip }) if self.is_worn(*id, *tier));
+        let is_worn = action.is_some_and(|action| self.is_worn(action));
         let look = match action {
             None => "empty",
             Some(_) if is_worn => "worn",
@@ -160,12 +167,15 @@ impl Scene<'_> {
         match action {
             Some(Action::Use { id, how, .. }) => {
                 add("thing", Value::map([("id", u32::from(*id).into()), ("amount", 1_u32.into())]));
-                if *how != How::Equip && self.wanted.amount {
+                if !how.is_worn() && self.wanted.amount {
                     add("count", short_amount(self.state.carried(*id, None)).into());
                 }
             }
             Some(action @ Action::Say { text, .. }) => match self.spell(action) {
                 Some((spell, rest)) if spell.icon.is_some() => {
+                    if self.state.conditions().virtue == Some(spell.id) {
+                        add("active", true.into());
+                    }
                     add("icon", spell.icon.map_or(Value::Nil, |icon| u32::from(icon).into()));
                     if self.wanted.parameter {
                         add("parameter", rest.into());
@@ -173,7 +183,11 @@ impl Scene<'_> {
                 }
                 _ => add("text", text.as_str().into()),
             },
+            Some(Action::Passive(id)) => add("passive", place_of_passive(*id)),
             None => {}
+        }
+        if self.news.contains(&slot) {
+            add("news", true.into());
         }
         if is_many && is_open {
             add("popup", Value::List(vec![self.popup(slot)]));
@@ -188,6 +202,30 @@ impl Scene<'_> {
         let order = self::parts(side).map(|part| Value::from(*ORDER.get(usize::from(part)).unwrap_or(&"")));
         Value::map([("parts", Value::List(parts.collect())), ("order", Value::List(order.collect()))])
     }
+}
+
+/// What a character can have, by the number that the server gives it, and its name in the languages.
+pub const PASSIVES: [(u8, &str); 1] = [(1, "gift-of-life")];
+
+/// Its place in the images.
+pub fn place_of_passive(id: u8) -> Value {
+    id.checked_sub(1).map_or(Value::Nil, |place| u32::from(place).into())
+}
+
+/// Whether the character can cast a spell now.
+// ASSUMED(15.40): the help says "a spell which your character cannot use". Here it was not learned, or the level or the
+// mana are not enough.
+pub fn can_cast(spell: &Spell, state: &State) -> bool {
+    let player = state.player();
+    let mana = i64::from(spell.mana) + state.change_of(spell.id, SpellPart::Mana);
+    state.knows(spell.id) && u32::from(player.level) >= spell.level && i64::from(player.mana) >= mana
+}
+
+/// What the character wears of an action that puts something on.
+pub fn worn_as<'a>(id: u16, tier: u8, how: How, state: &'a State, files: &Appearances) -> Option<&'a Item> {
+    let became = |worn: &Item| how == How::Smart && files.object(worn.id).is_some_and(|worn| worn.unworn == id);
+    let worn = WORN.into_iter().filter_map(|slot| state.worn(slot));
+    worn.into_iter().find(|item| (item.id == id && item.tier == tier) || became(item))
 }
 
 /// Which of the actions of a button is seen first. Over a button and at its left, the last one.
@@ -242,7 +280,8 @@ impl Waiting {
     }
 }
 
-const GROUPS: [(SpellGroup, &str); 11] = [
+/// What each one is called in the languages.
+pub const GROUPS: [(SpellGroup, &str); 11] = [
     (SpellGroup::Attack, "attack"),
     (SpellGroup::Healing, "healing"),
     (SpellGroup::Support, "support"),

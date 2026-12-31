@@ -106,7 +106,8 @@ pub struct Standing {
 pub enum Monk {
     Harmony(u8),
     IsSerene(bool),
-    Virtue,
+    /// The spell of the virtue that it follows.
+    Virtue(Option<u16>),
 }
 
 impl Input<'_> {
@@ -129,10 +130,11 @@ impl Input<'_> {
             0 => Monk::Harmony(self.u8()?),
             1 => Monk::IsSerene(self.flag()?),
             2 => {
+                let mut virtue = None;
                 for _ in 0..self.u8()? {
-                    self.u16()?;
+                    virtue = Some(self.u16()?);
                 }
-                Monk::Virtue
+                Monk::Virtue(virtue)
             }
             value => return Err(MessageProblem::Value { what: "the state of a monk", value: value.into() }),
         })

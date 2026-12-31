@@ -7,8 +7,13 @@
     <button id="choose" text="{tr('actions.select-object')}" />
   </row>
   <column class="ways">
-    <radio for="way in assign.options" text="{way.text}" value="{assign.how}" option="{way.name}"
-      disabled="{way.disabled}" />
+    <column class="way" for="way in assign.options">
+      <radio text="{way.text}" value="{assign.how}" option="{way.name}" disabled="{way.disabled}" />
+      <box class="smart" if="{way.name == 'equip'}">
+        <checkbox id="smart" if="{assign.can-be-smart}" text="{tr('actions.smart')}" value="{assign.smart}"
+          hint="{tr('actions.smart-hint')}" disabled="{!(assign.how == 'equip')}" />
+      </box>
+    </column>
   </column>
   <separator />
   <row class="answers">

@@ -159,6 +159,7 @@ impl App {
         let (path, no_way) = self.minimap.travel(reach.state, reach.files);
         orders.extend(path);
         let pointed = self.hands.pointed(&reach, &self.stage);
+        let mark = self.hands.mark(&reach, &self.stage);
         if walks {
             self.walk_by_hand();
         }
@@ -180,6 +181,7 @@ impl App {
         if let Some((_, Shown::Session(session))) = &mut self.map {
             let fight = &mut session.game.fight;
             fight.point(pointed);
+            fight.mark(mark);
             fight.dress(&self.stage.interface);
             if fight.take_change() {
                 self.next_frame = Some(Instant::now());

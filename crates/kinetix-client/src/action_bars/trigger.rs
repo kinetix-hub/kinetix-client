@@ -11,7 +11,7 @@ use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
 use super::board::{Action, Button, How, Slot, Toward};
-use super::{ActionBars, Held, pace};
+use super::{ActionBars, Held, pace, view};
 use crate::hands::{Aimed, Found, Hands, Reach};
 use crate::stage::Stage;
 
@@ -79,6 +79,7 @@ impl ActionBars {
                     }
                 }
             }
+            Action::Passive(_) => true,
             Action::Use { id, tier, how } => use_thing((*id, *tier), *how, reach, hands, stage),
         };
         if !is_done {
@@ -107,8 +108,7 @@ fn cast(
             Some(at) => Aim::Pointed(at),
             None => return false,
         },
-        // Turned to nobody, it goes ahead: the server decides it.
-        Toward::Target if is_aimed && reach.fight.attacked().is_none() => return false,
+        // Without anyone, it goes to the own character: the server decides it.
         Toward::Target => Aim::Target,
         Toward::Own if is_aimed => Aim::Own,
         Toward::Ahead | Toward::Crosshair | Toward::Own => Aim::Ahead,
@@ -121,7 +121,10 @@ fn use_thing((id, tier): (u16, u8), how: How, reach: &Reach<'_>, hands: &mut Han
     let what = Target { spot: ANYWHERE, id };
     let found = Found { target: what, creature: None, amount: 1 };
     let creature = match how {
-        How::Equip => {
+        How::Equip | How::Smart => {
+            // What is worn is asked for by what it became, and the server takes it off.
+            let worn = view::worn_as(id, tier, how, reach.state, reach.files).map(|item| (item.id, item.tier));
+            let (id, tier) = worn.unwrap_or((id, tier));
             let has_tier = reach.files.object(id).is_some_and(|object| object.parts.has(ItemParts::TIER));
             hands.order(Order::Equip { id, tier: has_tier.then_some(tier) });
             return true;

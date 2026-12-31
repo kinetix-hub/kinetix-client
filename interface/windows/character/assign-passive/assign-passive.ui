@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which passive ability a button shows. -->
+<dialog id="assign-passive" modal="" title="{assign.caption}">
+  <row class="chosen">
+    <box class="picture"><passive-icon icon="{assign.icon}" if="{assign.name}" /></box>
+    <label text="{assign.name}" if="{assign.name}" />
+    <label text="{tr('actions.no-passive')}" if="{!assign.name}" />
+  </row>
+  <separator />
+  <column class="passives">
+    <row class="passive" for="passive in assign.passives" set="{assign.chosen}" to="{passive.id}"
+      checked="{passive.id == assign.chosen}" reveal="{passive.id == assign.chosen}">
+      <passive-icon icon="{passive.icon}" through="" />
+      <label text="{passive.name}" through="" />
+    </row>
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />
+    <button id="apply" text="{tr('common.apply')}" disabled="{!assign.ready}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

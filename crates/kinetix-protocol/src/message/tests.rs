@@ -140,7 +140,8 @@ fn what_the_player_is_under_is_read() {
     assert_eq!(one(start(0xA3).u32(0).u32(0)), Message::TargetLost);
     assert_eq!(one(start(0xC1).u8(0).u8(5)), Message::Monk(Monk::Harmony(5)));
     assert_eq!(one(start(0xC1).u8(1).u8(1)), Message::Monk(Monk::IsSerene(true)));
-    assert_eq!(one(start(0xC1).u8(2).u8(1).u16(4)), Message::Monk(Monk::Virtue));
+    assert_eq!(one(start(0xC1).u8(2).u8(1).u16(4)), Message::Monk(Monk::Virtue(Some(4))));
+    assert_eq!(one(start(0xC1).u8(2).u8(0)), Message::Monk(Monk::Virtue(None)));
     let news = |part: u8, rest: &[u8]| one(start(0x8B).u32(9).u8(part).bytes(rest));
     let icons = vec![Icon { picture: 5, group: 1, count: 0 }];
     assert_eq!(news(0x0E, &[1, 5, 1, 0, 0, 0]), Message::Creature { id: 9, news: News::Icons(icons) });
@@ -248,6 +249,10 @@ fn spells_their_waits_and_what_is_carried_are_kept() {
     assert_eq!(one(start(0xA4).u16(24).u32(4_000)), Message::SpellWaits { spell: 24, time: 4_000 });
     assert_eq!(one(start(0xA5).u8(1).u32(2_000)), Message::GroupWaits { group: 1, time: 2_000 });
     assert_eq!(one(start(0xA6).u32(1_000)), Message::UseWaits(1_000));
+    let waits = PassiveState::Wait { left: 60, whole: 7_200, runs: true };
+    let passive = |state| Message::Passive(Passive { id: 1, state });
+    assert_eq!(one(start(0x5E).u8(1).u8(0).u32(60).u32(7_200).u8(1)), passive(waits));
+    assert_eq!(one(start(0x5E).u8(1).u8(1).u8(2).u8(3)), passive(PassiveState::Count { left: 2, most: 3 }));
     // Amounts in one, two and four bytes.
     let carried = start(0xF5).u16(3).bytes(&[1, 0, 0, 63]).bytes(&[2, 0, 1, 0x7F, 0xFF]);
     let of = |id, tier, amount| Carried { id, tier, amount };
@@ -384,4 +389,14 @@ fn the_skills_are_read_in_their_order() {
     let parts = [skills.converted.0, skills.life_leech, skills.critical_damage, skills.mitigation, skills.momentum];
     assert_eq!(parts, [0.25, 0.125, 0.5, 0.0345, 0.0217]);
     assert_eq!((skills.reflection, skills.resistances.clone()), (6, vec![(4, -0.05), (5, 0.08)]));
+}
+
+#[test]
+fn a_death_says_what_it_takes() {
+    let died = |package: &[u8]| read(&mut Reader::default(), package);
+    let expected = |toll, can_redeem| Ok(vec![Message::Died { toll, can_redeem }]);
+    assert_eq!(died(&[0x28, 0, 70, 1]), expected(Toll::Part(70), true));
+    assert_eq!(died(&[0x28, 1, 0]), expected(Toll::Blessed, false));
+    assert_eq!(died(&[0x28, 2, 0]), expected(Toll::Free, false));
+    assert!(died(&[0x28, 3, 0]).is_err() && died(&[0x28, 0, 70]).is_err());
 }

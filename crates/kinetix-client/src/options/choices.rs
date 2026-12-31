@@ -73,6 +73,13 @@ pub struct OverMap {
     pub pvp_frames: bool,
 }
 
+/// How who is attacked or followed is marked on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TargetLook {
+    pub frame: bool,
+    pub color: bool,
+}
+
 /// What is over a button of the bars.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Buttons {
@@ -82,6 +89,8 @@ pub struct Buttons {
     pub wait: bool,
     pub seconds: bool,
     pub hint: bool,
+    /// What the character learns goes to them by itself.
+    pub inserts: bool,
 }
 
 /// Where the time and the charges that an item has left are seen.
@@ -123,6 +132,9 @@ pub struct Choices {
     pub status_bar: bool,
     pub waiting_bar: bool,
     pub native_pointer: bool,
+    pub target: TargetLook,
+    /// The tile and what is on it, under the pointer.
+    pub marks_pointed: bool,
     pub sound: Settings,
     /// Where the sounds go. Empty for the one of the system.
     pub sound_device: String,
@@ -197,6 +209,7 @@ impl Choices {
                 wait: is("buttons.wait"),
                 seconds: is("buttons.seconds"),
                 hint: is("buttons.hint"),
+                inserts: is("buttons.inserts"),
             },
             expiry: Expiry {
                 inventory: is("expiry.inventory"),
@@ -221,6 +234,13 @@ impl Choices {
             status_bar: is("status-bar"),
             waiting_bar: is("waiting-bar"),
             native_pointer: is("native-pointer"),
+            target: match find("target-look") {
+                Some(Value::Text(name)) if name == "none" => TargetLook { frame: false, color: false },
+                Some(Value::Text(name)) if name == "frame" => TargetLook { frame: true, color: false },
+                Some(Value::Text(name)) if name == "color" => TargetLook { frame: false, color: true },
+                _ => TargetLook { frame: true, color: true },
+            },
+            marks_pointed: is("mark-pointed"),
             sound: sound::read(options.get("sound")),
             sound_device: find("sound.device").map(ToString::to_string).unwrap_or_default(),
         }

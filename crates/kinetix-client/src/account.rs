@@ -290,6 +290,13 @@ impl Entrance {
         sorry(stage, about, "");
     }
 
+    /// The one who was playing enters again, at the next look.
+    pub fn come_back(&mut self) {
+        if matches!(self.step, Step::Outside) {
+            self.step = Step::Waiting(Instant::now());
+        }
+    }
+
     /// The session ended. `asked` when the player wanted to leave.
     pub fn over(&mut self, stage: &mut Stage, why: &Over, asked: bool) {
         self.step = Step::Outside;

@@ -5,6 +5,7 @@ use kinetix_assets::Flags;
 use kinetix_core::{Direction, Position};
 use kinetix_state::Thing;
 
+use crate::fight::Lit;
 use crate::game::Game;
 
 /// Where the pieces of the map come from: the server, or a file of the proofs.
@@ -17,6 +18,11 @@ pub trait Land {
 
     /// In how many milliseconds it changes by itself, whatever is on it.
     fn next_change(&self) -> Option<u32> {
+        None
+    }
+
+    /// The tile that the pointer is over, if it is marked.
+    fn marked(&self) -> Option<Position> {
         None
     }
 
@@ -43,6 +49,8 @@ pub struct Item {
     pub id: u16,
     /// How many there are, or which liquid.
     pub amount: u8,
+    /// The pointer is over it.
+    pub is_lit: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -68,6 +76,8 @@ pub struct Creature {
     pub feet: Option<(u64, u64)>,
     /// Around it, from outside.
     pub frames: [Option<[u8; 3]>; 3],
+    /// The color over it.
+    pub lit: Option<Lit>,
     /// The player, who can turn at any moment.
     pub is_own: bool,
 }
@@ -87,13 +97,18 @@ impl Land for Game {
         self.fight.next_change(self.now())
     }
 
+    fn marked(&self) -> Option<Position> {
+        self.fight.marked().map(|mark| mark.at)
+    }
+
     fn read(&self, at: Position, contents: &mut Contents) {
         let mut loose = 0;
-        for thing in self.state.map().things(at) {
+        let lit = self.fight.marked().filter(|mark| mark.at == at).and_then(|mark| mark.item).map(usize::from);
+        for (index, thing) in self.state.map().things(at).iter().enumerate() {
             match thing {
                 Thing::Item(item) => {
                     let object = self.appearances.object(item.id);
-                    contents.items.push(Item { id: item.id, amount: item.amount });
+                    contents.items.push(Item { id: item.id, amount: item.amount, is_lit: lit == Some(index) });
                     loose += usize::from(!object.is_some_and(|object| object.flags.has(Flags::BELOW_CREATURES)));
                 }
                 Thing::Creature(id) => {
@@ -131,6 +146,7 @@ impl Game {
             offset: walking.map_or((0.0, 0.0), |walking| walking.offset),
             feet: walking.map(|walking| walking.feet),
             frames: self.fight.frames_on_map(id, creature.frame, self.now()),
+            lit: self.fight.lit(id),
             is_own: self.own() == Some(id),
         })
     }

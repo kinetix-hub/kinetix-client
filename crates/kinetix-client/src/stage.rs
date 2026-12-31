@@ -40,6 +40,7 @@ const WRITABLE: &[&str] = &[
     "container-question",
     "battle-name",
     "assign",
+    "spell-list",
     "hotkeys",
     "map-mark",
 ];

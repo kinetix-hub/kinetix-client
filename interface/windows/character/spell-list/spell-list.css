@@ -1,0 +1,30 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official spelllistwidget.qml and SpellList.qml. */
+#spell-list { height: 269px; min-height: 259px; }
+side-panel > .content { padding: 0; overflow-y: visible; }
+side-panel > .header > .icon { background-image: url(windows/character/spell-list/icon.png); }
+search { flex-shrink: 0; }
+
+.spells { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); padding: 1px 0; }
+.spell { height: 34px; flex-shrink: 0; padding: 1px 2px; gap: var(--margin-tight); align-items: center; }
+.spell:checked { background-color: var(--list-selection); }
+.picture { width: 32px; height: 32px; flex-shrink: 0; }
+.dim { position: absolute; left: 0; top: 0; width: 32px; height: 32px; background-image: url(windows/character/spell-list/dim.png); }
+.names { flex: 1; min-width: 0; }
+.name { white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
+.spell:checked .name { color: var(--text-highlight); }
+
+separator, .about, .more { flex-shrink: 0; }
+.about { margin-left: var(--margin-tight); }
+.title { justify-content: center; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
+.details { gap: var(--margin-related); }
+.captions { align-items: end; }
+.values { flex: 1; min-width: 0; }
+.caption, .value { height: 13px; white-space: nowrap; }
+.value { text-overflow: ellipsis; color: var(--text-dialog); }
+.formula { height: 26px; }
+.value.formula { white-space: normal; text-overflow: clip; overflow: hidden; }
+.more { justify-content: center; margin: var(--margin-related) 0; }
+#show-more { width: 86px; }

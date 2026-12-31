@@ -190,6 +190,8 @@ pub enum Order {
     /// Stops attacking, following and walking.
     Stop,
     Leave,
+    /// Goes back after a death, once the player read about it.
+    ComeBack,
 }
 
 /// More than any path has.
@@ -276,6 +278,7 @@ impl Order {
             Self::Pack(what) => what.write(code(0x8B)),
             Self::Stop => code(0xBE),
             Self::Leave => code(LEAVE),
+            Self::ComeBack => code(0x0F),
         }
         .done()
     }
@@ -291,8 +294,15 @@ mod tests {
         assert_eq!(steps, [0x65, 0x66, 0x67, 0x68, 0x6A, 0x6B, 0x6C, 0x6D]);
         assert_eq!(Order::Path(Way::ALL.to_vec()).write(), [0x64, 8, 3, 1, 7, 5, 2, 8, 6, 4]);
         assert_eq!(Order::Path(vec![Way::East; 500]).write().len(), 2 + MOST_STEPS);
-        let others = [Order::StopWalking, Order::Turn(Direction::West), Order::AskChannels, Order::Leave, Order::Stop];
-        assert_eq!(others.map(|order| order.write()), [[0x69], [0x72], [0x97], [0x14], [0xBE]]);
+        let others = [
+            Order::StopWalking,
+            Order::Turn(Direction::West),
+            Order::AskChannels,
+            Order::Leave,
+            Order::Stop,
+            Order::ComeBack,
+        ];
+        assert_eq!(others.map(|order| order.write()), [[0x69], [0x72], [0x97], [0x14], [0xBE], [0x0F]]);
     }
 
     #[test]

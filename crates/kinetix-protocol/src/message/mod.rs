@@ -24,7 +24,7 @@ use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
 pub use container::{Container, Inside};
-pub use magic::{Carried, SpellChange, SpellPart};
+pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use news::{Effect, News, Speech, Trail};
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
@@ -70,6 +70,17 @@ pub struct Tile {
 pub enum Place {
     Tile { at: Position, index: u8 },
     Creature(u32),
+}
+
+/// What a death takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Toll {
+    /// How much of the usual, in hundredths. It is less after an unfair fight.
+    Part(u8),
+    /// Nothing, because of the Adventurer's Blessing.
+    Blessed,
+    /// Nothing, because of where it was.
+    Free,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -141,6 +152,7 @@ pub enum Message {
     TargetLost,
     /// Every spell that the character knows, by its number.
     Spells(Vec<u16>),
+    Passive(Passive),
     /// Everything that changes a spell. What came before is over.
     SpellChanges(Vec<SpellChange>),
     /// Milliseconds until the spell can be cast again.
@@ -211,6 +223,12 @@ pub enum Message {
         at: Position,
         icon: u8,
         text: String,
+    },
+    /// The character died. It stays out of the world until the player reads it.
+    Died {
+        toll: Toll,
+        /// Whether something of the store can give back a part of it.
+        can_redeem: bool,
     },
     /// The character left the world.
     Ended(u8),
@@ -288,9 +306,19 @@ impl<T: ItemTypes> Messages<'_, T> {
         Ok(match code {
             0x0A | 0x0F => Message::InWorld,
             0x2E => input.spells()?,
+            0x5E => input.passive()?,
             0x60 => input.spell_changes()?,
             0x17 => Message::Greeting(Greeting::read(input)?),
             0x18 => Message::Ended(input.u8()?),
+            0x28 => {
+                let toll = match input.u8()? {
+                    0 => Toll::Part(input.u8()?),
+                    1 => Toll::Blessed,
+                    2 => Toll::Free,
+                    value => return Err(MessageProblem::Value { what: "the kind of a death", value: value.into() }),
+                };
+                Message::Died { toll, can_redeem: input.u8()? != 0 }
+            }
             0x64 => {
                 let center = input.position()?;
                 self.reader.center = Some(center);

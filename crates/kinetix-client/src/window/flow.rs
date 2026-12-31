@@ -40,8 +40,10 @@ impl App {
                 talk.hear(message, now, interface);
             }
             self.action_bars.hear(message, now);
+            self.spell_list.hear(message);
             self.minimap.hear(message, now);
             self.sound.hear(message, self.talk.as_ref());
+            self.death.hear(message);
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -54,6 +56,10 @@ impl App {
             let soon = self.last_frame + self.stage.choices.frame();
             self.next_frame = Some(self.next_frame.map_or(soon, |at| at.min(soon)));
         }
+        if self.death.show(&mut self.stage) {
+            println!("the character died");
+            self.hands.let_go(&mut self.stage);
+        }
         if let Some(ended) = progress.ended {
             let at = session.game.state.map().center().unwrap_or_default();
             println!("{}", session.pace);
@@ -62,8 +68,12 @@ impl App {
                 return events.exit();
             }
             let asked = self.left_at.is_some_and(|at| at.elapsed() < FAREWELL);
+            let comes_back = self.death.close(&mut self.stage) && asked;
             if let Some(entrance) = &mut self.entrance {
                 entrance.over(&mut self.stage, &ended, asked);
+                if comes_back {
+                    entrance.come_back();
+                }
                 self.forget_session();
                 self.set_title("");
             } else {
@@ -94,6 +104,7 @@ impl App {
         self.battle.close(&mut self.stage);
         self.minimap.close(&mut self.stage);
         self.action_bars.close(&mut self.stage);
+        self.spell_list.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
         self.layouts.leave(&mut self.stage);
@@ -117,6 +128,14 @@ impl App {
         }
         for command in &requests {
             match command {
+                Command::ComeBack(comes_back) => {
+                    if let Some(order) = self.death.answer(*comes_back, &mut self.stage) {
+                        self.left_at = Some(Instant::now());
+                        self.with_session(|session| {
+                            session.ask(order);
+                        });
+                    }
+                }
                 Command::Game(GameCommand::Stop) => self.stop(),
                 Command::Game(GameCommand::ChooseAmount(agrees)) => self.hands.choose_amount(*agrees, &mut self.stage),
                 Command::Game(GameCommand::Assign(answer)) => self.answer_window(*answer),
@@ -136,7 +155,7 @@ impl App {
                 _ => {}
             }
         }
-        requests.retain(|command| !matches!(command, Command::Chat(_) | Command::Game(_)));
+        requests.retain(|command| !matches!(command, Command::Chat(_) | Command::Game(_) | Command::ComeBack(_)));
         let Some(entrance) = &mut self.entrance else { return };
         let mut asked = entrance.update(&mut self.stage);
         for command in requests {
@@ -195,6 +214,7 @@ impl App {
         self.action_bars.open(&mut self.stage, &self.layouts);
         self.panels.open(&mut self.stage, &self.layouts);
         self.character.open(&mut self.stage, &self.layouts);
+        self.spell_list.open(&mut self.stage, &self.layouts);
         // Over the inventory.
         self.minimap.open(&mut self.stage);
         self.inventory.open(&mut self.stage, &self.layouts);

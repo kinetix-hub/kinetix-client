@@ -9,6 +9,7 @@ use kinetix_protocol::Order;
 use winit::window::Fullscreen;
 
 use super::{App, Shown};
+use crate::fight::Wanted;
 use crate::options::Choices;
 use crate::session::Session;
 
@@ -39,7 +40,13 @@ impl App {
                 view.follow(&choices);
                 if let Shown::Session(session) = shown {
                     let over = choices.over_map;
-                    session.game.fight.hides = [!over.combat_frames, !over.pvp_frames];
+                    session.game.fight.wanted = Wanted {
+                        frames: over.combat_frames,
+                        pvp_frames: over.pvp_frames,
+                        target_frame: choices.target.frame,
+                        target_color: choices.target.color,
+                        pointed: choices.marks_pointed,
+                    };
                     session.hold_for(choices.keys.delay);
                 }
                 self.next_frame = Some(Instant::now());

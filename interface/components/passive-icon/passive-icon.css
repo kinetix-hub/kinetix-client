@@ -1,0 +1,4 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+passive-icon { width: 32px; height: 32px; flex-shrink: 0; background-image: url(components/passive-icon/passives.png); }

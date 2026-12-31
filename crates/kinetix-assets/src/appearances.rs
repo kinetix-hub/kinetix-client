@@ -132,6 +132,8 @@ pub struct Appearance {
     pub light: (u8, u8),
     /// The number of its color on the small map. Zero when it is not on it.
     pub map_color: u8,
+    /// The object that this one is while nobody wears it. Zero when it is always the same.
+    pub unworn: u16,
     first_sprite: u32,
     sprites: u32,
     first_phase: u32,
@@ -200,6 +202,11 @@ impl Appearances {
     /// `None` when the files have no such object.
     pub fn object(&self, id: u16) -> Option<&Appearance> {
         self.objects.get(usize::from(id)).filter(|object| object.sprites > 0)
+    }
+
+    /// Whether an object becomes another one when it is put on, as the rings whose time only passes then.
+    pub fn changes_when_worn(&self, id: u16) -> bool {
+        id > 0 && self.objects().any(|object| object.unworn == id)
     }
 
     pub fn outfit(&self, id: u16) -> Option<&Appearance> {
@@ -397,6 +404,10 @@ fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
                 };
                 continue;
             }
+            41 => {
+                appearance.unworn = pair(field)?.0;
+                continue;
+            }
             48 => {
                 if pair(field)?.0 > 0 {
                     appearance.parts = appearance.parts.with(ItemParts::TIER);
@@ -434,6 +445,8 @@ mod tests {
             vec![0xba, 1, 5, 8, 6, 16, 0xce, 1],
             // Used with something, a pool, taken, and opened by one click.
             vec![72, 1, 96, 1, 0x90, 1, 1, 0x9a, 2, 2, 8, 3],
+            // Another one while nobody wears it.
+            vec![0xca, 2, 2, 8, 90],
             // Avoided, and with a color on the small map.
             vec![0x80, 1, 1, 0xf2, 1, 3, 8, 210, 1],
         ]
@@ -453,6 +466,8 @@ mod tests {
         );
         assert!(!object.flags.has(Flags::USABLE) && object.first_action == FirstAction::Open);
         assert_eq!((object.elevation, object.slowness, object.light), (8, 150, (6, 206)));
+        assert!(object.unworn == 90 && all.changes_when_worn(90) && !all.changes_when_worn(100));
+        assert!(!all.changes_when_worn(0));
         assert!(object.flags.has(Flags::AVOIDED) && object.map_color == 210);
         assert_eq!(all.sprite(object, Look { layer: 1, ..Look::default() }), None);
         assert_eq!(object.parts, ItemParts::AMOUNT.with(ItemParts::CONTAINER).with(ItemParts::TIER));

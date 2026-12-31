@@ -159,12 +159,13 @@ fn conditions_come_in_parts() {
         Message::Rests(true),
         Message::Monk(Monk::Harmony(3)),
         Message::Monk(Monk::IsSerene(true)),
+        Message::Monk(Monk::Virtue(Some(275))),
         Message::Conditions { marks: 1, taint: 0 },
     ];
     for message in told {
         state.apply(&message, &is_below).unwrap();
     }
-    let expected = Conditions { marks: 1, taint: 0, rests: true, harmony: 3, is_serene: true };
+    let expected = Conditions { marks: 1, taint: 0, rests: true, harmony: 3, is_serene: true, virtue: Some(275) };
     assert_eq!(*state.conditions(), expected);
 }
 

@@ -4,13 +4,48 @@
 //! Who the player attacks, follows and points at, and how it fights. The server only says when it is over, so what was
 //! asked for is kept here.
 
-use kinetix_core::light_color;
+use kinetix_core::{Position, light_color};
 use kinetix_protocol::{Message, News, Order, Tactics};
 use kinetix_script::GameCommand;
 use kinetix_state::State;
 use kinetix_ui::Interface;
 
 pub type Tone = [u8; 3];
+
+/// Why something on the map has another color over its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lit {
+    Pointed,
+    Attacked,
+    Followed,
+}
+
+/// What the pointer is over, on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Mark {
+    pub at: Position,
+    /// The thing that would be used, by its place on the tile.
+    pub item: Option<u8>,
+}
+
+/// What the player wants to see of a fight.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Wanted {
+    /// The frames of who fights, and the ones of the fights between players.
+    pub frames: bool,
+    pub pvp_frames: bool,
+    /// How who is attacked or followed is marked.
+    pub target_frame: bool,
+    pub target_color: bool,
+    /// The tile, the thing or the creature that the pointer is over.
+    pub pointed: bool,
+}
+
+impl Default for Wanted {
+    fn default() -> Self {
+        Self { frames: true, pvp_frames: true, target_frame: true, target_color: true, pointed: true }
+    }
+}
 
 /// Milliseconds that the frame of someone who just hit is seen.
 const FLASH: u64 = 1000;
@@ -40,8 +75,8 @@ pub struct Fight {
     flashes: Vec<(u32, u8, u64)>,
     tones: Tones,
     has_changed: bool,
-    /// Whether the player does not want the frames of who fights, and the ones of the fights between players.
-    pub hides: [bool; 2],
+    mark: Option<Mark>,
+    pub wanted: Wanted,
 }
 
 impl Fight {
@@ -82,6 +117,28 @@ impl Fight {
     pub fn point(&mut self, creature: Option<u32>) {
         self.has_changed |= self.pointed != creature;
         self.pointed = creature;
+    }
+
+    pub fn mark(&mut self, mark: Option<Mark>) {
+        let mark = mark.filter(|_| self.wanted.pointed);
+        self.has_changed |= self.mark != mark;
+        self.mark = mark;
+    }
+
+    /// What the pointer is over, if the player wants to see it.
+    pub fn marked(&self) -> Option<Mark> {
+        self.mark
+    }
+
+    /// The color over a creature.
+    pub fn lit(&self, creature: u32) -> Option<Lit> {
+        let of = |who: Option<u32>| who == Some(creature);
+        match self.wanted {
+            wanted if wanted.target_color && of(self.attacked) => Some(Lit::Attacked),
+            wanted if wanted.target_color && of(self.followed) => Some(Lit::Followed),
+            wanted if wanted.pointed && of(self.pointed) => Some(Lit::Pointed),
+            _ => None,
+        }
     }
 
     /// The order as it goes to the server. Each choice has its number.
@@ -158,7 +215,9 @@ impl Fight {
     pub fn frames(&self, creature: u32, stays: u8, now: u64) -> [Option<Tone>; 3] {
         let of = |who: Option<u32>| who == Some(creature);
         let is_pointed = of(self.pointed);
-        let [plain, light] = match (of(self.attacked), of(self.followed)) {
+        // In the list there is a frame with any of the two marks, as in the official client.
+        let is_marked = self.wanted.target_frame || self.wanted.target_color;
+        let [plain, light] = match (is_marked && of(self.attacked), is_marked && of(self.followed)) {
             (true, _) => self.tones.attacked.map(Some),
             (_, true) => self.tones.followed.map(Some),
             _ => [None, Some(self.tones.pointed)],
@@ -177,8 +236,8 @@ impl Fight {
         let [chosen, told, flash] = self.frames(creature, stays, now);
         let is_chosen = [self.attacked, self.followed].contains(&Some(creature));
         // ASSUMED(15.40): the ones "in fights against creatures" are of who was chosen and of who hits.
-        let [is_quiet, is_without_pvp] = self.hides;
-        [chosen.filter(|_| is_chosen && !is_quiet), told.filter(|_| !is_without_pvp), flash.filter(|_| !is_quiet)]
+        let Wanted { frames, pvp_frames, target_frame, .. } = self.wanted;
+        [chosen.filter(|_| is_chosen && frames && target_frame), told.filter(|_| pvp_frames), flash.filter(|_| frames)]
     }
 
     /// In how many milliseconds a frame goes away by itself.
@@ -259,10 +318,39 @@ mod tests {
         let all = fight.frames(7, 210, 0);
         assert!(all.iter().all(Option::is_some));
         assert_eq!(fight.frames_on_map(7, 210, 0), all);
-        fight.hides = [true, false];
+        fight.wanted.frames = false;
         assert_eq!(fight.frames_on_map(7, 210, 0), [None, all[1], None]);
-        fight.hides = [false, true];
+        fight.wanted = Wanted { pvp_frames: false, ..Wanted::default() };
         assert_eq!(fight.frames_on_map(7, 210, 0), [all[0], None, all[2]]);
         assert_eq!(fight.frames(7, 210, 0), all);
+    }
+
+    #[test]
+    fn who_is_attacked_is_marked_as_the_player_wants() {
+        let mut fight = fight();
+        fight.point(Some(7));
+        assert_eq!(fight.lit(7), Some(Lit::Pointed));
+        ask(&mut fight, Order::Attack { creature: 7, count: 0 });
+        assert_eq!((fight.lit(7), fight.lit(8)), (Some(Lit::Attacked), None));
+        fight.wanted.target_frame = false;
+        assert_eq!(fight.frames_on_map(7, 0xFF, 0)[0], None);
+        assert_eq!(fight.frames(7, 0xFF, 0)[0], Some(PINK));
+        fight.wanted.target_color = false;
+        // Only the pointer is left.
+        assert_eq!((fight.lit(7), fight.frames(7, 0xFF, 0)[0]), (Some(Lit::Pointed), Some(WHITE)));
+        ask(&mut fight, Order::Follow { creature: 7, count: 0 });
+        fight.wanted.target_color = true;
+        assert_eq!(fight.lit(7), Some(Lit::Followed));
+    }
+
+    #[test]
+    fn a_mark_that_is_not_wanted_is_not_there() {
+        let mut fight = fight();
+        let mark = Mark { at: Position { x: 1, y: 2, z: 7 }, item: Some(3) };
+        fight.mark(Some(mark));
+        assert!(fight.take_change() && fight.marked() == Some(mark));
+        fight.wanted.pointed = false;
+        fight.mark(Some(mark));
+        assert!(fight.take_change() && fight.marked().is_none());
     }
 }

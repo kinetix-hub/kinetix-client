@@ -222,6 +222,21 @@ fn a_session_that_ends_goes_back_to_the_characters() {
 }
 
 #[test]
+fn who_comes_back_from_a_death_enters_without_choosing_again() {
+    let mut player = Player::new();
+    player.answer(Ok(Answer::Entered(account())));
+    player.key(Key::Down);
+    let Some(Request::Enter(_, first)) = player.key(Key::Enter) else { panic!("nobody entered") };
+    player.entrance.entered(&mut player.stage);
+    player.entrance.come_back();
+    assert!(player.step().is_none());
+    player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true);
+    player.entrance.come_back();
+    let Some(Request::Enter(_, again)) = player.step() else { panic!("nobody came back") };
+    assert_eq!(again.character, first.character);
+}
+
+#[test]
 fn premium_days_are_counted_as_the_player_does() {
     let with = |is_premium, premium_until| Account { is_premium, premium_until, ..account() };
     assert_eq!(premium(&with(true, 1000 + DAY), 1000), ("premium", 1));

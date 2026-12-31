@@ -3,7 +3,7 @@
 
 //! Puts the bars in the data of the windows: only what is seen, and only what changed.
 
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use kinetix_ui::Value;
 
@@ -22,8 +22,6 @@ const LOCK_HEIGHT: f32 = 16.0;
 const WAITS: f32 = 2.0 + 24.0 + 2.0;
 /// Between the bars at the sides and the map: a line and a gap.
 const EDGE: f32 = 3.0;
-/// How often the time that is left is written again.
-const TICK: Duration = Duration::from_millis(50);
 
 /// A bar as it is on the screen.
 pub struct SeenBar {
@@ -34,6 +32,11 @@ pub struct SeenBar {
 }
 
 impl SeenBar {
+    /// The buttons that are seen.
+    pub fn slots(&self) -> impl Iterator<Item = Slot> {
+        (1..=self.buttons.len() as u8).map(|button| Slot::new(self.number, self.first + button))
+    }
+
     /// The most that can be before.
     pub fn last(&self) -> u8 {
         BUTTONS.saturating_sub(self.buttons.len() as u8)
@@ -134,7 +137,7 @@ impl ActionBars {
         if self.is_stale || self.next_tick.is_some_and(|tick| tick <= now) {
             self.show_waits(reach, stage);
             let is_seen = self.has_waiting_bar || self.wanted.wait || self.wanted.seconds;
-            self.next_tick = (is_seen && !self.waits.is_empty()).then(|| now + TICK);
+            self.next_tick = self.waits.pace().filter(|_| is_seen).map(|pace| now + pace);
         }
         self.is_stale = false;
     }
@@ -236,10 +239,8 @@ impl ActionBars {
         self.waiting = waiting;
     }
 
-    /// The action that is carried goes with the pointer.
-    pub(super) fn show_carried(&self, slot: Slot, stage: &mut Stage) {
-        let scale = stage.interface.letters().1;
-        let at = |place: f32| f64::from((place / scale - BUTTON / 2.0).round());
+    /// Takes along what a button does.
+    pub(super) fn show_carried_slot(&self, slot: Slot, stage: &mut Stage) {
         let Some((side, place, button)) = self.seen.iter().find_map(|(side, seen)| {
             let (place, bar) = seen.bars.iter().enumerate().find(|(_, bar)| bar.number == slot.bar)?;
             let button = slot.button.checked_sub(bar.first + 1)?;
@@ -250,6 +251,13 @@ impl ActionBars {
         let path = place_of(side, place, button);
         let part = slot.part.and_then(|part| view::parts(side).position(|own| own == part));
         let action = stage.value(&part.map_or(path.clone(), |part| format!("{path}.popup.0.parts.{part}")));
+        self.show_carried(action, stage);
+    }
+
+    /// The action that is carried goes with the pointer.
+    pub(super) fn show_carried(&self, action: Value, stage: &mut Stage) {
+        let scale = stage.interface.letters().1;
+        let at = |place: f32| f64::from((place / scale - BUTTON / 2.0).round());
         let (x, y) = (at(self.pointer.x), at(self.pointer.y));
         // The place alone changes many times.
         if stage.is_true(CARRIED) {

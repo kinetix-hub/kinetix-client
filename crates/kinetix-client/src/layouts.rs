@@ -13,7 +13,8 @@ use crate::settings::{Kept, file_named};
 use crate::stage::Stage;
 
 /// What a layout is made of, by the name of each part in the files.
-const PARTS: [&str; 8] = ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", ACTIONS];
+const PARTS: [&str; 9] =
+    ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", "spell-list", ACTIONS];
 /// Which bars are seen, and which preset says what their buttons do. It is only copied when the player asks for it,
 /// because each vocation begins with its own.
 const ACTIONS: &str = "actions";

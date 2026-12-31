@@ -39,6 +39,8 @@ pub enum Command {
     Play(String),
     /// Gives up what is going on, or closes the notice.
     Cancel,
+    /// After a death: back to the game, or to the list of characters.
+    ComeBack(bool),
     /// Opens a page of the site, by its name, in the browser.
     OpenPage(String),
     Chat(ChatCommand),
@@ -276,6 +278,8 @@ impl Script {
             ("login", Command::Login),
             ("log_out", Command::LogOut),
             ("cancel", Command::Cancel),
+            ("come_back", Command::ComeBack(true)),
+            ("stay_out", Command::ComeBack(false)),
             ("open_addon_folder", Command::OpenAddonFolder),
         ] {
             let command = command.clone();

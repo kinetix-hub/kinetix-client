@@ -101,6 +101,8 @@ pub enum How {
     Cursor,
     /// Puts it on, or takes it off.
     Equip,
+    /// The same, also when it became another thing by being worn, as a ring whose time passes.
+    Smart,
     Use,
 }
 
@@ -111,12 +113,13 @@ const TOWARD: [(Toward, &str); 5] = [
     (Toward::Target, "target"),
     (Toward::Own, "self"),
 ];
-const HOW: [(How, &str); 6] = [
+const HOW: [(How, &str); 7] = [
     (How::Own, "self"),
     (How::Target, "target"),
     (How::Crosshair, "crosshair"),
     (How::Cursor, "cursor"),
     (How::Equip, "equip"),
+    (How::Smart, "smart"),
     (How::Use, "use"),
 ];
 
@@ -146,6 +149,10 @@ impl How {
     pub fn named(name: &str) -> Option<Self> {
         named(&HOW, name)
     }
+
+    pub fn is_worn(self) -> bool {
+        matches!(self, Self::Equip | Self::Smart)
+    }
 }
 
 /// What one press does.
@@ -162,6 +169,8 @@ pub enum Action {
         tier: u8,
         how: How,
     },
+    /// Something that helps by itself. The button only shows when it can help again.
+    Passive(u8),
 }
 
 impl Action {
@@ -178,6 +187,9 @@ impl Action {
             let toward = value.get("toward").and_then(Toml::as_str).map(Toward::named).unwrap_or_default();
             return Self::say(text.as_str()?, is_sent, toward);
         }
+        if let Some(id) = value.get("passive") {
+            return Some(Self::Passive(u8::try_from(id.as_integer()?).ok()?));
+        }
         let id = value.get("use")?.as_integer().and_then(|id| u16::try_from(id).ok()).filter(|&id| id > 0)?;
         let tier = value.get("tier").and_then(Toml::as_integer).and_then(|tier| u8::try_from(tier).ok()).unwrap_or(0);
         Some(Self::Use { id, tier, how: How::named(value.get("how")?.as_str()?)? })
@@ -188,6 +200,7 @@ impl Action {
             Self::Say { text, is_sent, toward } => {
                 vec![("say", text.clone().into()), ("sent", (*is_sent).into()), ("toward", toward.name().into())]
             }
+            Self::Passive(id) => vec![("passive", i64::from(*id).into())],
             Self::Use { id, tier, how } => {
                 let tier = (*tier > 0).then(|| ("tier", i64::from(*tier).into()));
                 [("use", i64::from(*id).into()), ("how", how.name().into())].into_iter().chain(tier).collect()

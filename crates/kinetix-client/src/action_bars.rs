@@ -5,8 +5,10 @@
 //! press them. They only ask: the server says what happens.
 
 mod board;
+mod carry;
 mod keys_page;
 mod menu;
+mod newcomers;
 mod options;
 mod presets;
 mod show;
@@ -17,8 +19,8 @@ mod vocations;
 mod waits;
 mod windows;
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use kinetix_assets::Spells;
@@ -35,11 +37,13 @@ use crate::options::Buttons;
 use crate::stage::Stage;
 pub use board::Slot;
 use board::{Board, Button, Side};
+use carry::{Grabbed, end_carrying};
 use keys_page::Page;
 use menu::Act;
 use presets::Presets;
 use show::Seen;
 use view::Scene;
+pub use view::{GROUPS, can_cast};
 use waits::Waits;
 use windows::{Draft, KeyPlace};
 
@@ -87,7 +91,11 @@ struct Pressed {
 
 #[derive(Default)]
 pub struct ActionBars {
-    spells: Spells,
+    spells: Rc<Spells>,
+    /// The ones that the character could already cast at some moment.
+    usable: Option<BTreeSet<u16>>,
+    /// Buttons that got a spell by themselves, until the pointer goes over them.
+    news: BTreeSet<Slot>,
     presets: Presets,
     /// The name of the one that the character uses.
     preset: String,
@@ -117,6 +125,8 @@ pub struct ActionBars {
     pointer: Point,
     pressed: Option<Pressed>,
     carried: Option<Slot>,
+    /// A spell of the window that lists them.
+    grabbed: Option<Grabbed>,
     held: Option<Held>,
     /// What each entry of the menu does, and for which button.
     acts: Vec<Act>,
@@ -128,9 +138,7 @@ pub struct ActionBars {
 
 impl ActionBars {
     /// Without the list, the spells are only texts.
-    pub fn new(root: &Path) -> Self {
-        let spells = Spells::open(&root.join("assets/spells.json"));
-        let spells = spells.inspect_err(|error| eprintln!("the spells are not known: {error}")).unwrap_or_default();
+    pub fn new(spells: Rc<Spells>) -> Self {
         Self { spells, ..Self::default() }
     }
 
@@ -163,11 +171,12 @@ impl ActionBars {
 
     pub fn hear(&mut self, message: &Message, now: Instant) {
         match message {
-            Message::SpellWaits { .. } | Message::GroupWaits { .. } | Message::UseWaits(_) => {
+            Message::SpellWaits { .. } | Message::GroupWaits { .. } | Message::UseWaits(_) | Message::Passive(_) => {
                 self.waits.hear(message, now);
                 self.next_tick = Some(now);
             }
             Message::Spells(_)
+            | Message::Monk(_)
             | Message::SpellChanges(_)
             | Message::Belongings(_)
             | Message::Player(_)
@@ -187,6 +196,7 @@ impl ActionBars {
             state: reach.state,
             files: reach.files,
             spells: &self.spells,
+            news: &self.news,
             board: &self.board,
             waits: &self.waits,
             is_chat_on: self.is_chat_on,
@@ -220,6 +230,9 @@ impl ActionBars {
         let had = self.waits.count();
         self.waits.forget_past(now);
         self.is_stale |= self.waits.count() != had;
+        if self.is_stale {
+            self.welcome_spells(reach.state, layouts);
+        }
         self.show(now, reach, stage);
     }
 
@@ -263,6 +276,7 @@ impl ActionBars {
         if hands.is_busy() || self.carried.is_some() || stage.interface.has_popup() {
             return;
         }
+        self.grab(button, stage);
         let Some(slot) = self.under(stage) else { return };
         self.pressed = Some(Pressed { slot, button, at: self.pointer });
         if button == Mouse::Left && matches!(self.board.button(slot), Some(Button::One(_))) {
@@ -272,6 +286,12 @@ impl ActionBars {
 
     pub fn moved(&mut self, at: Point, stage: &mut Stage) {
         self.pointer = at;
+        self.drag(stage);
+        if !self.news.is_empty()
+            && let Some(slot) = self.under(stage)
+        {
+            self.is_stale |= self.news.remove(&slot);
+        }
         let is_far = |pressed: &Pressed| {
             pressed.button == Mouse::Left && (pressed.at.x - at.x).hypot(pressed.at.y - at.y) >= FAR
         };
@@ -293,7 +313,7 @@ impl ActionBars {
         }
         if let Some(carried) = self.carried {
             stage.interface.mark_receiver(true);
-            self.show_carried(carried, stage);
+            self.show_carried_slot(carried, stage);
         }
     }
 
@@ -307,9 +327,11 @@ impl ActionBars {
     ) {
         let under = self.under(stage);
         self.held = None;
+        if button == Mouse::Left && self.drop_spell(stage, layouts) {
+            return;
+        }
         if let Some(carried) = self.carried.take_if(|_| button == Mouse::Left) {
-            stage.interface.mark_receiver(false);
-            stage.change(CARRIED, Value::Nil);
+            end_carrying(stage);
             if let Some(slot) = under.filter(|&slot| slot != carried && !self.board.is_locked(slot)) {
                 self.board.swap(carried, slot);
                 self.keep(layouts);
@@ -326,26 +348,6 @@ impl ActionBars {
             Mouse::Left if pressed.slot.part.is_none() => self.trigger(pressed.slot, reach, hands, stage),
             Mouse::Left => {}
         }
-    }
-
-    /// Something was carried from the game and let go, maybe over a button.
-    pub fn receive(&mut self, object: (u16, u8), reach: &Reach<'_>, stage: &mut Stage) {
-        let Some(slot) = self.under(stage).filter(|&slot| self.receives(slot)) else { return };
-        self.start_draft(windows::Kind::Object, slot, reach, stage);
-        if let Some(draft) = &mut self.draft {
-            draft.object = Some(object);
-        }
-    }
-
-    /// A button that has many only receives something inside of it.
-    fn receives(&self, slot: Slot) -> bool {
-        let is_many = slot.part.is_none() && matches!(self.board.button(slot), Some(Button::Many(_)));
-        !self.board.is_locked(slot) && !is_many
-    }
-
-    /// Whether what is carried can be let go where the pointer is.
-    pub fn is_receiving(&self, stage: &Stage) -> bool {
-        self.under(stage).is_some_and(|slot| self.receives(slot))
     }
 
     /// Whether there are bars, and so keys that press them.
@@ -420,9 +422,8 @@ impl ActionBars {
     /// Gives up what is held and carried.
     pub fn let_go(&mut self, stage: &mut Stage) {
         (self.held, self.pressed) = (None, None);
-        if self.carried.take().is_some() {
-            stage.interface.mark_receiver(false);
-            stage.change(CARRIED, Value::Nil);
+        if self.carried.take().is_some() || self.grabbed.take().is_some() {
+            end_carrying(stage);
         }
     }
 

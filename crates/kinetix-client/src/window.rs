@@ -29,6 +29,7 @@ use crate::arguments::Arguments;
 use crate::battle::Battle;
 use crate::character::Character;
 use crate::containers::Containers;
+use crate::death::Death;
 use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
@@ -43,6 +44,7 @@ use crate::pictures::ItemPictures;
 use crate::session::Session;
 use crate::settings::Kept;
 use crate::sound::Sound;
+use crate::spell_list::{SpellList, open_spells};
 use crate::split::Split;
 use crate::stage::Stage;
 use crate::talk::Talk;
@@ -117,7 +119,9 @@ pub fn run(arguments: Arguments) -> Result<()> {
             layouts.enter(&connect.character, &mut stage);
         }
     }
-    let action_bars = ActionBars::new(&arguments.root);
+    let spells = open_spells(&arguments.root);
+    let spell_list = SpellList::new(spells.clone());
+    let action_bars = ActionBars::new(spells);
     let sound = Sound::open(&arguments.sounds(), arguments.tell_sounds, waker(&events.create_proxy()));
     let start = Instant::now();
     let proxy = events.create_proxy();
@@ -139,7 +143,9 @@ pub fn run(arguments: Arguments) -> Result<()> {
         minimap,
         hands: Hands::default(),
         action_bars,
+        spell_list,
         sound,
+        death: Death::default(),
         walking: BTreeMap::new(),
         options,
         followed: Followed::default(),
@@ -257,7 +263,9 @@ struct App {
     /// What the mouse does with the things of the game.
     hands: Hands,
     action_bars: ActionBars,
+    spell_list: SpellList,
     sound: Sound,
+    death: Death,
     /// Keys that walk while they are held, chosen by the player.
     walking: BTreeMap<KeyCode, Way>,
     options: Options,
@@ -482,6 +490,7 @@ impl ApplicationHandler<Signal> for App {
             self.inventory.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
+            self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.ask(orders);
             self.refuse(refusal);
         }

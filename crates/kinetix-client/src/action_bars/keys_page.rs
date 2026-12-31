@@ -167,6 +167,7 @@ impl ActionBars {
                 {
                     let kind = match action {
                         Action::Use { .. } => Kind::Object,
+                        Action::Passive(_) => Kind::Passive,
                         Action::Say { .. } if self.scene(reach, stage).spell(action).is_some() => Kind::Spell,
                         Action::Say { .. } => Kind::Text,
                     };

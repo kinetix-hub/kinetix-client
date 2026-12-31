@@ -213,7 +213,9 @@ impl Arguments {
     pub fn open_game(&self) -> Result<(MapView, Game)> {
         let catalog = Catalog::open(&self.things())?;
         let appearances = Rc::new(Appearances::open(&catalog)?);
-        Ok((MapView::open(catalog, appearances.clone())?, Game::new(appearances)))
+        let mut view = MapView::open(catalog, appearances.clone())?;
+        view.open_mark(&self.root.join("assets/images"));
+        Ok((view, Game::new(appearances)))
     }
 
     /// The piece of the map that was asked for, if any.

@@ -52,6 +52,16 @@ pub enum Parameter {
     UpOrDown,
 }
 
+/// Who can learn a spell, in the order in which the game lists them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum Vocation {
+    Knight,
+    Paladin,
+    Sorcerer,
+    Druid,
+    Monk,
+}
+
 /// The rune that a spell makes, which has its own waits.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rune {
@@ -76,6 +86,15 @@ pub struct Spell {
     pub soul: u32,
     /// Seconds until it can be cast again.
     pub wait: u32,
+    /// Seconds that the spells of its first group and of the second one wait.
+    pub group_waits: (u32, u32),
+    /// Empty for the few that anyone has.
+    pub vocations: Vec<Vocation>,
+    pub is_premium: bool,
+    /// What its magic is made of, by the name that the element has in the client. Of a rune, what the rune does.
+    pub element: Option<&'static str>,
+    /// Hits with what the weapon is made of.
+    pub is_of_weapon: bool,
     /// It is cast on a place that the player chooses.
     pub is_aimed: bool,
     /// It can be turned to who is attacked.
@@ -108,6 +127,17 @@ struct Entry {
     cross_hair_target: bool,
     #[serde(default, rename = "aimattarget")]
     can_turn: bool,
+    #[serde(default)]
+    cooldown_primary_group: f64,
+    #[serde(default)]
+    cooldown_secondary_group: f64,
+    #[serde(default)]
+    allowed_vocations: Vec<Vocation>,
+    #[serde(default)]
+    premium: bool,
+    damagetype: Option<String>,
+    #[serde(default)]
+    scaling: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -115,6 +145,29 @@ struct Entry {
 struct RuneEntry {
     rune_type: u16,
     spell_group_primary: SpellGroup,
+    damagetype: Option<String>,
+}
+
+/// What goes on for some time is called as what is done at once.
+fn element(name: &str) -> Option<&'static str> {
+    match name.strip_prefix("DAMAGE_")?.trim_end_matches("_DOT") {
+        "HIT" => Some("physical"),
+        "FIRE" => Some("fire"),
+        "EARTH" => Some("earth"),
+        "ENERGY" => Some("energy"),
+        "ICE" => Some("ice"),
+        "HOLY" => Some("holy"),
+        "DEATH" => Some("death"),
+        "HEALING" => Some("healing"),
+        "DROWNING" => Some("drowning"),
+        "LIFEDRAIN" => Some("life-drain"),
+        "MANADRAIN" => Some("mana-drain"),
+        _ => None,
+    }
+}
+
+fn seconds(time: f64) -> u32 {
+    time.clamp(0.0, f64::from(u32::MAX)).ceil() as u32
 }
 
 impl From<Entry> for Spell {
@@ -127,7 +180,9 @@ impl From<Entry> for Spell {
         };
         let rune = entry.rune_params.filter(|_| entry.is_rune);
         let rune = rune.and_then(|rune| serde_json::from_value::<RuneEntry>(rune).ok());
+        let damage = rune.as_ref().map_or(entry.damagetype.as_deref(), |rune| rune.damagetype.as_deref());
         Self {
+            element: damage.and_then(element),
             id: entry.id,
             name: entry.name,
             words: entry.formula_without_params,
@@ -139,7 +194,11 @@ impl From<Entry> for Spell {
             level: entry.minimum_caster_level,
             mana: entry.cast_cost_mana,
             soul: entry.cast_cost_soul_points,
-            wait: entry.cooldown_self.clamp(0.0, f64::from(u32::MAX)).ceil() as u32,
+            wait: seconds(entry.cooldown_self),
+            group_waits: (seconds(entry.cooldown_primary_group), seconds(entry.cooldown_secondary_group)),
+            vocations: entry.allowed_vocations,
+            is_premium: entry.premium,
+            is_of_weapon: entry.scaling.iter().any(|name| name == "weapon"),
             is_aimed: entry.cross_hair_target,
             can_turn: entry.can_turn,
         }
@@ -207,11 +266,13 @@ mod tests {
          "parameterHints": "\"creature\"", "spellGroupPrimary": "SPELLGROUP_SUPPORT",
          "spellGroupSecondary": "SPELLGROUP_SOMETHING", "iconIndex": null, "isRune": false, "runeParams": null,
          "minimumCasterLevel": 23, "castCostMana": 100, "castCostSoulPoints": 0, "cooldownSelf": 2.5,
-         "aimattarget": true},
+         "aimattarget": true, "damagetype": null, "scaling": ["fistskill", "weapon"]},
         {"spellid": 21, "name": "sudden Death Rune", "formulaWithoutParams": "adori gran mort", "parameterHints": null,
          "spellGroupPrimary": "SPELLGROUP_SUPPORT", "spellGroupSecondary": "SPELLGROUP_NONE", "iconIndex": 63,
-         "isRune": true, "runeParams": {"runeType": 3155, "spellGroupPrimary": "SPELLGROUP_ATTACK"},
-         "minimumCasterLevel": 45, "castCostMana": 985, "castCostSoulPoints": 5, "cooldownSelf": 2}
+         "isRune": true, "runeParams": {"runeType": 3155, "spellGroupPrimary": "SPELLGROUP_ATTACK", "damagetype": "DAMAGE_DEATH_DOT"},
+         "minimumCasterLevel": 45, "castCostMana": 985, "castCostSoulPoints": 5, "cooldownSelf": 2,
+         "cooldownPrimaryGroup": 2, "cooldownSecondaryGroup": 0, "allowedVocations": ["Sorcerer", "Monk"],
+         "premium": true}
     ]"#;
 
     #[test]
@@ -224,6 +285,9 @@ mod tests {
         let (spell, rune) = spells.of_rune(3155).unwrap();
         assert_eq!((spell.id, rune.group, spell.group), (21, SpellGroup::Attack, SpellGroup::Support));
         assert!(spells.of_rune(3156).is_none());
+        assert_eq!((spell.element, spell.is_premium, spell.group_waits), (Some("death"), true, (2, 0)));
+        assert_eq!(spell.vocations, [Vocation::Sorcerer, Vocation::Monk]);
+        assert!(illusion.is_of_weapon && illusion.element.is_none() && illusion.vocations.is_empty());
     }
 
     #[test]

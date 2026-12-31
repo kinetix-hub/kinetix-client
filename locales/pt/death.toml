@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Você morreu"
+fate = "Você caiu, bravo aventureiro, mas não é o fim: os deuses vão trazê-lo de volta ao mundo."
+choose = "Escolha Ok para continuar a jornada, ou Cancelar para ir à lista de personagens."
+
+[cost]
+regular = "Em troca, você perde uma parte do que tinha aprendido."
+unfair = "Em troca, você perde uma parte do que tinha aprendido. A luta foi injusta, então você perde {saved}% a menos."
+blessed = "A Adventurer's Blessing estava com você, e nada se perde."
+free = "Neste lugar nada se perde. Você fica com os itens, a experiência, as habilidades e as bênçãos."

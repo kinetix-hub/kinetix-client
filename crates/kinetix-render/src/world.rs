@@ -11,7 +11,11 @@ const SPRITE_BYTES: usize = 20;
 /// Colors that sprites can be painted with.
 pub const PALETTE: usize = 133;
 /// Bytes of the numbers that change with the frame, before the palette.
-const SIZES_BYTES: usize = 64;
+const SIZES_BYTES: usize = 64 + TINTS * 16;
+/// Colors that whole sprites can be mixed with at the same time.
+pub const TINTS: usize = 3;
+/// Where the tint is in the byte of the layer.
+const TINT_SHIFT: u8 = 6;
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
 /// Parts of a pixel that places are told in.
@@ -61,6 +65,10 @@ pub struct World {
     pub light: LightMap,
     /// The colors for [`Paint`]. It goes to the card when the first picture is drawn.
     pub palette: [[u8; 3]; PALETTE],
+    /// Red, green, blue and how much of it, from zero to one. A change is seen with the next list.
+    pub tints: [[f32; 4]; TINTS],
+    /// Which of them the next sprites have, until it is changed.
+    pub tint: Option<u8>,
     /// Pixels of the world that are seen.
     seen: (u32, u32),
     /// Pixels of the picture for each one of the world. It only grows, so that windows of two sizes do not fight.
@@ -82,6 +90,8 @@ impl World {
             sprites: Sprites::new(most_layers),
             light: LightMap::default(),
             palette: [[255; 3]; PALETTE],
+            tints: [[0.0; 4]; TINTS],
+            tint: None,
             seen: (width.max(1), height.max(1)),
             zoom: 1,
             shift: Point::default(),
@@ -114,7 +124,8 @@ impl World {
         let halves = [x.to_ne_bytes(), y.to_ne_bytes(), place.x.to_ne_bytes(), place.y.to_ne_bytes()];
         self.changed = true;
         self.list.extend_from_slice(halves.as_flattened());
-        self.list.extend_from_slice(&[place.width, place.height, place.layer]);
+        let tint = self.tint.filter(|&tint| usize::from(tint) < TINTS).map_or(0, |tint| tint + 1);
+        self.list.extend_from_slice(&[place.width, place.height, place.layer | tint << TINT_SHIFT]);
         let same = |paint: &Paint| (paint.mask.width, paint.mask.height) == (place.width, place.height);
         // The layer of the mask counts from one; zero is a sprite with its own colors.
         let (layer, x, y, colors) = paint
@@ -169,7 +180,8 @@ impl World {
             [shift.x, shift.y, zoom, f32::from(self.smoothing as u8)],
             [self.light.corner.x, self.light.corner.y, self.light.tile.max(1.0), 0.0],
         ];
-        let bytes: Vec<u8> = numbers.as_flattened().iter().flat_map(|number| number.to_ne_bytes()).collect();
+        let numbers = numbers.as_flattened().iter().chain(self.tints.as_flattened());
+        let bytes: Vec<u8> = numbers.flat_map(|number| number.to_ne_bytes()).collect();
         queue.write_buffer(&card.sizes, 0, &bytes);
         if !std::mem::take(&mut self.changed) {
             return;
@@ -580,6 +592,28 @@ mod tests {
         let picture = gpu.snapshot(frame, 32, 32).unwrap();
         let seen: Vec<_> = picture.pixels.chunks(4).take(5).map(|pixel| pixel[..3].to_vec()).collect();
         assert_eq!(seen, [[40, 80, 160], [0, 0, 200], [0, 200, 0], [200, 0, 0], [200, 200, 200]]);
+    }
+
+    /// Two parts of the tint for each three of the sprite, and nothing where the sprite has nothing.
+    #[test]
+    fn a_tint_only_reaches_the_sprites_that_have_it() {
+        let Ok((mut gpu, _)) = Gpu::new(wgpu::Backends::all(), None, None) else { return };
+        let (mut images, mut fonts, list) =
+            (Images::new(std::path::PathBuf::new()), Fonts::load(&[]), DrawList::default());
+        let mut world = World::new(64, 32, 1);
+        world.tints[1] = [1.0, 0.0, 0.0, 0.4];
+        let line = [[0, 100, 200, 255].repeat(16), [0; 4].repeat(16)].concat();
+        world.sprites.insert(1, 32, 32, line.repeat(32));
+        let place = world.sprites.place(1).unwrap();
+        world.tint = Some(1);
+        world.draw(place, 0.0, 0.0);
+        world.tint = None;
+        world.draw(place, 32.0, 0.0);
+        let target = Rect::new(0.0, 0.0, 64.0, 32.0);
+        let frame = Frame { world: Some((&mut world, target)), list: &list, images: &mut images, fonts: &mut fonts };
+        let picture = gpu.snapshot(frame, 64, 32).unwrap();
+        let seen = [0, 20, 32, 52].map(|x| picture.pixels[x * 4..x * 4 + 3].to_vec());
+        assert_eq!(seen, [[102, 60, 120], [0, 0, 0], [0, 100, 200], [0, 0, 0]]);
     }
 
     /// The middle of a tile has its light, and half way to the next one there is half of each.

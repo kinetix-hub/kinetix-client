@@ -4,6 +4,7 @@
 <component name="action-face" props="of">
   <item class="thing" of="{of.thing}" through="" if="{of.thing}" />
   <spell-icon icon="{of.icon}" through="" if="{of.icon}" />
+  <passive-icon icon="{of.passive}" through="" if="{of.passive}" />
   <box class="text" through="" if="{of.text}">
     <box class="low" through="" if="{of.key}"><label text="{of.text}" through="" /></box>
     <label text="{of.text}" through="" if="{!of.key}" />
@@ -15,4 +16,6 @@
   <label class="count" text="{of.count}" through="" if="{of.count}" />
   <label class="parameter" text="{of.parameter}" through="" if="{of.parameter}" />
   <box class="left" through="" if="{of.left}"><label text="{of.left}" through="" /></box>
+  <box class="active" through="" if="{of.active}" />
+  <box class="news" through="" if="{of.news}" />
 </component>

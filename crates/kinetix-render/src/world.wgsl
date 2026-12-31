@@ -15,6 +15,8 @@ struct Sizes {
     smoothing: f32,
     // Where the first tile of the light begins, in pixels of the world, and how large each one is.
     light: vec4<f32>,
+    // The colors that whole sprites can be mixed with, and how much of each.
+    tints: array<vec4<f32>, 3>,
     palette: array<vec4<f32>, 133>,
 }
 
@@ -36,6 +38,8 @@ struct SpritePixel {
     // From the sprite to its mask.
     @location(2) @interpolate(flat) to_mask: vec2<i32>,
     @location(3) @interpolate(flat) colors: vec4<u32>,
+    // One more than the place in `tints`; zero for none.
+    @location(4) @interpolate(flat) tint: u32,
 }
 
 fn corner(index: u32) -> vec2<f32> {
@@ -51,7 +55,7 @@ fn sprite_vertex(
     @builtin(vertex_index) index: u32,
     @location(0) place: vec2<i32>,
     @location(1) source: vec2<u32>,
-    // Width, height, layer and one more than the layer of the mask.
+    // Width, height, layer with the tint in its two highest bits, and one more than the layer of the mask.
     @location(2) shape: vec4<u32>,
     @location(3) mask: vec2<u32>,
     @location(4) colors: vec4<u32>,
@@ -63,10 +67,19 @@ fn sprite_vertex(
     let at = floor((vec2<f32>(place) / 16.0 - sizes.shift) * sizes.zoom + 0.51) / sizes.zoom;
     pixel.position = position(at + inside, sizes.seen);
     pixel.at = vec2<f32>(source) + inside;
-    pixel.layers = vec2<i32>(i32(shape.z), i32(shape.w) - 1);
+    pixel.layers = vec2<i32>(i32(shape.z & 63u), i32(shape.w) - 1);
+    pixel.tint = shape.z >> 6u;
     pixel.to_mask = vec2<i32>(mask) - vec2<i32>(source);
     pixel.colors = colors;
     return pixel;
+}
+
+fn tinted(color: vec4<f32>, number: u32) -> vec4<f32> {
+    if number == 0u {
+        return color;
+    }
+    let tint = sizes.tints[min(number, 3u) - 1u];
+    return vec4<f32>(mix(color.rgb, tint.rgb * color.a, tint.a), color.a);
 }
 
 // The colors are already multiplied by the alpha.
@@ -75,7 +88,7 @@ fn sprite_fragment(pixel: SpritePixel) -> @location(0) vec4<f32> {
     let at = vec2<i32>(floor(pixel.at));
     let color = textureLoad(sprites, at, pixel.layers.x, 0);
     if pixel.layers.y < 0 {
-        return color;
+        return tinted(color, pixel.tint);
     }
     let mask = textureLoad(sprites, at + pixel.to_mask, pixel.layers.y, 0) > vec4<f32>(0.5);
     var paint = vec4<f32>(1.0);
@@ -88,7 +101,7 @@ fn sprite_fragment(pixel: SpritePixel) -> @location(0) vec4<f32> {
     } else if mask.b && !mask.r && !mask.g {
         paint = sizes.palette[min(pixel.colors.w, 132u)];
     }
-    return color * paint;
+    return tinted(color * paint, pixel.tint);
 }
 
 @vertex

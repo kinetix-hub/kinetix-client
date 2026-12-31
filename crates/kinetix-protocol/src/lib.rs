@@ -18,8 +18,8 @@ pub use frame::{BodyError, Receiving, Sending, body_size, open_first, seal_login
 pub use login::{Challenge, Greeting, LoginError, LoginRequest, Reply};
 pub use message::{
     Boost, Carried, Container, Creature, Echo, Effect, Icon, Inside, Item, ItemTypes, Kind, Message, MessageError,
-    MessageProblem, Messages, Monk, News, Outfit, Place, Player, Podium, Rates, Reader, Skill, Skills, Speech,
-    SpellChange, SpellPart, Standing, Tactics, Thing, Tile, Trail,
+    MessageProblem, Messages, Monk, News, Outfit, Passive, PassiveState, Place, Player, Podium, Rates, Reader, Skill,
+    Skills, Speech, SpellChange, SpellPart, Standing, Tactics, Thing, Tile, Toll, Trail,
 };
 pub use order::{Aim, CREATURE, Order, Spot, Target, Voice};
 pub use recording::{Recorded, Recorder, Recording};

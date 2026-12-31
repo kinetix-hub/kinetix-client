@@ -16,6 +16,8 @@
       help="{tr('options.help.seconds-of-wait')}" value="{options.buttons.seconds}" />
     <option id="button-hint" text="{tr('options.buttons.hint')}"
       help="{tr('options.help.hint')}" value="{options.buttons.hint}" />
+    <option id="button-inserts" text="{tr('options.buttons.inserts')}"
+      help="{tr('options.help.inserts')}" value="{options.buttons.inserts}" />
   </frame>
   <frame if="{options.action-bars}" caption="{tr('options.buttons.clear')}">
     <row class="line clear" for="side in options.action-bars">

@@ -11,6 +11,7 @@ mod scene;
 mod spots;
 
 use std::collections::HashSet;
+use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -21,12 +22,14 @@ use kinetix_render::{LightMap, Paint, Point, Rect, Size, World};
 
 pub use figure::Figure;
 use figure::{Body, bodies, figures, foot, hook};
+use frames::TileMark;
 pub use land::Land;
 use land::{Contents, Creature};
 use light::{Lights, Seen};
 pub use scene::Scene;
 pub use spots::Spot;
 
+use crate::fight::Lit;
 use crate::options::Choices;
 use crate::pictures::ItemPictures;
 use crate::walks::rounded;
@@ -79,6 +82,9 @@ pub struct MapView {
     /// The creatures around the player, from the farthest.
     pub spots: Vec<Spot>,
     spot_tiles: Vec<Position>,
+    tile_mark: TileMark,
+    /// The tile that has it.
+    marked: Option<Position>,
 }
 
 impl MapView {
@@ -104,7 +110,14 @@ impl MapView {
             highest: 0,
             spots: Vec::new(),
             spot_tiles: Vec::new(),
+            tile_mark: TileMark::default(),
+            marked: None,
         })
+    }
+
+    /// Takes the picture of the tile under the pointer.
+    pub fn open_mark(&mut self, images: &Path) {
+        self.tile_mark = TileMark::open(&images.join("foundation/pointers/tile.png"));
     }
 
     /// Follows what the player chose about how it looks.
@@ -150,6 +163,8 @@ impl MapView {
         };
         let (_, deepest) = View { center: camera }.floors();
         self.highest = self.first_floor(land, camera);
+        self.marked = land.marked();
+        self.light_up(now);
         for z in (self.highest..=deepest).rev() {
             for part in [Part::Ground, Part::Things] {
                 self.floor(land, z, i32::from(camera.z) - i32::from(z), part, now);
@@ -311,6 +326,9 @@ impl MapView {
             _ => 2,
         };
         for current in 0..5 {
+            if current == 1 && part == Part::Things && self.marked == Some(at) {
+                self.mark_tile(place, now);
+            }
             if current == 3 && part == Part::Things {
                 for creature in &contents.creatures {
                     self.creature(creature, at, place, elevation, now);
@@ -325,7 +343,9 @@ impl MapView {
                 let first = current == 0 && self.is_one_tile(object);
                 if first == (part == Part::Ground) {
                     let raised = if current == 4 { 0 } else { elevation };
+                    self.light(item.is_lit.then_some(Lit::Pointed));
                     self.animated(Figure::item(object, at, hook, item.amount), place, raised, now);
+                    self.light(None);
                 }
                 elevation = (elevation + i32::from(object.elevation)).min(MOST_ELEVATION);
             }
@@ -343,12 +363,14 @@ impl MapView {
             self.add_spot(creature.id, at, corner);
             self.frames(creature, corner);
         }
+        self.light(creature.lit);
         for body in bodies(&files, creature, at).into_iter().flatten() {
             self.body(body, creature.feet, place, elevation, now);
             // Who rides is moved with the mount.
             let (across, up) = body.still.thing.shift;
             place = (place.0 - f32::from(across), place.1 - f32::from(up));
         }
+        self.light(None);
     }
 
     fn body(&mut self, body: Body<'_>, feet: Option<(u64, u64)>, place: (f32, f32), elevation: i32, now: u64) {

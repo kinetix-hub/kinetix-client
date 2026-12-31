@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "You are Dead"
+fate = "You fell, brave adventurer, but it is not the end: the gods will bring you back to the world."
+choose = "Choose Ok to go on with your journey, or Cancel to go to the list of characters."
+
+[cost]
+regular = "In return, you lose a part of what you had learned."
+unfair = "In return, you lose a part of what you had learned. The fight was unfair, so you lose {saved}% less."
+blessed = "The Adventurer's Blessing was with you, and you lose nothing."
+free = "Nothing is lost in this place. You keep your items, your experience, your skills and your blessings."

@@ -76,6 +76,9 @@ show-hidden = false
 [layout.skills]
 hidden = {}
 
+[layout.spell-list]
+turned = {}
+
 [player]
 level = 120
 level-percent = 37
@@ -279,6 +282,18 @@ icon = 38
 wait = 65
 left = "1.3"
 
+[examples.actions.active]
+look = "full"
+icon = 38
+active = true
+news = true
+
+[examples.actions.passive]
+look = "full"
+passive = 0
+left = "9:20"
+wait = 40
+
 [examples.actions.many]
 look = "full"
 icon = 5
@@ -310,6 +325,17 @@ buttons = [
     { look = "full", text = "oi", key = "F7" },
 ]
 
+[spell-list]
+search = ""
+chosen = 1
+rows = [
+    { number = 2, name = "Intense Healing", words = "exura gran", icon = 6, dim = true },
+    { number = 1, name = "Light Healing", words = "exura", icon = 5, dim = false },
+    { number = 6, name = "Haste", words = "utani hur", icon = 100, dim = false },
+    { number = 9, name = "Summon Creature", words = "utevo res", icon = 117, dim = true },
+]
+about = { name = "Light Healing", words = "exura", vocation = "Paladin, Sorcerer, Druid, Monk", group = "Healing", type = "Instant", magic = "Healing", wait = "1s / 1s", cost = "20 / 0", level = 8, premium = "No" }
+
 [cooldowns]
 groups = [{ icon = 0, hint = "Attack", percent = 50 }, { icon = 1, hint = "Healing" }]
 spells = [{ icon = 38, hint = "Light", percent = 20 }]
@@ -325,7 +351,7 @@ spells = [
     { id = 1, name = "Light Healing", words = "exura", icon = 5, group = 1, level = "level: 8" },
     { id = 2, name = "Find Person", words = "exiva", icon = 9, group = 2, level = "level: 8" },
 ]
-options = [{ name = "crosshair", text = "With crosshair", disabled = false }]
+options = [{ name = "crosshair", text = "With crosshair", disabled = false }, { name = "equip", text = "Equip/unequip", disabled = false }]
 has-options = true
 has-parameter = true
 name = "Light Healing"
@@ -333,7 +359,10 @@ words = "exura"
 icon = 5
 ready = true
 thing = { id = 3031, amount = 1 }
-how = "crosshair"
+how = "equip"
+can-be-smart = true
+smart = true
+passives = [{ id = 1, name = "Gift of Life", icon = 0 }]
 text = "hi"
 sent = true
 mode = "Mode"

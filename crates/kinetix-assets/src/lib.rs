@@ -19,4 +19,4 @@ pub use error::AssetError;
 pub use loader::{Loaded, SpriteLoader};
 pub use sheet::Sprite;
 pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};
-pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells};
+pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells, Vocation};

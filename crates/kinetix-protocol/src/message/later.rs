@@ -16,19 +16,12 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x1B => {}
             // Alive or not: these come alone and are answered before this.
             0x1D | 0x1E => {}
-            // Death: what it cost, only when something was lost, and whether it can be undone.
-            0x28 => match input.u8()? {
-                0 => input.skip(2)?,
-                _ => input.skip(1)?,
-            },
             // Supply stash.
             0x29 => input.list(6)?,
             // Weapon in use.
             0x5C => input.skip(7)?,
             // Celebrates something, or takes a picture of it.
             0x75 => input.event()?,
-            // Gift of life.
-            0x5E => input.skip(11)?,
             0x5A => input.calendar()?,
             0x86 => input.forge_prices()?,
             0x9C => input.skip(3)?,

@@ -8,5 +8,7 @@
     <action-button of="{examples.actions.text}" />
     <action-button of="{examples.actions.waiting}" />
     <action-button of="{examples.actions.many}" />
+    <action-button of="{examples.actions.active}" />
+    <action-button of="{examples.actions.passive}" />
   </row>
 </component>

@@ -28,5 +28,7 @@
       help="{tr('options.help.combat-frames')}" value="{options.over-map.combat-frames}" />
     <option text="{tr('options.over-map.pvp-frames')}"
       help="{tr('options.help.pvp-frames')}" value="{options.over-map.pvp-frames}" />
+    <option-choice id="target-look" text="{tr('options.over-map.target')}"
+      help="{tr('options.help.target')}" value="{options.target-look}" items="{choices.target-look}" texts="options.over-map.target-choice" />
   </frame>
 </component>

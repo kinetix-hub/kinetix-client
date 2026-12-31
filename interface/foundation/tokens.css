@@ -48,6 +48,8 @@
   --table-row-other: #414141;
   --table-selection: #585858;
   --table-line: #282828;
+  /* Of a list without a color of its own. */
+  --list-selection: #80808055;
 
   --hint: #c0c0c0;
   --hint-border: #000000;

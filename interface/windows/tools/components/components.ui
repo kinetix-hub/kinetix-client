@@ -35,6 +35,7 @@
       <frame caption="balance"><balance-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
       <frame caption="spell-icon"><spell-icon-example /></frame>
+      <frame caption="passive-icon"><passive-icon-example /></frame>
       <frame caption="map-mark-icon"><map-mark-icon-example /></frame>
       <frame caption="action-button"><action-button-example /></frame>
       <frame caption="action-face"><action-face-example /></frame>

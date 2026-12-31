@@ -20,6 +20,8 @@ show-arcs = false
 status-bar = true
 waiting-bar = true
 native-pointer = false
+mark-pointed = true
+target-look = "both"
 loot-color = "none"
 antialiasing = "retro"
 whole-sizes = false
@@ -84,6 +86,7 @@ parameter = true
 wait = true
 seconds = true
 hint = true
+inserts = true
 
 [options.expiry]
 inventory = true
@@ -167,5 +170,6 @@ sound.creatures.volume = [0, 100]
 language = ["en", "pt"]
 mouse = ["regular", "classic", "smart"]
 loot-color = ["none", "corners", "frames"]
+target-look = ["both", "frame", "color", "none"]
 antialiasing = ["none", "smooth", "retro"]
 sound.device = "anything"

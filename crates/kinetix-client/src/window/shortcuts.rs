@@ -179,6 +179,7 @@ impl App {
             Deed::ToggleBattle => self.battle.toggle(&mut self.stage),
             Deed::OpenBattle => self.stage.change("layout.battle.more", true.into()),
             Deed::ToggleSkills => self.toggle_window("skills"),
+            Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::OpenOptions => self.toggle_window("options"),
             Deed::OpenHotkeys => self.open_page("hotkeys"),
             Deed::OpenButtonHotkeys => self.open_page("button-hotkeys"),

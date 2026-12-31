@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- `death.kind` says what was lost: regular, unfair, blessed or free. `death.saved` is how much less, in percent. -->
+<dialog id="death" modal="" title="{tr('death.title')}">
+  <label class="text" text="{tr('death.fate')}" />
+  <label class="text" text="{tr('death.cost.' + death.kind, saved: death.saved)}" />
+  <label class="text" text="{tr('death.choose')}" />
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('common.ok')}" disabled="{death.waiting}" />
+    <button id="cancel" text="{tr('common.cancel')}" disabled="{death.waiting}" />
+  </row>
+</dialog>
