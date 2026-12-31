@@ -1,0 +1,34 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+store = "Store"
+store-hint = "The store cannot be opened yet"
+open-true = "Hide the buttons"
+open-false = "Show the buttons"
+options = "Open the options"
+leave = "Leave the game"
+
+[name]
+skills = "Skills"
+battle = "Battle List"
+spell-list = "Spell List"
+manage = "Manage Buttons"
+party-list = "Party List"
+unjust-points = "Unjustified Points"
+analytics-selector = "Analytics Selector"
+
+[hint]
+skills-false = "Open: Skills"
+skills-true = "Close: Skills"
+battle-false = "Open: Battle List"
+battle-true = "Close: Battle List"
+spell-list-false = "Open: Spell List"
+spell-list-true = "Close: Spell List"
+manage-false = "Choose the buttons"
+manage-true = "Choose the buttons"
+party-list-false = "Open: Party List"
+party-list-true = "Close: Party List"
+unjust-points-false = "Open: Unjustified Points"
+unjust-points-true = "Close: Unjustified Points"
+analytics-selector-false = "Open: Analytics Selector"
+analytics-selector-true = "Close: Analytics Selector"

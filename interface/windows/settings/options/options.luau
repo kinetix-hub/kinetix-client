@@ -118,6 +118,47 @@ options:on("click", "#addon-folder", function()
     client.open_addon_folder()
 end)
 
+-- The buttons below the inventory. A quick second click on one sends it to the other list, as the button beside it does.
+local function send_button(from, to, chosen)
+    local name = state.get(`options.button-bar.{chosen}`)
+    local lists = state.get("options.button-bar")
+    local place = table.find(lists[from], name)
+    if place then
+        table.remove(lists[from], place)
+        table.insert(lists[to], name)
+        lists[chosen] = nil
+        state.set("options.button-bar", lists)
+    end
+end
+
+local function hide_button()
+    send_button("shown", "hidden", "chosen")
+end
+
+local function show_button()
+    send_button("hidden", "shown", "chosen-hidden")
+end
+
+local function move_button(steps)
+    local shown = state.get("options.button-bar.shown")
+    local place = table.find(shown, state.get("options.button-bar.chosen"))
+    if place and shown[place + steps] then
+        shown[place], shown[place + steps] = shown[place + steps], shown[place]
+        state.set("options.button-bar.shown", shown)
+    end
+end
+
+options:on("click", "#hide-button", hide_button)
+options:on("double-click", "#shown-buttons table-row", hide_button)
+options:on("click", "#show-button", show_button)
+options:on("double-click", "#hidden-buttons table-row", show_button)
+options:on("click", "#button-up", function()
+    move_button(-1)
+end)
+options:on("click", "#button-down", function()
+    move_button(1)
+end)
+
 options:on("click", "#apply", keep)
 
 options:on("click", "#ok", function()

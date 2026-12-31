@@ -45,6 +45,8 @@ pub enum Command {
     Cancel,
     /// After a death: back to the game, or to the list of characters.
     ComeBack(bool),
+    /// Does what a key would do, by its name in the file of the keys.
+    Act(String),
     /// Opens a page of the site, by its name, in the browser.
     OpenPage(String),
     Chat(ChatCommand),
@@ -309,6 +311,7 @@ impl Script {
         for (name, make) in [
             ("set_language", Command::SetLanguage as fn(String) -> Command),
             ("play", Command::Play as fn(String) -> Command),
+            ("act", Command::Act as fn(String) -> Command),
             ("open_page", Command::OpenPage as fn(String) -> Command),
             ("open_addon", Command::OpenAddon as fn(String) -> Command),
         ] {

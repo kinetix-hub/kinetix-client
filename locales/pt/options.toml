@@ -156,6 +156,14 @@ bottom = "De baixo:"
 left = "Da esquerda:"
 right = "Da direita:"
 
+[button-bar]
+shown = "Botões na barra:"
+hidden = "Botões de fora:"
+hide = "Tirar da barra o botão escolhido"
+up = "Mover para cima"
+down = "Mover para baixo"
+show = "Colocar na barra o botão escolhido"
+
 [graphics]
 title = "Gráficos"
 antialiasing = "Antialiasing:"
@@ -228,6 +236,8 @@ raids = "Avisos de raid"
 system = "Avisos do sistema"
 
 [help]
+shown-buttons = "Os botões abaixo do inventário, na ordem em que aparecem lá. Clique duas vezes em um para tirar."
+hidden-buttons = "Clique duas vezes em um para colocar de volta na barra."
 mouse = """
 Como o mouse é usado no mapa.
 

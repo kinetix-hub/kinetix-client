@@ -92,6 +92,11 @@ seconds = true
 hint = true
 inserts = true
 
+# In the order of the official client, which has more of them: they come with their windows.
+[options.button-bar]
+shown = ["skills", "battle", "spell-list", "manage", "party-list", "unjust-points", "analytics-selector"]
+hidden = []
+
 [options.expiry]
 inventory = true
 containers = true

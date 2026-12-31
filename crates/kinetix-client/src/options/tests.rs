@@ -178,3 +178,25 @@ fn the_pages_only_have_options_that_exist() {
     }
     assert!(count > 50, "{count}");
 }
+
+#[test]
+fn the_order_of_the_buttons_is_remembered() {
+    let folder = folder("options-buttons");
+    let open = |stage: &mut Stage| Options::open(Some(Kept::open(Some(folder.clone()))), stage);
+    let mut first = stage();
+    let mut options = open(&mut first);
+    let list = |names: &[&str]| Value::List(names.iter().map(|name| (*name).into()).collect());
+    let (shown, hidden) = (["battle", "manage"], ["unjust-points", "skills", "spell-list", "party-list"]);
+    first.change("options.button-bar.shown", list(&shown));
+    first.change("options.button-bar.hidden", list(&hidden));
+    first.update();
+    options.update(Instant::now(), &first);
+    options.save(&first);
+
+    let mut second = stage();
+    open(&mut second);
+    // The one that is in none of the lists would come with a newer client.
+    assert_eq!(second.value("options.button-bar.shown"), list(&["battle", "manage", "analytics-selector"]));
+    assert_eq!(second.value("options.button-bar.hidden"), list(&hidden));
+    std::fs::remove_dir_all(folder).unwrap();
+}

@@ -156,6 +156,14 @@ bottom = "Bottom:"
 left = "Left:"
 right = "Right:"
 
+[button-bar]
+shown = "Buttons in the bar:"
+hidden = "Buttons left out:"
+hide = "Take the chosen button out of the bar"
+up = "Move it up"
+down = "Move it down"
+show = "Put the chosen button in the bar"
+
 [graphics]
 title = "Graphics"
 antialiasing = "Antialiasing Mode:"
@@ -228,6 +236,8 @@ raids = "Raid Announcements"
 system = "System Announcements"
 
 [help]
+shown-buttons = "The buttons below the inventory, in the order in which they are there. Click twice on one to take it out."
+hidden-buttons = "Click twice on one to put it back in the bar."
 mouse = """
 How the mouse is used on the map.
 

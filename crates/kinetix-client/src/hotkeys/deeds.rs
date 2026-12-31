@@ -51,7 +51,7 @@ pub enum Deed {
     ToggleParty,
     ToggleSkills,
     ToggleSpellList,
-    /// The official client only has it in its bar of buttons, which is not here yet.
+    /// The official client has no key for it, only its button.
     ToggleUnjust,
     /// By the name of its window.
     ToggleAnalyser(&'static str),

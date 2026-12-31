@@ -10,6 +10,7 @@ mod analysers;
 mod arguments;
 mod battle;
 mod bot;
+mod button_bar;
 mod character;
 mod containers;
 mod death;
@@ -54,6 +55,7 @@ use kinetix_render::Gpu;
 use action_bars::ActionBars;
 use arguments::Arguments;
 use battle::Battle;
+use button_bar::ButtonBar;
 use containers::Containers;
 use hands::{Hands, Reach};
 use inventory::Inventory;
@@ -135,6 +137,8 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
                 minimap.open(&mut stage);
                 let mut inventory = Inventory::default();
                 inventory.open(&mut stage, &layouts);
+                let mut button_bar = ButtonBar::default();
+                button_bar.open(&mut stage, &layouts);
                 let (start, mut last) = (Instant::now(), Duration::ZERO);
                 session.finish(|message, at| {
                     talked.hear(message, start + at, &stage.interface);
@@ -153,6 +157,7 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
                 let mut battle = Battle::default();
                 battle.open(&mut stage, &layouts);
                 battle.update(&game.state, &game.fight, game.now(), &mut stage, &layouts);
+                button_bar.update(&battle, &mut stage, &layouts);
                 // The bars have as many buttons as fit beside the map as it will be.
                 stage.update();
                 Split::default().update(Instant::now(), &mut stage, &layouts);

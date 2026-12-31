@@ -29,6 +29,7 @@ use crate::analysers::Analysers;
 use crate::arguments::Arguments;
 use crate::battle::Battle;
 use crate::bot::Runner;
+use crate::button_bar::ButtonBar;
 use crate::character::Character;
 use crate::containers::Containers;
 use crate::death::Death;
@@ -144,6 +145,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         amounts: Amounts::default(),
         character: Character::default(),
         inventory: Inventory::default(),
+        button_bar: ButtonBar::default(),
         containers: Containers::default(),
         battle: Battle::default(),
         minimap,
@@ -268,6 +270,7 @@ struct App {
     amounts: Amounts,
     character: Character,
     inventory: Inventory,
+    button_bar: ButtonBar,
     containers: Containers,
     battle: Battle,
     minimap: Minimap,
@@ -490,7 +493,7 @@ impl ApplicationHandler<Signal> for App {
         let moved = self.move_map(events);
         self.reveal();
         let mut changed = self.stage.update();
-        self.attend();
+        self.attend(events);
         self.follow_options();
         self.use_hands();
         changed |= self.stage.pictures.as_ref().and_then(ItemPictures::wake_at).is_some_and(|at| at <= Instant::now());
@@ -509,6 +512,7 @@ impl ApplicationHandler<Signal> for App {
             let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
+            self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);

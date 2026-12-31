@@ -126,7 +126,7 @@ impl App {
         true
     }
 
-    fn does(&mut self, events: &ActiveEventLoop, deed: Deed) {
+    pub(super) fn does(&mut self, events: &ActiveEventLoop, deed: Deed) {
         let mut interface = |key| self.stage.interface.key(key, false);
         match deed {
             Deed::AttackFirst => self.attack(Other::First),

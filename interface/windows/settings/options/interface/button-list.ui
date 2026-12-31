@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the lists of the page with the buttons, and what can be done with the chosen one at its side. -->
+<component name="button-list" class="part" props="caption help buttons chosen">
+  <row class="with-help"><label class="caption" text="{caption}" /><help text="{help}" /></row>
+  <row class="list">
+    <table>
+      <table-rows>
+        <table-row for="button in buttons" set="{chosen}" to="{button}" checked="{chosen == button}">
+          <table-cell class="wide"><label class="text" text="{tr('button-bar.name.' + button)}" /></table-cell>
+        </table-row>
+      </table-rows>
+    </table>
+    <column class="tools"><slot /></column>
+  </row>
+</component>

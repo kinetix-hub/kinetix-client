@@ -14,6 +14,7 @@ use toml::Value as Kind;
 
 pub use choices::{Buttons, Choices, Light, Lines, Log, Marks, OverMap, Seen};
 
+use crate::button_bar;
 use crate::settings::Kept;
 use crate::stage::Stage;
 
@@ -25,6 +26,7 @@ const REST: Duration = Duration::from_millis(500);
 /// What the choices of a text say when it can be anything, such as the name of something in this computer.
 const ANYTHING: &str = "anything";
 const LONGEST_TEXT: usize = 200;
+const LONGEST_LIST: usize = 100;
 
 /// How the options begin, the limits of the numbers and what can be chosen for each text.
 struct Rules {
@@ -71,6 +73,10 @@ impl Rules {
                     now.clone_from(kept);
                 }
             }
+            // Of names. Which of them are known is looked at when all of them are there.
+            (Value::List(now), Kind::Array(kept)) if kept.len() <= LONGEST_LIST => {
+                *now = kept.iter().filter_map(Kind::as_str).map(Value::from).collect();
+            }
             _ => {}
         }
     }
@@ -88,6 +94,10 @@ fn changed(now: &Value, first: &Value) -> Option<Kind> {
         (Value::Bool(now), _) => Some((*now).into()),
         (Value::Number(now), _) => Some((now.round() as i64).into()),
         (Value::Text(now), _) => Some(now.as_str().into()),
+        (Value::List(now), _) => {
+            let names = now.iter().filter_map(|name| if let Value::Text(name) = name { Some(name) } else { None });
+            Some(Kind::Array(names.map(|name| name.as_str().into()).collect()))
+        }
         _ => None,
     }
 }
@@ -119,6 +129,7 @@ impl Options {
         if let Some(kept) = kept.as_ref().and_then(|kept| kept.read(OPTIONS)) {
             let mut options = stage.value(OPTIONS);
             Rules::mix(&mut options, &kept, Some(&rules.limits), Some(&rules.choices));
+            button_bar::complete(&mut options, &rules.options);
             stage.change(OPTIONS, options);
         }
         Self { kept, first: rules.options, seen: stage.option_changes, due: None }

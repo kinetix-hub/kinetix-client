@@ -13,6 +13,7 @@ use super::{App, Shown, waker};
 use crate::account::Request;
 use crate::bot::Seen;
 use crate::containers::order_of;
+use crate::hotkeys::Deed;
 use crate::party;
 use crate::session::Session;
 use crate::split::Split;
@@ -138,6 +139,7 @@ impl App {
         self.panels.close(&mut self.stage);
         self.character.close(&mut self.stage);
         self.inventory.close(&mut self.stage);
+        self.button_bar.close(&mut self.stage);
         self.containers.close(&mut self.stage);
         self.battle.close(&mut self.stage);
         self.minimap.close(&mut self.stage);
@@ -158,7 +160,7 @@ impl App {
     }
 
     /// Does what the windows of the account asked for.
-    pub(super) fn attend(&mut self) {
+    pub(super) fn attend(&mut self, events: &ActiveEventLoop) {
         let mut requests = std::mem::take(&mut self.stage.requests);
         if let (Some(talk), Some((_, Shown::Session(session)))) = (&mut self.talk, &mut self.map) {
             for command in &requests {
@@ -176,6 +178,11 @@ impl App {
                         self.with_session(|session| {
                             session.ask(order);
                         });
+                    }
+                }
+                Command::Act(name) => {
+                    if let Some(deed) = Deed::named(name) {
+                        self.does(events, deed);
                     }
                 }
                 Command::Game(GameCommand::Stop) => self.stop(),
@@ -211,7 +218,9 @@ impl App {
                 _ => {}
             }
         }
-        requests.retain(|command| !matches!(command, Command::Chat(_) | Command::Game(_) | Command::ComeBack(_)));
+        requests.retain(|command| {
+            !matches!(command, Command::Chat(_) | Command::Game(_) | Command::ComeBack(_) | Command::Act(_))
+        });
         let Some(entrance) = &mut self.entrance else { return };
         let mut asked = entrance.update(&mut self.stage);
         for command in requests {
@@ -274,6 +283,7 @@ impl App {
         // Over the inventory.
         self.minimap.open(&mut self.stage);
         self.inventory.open(&mut self.stage, &self.layouts);
+        self.button_bar.open(&mut self.stage, &self.layouts);
         self.battle.open(&mut self.stage, &self.layouts);
         self.containers.open(&mut self.stage, &self.layouts);
         self.loot.open(&mut self.stage, &self.layouts);

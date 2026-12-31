@@ -25,7 +25,7 @@
       <hotkeys-page if="{options.page == 'hotkeys'}" />
       <hotkeys-page if="{options.page == 'button-hotkeys'}" />
       <hotkeys-page if="{options.page == 'custom-hotkeys'}" own="yes" />
-      <label if="{options.page == 'buttons'}" text="{tr('options.unfinished')}" />
+      <button-bar-page if="{options.page == 'buttons'}" />
       <label if="{options.page == 'help'}" text="{tr('options.unfinished')}" />
       <row if="{!(options.page == 'custom-hotkeys')}">
         <button id="reset" if="{!(options.page == 'addons')}" text="{tr('common.reset')}" />

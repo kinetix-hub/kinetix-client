@@ -123,9 +123,18 @@ impl Battle {
         *self = Self::default();
     }
 
+    /// The window of the first list.
+    pub fn window(&self) -> String {
+        copy_of(WINDOW, self.primary)
+    }
+
+    pub fn party_window() -> String {
+        copy_of(WINDOW, PARTY)
+    }
+
     /// Opens the first list, or closes it.
     pub fn toggle(&self, stage: &mut Stage) {
-        let name = copy_of(WINDOW, self.primary);
+        let name = self.window();
         if stage.interface.is_open(&name) {
             stage.close(&name);
         } else {
@@ -135,7 +144,7 @@ impl Battle {
 
     /// The same with the list of the party, which only premium accounts open.
     pub fn toggle_party(&self, stage: &mut Stage) {
-        let name = copy_of(WINDOW, PARTY);
+        let name = Self::party_window();
         if stage.interface.is_open(&name) {
             stage.close(&name);
         } else {
