@@ -7,6 +7,7 @@
 mod appearances;
 mod catalog;
 mod error;
+mod flags;
 mod loader;
 mod sheet;
 mod sounds;
@@ -14,9 +15,10 @@ mod spells;
 mod trade;
 pub mod wire;
 
-pub use appearances::{Appearance, Appearances, FirstAction, Flags, Look};
+pub use appearances::{Appearance, Appearances, FirstAction, Look};
 pub use catalog::Catalog;
 pub use error::AssetError;
+pub use flags::Flags;
 pub use loader::{Loaded, SpriteLoader};
 pub use sheet::Sprite;
 pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};

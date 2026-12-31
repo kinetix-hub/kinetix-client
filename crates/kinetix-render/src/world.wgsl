@@ -88,7 +88,8 @@ fn sprite_fragment(pixel: SpritePixel) -> @location(0) vec4<f32> {
     let at = vec2<i32>(floor(pixel.at));
     let color = textureLoad(sprites, at, pixel.layers.x, 0);
     if pixel.layers.y < 0 {
-        return tinted(color, pixel.tint);
+        // Without a mask, the first one says how much is seen.
+        return tinted(color, pixel.tint) * (f32(pixel.colors.x) / 255.0);
     }
     let mask = textureLoad(sprites, at + pixel.to_mask, pixel.layers.y, 0) > vec4<f32>(0.5);
     var paint = vec4<f32>(1.0);

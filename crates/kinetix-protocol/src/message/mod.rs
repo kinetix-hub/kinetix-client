@@ -202,8 +202,8 @@ pub enum Message {
     Amount {
         mode: u8,
         at: Position,
-        amount: u64,
-        color: u8,
+        /// Each one with the number of its color. The second is zero when there is only one.
+        amounts: [(u64, u8); 2],
         text: String,
     },
     Channels(Vec<(u16, String)>),

@@ -13,6 +13,7 @@ mod bot;
 mod character;
 mod containers;
 mod death;
+mod effects;
 mod fight;
 mod game;
 mod hands;

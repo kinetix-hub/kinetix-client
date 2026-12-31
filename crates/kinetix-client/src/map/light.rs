@@ -11,7 +11,7 @@ use kinetix_render::{LightMap, Point};
 use crate::options::{Choices, Light};
 
 use super::land::{Contents, Land};
-use super::{COLUMNS, LINES, TILE};
+use super::{COLUMNS, LINES, TILE, passing};
 
 /// One tile more to each side of the screen, because the light goes softly from tile to tile, and one for the pixels
 /// the camera has moved.
@@ -128,6 +128,14 @@ impl Lights {
                     *color = surface;
                 }
             }
+            for missile in land.missiles().iter().filter(|missile| missile.floor == z) {
+                if let Some((reach, color)) = files.missile(missile.missile).map(|look| look.light)
+                    && reach > 0
+                {
+                    let at = passing::lamp(missile, (first.0 + above, first.1 + above));
+                    self.lamps.push(Lamp { at, reach: reach.into(), color: light_color(color) });
+                }
+            }
             for lamp in self.lamps.drain(..) {
                 lamp.shine(&mut self.tiles, &self.tops, z, between_floors);
             }
@@ -157,6 +165,11 @@ impl Lights {
             ground.is_translucent |= object.flags.has(Flags::TRANSLUCENT);
             ground.is_solid |= is_solid(object.flags);
             lamp((object.light.0, light_color(object.light.1)), (0.0, 0.0));
+        }
+        for passing in self.contents.effects.iter().filter(|passing| passing.age.is_some()) {
+            if let Some(look) = files.effect(passing.effect) {
+                lamp((look.light.0, light_color(look.light.1)), (0.0, 0.0));
+            }
         }
         for creature in &self.contents.creatures {
             let (level, color) = creature.light;

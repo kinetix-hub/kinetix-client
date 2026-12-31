@@ -69,6 +69,8 @@ pub struct World {
     pub tints: [[f32; 4]; TINTS],
     /// Which of them the next sprites have, until it is changed.
     pub tint: Option<u8>,
+    /// How much of the next sprites is seen, from zero to one, until it is changed. Not for the ones with a [`Paint`].
+    pub opacity: f32,
     /// Pixels of the world that are seen.
     seen: (u32, u32),
     /// Pixels of the picture for each one of the world. It only grows, so that windows of two sizes do not fight.
@@ -92,6 +94,7 @@ impl World {
             palette: [[255; 3]; PALETTE],
             tints: [[0.0; 4]; TINTS],
             tint: None,
+            opacity: 1.0,
             seen: (width.max(1), height.max(1)),
             zoom: 1,
             shift: Point::default(),
@@ -127,10 +130,11 @@ impl World {
         let tint = self.tint.filter(|&tint| usize::from(tint) < TINTS).map_or(0, |tint| tint + 1);
         self.list.extend_from_slice(&[place.width, place.height, place.layer | tint << TINT_SHIFT]);
         let same = |paint: &Paint| (paint.mask.width, paint.mask.height) == (place.width, place.height);
-        // The layer of the mask counts from one; zero is a sprite with its own colors.
-        let (layer, x, y, colors) = paint
-            .filter(same)
-            .map_or((0, 0, 0, [0; 4]), |paint| (paint.mask.layer + 1, paint.mask.x, paint.mask.y, paint.colors));
+        // The layer of the mask counts from one; zero is a sprite with its own colors, which says there how much is seen.
+        let opacity = (self.opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let (layer, x, y, colors) = paint.filter(same).map_or((0, 0, 0, [opacity, 0, 0, 0]), |paint| {
+            (paint.mask.layer + 1, paint.mask.x, paint.mask.y, paint.colors)
+        });
         self.list.push(layer);
         self.list.extend_from_slice([x.to_ne_bytes(), y.to_ne_bytes()].as_flattened());
         self.list.extend_from_slice(&colors);
@@ -592,6 +596,28 @@ mod tests {
         let picture = gpu.snapshot(frame, 32, 32).unwrap();
         let seen: Vec<_> = picture.pixels.chunks(4).take(5).map(|pixel| pixel[..3].to_vec()).collect();
         assert_eq!(seen, [[40, 80, 160], [0, 0, 200], [0, 200, 0], [200, 0, 0], [200, 200, 200]]);
+    }
+
+    #[test]
+    fn what_is_seen_in_part_lets_the_rest_through() {
+        let Ok((mut gpu, _)) = Gpu::new(wgpu::Backends::all(), None, None) else { return };
+        let (mut images, mut fonts, list) =
+            (Images::new(std::path::PathBuf::new()), Fonts::load(&[]), DrawList::default());
+        let mut world = World::new(64, 32, 1);
+        world.sprites.insert(1, 32, 32, [0, 100, 200, 255].repeat(32 * 32));
+        world.sprites.insert(2, 32, 32, [200, 0, 0, 255].repeat(32 * 32));
+        let [below, over] = [1, 2].map(|id| world.sprites.place(id).unwrap());
+        world.draw(below, 0.0, 0.0);
+        world.opacity = 0.5;
+        world.draw(over, 0.0, 0.0);
+        world.opacity = 1.0;
+        world.draw(over, 32.0, 0.0);
+        let target = Rect::new(0.0, 0.0, 64.0, 32.0);
+        let frame = Frame { world: Some((&mut world, target)), list: &list, images: &mut images, fonts: &mut fonts };
+        let picture = gpu.snapshot(frame, 64, 32).unwrap();
+        let seen = [10, 50].map(|x| picture.pixels[x * 4..x * 4 + 3].to_vec());
+        assert!(seen[0].iter().zip([100, 50, 100]).all(|(one, other)| one.abs_diff(other) < 3), "{seen:?}");
+        assert_eq!(seen[1], [200, 0, 0]);
     }
 
     /// Two parts of the tint for each three of the sprite, and nothing where the sprite has nothing.

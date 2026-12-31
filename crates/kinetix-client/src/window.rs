@@ -32,6 +32,7 @@ use crate::bot::Runner;
 use crate::character::Character;
 use crate::containers::Containers;
 use crate::death::Death;
+use crate::effects::Amounts;
 use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
@@ -140,6 +141,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         map,
         talk,
         overhead: Overhead::default(),
+        amounts: Amounts::default(),
         character: Character::default(),
         inventory: Inventory::default(),
         containers: Containers::default(),
@@ -263,6 +265,7 @@ struct App {
     talk: Option<Talk>,
     /// The names and the marks over the creatures.
     overhead: Overhead,
+    amounts: Amounts,
     character: Character,
     inventory: Inventory,
     containers: Containers,
@@ -351,6 +354,9 @@ impl App {
             }
             if let Some(talk) = &mut self.talk {
                 talk.paint(&mut over, view, place);
+            }
+            if let Shown::Session(session) = shown {
+                self.amounts.paint(&mut over, session.game.effects.numbers(), place, |at| view.find(at, place));
             }
         });
         let start = Instant::now();

@@ -73,6 +73,18 @@ pub struct OverMap {
     pub pvp_frames: bool,
 }
 
+/// How much is seen of the effects of each one, from 0 to 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Seen {
+    pub own: f32,
+    pub others: f32,
+    pub creatures: f32,
+    /// The creatures in the room of a boss.
+    pub bosses: f32,
+    /// The numbers of who loses or gains something.
+    pub amounts: bool,
+}
+
 /// How who is attacked or followed is marked on the map.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TargetLook {
@@ -122,6 +134,7 @@ pub struct Choices {
     pub buttons: Buttons,
     pub expiry: Expiry,
     pub light: Light,
+    pub seen: Seen,
     pub smoothing: Smoothing,
     /// The map is only seen in sizes that keep its pixels equal.
     pub whole_sizes: bool,
@@ -224,6 +237,13 @@ impl Choices {
                 floors: part("light.floors"),
                 clouds: part("light.clouds"),
             },
+            seen: Seen {
+                own: part("effects.own"),
+                others: part("effects.others"),
+                creatures: part("effects.creatures"),
+                bosses: part("effects.bosses"),
+                amounts: is("over-map.amounts"),
+            },
             smoothing: match find("antialiasing") {
                 Some(Value::Text(name)) if name == "none" => Smoothing::None,
                 Some(Value::Text(name)) if name == "smooth" => Smoothing::Smooth,
@@ -279,6 +299,12 @@ impl Default for Log {
 impl Default for OverMap {
     fn default() -> Self {
         Choices::default().over_map
+    }
+}
+
+impl Default for Seen {
+    fn default() -> Self {
+        Choices::default().seen
     }
 }
 

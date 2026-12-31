@@ -11,4 +11,14 @@
     <option-amount id="clouds" text="{tr('options.effects.clouds', number: options.light.clouds)}" disabled="{!options.light.shown}"
       help="{tr('options.help.clouds')}" value="{options.light.clouds}" least="{0}" most="{100}" />
   </frame>
+  <frame caption="{tr('options.effects.opacity')}">
+    <option-amount id="own-effects" text="{tr('options.effects.own', number: options.effects.own)}"
+      help="{tr('options.help.own-effects')}" value="{options.effects.own}" least="{0}" most="{100}" />
+    <option-amount id="effects-of-others" text="{tr('options.effects.others', number: options.effects.others)}"
+      help="{tr('options.help.effects-of-others')}" value="{options.effects.others}" least="{0}" most="{100}" />
+    <option-amount id="effects-of-creatures" text="{tr('options.effects.creatures', number: options.effects.creatures)}"
+      help="{tr('options.help.effects-of-creatures')}" value="{options.effects.creatures}" least="{0}" most="{100}" />
+    <option-amount id="effects-of-bosses" text="{tr('options.effects.bosses', number: options.effects.bosses)}"
+      help="{tr('options.help.effects-of-bosses')}" value="{options.effects.bosses}" least="{0}" most="{100}" />
+  </frame>
 </component>

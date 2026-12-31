@@ -3,105 +3,11 @@
 
 use kinetix_core::ItemParts;
 
+use crate::flags::Flags;
 use crate::wire::{Field, Fields};
 use crate::{AssetError, Catalog, Trade};
 
 type Result<T> = std::result::Result<T, &'static str>;
-
-/// What a thing is, for whoever draws it. One bit each.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Flags(u32);
-
-impl Flags {
-    pub const GROUND: Self = Self(1);
-    /// Everything that creatures walk over.
-    pub const BELOW_CREATURES: Self = Self(0b1111);
-    /// Borders of the ground.
-    pub const CLIP: Self = Self(1 << 1);
-    pub const BOTTOM: Self = Self(1 << 2);
-    pub const TOP: Self = Self(1 << 3);
-    pub const BLOCKS_SIGHT: Self = Self(1 << 4);
-    pub const HANGS: Self = Self(1 << 5);
-    pub const HOOK_SOUTH: Self = Self(1 << 6);
-    pub const HOOK_EAST: Self = Self(1 << 7);
-    /// Never hides the floors above it.
-    pub const DONT_HIDE: Self = Self(1 << 8);
-    /// Variations are amounts, not positions.
-    pub const COUNTED: Self = Self(1 << 9);
-    /// Variations are colors of liquids.
-    pub const LIQUID: Self = Self(1 << 10);
-    /// Nobody walks over it.
-    pub const BLOCKS_WAY: Self = Self(1 << 11);
-    /// Cannot be moved.
-    pub const FIXED: Self = Self(1 << 12);
-    /// Light goes through it.
-    pub const TRANSLUCENT: Self = Self(1 << 13);
-    /// A ground without holes, which hides the floor below.
-    pub const FULL_GROUND: Self = Self(1 << 14);
-    /// Of an outfit turned to the north, east, south and west: the second addon is drawn before the first.
-    pub const SWAPS_ADDONS: [Self; 4] = [Self(1 << 15), Self(1 << 16), Self(1 << 17), Self(1 << 18)];
-
-    pub const fn has(self, other: Self) -> bool {
-        self.0 & other.0 != 0
-    }
-
-    /// Used before anything else on its tile.
-    pub const FORCED_USE: Self = Self(1 << 19);
-    /// Used with something else.
-    pub const USED_WITH: Self = Self(1 << 20);
-    /// Can be carried.
-    pub const TAKEN: Self = Self(1 << 21);
-    pub const ROTATES: Self = Self(1 << 22);
-    /// Nobody looks at it: what is under it answers.
-    pub const NOT_SEEN: Self = Self(1 << 23);
-    /// A liquid on the ground.
-    pub const POOL: Self = Self(1 << 24);
-    pub const USABLE: Self = Self(1 << 25);
-    /// Can be packed, or taken out of its pack.
-    pub const PACKS: Self = Self(1 << 26);
-    pub const UNPACKS: Self = Self(1 << 27);
-    pub const CORPSE: Self = Self(1 << 28);
-    /// Has a place of the body.
-    pub const WORN: Self = Self(1 << 29);
-    /// Nobody walks over it on the way to another place, as a fire.
-    pub const AVOIDED: Self = Self(1 << 30);
-
-    const fn from_field(number: u32) -> Self {
-        match number {
-            1 => Self::GROUND,
-            2 => Self::CLIP,
-            3 => Self::BOTTOM,
-            4 => Self::TOP,
-            6 => Self::COUNTED,
-            7 => Self::USABLE,
-            8 => Self::FORCED_USE,
-            9 => Self::USED_WITH,
-            12 => Self(1 << 10 | 1 << 24),
-            // The other one is only of two things, that block who walks by itself.
-            16 | 17 => Self::AVOIDED,
-            18 => Self::TAKEN,
-            19 => Self::LIQUID,
-            13 => Self::BLOCKS_WAY,
-            14 => Self::FIXED,
-            15 => Self::BLOCKS_SIGHT,
-            20 => Self::HANGS,
-            22 => Self::ROTATES,
-            24 => Self::DONT_HIDE,
-            25 => Self::TRANSLUCENT,
-            32 => Self::FULL_GROUND,
-            33 => Self::NOT_SEEN,
-            34 => Self::WORN,
-            37 => Self::PACKS,
-            38 => Self::UNPACKS,
-            42 | 43 => Self::CORPSE,
-            49 => Self(1 << 16),
-            50 => Self(1 << 18),
-            51 => Self(1 << 17),
-            52 => Self(1 << 15),
-            _ => Self(0),
-        }
-    }
-}
 
 /// What one click does with a thing, when the mouse chooses by itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -113,6 +19,18 @@ pub enum FirstAction {
     Open,
     /// Walks to it.
     Walk,
+}
+
+/// How an animation goes on after its last picture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum Runs {
+    #[default]
+    Endless,
+    /// It comes back picture by picture.
+    Back,
+    /// It is seen this many times.
+    // ASSUMED(15.40): the few objects that have it go on without an end, until each one has its own clock.
+    Times(u16),
 }
 
 /// How a thing is drawn. The lists of sprites of all things are together, in [`Appearances`].
@@ -139,6 +57,7 @@ pub struct Appearance {
     first_phase: u32,
     /// Pictures of the animation; one when it does not move.
     pub phases: u16,
+    runs: Runs,
     /// Variations by position, or directions and addons for creatures.
     pub width: u8,
     pub height: u8,
@@ -164,6 +83,8 @@ pub struct Appearances {
     outfits: Vec<Appearance>,
     /// What appears for a moment over a tile.
     effects: Vec<Appearance>,
+    /// What flies from a tile to another.
+    missiles: Vec<Appearance>,
     /// The same creatures while they walk.
     walkers: Vec<Appearance>,
     sprites: Vec<u32>,
@@ -189,7 +110,7 @@ impl Appearances {
         let mut all = Self::default();
         let mut fields = Fields::new(bytes);
         while let Some((number, field)) = fields.next_field()? {
-            if !matches!(number, 1..=3) {
+            if !matches!(number, 1..=4) {
                 continue;
             }
             let (id, still, walking) = all.appearance(field.message()?)?;
@@ -204,7 +125,8 @@ impl Appearances {
             let list = match number {
                 1 => &mut all.objects,
                 2 => &mut all.outfits,
-                _ => &mut all.effects,
+                3 => &mut all.effects,
+                _ => &mut all.missiles,
             };
             put(list, id, still);
             if number == 2 && walking.sprites > 0 {
@@ -218,6 +140,7 @@ impl Appearances {
         all.named.shrink_to_fit();
         all.objects.shrink_to_fit();
         all.effects.shrink_to_fit();
+        all.missiles.shrink_to_fit();
         all.outfits.shrink_to_fit();
         all.walkers.shrink_to_fit();
         all.sprites.shrink_to_fit();
@@ -257,6 +180,10 @@ impl Appearances {
         self.effects.get(usize::from(id)).filter(|effect| effect.sprites > 0)
     }
 
+    pub fn missile(&self, id: u16) -> Option<&Appearance> {
+        self.missiles.get(usize::from(id)).filter(|missile| missile.sprites > 0)
+    }
+
     pub fn outfit(&self, id: u16) -> Option<&Appearance> {
         self.outfits.get(usize::from(id)).filter(|outfit| outfit.sprites > 0)
     }
@@ -287,9 +214,30 @@ impl Appearances {
         }
         let start = of.first_phase as usize;
         let ends = self.phase_ends.get(start..start + usize::from(of.phases))?;
-        let now = (milliseconds % u64::from(*ends.last()?)) as u32;
+        let whole = u64::from(*ends.last()?);
+        let mut now = milliseconds % whole;
+        if of.runs == Runs::Back
+            && let [first, .., last, _] = *ends
+        {
+            // The pictures between the first and the last are seen again on the way back.
+            now = milliseconds % (whole + u64::from(last - first));
+            if let Some(back) = now.checked_sub(whole) {
+                let now = last - 1 - back as u32;
+                let phase = ends.partition_point(|&end| end <= now);
+                return Some((phase as u32, now + 1 - ends.get(phase.checked_sub(1)?)?));
+            }
+        }
+        let now = now as u32;
         let phase = ends.partition_point(|&end| end <= now);
         Some((phase as u32, ends.get(phase)? - now))
+    }
+
+    /// Milliseconds that something that appears for a moment is seen. `None` when it stays until it is taken away.
+    // ASSUMED(15.40): the few effects without animation also stay.
+    pub fn lasts(&self, of: &Appearance) -> Option<u64> {
+        let last = (of.first_phase as usize + usize::from(of.phases)).checked_sub(1)?;
+        let Runs::Times(times) = of.runs else { return None };
+        Some(u64::from(*self.phase_ends.get(last)?) * u64::from(times))
     }
 
     fn take_name(&mut self, id: u16, mut fields: Fields<'_>) -> Result<()> {
@@ -350,7 +298,7 @@ impl Appearances {
                     }
                 }
                 5 => field.numbers(&mut self.sprites)?,
-                6 => self.animation(field.message()?)?,
+                6 => appearance.runs = self.animation(field.message()?)?,
                 _ => {}
             }
         }
@@ -364,9 +312,21 @@ impl Appearances {
         Ok(())
     }
 
-    fn animation(&mut self, mut fields: Fields<'_>) -> Result<()> {
-        let mut end = 0_u32;
+    fn animation(&mut self, mut fields: Fields<'_>) -> Result<Runs> {
+        let (mut end, mut kind, mut times) = (0_u32, Runs::Endless, 1_u32);
         while let Some((number, field)) = fields.next_field()? {
+            match number {
+                4 => {
+                    kind = match field.number() {
+                        Ok(0) => Runs::Endless,
+                        Ok(_) => Runs::Times(1),
+                        // Less than zero, which is written as a number that is too large.
+                        Err(_) => Runs::Back,
+                    }
+                }
+                5 => times = field.number()?,
+                _ => {}
+            }
             if number != 6 {
                 continue;
             }
@@ -384,7 +344,10 @@ impl Appearances {
             end = end.checked_add(time).ok_or("an animation is too long")?;
             self.phase_ends.push(end);
         }
-        Ok(())
+        Ok(match kind {
+            Runs::Times(_) => Runs::Times(times.clamp(1, u16::MAX.into()) as u16),
+            _ => kind,
+        })
     }
 }
 
@@ -539,6 +502,34 @@ mod tests {
         );
         assert_eq!((all.name(100), all.name(99)), ("wall", ""));
         assert!(all.object(99).is_none() && all.object(101).is_none() && all.outfit(100).is_none());
+    }
+
+    #[test]
+    fn what_appears_for_a_moment_ends_with_its_animation() {
+        let phase = field(6, &[8, 100, 16, 100]);
+        let thing = |kind, more: &[u8]| {
+            let animation = field(6, &[more, &phase, &phase].concat());
+            field(kind, &[vec![8, 9], field(2, &field(3, &[animation, vec![40, 1, 40, 2]].concat()))].concat())
+        };
+        let read = |more: &[u8]| Appearances::read(&[thing(3, more), thing(4, &[])].concat()).unwrap();
+        let lasts = |more: &[u8]| {
+            let all = read(more);
+            assert!(all.missile(9).is_some() && all.missile(8).is_none());
+            all.lasts(all.effect(9).unwrap())
+        };
+        assert_eq!([lasts(&[32, 1, 40, 3]), lasts(&[32, 1]), lasts(&[32, 0, 40, 3])], [Some(600), Some(200), None]);
+    }
+
+    #[test]
+    fn some_animations_come_back_by_the_same_way() {
+        let back = [&[32][..], &[255; 9], &[1]].concat();
+        let phases = [50, 100, 30, 20].map(|time| field(6, &[8, time, 16, time])).concat();
+        let sprites = [field(6, &[back, phases].concat()), vec![40, 1, 40, 2, 40, 3, 40, 4]].concat();
+        let all = Appearances::read(&field(3, &[vec![8, 9], field(2, &field(3, &sprites))].concat())).unwrap();
+        let effect = all.effect(9).unwrap();
+        let seen = [0, 50, 179, 180, 199, 200, 229, 230, 329, 330].map(|at| all.phase(effect, at).unwrap());
+        let way = [(0, 50), (1, 100), (2, 1), (3, 20), (3, 1), (2, 30), (2, 1), (1, 100), (1, 1), (0, 50)];
+        assert_eq!((seen, all.lasts(effect)), (way, None));
     }
 
     #[test]

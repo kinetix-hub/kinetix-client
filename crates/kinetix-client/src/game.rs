@@ -12,7 +12,9 @@ use kinetix_core::{Position, Way};
 use kinetix_protocol::{Message, MessageError, Reader};
 use kinetix_state::{State, Thing};
 
+use crate::effects::Effects;
 use crate::fight::Fight;
+use crate::map::MOST_ELEVATION;
 use crate::walks::{Shown, Walks, step_time};
 
 /// How many times longer than a straight step: the character waits after it.
@@ -35,6 +37,7 @@ pub struct Game {
     pub appearances: Rc<Appearances>,
     pub state: State,
     pub fight: Fight,
+    pub effects: Effects,
     /// Times the server talked about something that is not here.
     pub mismatches: u32,
     reader: Reader,
@@ -52,6 +55,7 @@ impl Game {
             appearances,
             state: State::default(),
             fight: Fight::default(),
+            effects: Effects::default(),
             mismatches: 0,
             reader: Reader::default(),
             start: Instant::now(),
@@ -89,6 +93,7 @@ impl Game {
         self.walking_at.clear();
         self.walking_at.extend(self.walking.iter().map(|(id, shown)| (shown.tile, *id)));
         self.walking_at.sort_unstable();
+        self.effects.settle(now);
     }
 
     /// Keeps what came in a package, and shows each message to who asks. After an error the session cannot go on.
@@ -120,6 +125,8 @@ impl Game {
                 _ => {}
             }
             self.fight.hear(&message, now);
+            let state = &self.state;
+            self.effects.hear(&message, now, &files, |at| raised(state, &files, at));
             each(&message);
         }
         self.reader = reader;
@@ -144,4 +151,13 @@ impl Game {
         };
         (id == greeting.player).then_some(Own::Stepped { way, takes: takes * times })
     }
+}
+
+/// Pixels that what is on a tile is raised by what is below it.
+fn raised(state: &State, files: &Appearances, at: Position) -> i32 {
+    let elevation = |thing: &Thing| match thing {
+        Thing::Item(item) => files.object(item.id).map_or(0, |object| object.elevation.into()),
+        Thing::Creature(_) => 0,
+    };
+    state.map().things(at).iter().map(elevation).sum::<i32>().min(MOST_ELEVATION)
 }

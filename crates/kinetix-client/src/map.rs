@@ -7,6 +7,7 @@ mod figure;
 mod frames;
 mod land;
 mod light;
+mod passing;
 mod scene;
 mod spots;
 
@@ -42,7 +43,7 @@ const LINES: i32 = 11;
 const REACH: i32 = 3;
 /// Tiles past the screen, to every side, whose sprites are opened before they are seen.
 const AHEAD: i32 = 4;
-const MOST_ELEVATION: i32 = 24;
+pub const MOST_ELEVATION: i32 = 24;
 /// The effect over corpses with something in them.
 // ASSUMED(15.40): by its picture, which is the one that the OTClient uses. The server only says that there is loot.
 const LOOT_SHINE: u16 = 252;
@@ -205,22 +206,22 @@ impl MapView {
                 }
             }
         }
+        self.want_missiles(land);
         self.ready_at = self.wanted.is_empty().then_some(camera);
     }
 
     fn want_all_of(&mut self, land: &dyn Land, at: Position) {
         self.contents.clear();
         land.read(at, &mut self.contents);
-        let hook = hook(&self.appearances, &self.contents.items);
+        let files = self.appearances.clone();
+        let hook = hook(&files, &self.contents.items);
         let items = self.contents.items.iter();
-        let objects = items.filter_map(|item| Some((self.appearances.object(item.id)?, item.amount)));
+        let objects = items.filter_map(|item| Some((files.object(item.id)?, item.amount)));
         let objects = objects.map(|(object, amount)| Figure::item(object, at, hook, amount));
-        let creatures = self.contents.creatures.iter().flat_map(|creature| figures(&self.appearances, creature, at));
-        for figure in objects.chain(creatures) {
-            for phase in 0..u32::from(figure.thing.phases) {
-                let mut ready = |id| self.world.sprites.place(id).is_some() || self.broken.contains(&id);
-                self.wanted.extend(figure.sprites(&self.appearances, phase).filter(|&id| !ready(id)));
-            }
+        let creatures = self.contents.creatures.iter().flat_map(|creature| figures(&files, creature, at));
+        let effects = self.contents.effects.iter().filter_map(|passing| passing::effect(&files, passing, at));
+        for figure in objects.chain(creatures).chain(effects).collect::<Vec<_>>() {
+            self.want_phases(figure);
         }
     }
 
@@ -318,6 +319,9 @@ impl MapView {
             }
         }
         self.contents = contents;
+        if part == Part::Things {
+            self.missiles(land, z, corner, now);
+        }
     }
 
     fn tile(&mut self, contents: &Contents, at: Position, place: (f32, f32), part: Part, now: u64) {
@@ -340,6 +344,9 @@ impl MapView {
                 for creature in &contents.creatures {
                     self.creature(creature, at, place, elevation, now);
                 }
+            }
+            if current == 4 && part == Part::Things {
+                self.effects(&contents.effects, at, place, elevation);
             }
             for item in &contents.items {
                 let Some(object) = files.object(item.id) else { continue };

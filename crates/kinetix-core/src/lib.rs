@@ -4,6 +4,7 @@
 //! What every part of the client agrees on. Depends on nothing.
 
 mod color;
+mod effect;
 mod item;
 mod position;
 mod sound;
@@ -11,6 +12,7 @@ mod view;
 mod way;
 
 pub use color::{OUTFIT_COLORS, light_color, outfit_color};
+pub use effect::EffectSource;
 pub use item::ItemParts;
 pub use position::{Direction, FLOORS, GROUND_FLOOR, Position};
 pub use sound::SoundSource;

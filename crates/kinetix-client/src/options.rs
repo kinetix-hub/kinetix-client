@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use kinetix_ui::Value;
 use toml::Value as Kind;
 
-pub use choices::{Buttons, Choices, Light, Lines, Log, Marks, OverMap};
+pub use choices::{Buttons, Choices, Light, Lines, Log, Marks, OverMap, Seen};
 
 use crate::settings::Kept;
 use crate::stage::Stage;

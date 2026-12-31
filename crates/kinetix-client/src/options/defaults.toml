@@ -69,6 +69,7 @@ seconds = false
 levels = true
 
 [options.over-map]
+amounts = true
 messages = true
 private = true
 potions = true
@@ -101,6 +102,12 @@ shown = true
 ambient = 25
 floors = 80
 clouds = 75
+
+[options.effects]
+own = 100
+others = 100
+creatures = 100
+bosses = 100
 
 [options.sound]
 # Empty for the one that the system uses.
@@ -159,6 +166,10 @@ keyboard.delay = [0, 1000]
 light.ambient = [0, 100]
 light.floors = [0, 100]
 light.clouds = [0, 100]
+effects.own = [0, 100]
+effects.others = [0, 100]
+effects.creatures = [0, 100]
+effects.bosses = [0, 100]
 sound.master = [0, 100]
 sound.music = [0, 100]
 sound.ambience = [0, 100]

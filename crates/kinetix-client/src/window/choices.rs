@@ -47,6 +47,7 @@ impl App {
                         target_color: choices.target.color,
                         pointed: choices.marks_pointed,
                     };
+                    session.game.effects.wanted = choices.seen;
                     session.hold_for(choices.keys.delay);
                 }
                 self.next_frame = Some(Instant::now());

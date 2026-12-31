@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use kinetix_core::SoundSource;
+use kinetix_core::{EffectSource, SoundSource};
 
 use super::*;
 use crate::bytes::Output;
@@ -170,17 +170,17 @@ fn places_can_be_creatures_and_turns_are_told_apart() {
 fn effects_of_a_message_share_the_first_tile() {
     let out = position(Output::default().u8(0x83), at(50, 50, 7));
     // One now, one 19 tiles later that waits, and something that comes from the west.
-    let out = out.u8(3).u16(5).u8(0).u8(1).u8(19).u8(2).u16(300).u8(3).u16(6).u8(0);
-    let out = out.u8(5).u16(7).u8(0xFE).u8(0).u8(0);
+    let out = out.u8(3).u16(5).u8(0).u8(1).u8(19).u8(2).u16(300).u8(3).u16(6).u8(4);
+    let out = out.u8(5).u16(7).u8(0xFE).u8(0).u8(2);
     // The second kind of sound says one thing more.
     let out = out.u8(6).u8(3).u16(8).u8(7).u8(1).u8(1).u16(9).u8(7).u8(0).u8(0).u16(9).u8(0);
     let to = at(51, 51, 7);
     assert_eq!(
         one(out),
         Message::Effects(vec![
-            Effect::Shown { at: at(50, 50, 7), effect: 5, wait: 0 },
-            Effect::Shown { at: to, effect: 6, wait: 300 },
-            Effect::Flies(Trail { from: at(49, 51, 7), to, missile: 7 }),
+            Effect::Shown { at: at(50, 50, 7), effect: 5, wait: 0, source: EffectSource::World },
+            Effect::Shown { at: to, effect: 6, wait: 300, source: EffectSource::Boss },
+            Effect::Flies(Trail { from: at(49, 51, 7), to, missile: 7, source: EffectSource::OtherPlayer }),
             Effect::Sound { at: to, sound: 8, source: SoundSource::Creature, is_late: false },
             Effect::Sound { at: to, sound: 9, source: SoundSource::Own, is_late: true },
             Effect::Sound { at: to, sound: 9, source: SoundSource::World, is_late: false },
@@ -351,6 +351,13 @@ fn what_is_said_comes_with_its_place() {
     let text = |mode, channel| Message::Text { mode, channel, text: "hi".into() };
     assert_eq!(one(Output::default().u8(0xB4).u8(33).u16(0).text("hi")), text(33, Some(0)));
     assert_eq!(one(Output::default().u8(0xB4).u8(19).text("hi")), text(19, None));
+    // What the mana shield took has its own color.
+    let hit = position(Output::default().u8(0xB4).u8(23), at(1, 2, 7)).u32(94).u8(180).u32(6).u8(5).text("");
+    let amounts = [(94, 180), (6, 5)];
+    assert_eq!(one(hit), Message::Amount { mode: 23, at: at(1, 2, 7), amounts, text: String::new() });
+    let healed = position(Output::default().u8(0xB4).u8(25), at(1, 2, 7)).u32(9).u8(30).text("");
+    let amounts = [(9, 30), (0, 0)];
+    assert_eq!(one(healed), Message::Amount { mode: 25, at: at(1, 2, 7), amounts, text: String::new() });
     let visit = Message::ChannelVisit { channel: 1, who: "Ana".into(), event: 1 };
     assert_eq!(one(Output::default().u8(0xF3).u16(1).text("Ana").u8(1)), visit);
 }

@@ -5,6 +5,7 @@ use kinetix_assets::Flags;
 use kinetix_core::{Direction, Position};
 use kinetix_state::Thing;
 
+use crate::effects::{Missile, Passing};
 use crate::fight::Lit;
 use crate::game::Game;
 
@@ -26,6 +27,11 @@ pub trait Land {
         None
     }
 
+    /// What flies over it.
+    fn missiles(&self) -> &[Missile] {
+        &[]
+    }
+
     /// Puts what is on a tile in `contents`, which comes empty.
     fn read(&self, at: Position, contents: &mut Contents);
 }
@@ -35,12 +41,14 @@ pub trait Land {
 pub struct Contents {
     pub items: Vec<Item>,
     pub creatures: Vec<Creature>,
+    pub effects: Vec<Passing>,
 }
 
 impl Contents {
     pub fn clear(&mut self) {
         self.items.clear();
         self.creatures.clear();
+        self.effects.clear();
     }
 }
 
@@ -96,7 +104,7 @@ impl Land for Game {
     }
 
     fn next_change(&self) -> Option<u32> {
-        self.fight.next_change(self.now())
+        self.fight.next_change(self.now()).into_iter().chain(self.effects.next_change()).min()
     }
 
     fn marked(&self) -> Option<Position> {
@@ -133,6 +141,11 @@ impl Land for Game {
         let first = self.walking_at.partition_point(|(tile, _)| *tile < at);
         let here = self.walking_at.iter().skip(first).take_while(|(tile, _)| *tile == at);
         contents.creatures.extend(here.filter_map(|(_, id)| self.creature(*id)));
+        contents.effects.extend(self.effects.at(at));
+    }
+
+    fn missiles(&self) -> &[Missile] {
+        self.effects.missiles()
     }
 }
 

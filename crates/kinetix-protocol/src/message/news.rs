@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use kinetix_core::{Position, SoundSource};
+use kinetix_core::{EffectSource, Position, SoundSource};
 
 use super::{Creature, Echo, Icon, ItemTypes, Kind, Message, MessageProblem, Messages, Outfit, Result};
 use crate::bytes::Input;
@@ -46,6 +46,7 @@ pub enum Effect {
         at: Position,
         effect: u16,
         wait: u16,
+        source: EffectSource,
     },
     Flies(Trail),
     Sound {
@@ -62,6 +63,7 @@ pub struct Trail {
     pub from: Position,
     pub to: Position,
     pub missile: u16,
+    pub source: EffectSource,
 }
 
 /// Someone says something.
@@ -135,17 +137,16 @@ impl Input<'_> {
                 2 => wait = self.u16()?,
                 3 => {
                     let effect = self.u16()?;
-                    // Whose it is.
-                    self.u8()?;
-                    effects.push(Effect::Shown { at, effect, wait: std::mem::take(&mut wait) });
+                    let source = EffectSource::of(self.u8()?);
+                    effects.push(Effect::Shown { at, effect, wait: std::mem::take(&mut wait), source });
                 }
                 kind @ (4 | 5) => {
                     let missile = self.u16()?;
                     let [x, y] = [self.u8()?, self.u8()?].map(|distance| i32::from(distance.cast_signed()));
-                    self.u8()?;
+                    let source = EffectSource::of(self.u8()?);
                     let other = at.moved(x, y, 0).ok_or(outside)?;
                     let (from, to) = if kind == 4 { (at, other) } else { (other, at) };
-                    effects.push(Effect::Flies(Trail { from, to, missile }));
+                    effects.push(Effect::Flies(Trail { from, to, missile, source }));
                 }
                 kind @ (6 | 7) => {
                     // ASSUMED(15.40): 1 and 2 are the hit and what comes with it, from their names in the official.
@@ -178,20 +179,20 @@ impl Input<'_> {
         match mode {
             // Damage, with a second amount that the mana shield took or that is of another element.
             23 | 24 | 27 => {
-                let (at, amount, color) = (self.position()?, self.u32()?, self.u8()?);
-                let amount = u64::from(amount) + u64::from(self.u32()?);
-                self.u8()?;
-                Ok(Message::Amount { mode, at, amount, color, text: self.text()? })
+                let at = self.position()?;
+                let first = (self.u32()?.into(), self.u8()?);
+                let second = (self.u32()?.into(), self.u8()?);
+                Ok(Message::Amount { mode, at, amounts: [first, second], text: self.text()? })
             }
             // Healing and mana.
             25 | 28 | 43 => {
-                let (at, amount) = (self.position()?, self.u32()?.into());
-                Ok(Message::Amount { mode, at, amount, color: self.u8()?, text: self.text()? })
+                let (at, amount) = (self.position()?, (self.u32()?.into(), self.u8()?));
+                Ok(Message::Amount { mode, at, amounts: [amount, (0, 0)], text: self.text()? })
             }
             // Experience.
             26 | 29 => {
-                let (at, amount) = (self.position()?, self.u64()?);
-                Ok(Message::Amount { mode, at, amount, color: self.u8()?, text: self.text()? })
+                let (at, amount) = (self.position()?, (self.u64()?, self.u8()?));
+                Ok(Message::Amount { mode, at, amounts: [amount, (0, 0)], text: self.text()? })
             }
             // Guild and party, with their channel.
             33..=35 => Ok(Message::Text { mode, channel: Some(self.u16()?), text: self.text()? }),
