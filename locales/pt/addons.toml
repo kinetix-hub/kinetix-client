@@ -1,0 +1,34 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+about = "Addons são funções extras feitas por outras pessoas. Cada um só faz o que você permitir."
+folder = "Abrir pasta"
+none = "Nenhum addon foi encontrado."
+made = "Feito por {author}, versão {version}"
+turn-on = "Ligar"
+turn-off = "Desligar"
+open = "Abrir"
+was-stopped = 'O addon "{name}" foi parado porque falhou vezes demais.'
+
+[state]
+off = "Desligado"
+on = "Ligado"
+broken = "Com problema"
+
+[permission]
+read-player = "Ler o seu personagem: nível, vida, habilidades e o que ele veste"
+read-chat = "Ler as mensagens do chat"
+act-player = "Fazer o seu personagem agir, uma vez a cada clique ou tecla"
+act-chat = "Falar no chat, uma vez a cada clique ou tecla"
+
+[problem]
+api = "Ele foi feito para outra versão do cliente."
+files = "Há um erro nos arquivos dele:"
+asks-more = "Ele foi atualizado e agora pede mais coisas. Ligue para ver quais."
+stopped = "Ele foi parado porque falhou vezes demais."
+
+[request]
+title = "Ligar um addon"
+about = '"{name}", de {author}, pede para:'
+trust = "Só permita se você confia em quem fez. Dá para desligar a qualquer hora."
+allow = "Permitir"

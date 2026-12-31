@@ -1,0 +1,60 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official battlelist.qml and BattleListEntry.qml. */
+#battle { height: 94px; max-height: 2000px; }
+side-panel > .content { padding: 0; overflow-y: visible; }
+side-panel > .header > .icon { background-image: url(windows/character/battle/icon-other.png); }
+side-panel.primary-true > .header > .icon { background-image: url(windows/character/battle/icon.png); }
+side-panel.primary-true > .header > .title { color: var(--text-highlight); }
+
+.filters { height: 48px; flex-shrink: 0; padding: 2px 0 0 0; gap: 2px; }
+.buttons { height: 20px; margin-left: 8px; gap: 2px; }
+.filter {
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+.filter:active, .filter:checked { border-image-source: url(components/button/pressed.png); }
+.picture { width: 15px; height: 16px; }
+.filter:active > .picture, .filter:checked > .picture { top: 1px; left: 1px; }
+.picture.players { background-image: url(windows/character/battle/players.png); }
+.picture.knights { background-image: url(windows/character/battle/knights.png); }
+.picture.paladins { background-image: url(windows/character/battle/paladins.png); }
+.picture.druids { background-image: url(windows/character/battle/druids.png); }
+.picture.sorcerers { background-image: url(windows/character/battle/sorcerers.png); }
+.picture.monks { background-image: url(windows/character/battle/monks.png); }
+.picture.summons { background-image: url(windows/character/battle/summons.png); }
+.picture.npcs { background-image: url(windows/character/battle/npcs.png); }
+.picture.monsters { background-image: url(windows/character/battle/monsters.png); }
+.picture.non-skulled { background-image: url(windows/character/battle/non-skulled.png); }
+.picture.party { background-image: url(windows/character/battle/party.png); }
+.picture.own-guild { background-image: url(windows/character/battle/own-guild.png); }
+
+.creatures { flex: 1; min-height: 0; flex-direction: column; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+.creature { height: 22px; flex-direction: row; flex-shrink: 0; align-items: center; gap: 2px; margin-right: 2px; }
+.end { height: 5px; flex-shrink: 0; }
+.frame { width: 20px; height: 20px; flex-shrink: 0; }
+.look { position: absolute; left: 1px; top: 1px; width: 18px; height: 18px; }
+/* One inside of the other. */
+.line { position: absolute; border-width: 1px; }
+.about { flex: 1; min-width: 0; }
+.top { gap: 2px; align-items: center; }
+.name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
+.pointed .name { color: var(--text-menu); }
+.away .name { color: var(--text-away); }
+.name.glow-fiendish { text-outline: var(--glow-fiendish); }
+.name.glow-warden { text-outline: var(--glow-warden); }
+.name.glow-empowered { text-outline: var(--glow-empowered); }
+.mark { width: 11px; height: 11px; flex-shrink: 0; }
+.life { height: 5px; border-width: 1px; border-color: var(--bar-empty); }
+.left { height: 100%; }
+.life-100 { background-color: var(--life-100); }
+.life-95 { background-color: var(--life-95); }
+.life-60 { background-color: var(--life-60); }
+.life-30 { background-color: var(--life-30); }
+.life-10 { background-color: var(--life-10); }
+.life-4 { background-color: var(--life-4); }

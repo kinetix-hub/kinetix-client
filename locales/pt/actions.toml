@@ -1,0 +1,112 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+button = "Botão de Ação {place}"
+many-hint = "Coloque magias, objetos ou textos nos espaços.\nEles são usados na ordem I → II → III.\nO seguinte só é usado se o anterior estiver em recarga."
+wait = "{name} (recarga de {seconds} s)"
+level = "nível: {level}"
+no-spell = "Nenhuma magia escolhida"
+only-learnt = "Mostrar só as magias aprendidas"
+parameter = "Parâmetro:"
+target-options = "Onde lançar:"
+none = "Nenhuma opção"
+select-object = "Escolher Objeto"
+send = "Enviar automaticamente"
+mode = 'Modo: "{mode}"'
+chat-on = "Chat ligado"
+chat-off = "Chat desligado"
+ask-key = "Clique em \"Ok\" para usar esta tecla. Clique em \"Limpar\"\npara tirar a tecla de \"{name}\"."
+clear-key = "Limpar"
+taken = "Esta tecla já está em uso e será substituída."
+taken-forever = "Esta tecla já está em uso e não pode ser substituída."
+
+[title]
+spell = "Magia para {name}"
+object = "Objeto para {name}"
+text = "Texto para {name}"
+hotkey = 'Tecla de "{name}"'
+
+[aimed]
+crosshair = "Lançar com a mira"
+cursor = "Lançar onde está o cursor"
+target = "Lançar no alvo"
+self = "Lançar em si mesmo"
+
+[turned]
+ahead = "Lançar para a frente"
+cursor = "Lançar na direção do cursor"
+target = "Lançar na direção do alvo"
+
+[way]
+self = "Usar em si mesmo"
+target = "Usar no alvo"
+crosshair = "Com a mira"
+cursor = "Usar onde está o cursor"
+equip = "Equipar/desequipar"
+use = "Usar"
+
+[menu]
+assign = "Colocar {what}"
+edit = "Editar {what}"
+close = "Fechar {what}"
+spell = "Magia"
+object = "Objeto"
+text = "Texto"
+many = "Várias Ações"
+hotkey = "Tecla"
+clear = "Limpar Ação"
+
+[hint]
+line = "{label}: {value}"
+action = "Ação"
+formula = "Palavras"
+keys = "Teclas"
+amount = "Quantidade"
+sent = "Envio automático"
+yes = "sim"
+no = "não"
+object = "este objeto"
+tier = "{name} (Nível {tier})"
+cast = "Lançar {name}"
+say = 'Dizer "{text}"'
+
+[hint.use]
+self = "Usar {name} em si mesmo"
+target = "Usar {name} no alvo"
+crosshair = "Usar {name} com a mira"
+cursor = "Usar {name} onde está o cursor"
+equip = "Equipar/desequipar {name}"
+use = "Usar {name}"
+
+[groups]
+attack = "Ataque"
+healing = "Cura"
+support = "Suporte"
+special = "Especial"
+conjure = "Conjuração"
+crippling = "Enfraquecimento"
+focus = "Foco"
+ultimate-strikes = "Golpes Supremos"
+great-beams = "Grandes Raios"
+bursts-of-nature = "Explosões da Natureza"
+stance = "Postura"
+
+[less]
+true = "Não há mais botões nesta direção"
+false = "Ir para o botão anterior"
+
+[start]
+true = "Não há mais botões nesta direção"
+false = "Ir para o primeiro botão"
+
+[more]
+true = "Não há mais botões nesta direção"
+false = "Ir para o próximo botão"
+
+[end]
+true = "Não há mais botões nesta direção"
+false = "Ir para o último botão"
+
+[lock]
+true = "Barras Travadas: não dá para colocar nem trocar ações arrastando."
+false = "Barras Destravadas: dá para colocar e trocar ações arrastando."

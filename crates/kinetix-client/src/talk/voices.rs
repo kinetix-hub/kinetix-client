@@ -12,14 +12,16 @@ use kinetix_render::{Color, DrawList, Fonts, Point, Rect, TextBlock, TextStyle};
 use kinetix_state::texts;
 use kinetix_ui::{Interface, Value};
 
+use super::spread::spread;
+
 /// How many are seen at once, and how many texts of the same one.
 const MOST_VOICES: usize = 50;
 const MOST_TEXTS: usize = 10;
 /// Widest text, in pixels of the interface: nine tiles.
 const WIDEST: f32 = 288.0;
-/// From the corner of the tile to the middle and the bottom of the text, in pixels of the world.
-/// ASSUMED(15.40): as in the OTClient.
-const ABOVE: (f32, f32) = (20.0, 5.0);
+/// From the corner of the tile to the middle of the text, in pixels of the world. It ends where the tile begins:
+/// measured in pictures of the official client.
+const MIDDLE: f32 = 16.0;
 const OUTLINE: Color = Color::rgba(0, 0, 0, 255);
 
 /// How the letters of the interface are.
@@ -145,9 +147,8 @@ impl Voices {
     ) {
         let scale = letters.scale;
         list.push_clip(place);
-        // The newest is the closest to who said it, and the others of the same tile go over it.
-        let mut taken: Vec<(Position, f32)> = Vec::new();
-        for said in self.said.iter_mut().rev() {
+        let (mut shown, mut areas) = (Vec::new(), Vec::new());
+        for said in &mut self.said {
             let Some((corner, zoom)) = find(said.at) else { continue };
             if said.block.as_ref().is_none_or(|(_, made)| *made != scale) {
                 let lines = said.texts.iter().map(|text| text.text.as_str());
@@ -165,13 +166,15 @@ impl Voices {
                 said.block = Some((block.aligned(0.5), scale));
             }
             let Some((block, _)) = &said.block else { continue };
-            // Always whole on the map, also when who yells is far.
-            let x = (corner.x + ABOVE.0 * zoom - block.width / 2.0).min(place.right() - block.width - 1.0);
-            let below: f32 = taken.iter().filter(|(at, _)| *at == said.at).map(|(_, height)| height).sum();
-            taken.push((said.at, block.height));
-            let y = (corner.y + ABOVE.1 * zoom - block.height - below).min(place.bottom() - block.height - 1.0);
-            let at = Point { x: x.max(place.x + 1.0).round(), y: y.max(place.y + 1.0).round() };
-            list.outlined_text(fonts, block, at, said.color, OUTLINE);
+            let (middle, end) = ((corner.x + MIDDLE * zoom).round(), corner.y.round());
+            let (x, y) = ((middle - block.width / 2.0).floor(), (end - block.height).floor());
+            areas.push(Rect::new(x, y, block.width, block.height));
+            shown.push((block, said.color));
+        }
+        spread(&mut areas, place, scale.round().max(1.0));
+        for ((block, color), area) in shown.into_iter().zip(areas) {
+            let at = Point { x: area.x.floor(), y: area.y.floor() };
+            list.outlined_text(fonts, block, at, color, OUTLINE);
         }
         list.pop_clip();
     }

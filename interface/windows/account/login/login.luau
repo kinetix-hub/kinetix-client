@@ -20,3 +20,7 @@ end)
 login:on("click", "#create", function()
     client.open_page("create")
 end)
+
+login:on("change", "#language", function()
+    client.set_language(state.get("options.language"))
+end)

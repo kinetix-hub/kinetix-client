@@ -89,12 +89,12 @@ fn options_are_changed_applied_and_cancelled() {
         stage.update();
         ["options.allow-inspect", "options.mouse"].map(|path| read(&stage, path).to_string())
     };
-    assert_eq!(click("option"), ["true", "regular"]);
-    assert_eq!(click("#apply"), ["true", "regular"]);
-    assert_eq!(click("option"), ["false", "regular"]);
-    assert_eq!(click("select .head"), ["false", "regular"]);
-    assert_eq!(click("select .item"), ["false", "regular"]);
-    assert_eq!(click("#cancel"), ["true", "regular"]);
+    assert_eq!(click("option"), ["true", "smart"]);
+    assert_eq!(click("#apply"), ["true", "smart"]);
+    assert_eq!(click("option"), ["false", "smart"]);
+    assert_eq!(click("select .head"), ["false", "smart"]);
+    assert_eq!(click("select .item"), ["false", "classic"]);
+    assert_eq!(click("#cancel"), ["true", "smart"]);
     assert!(!stage.interface.is_open("options") && stage.interface.is_open("skills"));
 }
 
@@ -163,10 +163,6 @@ fn a_mistake_in_a_file_keeps_what_was_on_the_screen() {
 /// Files cut at any point or with any letter changed give an error or a window, never a stop.
 #[test]
 fn broken_files_never_stop_the_client() {
-    let folder = std::env::temp_dir().join(format!("kinetix-broken-{}", std::process::id()));
-    let project = Path::new(PROJECT);
-    copy(&project.join("interface"), &folder.join("interface"));
-    copy(&project.join("locales"), &folder.join("locales"));
     let files = [
         "interface/components/select/select.ui",
         "interface/components/select/select.css",
@@ -174,21 +170,32 @@ fn broken_files_never_stop_the_client() {
         "interface/windows/settings/options/options.css",
         "locales/en/options.toml",
     ];
-    for file in files {
-        let path = folder.join(file);
-        let good = std::fs::read(&path).unwrap();
-        for at in (0..good.len()).step_by(good.len() / 25 + 1) {
-            std::fs::write(&path, &good[..at]).unwrap();
-            let _ = load(&folder);
-            for letter in [b'{', b'"', 0xff] {
-                let mut bad = good.clone();
-                bad[at] = letter;
-                std::fs::write(&path, bad).unwrap();
-                let _ = load(&folder);
-            }
+    // Each one breaks in its own copy, so they do not wait for each other.
+    std::thread::scope(|threads| {
+        for (number, file) in files.into_iter().enumerate() {
+            threads.spawn(move || break_everywhere(number, file));
         }
-        std::fs::write(&path, good).unwrap();
+    });
+}
+
+fn break_everywhere(number: usize, file: &str) {
+    let folder = std::env::temp_dir().join(format!("kinetix-broken-{}-{number}", std::process::id()));
+    let project = Path::new(PROJECT);
+    copy(&project.join("interface"), &folder.join("interface"));
+    copy(&project.join("locales"), &folder.join("locales"));
+    let path = folder.join(file);
+    let good = std::fs::read(&path).unwrap();
+    for at in (0..good.len()).step_by(good.len() / 25 + 1) {
+        std::fs::write(&path, &good[..at]).unwrap();
+        let _ = load(&folder);
+        for letter in [b'{', b'"', 0xff] {
+            let mut bad = good.clone();
+            bad[at] = letter;
+            std::fs::write(&path, bad).unwrap();
+            let _ = load(&folder);
+        }
     }
+    std::fs::write(&path, good).unwrap();
     assert!(load(&folder).is_ok());
     std::fs::remove_dir_all(&folder).unwrap();
 }
@@ -347,4 +354,107 @@ fn a_menu_opens_where_the_pointer_is_and_answers_who_asked() {
     stage.interface.pointer_moved(5.0, 5.0);
     stage.interface.pointer_pressed();
     assert!(!stage.interface.is_open("context-menu"));
+}
+
+fn point(stage: &mut Stage, selector: &str) {
+    let area = stage.interface.area(selector).unwrap();
+    stage.interface.pointer_moved(area.x + 3.0, area.y + 3.0);
+    stage.update();
+}
+
+fn press(stage: &mut Stage, selector: &str) {
+    point(stage, selector);
+    stage.interface.pointer_pressed();
+    stage.interface.pointer_released();
+    stage.update();
+}
+
+fn inspected(stage: &Stage, part: &str) -> String {
+    stage.text(&format!("inspector.element.{part}"))
+}
+
+/// Every text inside a part of what the inspector says, one after the other.
+fn words(value: &Value) -> String {
+    match value {
+        Value::List(list) => list.iter().map(words).collect(),
+        Value::Map(map) => map.values().map(words).collect(),
+        value => format!("{value};"),
+    }
+}
+
+#[test]
+fn the_inspector_says_where_an_element_comes_from() {
+    let mut stage = open(Path::new(PROJECT), "en", (1280, 720), 1.0);
+    assert_eq!(read(&stage, "inspector.element"), Value::Nil);
+    stage.open_window("inspector");
+    stage.update();
+    point(&mut stage, "#cancel");
+    assert!(inspected(&stage, "source").starts_with("windows/settings/options/options.ui:"));
+    // The press that chooses does nothing else.
+    press(&mut stage, "#cancel");
+    assert!(stage.interface.is_open("options"));
+    let chosen = (inspected(&stage, "name"), inspected(&stage, "source"));
+    assert!(!stage.is_true("inspector.choosing"));
+    // After it the windows work again, and what was chosen stays.
+    point(&mut stage, "#skills > .header");
+    assert_eq!((inspected(&stage, "name"), inspected(&stage, "source")), chosen);
+    let rules = words(&read(&stage, "inspector.element.rules"));
+    assert!(rules.contains("components/button/button.css:"), "{rules}");
+    assert!(rules.contains("var(") || rules.contains('#'), "{rules}");
+    // Reading the files again finds the same element.
+    stage.reload();
+    stage.update();
+    assert_eq!((inspected(&stage, "name"), inspected(&stage, "source")), chosen);
+    press(&mut stage, "#cancel");
+    assert!(!stage.interface.is_open("options"));
+    stage.update();
+    assert_eq!(read(&stage, "inspector.element"), Value::Nil);
+    stage.interface.close("inspector");
+    stage.update();
+    assert!(!stage.is_true("inspector.choosing"));
+}
+
+#[test]
+fn the_inspector_goes_to_what_is_around_and_never_shows_a_password() {
+    let mut stage = open(Path::new(PROJECT), "pt", (1280, 720), 1.0);
+    stage.open_window("login");
+    stage.change("secret.password", Value::Text("hunter2".into()));
+    stage.open_window("inspector");
+    stage.update();
+    // The login takes the keyboard and the mouse, and the inspector works over it.
+    press(&mut stage, "#password");
+    let said = words(&read(&stage, "inspector.element"));
+    assert!(said.contains("secret.password;") && said.contains("***;") && !said.contains("hunter2"), "{said}");
+    press(&mut stage, "#choose");
+    press(&mut stage, "#email");
+    let said = words(&read(&stage, "inspector.element.data"));
+    assert!(said.contains("login.email;") && !said.contains("ana@example.com"), "{said}");
+    let before = inspected(&stage, "number");
+    press(&mut stage, "#inspector .step");
+    assert_ne!(inspected(&stage, "number"), before);
+    assert_eq!(inspected(&stage, "name"), stage.text("inspector.element.above.0.name"));
+    press(&mut stage, "#choose");
+    assert!(stage.is_true("inspector.choosing"));
+    // It never looks at itself.
+    let before = inspected(&stage, "number");
+    point(&mut stage, "#inspector .header");
+    assert_eq!(inspected(&stage, "number"), before);
+}
+
+#[test]
+fn a_press_that_comes_all_at_once_acts_after_the_choice() {
+    let mut stage = open(Path::new(PROJECT), "pt", (1280, 720), 1.0);
+    stage.open_window("inspector");
+    stage.update();
+    let area = stage.interface.area("#cancel").unwrap();
+    for is_open in [true, false] {
+        stage.interface.pointer_moved(area.x + area.width / 2.0, area.y + area.height / 2.0);
+        stage.interface.pointer_pressed();
+        stage.interface.pointer_released();
+        stage.interface.pointer_left();
+        stage.update();
+        stage.update();
+        assert_eq!(stage.interface.is_open("options"), is_open, "{}", words(&read(&stage, "inspector")));
+        assert!(!stage.is_true("inspector.choosing"));
+    }
 }

@@ -1,0 +1,37 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ActionBarMultiActionExpandable.qml. */
+action-list {
+  position: absolute;
+  z-index: 2;
+}
+action-list > .list {
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+action-list > .list > .parts { position: absolute; gap: var(--margin-tight); }
+action-list > .list > .order { position: absolute; }
+action-list .number { flex: 1; text-align: center; }
+action-list .then { position: absolute; background-repeat: no-repeat; }
+action-list .to-bottom { width: 67px; height: 116px; }
+action-list .to-bottom > .parts { flex-direction: column; right: 5px; top: 5px; }
+action-list .to-bottom > .order { flex-direction: column; left: 0; top: 5px; width: 28px; height: 106px; }
+action-list .to-bottom .number { line-height: 35px; }
+action-list .to-bottom .then { left: 9px; width: 9px; height: 6px; background-image: url(components/action-list/then-up.png); }
+action-list .to-bottom .one { top: 32px; }
+action-list .to-bottom .other { top: 68px; }
+action-list .to-left, action-list .to-right { width: 116px; height: 67px; }
+action-list .to-left > .parts, action-list .to-right > .parts { flex-direction: row; left: 5px; bottom: 5px; }
+action-list .to-left > .order, action-list .to-right > .order { flex-direction: row; left: 5px; top: 0; width: 106px; height: 28px; }
+action-list .to-left .number, action-list .to-right .number { line-height: 28px; }
+action-list .to-left .then, action-list .to-right .then { top: 11px; width: 6px; height: 9px; }
+action-list .to-left .then { background-image: url(components/action-list/then-right.png); }
+action-list .to-right .then { background-image: url(components/action-list/then-left.png); }
+action-list .to-left .one, action-list .to-right .one { left: 32px; }
+action-list .to-left .other, action-list .to-right .other { left: 68px; }
+
+/* Over a button, or beside it, away from the border of the screen. */
+action-list.at-bottom { right: -4px; bottom: 34px; }
+action-list.at-left { left: 34px; bottom: -4px; }
+action-list.at-right { right: 34px; bottom: -4px; }

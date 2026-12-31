@@ -4,8 +4,11 @@
 #![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic, clippy::unwrap_used)]
 
 use kinetix_core::{Direction, Position, View};
-use kinetix_protocol::{Creature, Item, Kind, Message, News, Outfit, Place, Thing as Told, Tile};
-use kinetix_state::{Mismatch, State, Thing};
+use kinetix_protocol::{
+    Carried, Container, Creature, Echo, Icon, Inside, Item, Kind, Message, Monk, News, Outfit, Place, SpellChange,
+    SpellPart, Thing as Told, Tile,
+};
+use kinetix_state::{Conditions, Mismatch, State, Thing};
 
 const GROUND: u16 = 100;
 const DOOR: u16 = 101;
@@ -30,6 +33,8 @@ fn creature(id: u32, new: Option<(&str, u32)>) -> Told {
         outfit: Outfit::default(),
         light: (0, 0),
         speed: 200,
+        icons: vec![Icon { picture: 1, group: 0, count: 3 }],
+        echo: None,
         skull: 0,
         shield: 0,
         bubble: 0,
@@ -134,12 +139,33 @@ fn news_change_only_what_they_say() {
     tell(&mut state, News::Health(40)).unwrap();
     tell(&mut state, News::Kind(Kind::Player(0))).unwrap();
     tell(&mut state, News::Frame { stays: false, color: 5 }).unwrap();
+    tell(&mut state, News::Echo(Some(Echo::Warden))).unwrap();
     let rat = state.creatures().get(1).unwrap();
     assert_eq!((rat.health, rat.kind, rat.frame, &rat.name[..]), (40, Kind::Player(4), 0xFF, "Rat"));
+    assert_eq!((rat.icons.len(), rat.echo), (1, Some(Echo::Warden)));
+    tell(&mut state, News::Icons(Vec::new())).unwrap();
+    assert!(state.creatures().get(1).unwrap().icons.is_empty());
     let Told::Creature(whole) = creature(1, Some(("King Rat", 1))) else { panic!() };
     tell(&mut state, News::Whole(whole)).unwrap();
     let rat = state.creatures().get(1).unwrap();
     assert_eq!((&rat.name[..], rat.at), ("King Rat", Some(HOME)));
+}
+
+#[test]
+fn conditions_come_in_parts() {
+    let mut state = state();
+    let told = [
+        Message::Conditions { marks: 1 << 6, taint: 2 },
+        Message::Rests(true),
+        Message::Monk(Monk::Harmony(3)),
+        Message::Monk(Monk::IsSerene(true)),
+        Message::Conditions { marks: 1, taint: 0 },
+    ];
+    for message in told {
+        state.apply(&message, &is_below).unwrap();
+    }
+    let expected = Conditions { marks: 1, taint: 0, rests: true, harmony: 3, is_serene: true };
+    assert_eq!(*state.conditions(), expected);
 }
 
 #[test]
@@ -182,6 +208,72 @@ fn what_does_not_fit_is_told() {
         assert_eq!(state.apply(&message, &is_below), Err(mismatch));
         agree(&state);
     }
+}
+
+#[test]
+fn a_container_follows_what_goes_in_and_out() {
+    let mut state = State::default();
+    let thing = |id| Item { id, ..Item::default() };
+    let seen = |state: &State| -> (u16, Vec<u16>) {
+        let bag = state.containers().get(1).unwrap();
+        (bag.total, bag.items.iter().map(|item| item.id).collect())
+    };
+    let inside = |change| Message::Inside { window: 1, change };
+    let added = inside(Inside::Added(0, thing(9)));
+    assert_eq!(state.apply(&added, &is_below), Err(Mismatch::NoContainer(1)));
+    // The second page of a bag with three places.
+    let bag = Container { window: 1, capacity: 3, has_pages: true, total: 5, first: 3, ..Container::default() };
+    let bag = Container { items: vec![thing(4), thing(5)], ..bag };
+    state.apply(&Message::Container(Box::new(bag.clone())), &is_below).unwrap();
+    assert_eq!(state.containers().free_window(), 0);
+    for (change, expected) in [
+        (Inside::Added(3, thing(9)), (6, vec![9, 4, 5])),
+        (Inside::Added(4, thing(8)), (7, vec![9, 8, 4])),
+        // Of the next page.
+        (Inside::Added(6, thing(7)), (8, vec![9, 8, 4])),
+        (Inside::Removed(7, None), (7, vec![9, 8, 4])),
+        (Inside::Removed(3, Some(thing(5))), (6, vec![8, 4, 5])),
+        (Inside::Changed(5, thing(6)), (6, vec![8, 4, 6])),
+    ] {
+        state.apply(&inside(change), &is_below).unwrap();
+        assert_eq!(seen(&state), expected);
+    }
+    for change in [Inside::Removed(1, None), Inside::Changed(1, thing(1)), Inside::Added(2, thing(1))] {
+        assert!(matches!(state.apply(&inside(change), &is_below), Err(Mismatch::NothingInside { window: 1, .. })));
+    }
+    let far = Container { window: 16, ..bag };
+    assert_eq!(state.apply(&Message::Container(Box::new(far)), &is_below), Err(Mismatch::NoContainer(16)));
+    state.apply(&Message::ContainerClosed(1), &is_below).unwrap();
+    assert!(state.containers().get(1).is_none());
+}
+
+#[test]
+fn spells_and_belongings_are_the_last_ones_told() {
+    let mut state = State::default();
+    let mut hears = |message| state.apply(&message, &is_below).unwrap();
+    hears(Message::Spells(vec![1, 2]));
+    hears(Message::Spells(vec![2, 3]));
+    let change = |spell, part, amount| SpellChange { spell, part, amount };
+    hears(Message::SpellChanges(vec![change(3, SpellPart::Mana, 9)]));
+    hears(Message::SpellChanges(vec![change(2, SpellPart::Mana, -5), change(2, SpellPart::Mana, -3)]));
+    let of = |id, tier, amount| Carried { id, tier, amount };
+    hears(Message::Belongings(vec![of(9, 0, 1)]));
+    hears(Message::Belongings(vec![of(COIN, 0, 7), of(COIN, 2, u32::MAX), of(COIN + 1, 0, 4)]));
+    assert_eq!([1, 2, 3].map(|spell| state.knows(spell)), [false, true, true]);
+    assert_eq!((state.change_of(2, SpellPart::Mana), state.change_of(3, SpellPart::Mana)), (-8, 0));
+    assert_eq!((state.carried(COIN, Some(0)), state.carried(COIN, Some(1)), state.carried(9, None)), (7, 0, 0));
+    assert_eq!((state.carried(COIN, None), state.carried(COIN + 1, None)), (u32::MAX, 4));
+}
+
+#[test]
+fn what_is_worn_follows_the_server() {
+    let mut state = State::default();
+    let coin = Item { id: COIN, amount: 3, ..Item::default() };
+    let mut tell = |slot, item| state.apply(&Message::Worn { slot, item }, &is_below).map(|_| state.worn(3).cloned());
+    assert_eq!(tell(3, Some(coin.clone())).unwrap(), Some(coin.clone()));
+    // A place that does not exist changes nothing.
+    assert_eq!(tell(200, Some(coin.clone())).unwrap(), Some(coin));
+    assert_eq!(tell(3, None).unwrap(), None);
 }
 
 /// Orders without any sense, thousands of them.

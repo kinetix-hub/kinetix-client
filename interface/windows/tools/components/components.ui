@@ -19,6 +19,7 @@
       <frame caption="stepper"><stepper-example /></frame>
       <frame caption="select"><select-example /></frame>
       <frame caption="slider"><slider-example /></frame>
+      <frame caption="item-slot"><item-slot-example /></frame>
     </column>
     <column class="group" if="{examples.page == 'organize'}">
       <frame caption="tabs"><tabs-example /></frame>
@@ -33,11 +34,21 @@
       <frame caption="text-area"><text-area-example /></frame>
       <frame caption="balance"><balance-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
+      <frame caption="spell-icon"><spell-icon-example /></frame>
+      <frame caption="map-mark-icon"><map-mark-icon-example /></frame>
+      <frame caption="action-button"><action-button-example /></frame>
+      <frame caption="action-face"><action-face-example /></frame>
+      <frame caption="action-bar"><action-bar-example /></frame>
+      <frame caption="action-list"><action-list-example /></frame>
+      <frame caption="action-lock"><action-lock-example /></frame>
+      <frame caption="element-icon"><element-icon-example /></frame>
+      <frame caption="condition-icon"><condition-icon-example /></frame>
+      <frame caption="condition-bar"><condition-bar-example /></frame>
     </column>
   </column>
   <separator />
   <row class="footer">
-    <select value="{options.language}" items="{choices.language}" texts="options.language" />
+    <select value="{options.language}" items="{choices.language}" texts="language" />
     <box class="space" />
     <button id="close" text="{tr('components.close')}" closes="" />
   </row>

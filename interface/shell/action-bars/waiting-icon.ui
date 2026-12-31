@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A kind of spell, or a spell, with how long until it can be cast again. -->
+<component name="waiting-icon" props="percent text" hint="{text}">
+  <slot />
+  <box class="ready" if="{!percent}" through="" />
+  <box class="time" through=""><box class="left" style="width: {percent}%" if="{percent}" through="" /></box>
+</component>

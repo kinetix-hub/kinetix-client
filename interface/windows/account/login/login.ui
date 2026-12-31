@@ -16,6 +16,10 @@
     <checkbox text="{tr('login.remember')}" value="{login.remember}" />
     <link id="recover" text="{tr('login.recover')}" if="{site.recover}" />
   </column>
+  <row class="line">
+    <label class="name" text="{tr('login.language')}" />
+    <select id="language" value="{options.language}" items="{choices.language}" texts="language" />
+  </row>
   <separator />
   <row class="buttons">
     <button id="create" text="{tr('login.create')}" if="{site.create}" />

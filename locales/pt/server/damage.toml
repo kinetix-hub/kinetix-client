@@ -1,0 +1,34 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"{n} loses {d} hitpoint{p} due to your attack.{s}" = "{1} perde {2} de vida com o seu ataque.{3}"
+"{n} loses {d} hitpoint{p} due to your critical attack.{s}" = "{1} perde {2} de vida com o seu ataque crítico.{3}"
+"{n} loses {d} hitpoint{p} due to an attack by {n}.{s}" = "{1} perde {2} de vida com um ataque de {3}.{4}"
+"{n} loses {d} hitpoint{p} due to a critical attack by {n}.{s}" = "{1} perde {2} de vida com um ataque crítico de {3}.{4}"
+"{n} loses {d} hitpoint{p} due to {s} own {s}attack.{s}" = "{1} perde {2} de vida com o próprio ataque.{5}"
+"{n} loses {d} hitpoint{p}.{s}" = "{1} perde {2} de vida.{3}"
+"You lose {d} hitpoint{p} due to an attack by {n}.{s}" = "Você perde {1} de vida com um ataque de {2}.{3}"
+"You lose {d} hitpoint{p} due to a critical attack by {n}.{s}" = "Você perde {1} de vida com um ataque crítico de {2}.{3}"
+"You lose {d} hitpoint{p} due to your own {s}attack.{s}" = "Você perde {1} de vida com o seu próprio ataque.{3}"
+"You lose {d} hitpoint{p}.{s}" = "Você perde {1} de vida.{2}"
+"{n} loses {d} mana due to your attack." = "{1} perde {2} de mana com o seu ataque."
+"{n} loses {d} mana due to your critical attack." = "{1} perde {2} de mana com o seu ataque crítico."
+"{n} loses {d} mana due to an attack by {n}." = "{1} perde {2} de mana com um ataque de {3}."
+"{n} loses {d} mana due to a critical attack by {n}." = "{1} perde {2} de mana com um ataque crítico de {3}."
+"{n} loses {d} mana due to {s} own {s}attack." = "{1} perde {2} de mana com o próprio ataque."
+"{n} loses {d} mana." = "{1} perde {2} de mana."
+"You lose {d} mana due to an attack by {n}." = "Você perde {1} de mana com um ataque de {2}."
+"You lose {d} mana due to a critical attack by {n}." = "Você perde {1} de mana com um ataque crítico de {2}."
+"You lose {d} mana due to your own {s}attack." = "Você perde {1} de mana com o seu próprio ataque."
+"You lose {d} mana." = "Você perde {1} de mana."
+"You dodged an attack by {n}.{s}" = "Você se esquivou de um ataque de {1}.{2}"
+"You dodged an attack." = "Você se esquivou de um ataque."
+"{n} has dodged your attack.{s}" = "{1} se esquivou do seu ataque.{2}"
+"{n} has dodged an attack by {n}.{s}" = "{1} se esquivou de um ataque de {2}.{3}"
+"Momentum was triggered." = "O Momentum foi ativado."
+"Transcendence was triggered." = "A Transcendence foi ativada."

@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One window for each container that is open. The sizes come with the data, because they follow what is inside. -->
+<side-panel id="container" dock="right" for="container in containers" class="{'manual-' + container.is-manual}" title="{container.name}"
+  thing="{container.thing}" menu="{container.has-menu}" menu-hint="{container.menu-hint}" up="{container.has-parent}"
+  style="min-height: {container.least-height}px; height: {container.first-height}px; max-height: {container.most-height}px">
+  <item class="inside" of="{container.any}">
+    <box class="places">
+      <row class="slots">
+        <item-slot for="thing in container.items" of="{thing}" />
+      </row>
+      <box class="marker" through="" if="{container.marker}"
+        style="left: {container.marker.left}px; top: {container.marker.top}px" />
+    </box>
+    <box class="edge {'fixed-' + container.fixed}" through="" />
+  </item>
+  <row class="pages" if="{container.has-pages}">
+    <separator class="line" />
+    <box class="before" if="{container.has-before}" />
+    <label class="number" text="{tr('container.page', page: container.page, pages: container.pages)}" if="{!container.may-have-more}" />
+    <label class="number" text="{tr('container.page', page: container.page, pages: container.pages) + '+'}" if="{container.may-have-more}"
+      hint="{tr('container.more-pages', pages: container.pages)}" />
+    <box class="after" if="{container.has-after}" />
+  </row>
+</side-panel>

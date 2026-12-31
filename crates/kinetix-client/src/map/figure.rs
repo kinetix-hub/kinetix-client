@@ -51,6 +51,14 @@ impl<'a> Figure<'a> {
         self.colors.map(|_| Look { layer: 1, ..look })
     }
 
+    /// Who wears this, on foot and seen from the front.
+    pub fn front(files: &'a Appearances, id: u16, colors: [u8; 4], worn: u8) -> Option<Self> {
+        let thing = files.outfit(id)?;
+        let look = Look { x: Direction::South as u32, ..Look::default() };
+        let over = addons(thing, worn, Direction::South);
+        Some(Self { thing, look, over, colors: (thing.layers > 1).then_some(colors) })
+    }
+
     fn outfit(thing: &'a Appearance, creature: &Creature, colors: [u8; 4]) -> Self {
         let look = Look { x: creature.direction as u32, ..Look::default() };
         Self { thing, look, over: [None; 2], colors: (thing.layers > 1).then_some(colors) }
@@ -79,16 +87,16 @@ pub fn bodies<'a>(files: &'a Appearances, creature: &Creature, at: Position) -> 
     let mount = body(creature.mount, &|figure| figure, creature.mount_colors).filter(|_| creature.mount != 0);
     let dress = |mut figure: Figure<'a>| {
         figure.look.z = u32::from(creature.mount != 0);
-        figure.over = addons(figure.thing, creature);
+        figure.over = addons(figure.thing, creature.addons, creature.direction);
         figure
     };
     [mount, body(creature.outfit, &dress, creature.colors)]
 }
 
 /// The lines of the addons that it wears, from below. Some outfits have the second one below on some sides.
-fn addons(thing: &Appearance, creature: &Creature) -> [Option<u32>; 2] {
-    let has = |addon: u8| (creature.addons & 1 << (addon - 1) != 0 && addon < thing.height).then(|| addon.into());
-    let swap = Flags::SWAPS_ADDONS.get(creature.direction as usize).is_some_and(|&flag| thing.flags.has(flag));
+fn addons(thing: &Appearance, worn: u8, direction: Direction) -> [Option<u32>; 2] {
+    let has = |addon: u8| (worn & 1 << (addon - 1) != 0 && addon < thing.height).then(|| addon.into());
+    let swap = Flags::SWAPS_ADDONS.get(direction as usize).is_some_and(|&flag| thing.flags.has(flag));
     if swap { [has(2), has(1)] } else { [has(1), has(2)] }
 }
 

@@ -11,7 +11,6 @@ use kinetix_state::Tint;
 use kinetix_state::texts::{self, Spot};
 use kinetix_ui::Value;
 
-use super::map;
 use crate::stage::Stage;
 
 const STATUS_TIME: Duration = Duration::from_secs(5);
@@ -19,7 +18,10 @@ const STATUS_TIME: Duration = Duration::from_secs(5);
 const MOST_WAITING: usize = 9;
 
 struct Text {
+    /// As it came from the server.
     text: String,
+    /// Said by the game and not by someone, whose words are never translated.
+    is_of_game: bool,
     tint: Tint,
     time: Duration,
 }
@@ -73,28 +75,28 @@ pub struct Notices {
 
 impl Notices {
     pub fn hear(&mut self, message: &Message, now: Instant) {
-        let (mode, spot, tint, text) = match message {
+        let (mode, spot, tint, is_of_game, text) = match message {
             Message::Speech(speech) => {
                 let spot = match speech.mode {
                     4 => Spot::Private,
                     13 => Spot::Notice,
                     _ => return,
                 };
-                (speech.mode, spot, texts::speech(speech.mode), format!("{}:\n{}", speech.who, speech.text))
+                (speech.mode, spot, texts::speech(speech.mode), false, format!("{}:\n{}", speech.who, speech.text))
             }
             Message::Text { mode, text, .. } if !text.is_empty() => {
                 let look = texts::game_text(*mode);
                 let Some(spot) = look.spot else { return };
-                (*mode, spot, look.tint, texts::without_codes(text))
+                (*mode, spot, look.tint, true, texts::without_codes(text))
             }
             _ => return,
         };
         let time = Duration::from_millis(texts::time_shown(mode, &text));
         match spot {
-            Spot::Center => self.center.put(Text { text, tint, time }, now),
-            Spot::Status => self.status.put(Text { text, tint, time: STATUS_TIME }, now),
-            Spot::Private => self.private.put_after(Text { text, tint, time }, now),
-            Spot::Notice => self.notice.put_after(Text { text, tint, time }, now),
+            Spot::Center => self.center.put(Text { text, is_of_game, tint, time }, now),
+            Spot::Status => self.status.put(Text { text, is_of_game, tint, time: STATUS_TIME }, now),
+            Spot::Private => self.private.put_after(Text { text, is_of_game, tint, time }, now),
+            Spot::Notice => self.notice.put_after(Text { text, is_of_game, tint, time }, now),
         }
     }
 
@@ -107,12 +109,18 @@ impl Notices {
         ]
     }
 
+    pub fn language_changed(&mut self) {
+        self.places().into_iter().for_each(|(_, place)| place.has_changed = true);
+    }
+
     pub fn show(&mut self, now: Instant, stage: &mut Stage) {
         for (path, place) in self.places() {
             place.update(now);
             if std::mem::take(&mut place.has_changed) {
                 let shown = place.shown.as_ref().map(|(text, _)| {
-                    map([("text", Value::Text(text.text.clone())), ("tint", Value::Text(text.tint.name().into()))])
+                    let words =
+                        if text.is_of_game { stage.interface.server_text(&text.text) } else { text.text.clone() };
+                    Value::map([("text", Value::Text(words)), ("tint", Value::Text(text.tint.name().into()))])
                 });
                 stage.change(path, shown.unwrap_or_default());
             }

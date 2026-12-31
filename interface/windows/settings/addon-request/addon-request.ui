@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="addon-request" modal="" title="{tr('addons.request.title')}">
+  <label text="{tr('addons.request.about', name: addon-request.name, author: addon-request.author)}" />
+  <column class="asked">
+    <label for="permission in addon-request.asks" text="{tr('addons.permission.' + permission)}" />
+  </column>
+  <label text="{tr('addons.request.trust')}" />
+  <separator />
+  <row class="buttons">
+    <button id="allow" text="{tr('addons.request.allow')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

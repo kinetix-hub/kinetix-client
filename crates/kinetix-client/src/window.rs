@@ -2,32 +2,46 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 mod flow;
+mod mouse;
+mod shortcuts;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use kinetix_render::{Gpu, Rect, Screen};
-use kinetix_ui::Cursor;
 use notify::{RecursiveMode, Watcher as _};
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
-use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
+use winit::event::{Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::{KeyCode, ModifiersState, PhysicalKey};
-use winit::window::{CursorIcon, Window, WindowId};
+use winit::keyboard::ModifiersState;
+use winit::window::{Window, WindowId};
 
 use crate::account::Entrance;
+use crate::action_bars::ActionBars;
 use crate::arguments::Arguments;
-use crate::keys;
+use crate::battle::Battle;
+use crate::character::Character;
+use crate::containers::Containers;
+use crate::hands::{Button, Hands};
+use crate::inventory::Inventory;
+use crate::language::Language;
+use crate::layouts::Layouts;
 use crate::map::{self, Land, MapView, Scene};
 use crate::measure::Tour;
+use crate::minimap::Minimap;
+use crate::overhead::Overhead;
+use crate::panels::Panels;
+use crate::pictures::ItemPictures;
 use crate::session::Session;
 use crate::settings::Kept;
 use crate::split::Split;
 use crate::stage::Stage;
 use crate::talk::Talk;
 use crate::typing::Typing;
+use mouse::{Cursors, Pointer, held};
 
 /// Editors write a file in several steps; the files are read after they finish.
 const SAVE_TIME: Duration = Duration::from_millis(80);
@@ -67,18 +81,25 @@ impl Shown {
 pub fn run(arguments: Arguments) -> Result<()> {
     let events = EventLoop::<Signal>::with_user_event().build()?;
     let mut stage = Stage::open(&arguments)?;
+    // Only who plays has choices remembered; a proof would change the ones of the player.
+    let kept = (arguments.logs_in() || arguments.data.is_some()).then(|| Kept::open(arguments.data.clone()));
+    stage.open_addons(kept.clone());
+    let language = Language::open(kept.clone(), arguments.language.as_deref(), &mut stage);
     let entrance =
         arguments.logs_in().then(|| Entrance::open(arguments.open_server(), arguments.data.clone(), &mut stage));
-    let _watcher = watch(&arguments, events.create_proxy())?;
-    // Only who plays has the layout remembered; a proof would change the one of the player.
-    let kept = (arguments.logs_in() || arguments.data.is_some()).then(|| Kept::open(arguments.data.clone()));
-    let split = Split::new(kept);
+    let _watcher = watch(&arguments, stage.addon_folders(), events.create_proxy())?;
+    let explored = kept.as_ref().and_then(Kept::folder).map(|folder| folder.join("minimap"));
+    let minimap = Minimap::new(explored, Arc::new(waker(&events.create_proxy())));
+    let mut layouts = Layouts::new(kept);
     let mut map = None;
     let mut talk = None;
     if let Some(scene) = arguments.open_scene()? {
-        map = Some((arguments.open_game()?.0, Shown::Scene(scene)));
+        let view = arguments.open_game()?.0;
+        stage.pictures = Some(view.pictures()?);
+        map = Some((view, Shown::Scene(scene)));
     } else if arguments.connect.is_some() || arguments.replay.is_some() {
         let (view, game) = arguments.open_game()?;
+        stage.pictures = Some(view.pictures()?);
         let wake = waker(&events.create_proxy());
         let session = match (&arguments.connect, &arguments.replay) {
             (None, Some(recording)) => Session::replay(recording, game)?,
@@ -87,9 +108,11 @@ pub fn run(arguments: Arguments) -> Result<()> {
         };
         map = Some((view, Shown::Session(Box::new(session))));
         talk = Some(Talk::new(&mut stage));
-        split.open(&mut stage);
-        Talk::open(&mut stage);
+        if let Some(connect) = &arguments.connect {
+            layouts.enter(&connect.character, &mut stage);
+        }
     }
+    let action_bars = ActionBars::new(&arguments.root);
     let start = Instant::now();
     let proxy = events.create_proxy();
     let mut app = App {
@@ -102,8 +125,20 @@ pub fn run(arguments: Arguments) -> Result<()> {
         stage,
         map,
         talk,
-        split,
-        cursor: Cursor::default(),
+        overhead: Overhead::default(),
+        character: Character::default(),
+        inventory: Inventory::default(),
+        containers: Containers::default(),
+        battle: Battle::default(),
+        minimap,
+        hands: Hands::default(),
+        action_bars,
+        language,
+        layouts,
+        split: Split::default(),
+        panels: Panels::default(),
+        cursor: Pointer::default(),
+        cursors: Cursors::default(),
         tour: None,
         start,
         next_frame: Some(start),
@@ -115,7 +150,11 @@ pub fn run(arguments: Arguments) -> Result<()> {
         reload_at: None,
         failure: None,
     };
+    if app.talk.is_some() {
+        app.open_game();
+    }
     events.run_app(&mut app)?;
+    app.stage.close_addons();
     app.failure.map_or(Ok(()), Err)
 }
 
@@ -128,17 +167,21 @@ fn waker(proxy: &EventLoopProxy<Signal>) -> impl Fn() + Send + Sync + 'static {
     }
 }
 
-fn watch(arguments: &Arguments, proxy: EventLoopProxy<Signal>) -> Result<notify::RecommendedWatcher> {
+fn watch(
+    arguments: &Arguments,
+    addons: &[PathBuf],
+    proxy: EventLoopProxy<Signal>,
+) -> Result<notify::RecommendedWatcher> {
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
         if event.is_ok_and(|event| !event.kind.is_access()) {
             // It only fails when the client is already closing.
             let _ = proxy.send_event(Signal::FilesChanged);
         }
     })?;
-    for folder in ["interface", "locales", "assets"] {
-        let folder = arguments.root.join(folder);
+    let own = ["interface", "locales", "assets"].map(|folder| arguments.root.join(folder));
+    for folder in own.iter().chain(addons) {
         if folder.is_dir() {
-            watcher.watch(&folder, RecursiveMode::Recursive)?;
+            watcher.watch(folder, RecursiveMode::Recursive)?;
         }
     }
     Ok(watcher)
@@ -193,8 +236,22 @@ struct App {
     map: Option<(MapView, Shown)>,
     /// The chat of the session.
     talk: Option<Talk>,
+    /// The names and the marks over the creatures.
+    overhead: Overhead,
+    character: Character,
+    inventory: Inventory,
+    containers: Containers,
+    battle: Battle,
+    minimap: Minimap,
+    /// What the mouse does with the things of the game.
+    hands: Hands,
+    action_bars: ActionBars,
+    language: Language,
+    layouts: Layouts,
     split: Split,
-    cursor: Cursor,
+    panels: Panels,
+    cursor: Pointer,
+    cursors: Cursors,
     tour: Option<Tour>,
     start: Instant,
     /// When the map changes again; `None` when nothing on it moves.
@@ -228,6 +285,11 @@ impl App {
         self.fit(size);
         if self.arguments.second {
             self.toggle_second(events)?;
+        }
+        self.cursors = Cursors::open(&self.arguments.root, events);
+        self.cursor = Pointer::default();
+        if let Some(open) = &self.open {
+            open.main.window.set_cursor(self.cursors.of(self.cursor));
         }
         self.tour = self.arguments.measure.then(Tour::start);
         Ok(())
@@ -275,9 +337,13 @@ impl App {
     fn draw(&mut self) {
         let Some(open) = &mut self.open else { return };
         let place = open.main.place;
-        self.stage.paint(|list, fonts, interface| {
-            if let (Some(talk), Some((view, _))) = (&mut self.talk, &self.map) {
-                talk.paint(list, fonts, interface, view, place);
+        self.stage.paint(|mut over| {
+            let Some((view, shown)) = &self.map else { return };
+            if let Shown::Session(session) = shown {
+                self.overhead.paint(&mut over, &view.spots, place, &session.game.state, Instant::now());
+            }
+            if let Some(talk) = &mut self.talk {
+                talk.paint(&mut over, view, place);
             }
         });
         let start = Instant::now();
@@ -317,8 +383,10 @@ impl App {
                 second.hidden = hidden;
                 second.redraw();
             }
-            WindowEvent::KeyboardInput { event, .. } if !event.repeat => {
-                self.key(events, event.physical_key, event.state);
+            WindowEvent::KeyboardInput { event, .. } => {
+                if !self.presses_action(&event) && !event.repeat {
+                    self.key(events, event.physical_key, event.state);
+                }
             }
             WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers.state(),
             WindowEvent::Focused(false) => self.with_session(Session::release_all),
@@ -353,58 +421,6 @@ impl App {
         if let Some((_, Shown::Session(session))) = &mut self.map {
             act(session);
             self.session_at = Some(Instant::now());
-        }
-    }
-
-    fn key(&mut self, events: &ActiveEventLoop, key: PhysicalKey, state: ElementState) {
-        let PhysicalKey::Code(code) = key else { return };
-        let is_letter_free = self.talk.is_none() || self.stage.text("chat-input.mode") == "off";
-        let letter = keys::letter_way(code).filter(|_| is_letter_free || state == ElementState::Released);
-        if let Some(way) = keys::way(code).or(letter.filter(|_| !self.modifiers.alt_key())) {
-            return match state {
-                ElementState::Released => self.with_session(|session| session.release(way)),
-                ElementState::Pressed if self.modifiers.control_key() && !way.is_diagonal() => {
-                    self.with_session(|session| session.turn(way.facing()));
-                }
-                ElementState::Pressed if self.modifiers.is_empty() => self.with_session(|session| session.press(way)),
-                ElementState::Pressed => {}
-            };
-        }
-        if state == ElementState::Released {
-            return;
-        }
-        if (self.modifiers.control_key() ^ self.modifiers.alt_key())
-            && let (Some(talk), Some((_, Shown::Session(session)))) = (&mut self.talk, &mut self.map)
-        {
-            talk.shortcut(code, self.modifiers.alt_key(), session);
-            self.session_at = Some(Instant::now());
-        }
-        if self.modifiers.control_key() {
-            // The two keys that leave the game in the official.
-            if matches!(code, KeyCode::KeyL | KeyCode::KeyQ) {
-                self.left_at = Some(Instant::now());
-                self.with_session(|session| {
-                    session.leave();
-                });
-            }
-            return;
-        }
-        // Only to open again the two windows of the proof, until there is a menu.
-        let window = match code {
-            KeyCode::F2 => "skills",
-            KeyCode::F3 => "options",
-            KeyCode::F4 => {
-                if let Err(error) = self.toggle_second(events) {
-                    eprintln!("the second window did not open: {error}");
-                }
-                return;
-            }
-            _ => return,
-        };
-        if self.stage.interface.is_open(window) {
-            self.stage.interface.close(window);
-        } else if let Err(errors) = self.stage.interface.open(window) {
-            errors.iter().for_each(|error| eprintln!("{error}"));
         }
     }
 }
@@ -458,31 +474,32 @@ impl ApplicationHandler<Signal> for App {
             WindowEvent::CursorMoved { position, .. } => {
                 self.typing.pointer = (position.x, position.y);
                 interface.pointer_moved(position.x as f32, position.y as f32);
+                self.reach_out();
             }
             WindowEvent::CursorLeft { .. } => interface.pointer_left(),
-            WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => match state {
-                ElementState::Pressed => self.typing.press(interface),
-                ElementState::Released => interface.pointer_released(),
-            },
-            WindowEvent::MouseInput { state, button: MouseButton::Right, .. } => match state {
-                ElementState::Pressed => interface.pointer_pressed_right(),
-                ElementState::Released => interface.pointer_released_right(),
-            },
+            WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => self.click(Button::Left, state),
+            WindowEvent::MouseInput { state, button: MouseButton::Right, .. } => self.click(Button::Right, state),
             WindowEvent::MouseWheel { delta, .. } => interface.wheel(match delta {
                 MouseScrollDelta::LineDelta(_, steps) => steps,
                 MouseScrollDelta::PixelDelta(moved) => (moved.y / PIXELS_PER_STEP) as f32,
             }),
             WindowEvent::KeyboardInput { event, is_synthetic, .. } => {
                 // Keys that were already down when the window came to the front are not typed again.
-                let is_typed = !is_synthetic && self.typing.key(&event, self.modifiers, interface);
+                let is_typed = !is_synthetic
+                    && (self.grips_key(&event) || self.typing.key(&event, self.modifiers, &mut self.stage.interface));
                 if !is_typed && !event.repeat {
                     self.key(events, event.physical_key, event.state);
                 }
             }
             WindowEvent::Ime(Ime::Commit(text)) => self.typing.write(&text, interface),
-            WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers.state(),
+            WindowEvent::ModifiersChanged(modifiers) => {
+                self.modifiers = modifiers.state();
+                self.hands.held = held(self.modifiers);
+            }
             WindowEvent::Focused(false) => {
                 interface.close_popups(None);
+                self.hands.let_go(&mut self.stage);
+                self.action_bars.let_go(&mut self.stage);
                 self.with_session(Session::release_all);
             }
             _ => {}
@@ -496,21 +513,37 @@ impl ApplicationHandler<Signal> for App {
         self.reveal();
         let mut changed = self.stage.update();
         self.attend();
+        self.use_hands();
+        changed |= self.stage.pictures.as_ref().and_then(ItemPictures::wake_at).is_some_and(|at| at <= Instant::now());
         changed |= self.talk.as_mut().is_some_and(|talk| talk.show(Instant::now(), &mut self.stage));
-        self.split.update(Instant::now(), &mut self.stage);
+        changed |= self.overhead.is_due(Instant::now());
+        self.language.update(&self.stage);
+        if self.layouts.update(&mut self.stage) {
+            self.panels.close(&mut self.stage);
+            self.open_layout();
+        }
+        if let Some((_, Shown::Session(session))) = &self.map {
+            let game = &session.game;
+            changed |= self.minimap.update(Instant::now(), &game.state, &mut self.stage);
+            self.character.update(&game.state, &mut self.stage, &self.layouts);
+            self.inventory.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
+            let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
+            let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
+            self.ask(orders);
+            self.refuse(refusal);
+        }
+        self.split.update(Instant::now(), &mut self.stage, &self.layouts);
+        self.panels.update(Instant::now(), &mut self.stage, &self.layouts);
         let tick_at = self.stage.interface.tick(Instant::now());
         let blink_at = self.typing.blink(&mut self.stage.interface);
         changed |= self.stage.update();
         let place = self.stage.map_place();
         let is_typing = self.stage.interface.is_typing();
-        let cursor = self.stage.interface.cursor();
+        let cursor = self.pointer();
         if let Some(open) = &mut self.open {
             if self.cursor != cursor {
                 self.cursor = cursor;
-                open.main.window.set_cursor(match cursor {
-                    Cursor::Arrow => CursorIcon::Default,
-                    Cursor::ResizeVertical => CursorIcon::NsResize,
-                });
+                open.main.window.set_cursor(self.cursors.of(cursor));
             }
             changed |= open.main.place != place;
             open.main.place = place;
@@ -540,7 +573,15 @@ impl ApplicationHandler<Signal> for App {
             blink_at,
             tick_at,
             self.talk.as_ref().and_then(Talk::wake_at),
+            self.overhead.wake_at(),
+            self.inventory.wake_at(),
+            self.battle.wake_at(),
+            self.minimap.wake_at(),
+            self.action_bars.wake_at(),
+            self.stage.pictures.as_ref().and_then(ItemPictures::wake_at),
             self.split.wake_at(),
+            self.panels.wake_at(),
+            self.stage.wake_at(),
             self.entrance.as_ref().and_then(Entrance::wake_at),
         ]
         .into_iter()

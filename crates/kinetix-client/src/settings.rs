@@ -43,6 +43,7 @@ impl Server {
 }
 
 /// What is kept for the player, in a folder that updates of the client do not touch.
+#[derive(Clone)]
 pub struct Kept {
     file: Option<PathBuf>,
 }
@@ -50,6 +51,19 @@ pub struct Kept {
 impl Kept {
     pub fn open(folder: Option<PathBuf>) -> Self {
         Self { file: folder.or_else(folder_of_the_player).map(|folder| folder.join("settings.toml")) }
+    }
+
+    /// Another file, in the same folder or in one inside it.
+    pub fn beside(&self, place: &Path) -> Option<Self> {
+        Some(Self { file: Some(self.folder()?.join(place)) })
+    }
+
+    pub fn folder(&self) -> Option<&Path> {
+        self.file.as_deref()?.parent()
+    }
+
+    pub fn exists(&self) -> bool {
+        self.file.as_deref().is_some_and(Path::is_file)
     }
 
     pub fn read(&self, name: &str) -> Option<toml::Value> {

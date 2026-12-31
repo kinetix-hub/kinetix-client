@@ -7,11 +7,15 @@
       <menu-entry text="{tr('options.menu.hotkeys')}" page="hotkeys" icon="hotkeys" />
       <menu-entry text="{tr('options.menu.buttons')}" page="buttons" icon="buttons" />
       <menu-entry text="{tr('options.menu.help')}" page="help" icon="help" />
+      <menu-entry text="{tr('options.menu.addons')}" page="addons" icon="addons" />
     </column>
     <column class="page">
       <basic-page if="{options.page == 'basic'}" />
-      <label if="{!(options.page == 'basic')}" text="{tr('options.unfinished')}" />
-      <button id="reset" text="{tr('common.reset')}" />
+      <addons-page if="{options.page == 'addons'}" />
+      <label if="{options.page == 'hotkeys'}" text="{tr('options.unfinished')}" />
+      <label if="{options.page == 'buttons'}" text="{tr('options.unfinished')}" />
+      <label if="{options.page == 'help'}" text="{tr('options.unfinished')}" />
+      <button id="reset" if="{!(options.page == 'addons')}" text="{tr('common.reset')}" />
     </column>
   </row>
   <separator />

@@ -23,3 +23,15 @@ icon-button > .icon.least { width: 8px; height: 9px; background-image: url(compo
 icon-button:disabled > .icon.least { background-image: url(components/button/least-disabled.png); }
 icon-button > .icon.most { width: 8px; height: 9px; background-image: url(components/button/most.png); }
 icon-button:disabled > .icon.most { background-image: url(components/button/most-disabled.png); }
+icon-button > .icon.up { width: 9px; height: 6px; background-image: url(components/button/up.png); }
+icon-button:disabled > .icon.up { background-image: url(components/button/up-disabled.png); }
+icon-button > .icon.down { width: 9px; height: 6px; background-image: url(components/button/down.png); }
+icon-button:disabled > .icon.down { background-image: url(components/button/down-disabled.png); }
+icon-button > .icon.first { width: 13px; height: 9px; background-image: url(components/button/first.png); }
+icon-button:disabled > .icon.first { background-image: url(components/button/first-disabled.png); }
+icon-button > .icon.last { width: 13px; height: 9px; background-image: url(components/button/last.png); }
+icon-button:disabled > .icon.last { background-image: url(components/button/last-disabled.png); }
+icon-button > .icon.top { width: 9px; height: 13px; background-image: url(components/button/top.png); }
+icon-button:disabled > .icon.top { background-image: url(components/button/top-disabled.png); }
+icon-button > .icon.bottom { width: 9px; height: 13px; background-image: url(components/button/bottom.png); }
+icon-button:disabled > .icon.bottom { background-image: url(components/button/bottom-disabled.png); }

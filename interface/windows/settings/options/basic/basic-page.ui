@@ -5,7 +5,7 @@
     <row class="line">
       <label class="name" text="{tr('options.gameplay.mouse')}" />
       <select value="{options.mouse}" items="{choices.mouse}" texts="options.gameplay.mouse-choice" />
-      <select if="{options.mouse == 'regular'}" value="{options.loot-button}" items="{choices.loot-button}"
+      <select if="{options.mouse == 'classic'}" value="{options.loot-button}" items="{choices.loot-button}"
         texts="options.gameplay.loot-choice" />
       <help text="{tr('options.help.mouse')}" />
     </row>
@@ -35,7 +35,16 @@
       help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
     <row class="line">
       <label class="name" text="{tr('options.interface.language')}" />
-      <select id="language" value="{options.language}" items="{choices.language}" texts="options.language" />
+      <select id="language" value="{options.language}" items="{choices.language}" texts="language" />
+    </row>
+    <!-- Of the character in the game. They change at once, and "Cancel" does not bring them back. -->
+    <option id="same-layout" if="{layout.profiles.character}" text="{tr('options.interface.same-layout')}"
+      help="{tr('options.help.same-layout')}" value="{layout.profiles.same}" />
+    <row class="line" if="{layout.profiles.others}">
+      <label class="name" text="{tr('options.interface.copy-layout')}" />
+      <select value="{layout.profiles.from}" items="{layout.profiles.others}" />
+      <button id="copy-layout" text="{tr('options.interface.copy')}" set="{layout.profiles.copy}" to="{layout.profiles.from}" />
+      <help text="{tr('options.help.copy-layout')}" />
     </row>
   </frame>
   <frame caption="{tr('options.graphics.title')}">

@@ -2,15 +2,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 side-panel {
-  width: 176px;
-  flex-shrink: 1;
-  min-height: 19px;
+  width: var(--sidebar-width);
+  min-height: 57px;
   border-image-source: url(components/side-panel/frame.png);
   border-image-slice: 15 4 4 4;
 }
 
 side-panel > .header { height: 15px; flex-shrink: 0; align-items: center; gap: var(--margin-label); padding: 0 3px 0 4px; }
-side-panel > .header > .icon { width: 12px; height: 12px; }
+side-panel > .header > .icon, side-panel > .header > .thing { width: 12px; height: 12px; }
 side-panel > .header > .title {
   flex: 1;
   min-width: 0;
@@ -19,7 +18,45 @@ side-panel > .header > .title {
   text-overflow: ellipsis;
 }
 
-side-panel .minimize, side-panel .maximize, side-panel .close { width: 12px; height: 12px; }
+/* Only the title. */
+side-panel:checked { height: 19px; }
+side-panel:checked > .content, side-panel:checked > .sizer, side-panel:checked .minimize { display: none; }
+side-panel .maximize { display: none; }
+side-panel:checked .maximize { display: flex; }
+
+side-panel > .sizer { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; cursor: ns-resize; }
+side-panel > .sizer > .grip {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  width: 13px;
+  height: 13px;
+  background-image: url(components/side-panel/grip.png);
+}
+
+/* It just opened. */
+side-panel > .news { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; display: none; }
+side-panel > .news { border-width: 2px; border-color: var(--news); }
+side-panel:new > .news { display: flex; }
+
+side-panel .up { width: 12px; height: 12px; background-image: url(components/side-panel/up.png); }
+side-panel .up:active { background-image: url(components/side-panel/up-pressed.png); }
+side-panel .menu { margin-right: 4px; }
+side-panel .expand { width: 12px; height: 12px; margin-right: 4px; background-image: url(components/side-panel/expand.png); }
+side-panel .expand:active, side-panel .expand:checked { background-image: url(components/side-panel/expand-pressed.png); }
+side-panel .add {
+  width: 12px;
+  height: 12px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/dark.png);
+  border-image-slice: 1;
+}
+side-panel .cross { width: 8px; height: 8px; background-image: url(components/side-panel/add.png); }
+side-panel .add:active { border-image-source: url(components/button/dark-pressed.png); }
+side-panel .menu, side-panel .minimize, side-panel .maximize, side-panel .close { width: 12px; height: 12px; }
+side-panel .menu { background-image: url(components/side-panel/menu.png); }
+side-panel .menu:active { background-image: url(components/side-panel/menu-pressed.png); }
 side-panel .minimize { background-image: url(components/side-panel/minimize.png); }
 side-panel .minimize:active { background-image: url(components/side-panel/minimize-pressed.png); }
 side-panel .maximize { background-image: url(components/side-panel/maximize.png); }
@@ -28,6 +65,7 @@ side-panel .close { background-image: url(components/side-panel/close.png); }
 side-panel .close:active { background-image: url(components/side-panel/close-pressed.png); }
 
 side-panel > .content {
+  flex: 1;
   min-height: 0;
   margin: 0 4px 4px 4px;
   padding: 8px 5px 10px 5px;

@@ -26,3 +26,8 @@ show = "Show"
 one = "One"
 two = "Two"
 three = "Three"
+
+[panels]
+first = "First panel"
+second = "Second panel"
+third = "Third panel"

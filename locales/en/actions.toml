@@ -1,0 +1,112 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+button = "Action Button {place}"
+many-hint = "Assign spells, objects or text to the slots.\nThey activate in order I → II → III.\nEach next slot only triggers if the previous one is on cooldown."
+wait = "{name} ({seconds} sec. cooldown)"
+level = "level: {level}"
+no-spell = "No spell selected"
+only-learnt = "Only show learnt spells"
+parameter = "Parameter:"
+target-options = "Target Options:"
+none = "None"
+select-object = "Select Object"
+send = "Send automatically"
+mode = 'Mode: "{mode}"'
+chat-on = "Chat Mode On"
+chat-off = "Chat Mode Off"
+ask-key = "Click \"Ok\" to assign the hotkey. Click \"Clear\" to remove\nthe hotkey from \"{name}\"."
+clear-key = "Clear"
+taken = "This hotkey is already in use and will be overwritten."
+taken-forever = "This hotkey is already in use and cannot be overwritten."
+
+[title]
+spell = "Assign Spell to {name}"
+object = "Assign Object to {name}"
+text = "Assign Text to {name}"
+hotkey = 'Edit Hotkey for "{name}"'
+
+[aimed]
+crosshair = "Cast with crosshair"
+cursor = "Cast at cursor position"
+target = "Cast at target"
+self = "Cast on yourself"
+
+[turned]
+ahead = "Cast in facing direction"
+cursor = "Cast towards cursor position"
+target = "Cast towards target"
+
+[way]
+self = "Use on yourself"
+target = "Use on target"
+crosshair = "With crosshair"
+cursor = "Use at cursor position"
+equip = "Equip/unequip"
+use = "Use"
+
+[menu]
+assign = "Assign {what}"
+edit = "Edit {what}"
+close = "Close {what}"
+spell = "Spell"
+object = "Object"
+text = "Text"
+many = "Multi-Action"
+hotkey = "Hotkey"
+clear = "Clear Action"
+
+[hint]
+line = "{label}: {value}"
+action = "Action"
+formula = "Formula"
+keys = "Hotkeys"
+amount = "Amount"
+sent = "Auto sent"
+yes = "yes"
+no = "no"
+object = "this object"
+tier = "{name} (Tier {tier})"
+cast = "Cast {name}"
+say = 'Say "{text}"'
+
+[hint.use]
+self = "Use {name} on Yourself"
+target = "Use {name} on Attack Target"
+crosshair = "Use {name} with Crosshair"
+cursor = "Use {name} at cursor position"
+equip = "Equip/Unequip {name}"
+use = "Use {name}"
+
+[groups]
+attack = "Attack"
+healing = "Healing"
+support = "Support"
+special = "Special"
+conjure = "Conjure"
+crippling = "Crippling"
+focus = "Focus"
+ultimate-strikes = "Ultimate Strikes"
+great-beams = "Great Beams"
+bursts-of-nature = "Bursts of Nature"
+stance = "Stance"
+
+[less]
+true = "No further action buttons available in this direction"
+false = "Move to the previous action button"
+
+[start]
+true = "No further action buttons available in this direction"
+false = "Move to the first action button"
+
+[more]
+true = "No further action buttons available in this direction"
+false = "Move to the next action button"
+
+[end]
+true = "No further action buttons available in this direction"
+false = "Move to the last action button"
+
+[lock]
+true = 'Action Bars Locked: You cannot assign actions to or switch actions on action buttons by "drag&drop".'
+false = 'Action Bars Unlocked: You can assign actions to or switch actions on action buttons by "drag&drop".'

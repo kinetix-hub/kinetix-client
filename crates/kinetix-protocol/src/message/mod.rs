@@ -4,10 +4,15 @@
 //! What the server tells during the game. Messages come one after the other without their sizes, so every one has to
 //! be known: after one that is not, there is no way to find where the next begins.
 
+mod container;
 mod later;
+mod layout;
+mod magic;
 mod map;
 mod news;
+mod player;
 mod things;
+mod windows;
 
 #[cfg(test)]
 mod tests;
@@ -18,8 +23,11 @@ use thiserror::Error;
 use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
-pub use news::{Effect, News, Player, Speech, Trail};
-pub use things::{Creature, Item, Kind, Outfit, Podium, Thing};
+pub use container::{Container, Inside};
+pub use magic::{Carried, SpellChange, SpellPart};
+pub use news::{Effect, News, Speech, Trail};
+pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
+pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 
 /// The files of the game, as far as messages need them.
 pub trait ItemTypes {
@@ -30,6 +38,23 @@ pub trait ItemTypes {
 impl<F: Fn(u16) -> Option<ItemParts>> ItemTypes for F {
     fn parts(&self, item: u16) -> Option<ItemParts> {
         self(item)
+    }
+}
+
+/// How the character fights.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Tactics {
+    /// Goes after who it attacks.
+    pub chases: bool,
+    /// Only reaches the players that the other choice allows.
+    pub is_secure: bool,
+    /// Dove, white hand, yellow hand and red fist, from 0.
+    pub pvp: u8,
+}
+
+impl Default for Tactics {
+    fn default() -> Self {
+        Self { chases: false, is_secure: true, pvp: 0 }
     }
 }
 
@@ -103,6 +128,50 @@ pub enum Message {
         effect: u16,
     },
     Player(Player),
+    Skills(Box<Skills>),
+    /// Who the player is.
+    Standing(Standing),
+    /// What the player is under, one bit for each, and how much of the taint of Bakragore it has.
+    Conditions {
+        marks: u64,
+        taint: u8,
+    },
+    Tactics(Tactics),
+    /// The player attacks and follows nobody any more.
+    TargetLost,
+    /// Every spell that the character knows, by its number.
+    Spells(Vec<u16>),
+    /// Everything that changes a spell. What came before is over.
+    SpellChanges(Vec<SpellChange>),
+    /// Milliseconds until the spell can be cast again.
+    SpellWaits {
+        spell: u16,
+        time: u32,
+    },
+    /// The same for every spell of a group.
+    GroupWaits {
+        group: u8,
+        time: u32,
+    },
+    /// The same for using one thing with another.
+    UseWaits(u32),
+    /// Everything that is carried, also out of the containers that are open.
+    Belongings(Vec<Carried>),
+    /// Whether the player is where one rests.
+    Rests(bool),
+    Monk(Monk),
+    /// What is in one of the places of the body, from 1 to 10.
+    Worn {
+        slot: u8,
+        item: Option<Item>,
+    },
+    Container(Box<Container>),
+    ContainerClosed(u8),
+    /// Something changed in a container that is open.
+    Inside {
+        window: u8,
+        change: Inside,
+    },
     Speech(Speech),
     /// A text of the game itself. The mode says where and how it is shown.
     Text {
@@ -132,6 +201,12 @@ pub enum Message {
         event: u8,
     },
     PrivateOpened(String),
+    /// Something that the server writes on the map of the player.
+    MapMark {
+        at: Position,
+        icon: u8,
+        text: String,
+    },
     /// The character left the world.
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
@@ -207,6 +282,8 @@ impl<T: ItemTypes> Messages<'_, T> {
         let input = &mut self.input;
         Ok(match code {
             0x0A | 0x0F => Message::InWorld,
+            0x2E => input.spells()?,
+            0x60 => input.spell_changes()?,
             0x17 => Message::Greeting(Greeting::read(input)?),
             0x18 => Message::Ended(input.u8()?),
             0x64 => {
@@ -226,11 +303,30 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x6B => self.changed()?,
             0x6C => Message::Removed(input.place()?),
             0x6D => Message::Moved { from: input.place()?, to: input.position()? },
+            0x6E => self.container()?,
+            0x6F => Message::ContainerClosed(input.u8()?),
+            0x70..=0x72 => self.inside(code)?,
+            0x78 => Message::Worn { slot: input.u8()?, item: Some(self.item()?) },
+            0x79 => Message::Worn { slot: input.u8()?, item: None },
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x84 => Message::EffectEnded { at: input.position()?, effect: input.u16()? },
             0x8B..=0x93 | 0x95 => return self.creature_news(code),
             0xA0 => Message::Player(input.player()?),
+            0xA1 => Message::Skills(Box::new(input.skills()?)),
+            0x9F => Message::Standing(input.standing()?),
+            0xA2 => Message::Conditions { marks: input.u64()?, taint: input.u8()? },
+            0xA3 => {
+                input.u32()?;
+                input.u32()?;
+                Message::TargetLost
+            }
+            0xA4 => Message::SpellWaits { spell: input.u16()?, time: input.u32()? },
+            0xA5 => Message::GroupWaits { group: input.u8()?, time: input.u32()? },
+            0xA6 => Message::UseWaits(input.u32()?),
+            0xA7 => Message::Tactics(Tactics { chases: input.flag()?, is_secure: input.flag()?, pvp: input.u8()? }),
+            0xA9 => Message::Rests(input.flag()?),
+            0xC1 => Message::Monk(input.monk()?),
             0xAA => Message::Speech(input.speech()?),
             0xAB => {
                 let count = input.u8()?;
@@ -250,6 +346,14 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xB4 => input.game_text()?,
             0xF3 => Message::ChannelVisit { channel: input.u16()?, who: input.text()?, event: input.u8()? },
             0xB5 => Message::StepRefused(input.direction()?),
+            0xF5 => input.belongings()?,
+            0xDD => match input.u8()? {
+                0 => Message::MapMark { at: input.position()?, icon: input.u8()?, text: input.text()? },
+                kind => {
+                    input.world_map(kind)?;
+                    Message::Later(code)
+                }
+            },
             0xEF => Message::WorldTime(input.u8()?, input.u8()?),
             _ => {
                 self.later(code)?;

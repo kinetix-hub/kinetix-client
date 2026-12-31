@@ -6,22 +6,25 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::UiError;
+use crate::addon::Owner;
 use crate::files;
 use crate::locale::Locale;
 use crate::markup::{self, Component, Document, Element};
 use crate::style::Sheet;
 
 /// The language every text exists in.
-const BASE_LANGUAGE: &str = "en";
+pub(crate) const BASE_LANGUAGE: &str = "en";
 
 /// The files of the interface, read and checked. Nothing here is on the screen yet.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Library {
     pub(crate) components: HashMap<String, Component>,
     pub(crate) windows: BTreeMap<String, Element>,
     pub(crate) sheet: Sheet,
     scripts: Vec<(String, PathBuf)>,
-    locales: BTreeMap<String, Arc<Locale>>,
+    pub(crate) locales: BTreeMap<String, Arc<Locale>>,
+    /// The addon of each window that is not of the client.
+    pub(crate) owners: BTreeMap<String, Arc<Owner>>,
 }
 
 impl Library {
@@ -37,7 +40,7 @@ impl Library {
         library.sheet.finish(&mut errors);
         let library = Arc::new(library);
         if errors.is_empty() {
-            crate::tree::check(&library, &mut errors);
+            crate::tree::check(&library, |_| true, &mut errors);
         }
         if errors.is_empty() { Ok(library) } else { Err(errors) }
     }
@@ -104,7 +107,7 @@ impl Library {
         let mut found: BTreeMap<String, Locale> = BTreeMap::new();
         for path in files::list(folder).unwrap_or_default() {
             let name = files::name(folder, &path);
-            let Some((language, _)) = name.split_once('/') else {
+            let Some((language, inside)) = name.split_once('/') else {
                 continue;
             };
             if path.extension().is_none_or(|extension| extension != "toml") {
@@ -113,11 +116,18 @@ impl Library {
             let area = path.file_stem().unwrap_or_default().to_string_lossy();
             let read = files::read(&path).map_err(|error| UiError::new(&name, 0, error.to_string()));
             let locale = found.entry(language.to_owned()).or_default();
-            if let Err(error) = read.and_then(|source| locale.add(&area, &name, &source)) {
+            let is_server = inside.starts_with("server/");
+            let added = read.and_then(|source| {
+                if is_server { locale.add_phrases(&name, &source) } else { locale.add(&area, &name, &source) }
+            });
+            if let Err(error) = added {
                 errors.push(error);
             }
         }
-        let base = Arc::new(found.remove(BASE_LANGUAGE).unwrap_or_default());
+        let base = found.remove(BASE_LANGUAGE).unwrap_or_default();
+        let known = found.iter().map(|(language, own)| (language.as_str(), own)).chain([(BASE_LANGUAGE, &base)]);
+        let names = Locale::names(known.map(|(language, own)| (language.to_owned(), own.name(language, &base))));
+        let base = Arc::new(base.with_base(Arc::new(names)));
         self.locales =
             found.into_iter().map(|(name, locale)| (name, Arc::new(locale.with_base(base.clone())))).collect();
         self.locales.insert(BASE_LANGUAGE.to_owned(), base);
@@ -125,6 +135,14 @@ impl Library {
 
     pub fn languages(&self) -> impl Iterator<Item = &str> {
         self.locales.keys().map(String::as_str)
+    }
+
+    /// The language with this name: `pt-BR` is `pt` when there is nothing nearer.
+    pub fn find_language(&self, asked: &str) -> Option<&str> {
+        let asked = asked.to_lowercase().replace('_', "-");
+        let (family, _) = asked.split_once('-').unwrap_or((&asked, ""));
+        let find = |name: &str| self.languages().find(|known| known.to_lowercase() == name);
+        find(&asked).or_else(|| find(family))
     }
 
     /// The language asked for, or English when it does not exist.

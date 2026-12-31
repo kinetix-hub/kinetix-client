@@ -5,11 +5,12 @@
 
 use std::time::{Duration, Instant};
 
-use kinetix_script::Command;
+use kinetix_script::{Command, GameCommand};
 use winit::event_loop::ActiveEventLoop;
 
 use super::{App, FRAME, Shown, waker};
 use crate::account::Request;
+use crate::containers::order_of;
 use crate::session::Session;
 use crate::split::Split;
 use crate::talk::Talk;
@@ -38,6 +39,8 @@ impl App {
             if let Some(talk) = &mut self.talk {
                 talk.hear(message, now, interface);
             }
+            self.action_bars.hear(message, now);
+            self.minimap.hear(message, now);
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -45,6 +48,7 @@ impl App {
         self.session_at = progress.next;
         if progress.changed {
             map.land_changed();
+            self.minimap.look(&session.game.state, &session.game.appearances);
             let soon = self.last_frame + FRAME;
             self.next_frame = Some(self.next_frame.map_or(soon, |at| at.min(soon)));
         }
@@ -79,6 +83,16 @@ impl App {
         self.talk = None;
         Talk::close(&mut self.stage);
         Split::close(&mut self.stage);
+        self.panels.close(&mut self.stage);
+        self.character.close(&mut self.stage);
+        self.inventory.close(&mut self.stage);
+        self.containers.close(&mut self.stage);
+        self.battle.close(&mut self.stage);
+        self.minimap.close(&mut self.stage);
+        self.action_bars.close(&mut self.stage);
+        self.hands.let_go(&mut self.stage);
+        self.stage.pictures = None;
+        self.layouts.leave(&mut self.stage);
         self.session_at = None;
         self.left_at = None;
         if let Some(open) = &mut self.open {
@@ -97,7 +111,26 @@ impl App {
                 }
             }
         }
-        requests.retain(|command| !matches!(command, Command::Chat(_)));
+        for command in &requests {
+            match command {
+                Command::Game(GameCommand::Stop) => self.stop(),
+                Command::Game(GameCommand::ChooseAmount(agrees)) => self.hands.choose_amount(*agrees, &mut self.stage),
+                Command::Game(GameCommand::Assign(answer)) => self.answer_window(*answer),
+                Command::Game(GameCommand::ChooseObject) => {
+                    self.action_bars.choose_object(&mut self.hands, &mut self.stage);
+                }
+                Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
+                Command::Game(command) => self.with_session(|session| {
+                    let game = &session.game;
+                    let order = game.fight.order_of(*command, &game.state);
+                    if let Some(order) = order.or_else(|| order_of(*command, &game.state)) {
+                        session.ask(order);
+                    }
+                }),
+                _ => {}
+            }
+        }
+        requests.retain(|command| !matches!(command, Command::Chat(_) | Command::Game(_)));
         let Some(entrance) = &mut self.entrance else { return };
         let mut asked = entrance.update(&mut self.stage);
         for command in requests {
@@ -116,6 +149,8 @@ impl App {
         };
         match result {
             Ok((view, session)) => {
+                self.stage.pictures =
+                    view.pictures().inspect_err(|error| eprintln!("the items are not seen: {error:#}")).ok();
                 self.map = Some((view, Shown::Session(Box::new(session))));
                 self.talk = Some(Talk::new(&mut self.stage));
                 self.session_at = Some(Instant::now());
@@ -134,11 +169,29 @@ impl App {
         let Some((map, Shown::Session(session))) = &self.map else { return };
         if session.game.state.map().center().is_some() && (map.is_loaded() || session.age() > LONGEST_WAIT) {
             entrance.entered(&mut self.stage);
-            self.split.open(&mut self.stage);
-            Talk::open(&mut self.stage);
+            self.layouts.enter(entrance.character(), &mut self.stage);
             let title = entrance.character().to_owned();
             self.set_title(&title);
+            self.open_game();
         }
+    }
+
+    /// Opens the windows of the game, as this player left them.
+    pub(super) fn open_game(&mut self) {
+        self.open_layout();
+        Talk::open(&mut self.stage);
+    }
+
+    pub(super) fn open_layout(&mut self) {
+        self.split.open(&mut self.stage, &self.layouts);
+        self.action_bars.open(&mut self.stage, &self.layouts);
+        self.panels.open(&mut self.stage, &self.layouts);
+        self.character.open(&mut self.stage, &self.layouts);
+        // Over the inventory.
+        self.minimap.open(&mut self.stage);
+        self.inventory.open(&mut self.stage, &self.layouts);
+        self.battle.open(&mut self.stage, &self.layouts);
+        self.containers.open(&mut self.stage, &self.layouts);
     }
 
     /// The server is told first, so that the character does not stay behind.

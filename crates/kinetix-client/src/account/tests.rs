@@ -40,7 +40,7 @@ impl Player {
             asked = self.entrance.obey(command, &mut self.stage, || {}).or(asked);
         }
         self.stage.update();
-        self.stage.paint(|_, _, _| {});
+        self.stage.paint(|_| {});
         asked
     }
 

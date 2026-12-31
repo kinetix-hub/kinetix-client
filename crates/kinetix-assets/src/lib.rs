@@ -9,10 +9,12 @@ mod catalog;
 mod error;
 mod loader;
 mod sheet;
-mod wire;
+mod spells;
+pub mod wire;
 
-pub use appearances::{Appearance, Appearances, Flags, Look};
+pub use appearances::{Appearance, Appearances, FirstAction, Flags, Look};
 pub use catalog::Catalog;
 pub use error::AssetError;
 pub use loader::{Loaded, SpriteLoader};
 pub use sheet::Sprite;
+pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells};

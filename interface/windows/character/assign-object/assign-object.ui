@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which thing a button uses, and how. -->
+<dialog id="assign-object" modal="" title="{assign.caption}">
+  <row class="what">
+    <item-slot of="{assign.thing}" />
+    <button id="choose" text="{tr('actions.select-object')}" />
+  </row>
+  <column class="ways">
+    <radio for="way in assign.options" text="{way.text}" value="{assign.how}" option="{way.name}"
+      disabled="{way.disabled}" />
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />
+    <button id="apply" text="{tr('common.apply')}" disabled="{!assign.ready}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

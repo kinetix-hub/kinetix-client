@@ -1,0 +1,38 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+soul = "Alma:"
+soul-hint = "Pontos de alma: necessários para as magias que criam itens, como runas, comida ou munição. Eles voltam ao matar monstros, ao dormir numa cama ou nas áreas de descanso, para quem alcançou a sequência de recompensas necessária."
+capacity = "Cap:"
+capacity-hint = "Capacidade: quanto peso você consegue carregar."
+minimize = "Diminuir o inventário"
+maximize = "Aumentar o inventário"
+stop = "Parar"
+stop-hint = "Parar o que está fazendo (Esc)"
+
+[fight]
+stand = "Ficar parado ao lutar"
+chase = "Perseguir o oponente"
+expert = "Mostrar as opções avançadas de PvP"
+pvp = "PvP"
+secure = """
+Modo seguro ligado: você só ataca os jogadores que o seu
+modo avançado permite. O risco de caveira e de bloqueio de
+zona de proteção depende do modo escolhido."""
+not-secure = """
+Modo seguro desligado: você ataca quem escolher como alvo,
+qualquer que seja o modo avançado. Há risco de caveira branca,
+vermelha e preta, e de bloqueio de zona de proteção."""
+dove = """
+Modo pomba: você só se defende de quem o agredir.
+Cuidado: magias que atingem outros personagens podem dar caveira vermelha ou preta."""
+white-hand = """
+Modo mão branca: você defende a si e ao seu grupo de
+agressores. Há risco de caveira amarela.
+Cuidado: em certas situações, até de caveira vermelha ou preta."""
+yellow-hand = """
+Modo mão amarela: você ataca qualquer jogador com caveira.
+Há risco de caveira amarela e de bloqueio de zona de proteção."""
+red-fist = """
+Modo punho vermelho: você ataca e bloqueia qualquer um. Há risco
+de caveira branca, vermelha e preta, e de bloqueio de zona de proteção."""

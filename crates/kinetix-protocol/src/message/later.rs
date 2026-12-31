@@ -4,9 +4,8 @@
 //! Messages that no part of the client uses yet. They are read to the end because the next one comes right after. When
 //! one starts to be used it leaves this file.
 
-use kinetix_core::ItemParts;
-
-use super::{ItemTypes, MessageProblem, Messages, Result};
+use super::layout::Part;
+use super::{ItemTypes, MessageProblem, Messages, Result, windows};
 use crate::bytes::Input;
 
 impl<T: ItemTypes> Messages<'_, T> {
@@ -24,54 +23,19 @@ impl<T: ItemTypes> Messages<'_, T> {
             },
             // Supply stash.
             0x29 => input.list(6)?,
-            0x2E => input.list(2)?,
             // Weapon in use.
             0x5C => input.skip(7)?,
             // Celebrates something, or takes a picture of it.
             0x75 => input.event()?,
             // Gift of life.
             0x5E => input.skip(11)?,
-            // Spells that changed.
-            0x60 => input.list(7)?,
             0x5A => input.calendar()?,
-            // Containers.
-            0x6E => self.container()?,
-            0x6F | 0x79 => input.skip(1)?,
-            0x70 | 0x71 => {
-                input.skip(3)?;
-                self.item()?;
-            }
-            0x72 => {
-                input.skip(3)?;
-                if input.clone().u16()? == 0 {
-                    input.skip(2)?;
-                } else {
-                    self.item()?;
-                }
-            }
-            // What is worn.
-            0x78 => {
-                input.skip(1)?;
-                self.item()?;
-            }
             0x86 => input.forge_prices()?,
             0x9C => input.skip(3)?,
-            0x9F => {
-                input.skip(7)?;
-                input.list(2)?;
-                input.skip(1)?;
-            }
-            0xA1 => input.skills()?,
-            0xA2 => input.skip(9)?,
-            0xA3 => input.skip(8)?,
-            0xA4 => input.skip(6)?,
-            0xA5 => input.skip(5)?,
-            0xA6 => input.skip(4)?,
-            0xA7 => input.skip(3)?,
             0xA8 => input.skip(7)?,
             0xAF => input.skip(16)?,
             0xB7 => input.skip(7)?,
-            0x1A | 0xA9 | 0xB8 | 0xDE => input.skip(1)?,
+            0x1A | 0xB8 | 0xDE => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
             // A warning of the game.
@@ -99,13 +63,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.skip(usize::from(count) * 5)?;
             }
             0xC8 => input.wardrobe()?,
-            0xC1 => {
-                // Harmony, serenity, or a virtue, which may have a spell.
-                let is_virtue = input.u8()? == 2;
-                if input.flag()? && is_virtue {
-                    input.skip(2)?;
-                }
-            }
             0xC6 => {
                 input.skip(10)?;
                 let own = input.u8()?;
@@ -165,7 +122,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 }
                 value => return Err(MessageProblem::Value { what: "the kind of a hit", value: value.into() }),
             },
-            0xDD => input.world_map()?,
             // Something for scripts, which only our server sends.
             0x32 => {
                 input.skip(1)?;
@@ -191,43 +147,78 @@ impl<T: ItemTypes> Messages<'_, T> {
             // Coins: being counted, and counted.
             0xF2 => input.skip(1)?,
             0xDF => input.skip(13)?,
-            // Everything that is carried: type, tier and how many.
-            0xF5 => {
-                for _ in 0..input.u16()? {
-                    input.skip(3)?;
-                    input.amount()?;
+            0xD7 => self.beast()?,
+            0xDA => {
+                // The page, and why there is nothing to see in it.
+                let page = input.u8()?;
+                if !input.flag()? {
+                    self.pass(windows::profile(page))?;
                 }
             }
-            _ => return Err(MessageProblem::Unknown),
+            0xC7 => {
+                for _ in 0..input.u16()? {
+                    input.house()?;
+                }
+            }
+            // What came of something done in a window, some with a number.
+            0xED => {
+                let outcome = input.u8()?;
+                input.text()?;
+                input.skip(match outcome {
+                    0x50 => 4,
+                    0x5A => 1,
+                    _ => 0,
+                })?;
+            }
+            0xFC => self.store_page()?,
+            0x63 => {
+                let size = input.u32()?;
+                input.skip(size as usize)?;
+            }
+            _ => self.pass(windows::layout(code).ok_or(MessageProblem::Unknown)?)?,
         }
         Ok(())
     }
 
-    fn container(&mut self) -> Result<()> {
-        self.input.skip(1)?;
-        self.item()?;
+    /// A creature of the bestiary: the more of them fell, the more is told.
+    fn beast(&mut self) -> Result<()> {
+        self.input.skip(2)?;
         self.input.text()?;
-        // Capacity, parent, search, whether things can be moved, pages, how many things and the first shown.
-        self.input.skip(9)?;
-        for _ in 0..self.input.u8()? {
-            self.item()?;
+        let stage = self.input.u8()?;
+        self.input.skip(15)?;
+        if stage == 0 {
+            return Ok(());
         }
-        // Category, and those to choose from.
-        self.input.skip(1)?;
-        for _ in 0..self.input.u8()? {
-            self.input.skip(1)?;
-            self.input.text()?;
+        self.input.skip(2)?;
+        for _loot in 0..self.input.u8()? {
+            let is_known = self.input.u16()? != 0;
+            self.input.skip(2)?;
+            if is_known {
+                self.pass(&[Part::Text, Part::Bytes(1)])?;
+            }
         }
-        self.input.skip(2)
+        if stage > 1 {
+            self.input.skip(21)?;
+        }
+        if stage > 2 {
+            self.pass(&[Part::Few(&[Part::Bytes(3)]), Part::Many(&[Part::Text])])?;
+        }
+        Ok(())
+    }
+
+    fn store_page(&mut self) -> Result<()> {
+        let title = self.input.text()?;
+        self.pass(windows::STORE_PRODUCTS)?;
+        // The official client also knows these two pages by their names.
+        self.pass(match title.as_str() {
+            "Home" => windows::STORE_BANNERS,
+            "Search" => &[Part::Bytes(1)],
+            _ => &[],
+        })
     }
 
     fn market_prices(&mut self) -> Result<()> {
-        for _ in 0..self.input.u16()? {
-            let id = self.input.u16()?;
-            let parts = self.types.parts(id).ok_or(MessageProblem::NoItem(id))?;
-            self.input.skip(if parts.has(ItemParts::TIER) { 9 } else { 8 })?;
-        }
-        Ok(())
+        self.pass(&[Part::Many(&[Part::Ware, Part::Bytes(8)])])
     }
 }
 
@@ -235,6 +226,39 @@ impl Input<'_> {
     fn skip(&mut self, count: usize) -> Result<()> {
         self.take(count)?;
         Ok(())
+    }
+
+    /// A house of the Cyclopedia, and what goes on with it.
+    fn house(&mut self) -> Result<()> {
+        self.skip(5)?;
+        match self.u8()? {
+            // For sale: the best bid, if there is one, and the limit of the player's own.
+            0 => {
+                let has_bid = !self.text()?.is_empty();
+                let has_limit = self.flag()?;
+                self.skip(1 + if has_bid { 12 } else { 0 } + if has_limit { 8 } else { 0 })
+            }
+            // Of someone, who may be giving it to another player or leaving it.
+            state @ 2..=4 => {
+                self.text()?;
+                self.skip(4)?;
+                let is_own = self.flag()?;
+                self.skip(if is_own { 2 } else { 0 })?;
+                match state {
+                    3 => {
+                        self.skip(4)?;
+                        self.text()?;
+                        self.skip(9)?;
+                        let is_receiver = self.flag()?;
+                        self.skip(if is_receiver { 2 } else { 0 })?;
+                    }
+                    4 => self.skip(4)?,
+                    _ => return Ok(()),
+                }
+                self.skip(is_own.into())
+            }
+            _ => Ok(()),
+        }
     }
 
     /// A list whose items have this many bytes.
@@ -258,15 +282,6 @@ impl Input<'_> {
         self.skip(3)
     }
 
-    /// A number in one, two or four bytes, which its first two bits tell.
-    fn amount(&mut self) -> Result<()> {
-        match self.u8()? >> 6 {
-            0 => Ok(()),
-            1 => self.skip(1),
-            _ => self.skip(3),
-        }
-    }
-
     fn event(&mut self) -> Result<()> {
         // What comes before a text, if there is one, and after it.
         let (before, after) = match self.u8()? {
@@ -286,16 +301,10 @@ impl Input<'_> {
         self.skip(after)
     }
 
-    /// What the map of the Cyclopedia shows.
-    fn world_map(&mut self) -> Result<()> {
+    /// What the map of the Cyclopedia shows. The first kind, a mark, was already read.
+    pub(super) fn world_map(&mut self, kind: u8) -> Result<()> {
         const POSITION: usize = 5;
-        match self.u8()? {
-            // A mark, with its picture and text.
-            0 => {
-                self.skip(POSITION + 1)?;
-                self.text()?;
-                Ok(())
-            }
+        match kind {
             // Areas, and the parts that were discovered and that can be.
             1 => {
                 self.list(4)?;
@@ -330,23 +339,6 @@ impl Input<'_> {
             10 | 11 => self.skip(2),
             value => Err(MessageProblem::Value { what: "the kind of a map message", value: value.into() }),
         }
-    }
-
-    fn skills(&mut self) -> Result<()> {
-        /// A number with decimals.
-        const DECIMAL: usize = 5;
-        // Magic and seven weapons: now, base, with loyalty and progress.
-        self.skip(8 * 8)?;
-        // Magic by element.
-        let elements = self.u8()?;
-        self.skip(usize::from(elements) * 3)?;
-        // Capacity, bonus, attack and its other element.
-        self.skip(8 + 2 + 3 + DECIMAL + 1)?;
-        // Leech, critical and onslaught; defense, armor and mantra; mitigation, dodge and reflection.
-        self.skip(5 * DECIMAL + 6 + 2 * DECIMAL + 2)?;
-        let resistances = self.u8()?;
-        self.skip(usize::from(resistances) * (1 + DECIMAL))?;
-        self.skip(3 * DECIMAL)
     }
 
     fn forge_prices(&mut self) -> Result<()> {

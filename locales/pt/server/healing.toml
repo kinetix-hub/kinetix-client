@@ -1,0 +1,22 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You heal yourself for {d} hitpoint{p}." = "Você recupera {1} de vida."
+"You heal {n} for {d} hitpoint{p}." = "Você cura {2} de vida de {1}."
+"You were healed by {n} for {d} hitpoint{p}." = "{1} curou {2} da sua vida."
+"You were healed for {d} hitpoint{p}." = "Você recuperou {1} de vida."
+"{n} was healed for {d} hitpoint{p}." = "{1} recuperou {2} de vida."
+"{n} healed himself for {d} hitpoint{p}." = "{1} recuperou {2} de vida."
+"{n} healed herself for {d} hitpoint{p}." = "{1} recuperou {2} de vida."
+"{n} healed themself for {d} hitpoint{p}." = "{1} recuperou {2} de vida."
+"{n} healed itself for {d} hitpoint{p}." = "{1} recuperou {2} de vida."
+"{n} healed {n} for {d} hitpoint{p}." = "{1} curou {3} de vida de {2}."
+"You gained {d} mana." = "Você ganhou {1} de mana."
+"You restore yourself for {d} mana." = "Você recupera {1} de mana."
+"You restored {n} for {d} mana." = "Você recuperou {2} de mana de {1}."
+"You were restored by {n} for {d} mana." = "{1} recuperou {2} da sua mana."

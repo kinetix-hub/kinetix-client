@@ -65,7 +65,7 @@ impl<'a> Fields<'a> {
         Self { rest: bytes }
     }
 
-    pub fn next(&mut self) -> Result<Option<(u32, Field<'a>)>> {
+    pub fn next_field(&mut self) -> Result<Option<(u32, Field<'a>)>> {
         if self.rest.is_empty() {
             return Ok(None);
         }

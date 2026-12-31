@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The key of a button. The client takes the one that is pressed. -->
+<dialog id="edit-hotkey" modal="" title="{assign.caption}">
+  <label text="{assign.mode}" />
+  <box class="key"><label text="{assign.key}" /></box>
+  <label text="{assign.ask}" />
+  <label class="warning" text="{assign.warning}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />
+    <button id="clear" text="{tr('actions.clear-key')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

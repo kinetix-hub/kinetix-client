@@ -1,0 +1,31 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Over the lists, the menus and the dialogs, which are also looked at. */
+#inspector { top: 10px; right: 10px; width: 380px; height: 520px; z-index: 20; }
+#inspector > .content { flex: 1; gap: var(--margin-related); }
+.actions { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+.actions > .tip { flex: 1; min-width: 0; color: var(--text-disabled); }
+
+.page {
+  flex: 1;
+  min-height: 0;
+  gap: var(--margin-related);
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+}
+
+.way { flex-wrap: wrap; column-gap: var(--margin-unrelated); row-gap: var(--margin-tight); flex-shrink: 0; }
+.step { color: var(--text-field-channel); }
+.step:hover, .step:checked { color: var(--text-highlight); }
+
+inspector-line { flex-direction: row; gap: var(--margin-related); }
+.name { width: 70px; flex-shrink: 0; color: var(--text-caption); }
+inspector-line > .value { flex: 1; min-width: 0; }
+
+.rule { padding: 0 0 5px 0; border-color: var(--table-line); border-width: 0 0 1px 0; }
+.selector { color: var(--text-highlight); }
+.place { color: var(--text-caption); }
+.rule > .value { padding: 0 0 0 10px; }
+/* Another style said it stronger. */
+.used-false { color: var(--text-disabled); }

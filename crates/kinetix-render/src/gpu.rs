@@ -107,8 +107,8 @@ impl Gpu {
             contents: &[0; 16],
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
-        let images = texture(&device, images::SIDE, wgpu::TextureFormat::Rgba8Unorm, "images");
-        let letters = texture(&device, text::SIDE, wgpu::TextureFormat::R8Unorm, "letters");
+        let images = texture(&device, images::SIZE, wgpu::TextureFormat::Rgba8Unorm, "images");
+        let letters = texture(&device, (text::SIDE, text::SIDE), wgpu::TextureFormat::R8Unorm, "letters");
         let images_view = images.create_view(&wgpu::TextureViewDescriptor::default());
         let letters_view = letters.create_view(&wgpu::TextureViewDescriptor::default());
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -373,10 +373,15 @@ fn group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
-fn texture(device: &wgpu::Device, side: u32, format: wgpu::TextureFormat, label: &str) -> wgpu::Texture {
+fn texture(
+    device: &wgpu::Device,
+    (width, height): (u32, u32),
+    format: wgpu::TextureFormat,
+    label: &str,
+) -> wgpu::Texture {
     device.create_texture(&wgpu::TextureDescriptor {
         label: Some(label),
-        size: wgpu::Extent3d { width: side, height: side, depth_or_array_layers: 1 },
+        size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,

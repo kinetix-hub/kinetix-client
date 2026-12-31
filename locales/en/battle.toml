@@ -1,0 +1,33 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Battle List"
+configure = "Click here to configure the battle list."
+open-another = "Open secondary battle list"
+show = "Show {what}"
+hide = "Hide {what}"
+ask-name = "Enter a new name for this list. Leave empty to reset the name:"
+players = "Players"
+knights = "Knights"
+paladins = "Paladins"
+druids = "Druids"
+sorcerers = "Sorcerers"
+monks = "Monks"
+summons = "Summons"
+npcs = "NPCs"
+monsters = "Monsters"
+non-skulled = "Non-Skulled Players"
+party = "Party Members"
+own-guild = "Members of Own Guild"
+
+[menu]
+name = "Edit Name"
+primary = "Set as primary battle list"
+by-age = "Sort Ascending by Display Time"
+by-age-backwards = "Sort Descending by Display Time"
+by-distance = "Sort Ascending by Distance"
+by-distance-backwards = "Sort Descending by Distance"
+by-health = "Sort Ascending by % Hit Points"
+by-health-backwards = "Sort Descending by % Hit Points"
+by-name = "Sort Ascending by Name"
+by-name-backwards = "Sort Descending by Name"

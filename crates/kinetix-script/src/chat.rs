@@ -5,6 +5,7 @@
 
 use mlua::Lua;
 
+use crate::access::{Access, Permission, Turn};
 use crate::script::Command;
 
 /// What a script asks about the chat. Tabs are known by the `id` they have in the data.
@@ -29,7 +30,14 @@ pub enum ChatCommand {
 pub fn add_functions(
     lua: &Lua,
     command: &(impl Fn(Command) -> mlua::Result<()> + Clone + 'static),
+    access: &Access,
+    turn: &Turn,
 ) -> mlua::Result<()> {
+    let (command, access, turn) = (command.clone(), access.clone(), turn.clone());
+    let command = move |given| {
+        turn.take(&access, Permission::ActChat)?;
+        command(given)
+    };
     let ask = |given: ChatCommand, command: &dyn Fn(Command) -> mlua::Result<()>| command(Command::Chat(given));
     let chat = lua.create_table()?;
     let say = command.clone();

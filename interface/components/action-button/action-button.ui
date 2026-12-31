@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the buttons of the bars. The client answers the mouse over it. -->
+<component name="action-button" props="of">
+  <item class="{'slot ' + of.look}" of="{of}" hint="{of.hint}">
+    <action-face of="{of}" through="" />
+  </item>
+</component>

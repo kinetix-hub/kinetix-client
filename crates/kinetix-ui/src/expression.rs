@@ -9,7 +9,7 @@ use crate::value::{Store, Value};
 
 /// Deeper than any real use; a file must not be able to exhaust the stack.
 const DEEPEST: usize = 32;
-const FUNCTIONS: [&str; 2] = ["tr", "number"];
+pub const FUNCTIONS: [&str; 3] = ["tr", "number", "server"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expression {
@@ -22,6 +22,8 @@ pub enum Expression {
     Translate(Box<Expression>, Vec<(String, Expression)>),
     /// A number written as the language does: 1,234 or 1.234.
     Number(Box<Expression>),
+    /// What the server said, in the language in use.
+    Server(Box<Expression>),
 }
 
 /// What the names mean where an expression was written.
@@ -66,6 +68,7 @@ impl Expression {
             }
             Self::Not(inner) => Self::Not(boxed(inner)?),
             Self::Number(inner) => Self::Number(boxed(inner)?),
+            Self::Server(inner) => Self::Server(boxed(inner)?),
             Self::Equal(left, right) => Self::Equal(boxed(left)?, boxed(right)?),
             Self::Join(parts) => Self::Join(parts.iter().map(|part| part.resolve(scope)).collect::<Result<_, _>>()?),
             Self::Translate(key, values) => Self::Translate(
@@ -91,10 +94,32 @@ impl Expression {
                 Value::Number(number) => Value::Text(locale.number(number)),
                 other => other,
             },
+            Self::Server(inner) => match inner.evaluate(store, locale) {
+                Value::Text(text) => Value::Text(locale.server_text(&text)),
+                other => other,
+            },
             Self::Translate(key, values) => {
                 let values: Vec<_> =
                     values.iter().map(|(name, value)| (name.as_str(), value.evaluate(store, locale))).collect();
                 Value::Text(locale.text(&key.evaluate(store, locale).to_string(), &values))
+            }
+        }
+    }
+
+    /// Changes each path, or fails with the first that cannot be used.
+    pub fn change_paths(&mut self, change: &mut impl FnMut(&mut String) -> Result<(), String>) -> Result<(), String> {
+        match self {
+            Self::Literal(_) => Ok(()),
+            Self::Path(path) => change(path),
+            Self::Not(inner) | Self::Number(inner) | Self::Server(inner) => inner.change_paths(change),
+            Self::Equal(left, right) => {
+                left.change_paths(change)?;
+                right.change_paths(change)
+            }
+            Self::Join(parts) => parts.iter_mut().try_for_each(|part| part.change_paths(change)),
+            Self::Translate(key, values) => {
+                key.change_paths(change)?;
+                values.iter_mut().try_for_each(|(_, value)| value.change_paths(change))
             }
         }
     }
@@ -104,7 +129,7 @@ impl Expression {
         match self {
             Self::Literal(_) => {}
             Self::Path(path) => visit(path),
-            Self::Not(inner) | Self::Number(inner) => inner.paths(visit),
+            Self::Not(inner) | Self::Number(inner) | Self::Server(inner) => inner.paths(visit),
             Self::Equal(left, right) => {
                 left.paths(visit);
                 right.paths(visit);
@@ -123,7 +148,7 @@ impl Expression {
             Self::Literal(value) => *value == Value::Nil,
             Self::Path(path) => store.get(path).is_none_or(|value| *value == Value::Nil),
             Self::Join(parts) => parts.iter().any(|part| part.lacks_data(store)),
-            Self::Number(inner) => inner.lacks_data(store),
+            Self::Number(inner) | Self::Server(inner) => inner.lacks_data(store),
             Self::Not(_) | Self::Equal(..) | Self::Translate(..) => false,
         }
     }
@@ -138,7 +163,7 @@ impl Expression {
                 values.iter().for_each(|(_, value)| value.text_keys(visit));
             }
             Self::Join(parts) => parts.iter().for_each(|part| part.text_keys(visit)),
-            Self::Not(inner) | Self::Number(inner) => inner.text_keys(visit),
+            Self::Not(inner) | Self::Number(inner) | Self::Server(inner) => inner.text_keys(visit),
             Self::Equal(left, right) => {
                 left.text_keys(visit);
                 right.text_keys(visit);
@@ -260,7 +285,8 @@ impl Parser<'_> {
         match name {
             "tr" => Ok(Expression::Translate(first, values)),
             "number" if values.is_empty() => Ok(Expression::Number(first)),
-            "number" => Err("number() takes one value".into()),
+            "server" if values.is_empty() => Ok(Expression::Server(first)),
+            "number" | "server" => Err(format!("{name}() takes one value")),
             _ => Err(crate::error::unknown("function", name, FUNCTIONS)),
         }
     }

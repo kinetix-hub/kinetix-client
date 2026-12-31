@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How the character fights. The official client has them beside what it wears. -->
+<component name="combat-controls" props="small">
+  <box class="stand" checked="{!fight.chases}" hint="{tr('inventory.fight.stand')}" />
+  <box class="chase" checked="{fight.chases}" hint="{tr('inventory.fight.chase')}" />
+  <box class="expert" if="{!small}" toggle="{layout.fight.expert}" checked="{layout.fight.expert}" disabled="{!fight.has-expert}"
+    hint="{tr('inventory.fight.expert')}" />
+  <box class="secure" checked="{!fight.secure}" hint="{tr('inventory.fight.secure')}" if="{fight.secure}">
+    <box class="hand" through="" />
+    <label class="pvp" text="{tr('inventory.fight.pvp')}" if="{!small}" />
+  </box>
+  <box class="secure" checked="{!fight.secure}" hint="{tr('inventory.fight.not-secure')}" if="{!fight.secure}">
+    <box class="hand" through="" />
+    <label class="pvp" text="{tr('inventory.fight.pvp')}" if="{!small}" />
+  </box>
+  <row class="modes" if="{layout.fight.expert}">
+    <column class="pair">
+      <box class="mode dove" checked="{fight.mode == 'dove'}" hint="{tr('inventory.fight.dove')}" />
+      <box class="mode yellow-hand" checked="{fight.mode == 'yellow-hand'}" hint="{tr('inventory.fight.yellow-hand')}" />
+    </column>
+    <column class="pair">
+      <box class="mode white-hand" checked="{fight.mode == 'white-hand'}" hint="{tr('inventory.fight.white-hand')}" />
+      <box class="mode red-fist" checked="{fight.mode == 'red-fist'}" hint="{tr('inventory.fight.red-fist')}" />
+    </column>
+  </row>
+</component>

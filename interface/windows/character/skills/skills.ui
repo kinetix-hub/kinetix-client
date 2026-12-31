@@ -1,19 +1,71 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<side-panel id="skills" title="{tr('skills.title')}" dock="right">
-  <skill-line text="{tr('skills.level')}" value="{number(player.level)}" percent="{player.level-percent}" kind="experience" />
-  <skill-line text="{tr('skills.experience')}" value="{number(player.experience)}" />
-  <skill-line text="{tr('skills.experience-rate')}" value="{player.experience-rate}%" />
+<side-panel id="skills" title="{tr('skills.title')}" menu="true" menu-hint="{tr('skills.configure')}" dock="right">
+  <skill-line text="{tr('skills.level')}" value="{number(player.level)}" percent="{player.level-percent}" kind="experience"
+    less="{layout.skills.hidden.level}" hint="{tr('skills.to-go-' + player.level-state, percent: player.level-to-go)}" />
+  <skill-line text="{tr('skills.experience')}" value="{number(player.experience)}"
+    hint="{tr('skills.to-go-' + player.level-state, percent: player.level-to-go)}" />
+  <skill-line text="{tr('skills.rate')}" value="{number(player.rate.percent)}%" change="{player.rate.change}"
+    hint="{tr('skills.rate-hint', all: player.rate.percent, base: player.rate.base)
+      + tr('skills.rate-low-level-' + player.rate.low-level-state, percent: player.rate.low-level)
+      + tr('skills.rate-store-' + player.rate.store.state, percent: player.rate.store.percent, time: player.rate.store.time)
+      + tr('skills.rate-daily-' + player.rate.daily.state, percent: player.rate.daily.percent, time: player.rate.daily.time)
+      + tr('skills.rate-calendar-' + player.rate.calendar-state, percent: player.rate.calendar)
+      + tr('skills.rate-stamina-' + player.rate.stamina-state, factor: player.rate.stamina)}" />
   <separator />
   <skill-line text="{tr('skills.hit-points')}" value="{number(player.hit-points)}" />
   <skill-line text="{tr('skills.mana')}" value="{number(player.mana)}" />
   <skill-line text="{tr('skills.soul')}" value="{number(player.soul)}" />
-  <skill-line text="{tr('skills.capacity')}" value="{number(player.capacity)}" />
-  <skill-line text="{tr('skills.speed')}" value="{number(player.speed)}" />
-  <skill-line text="{tr('skills.food')}" value="{player.food}" />
-  <skill-line text="{tr('skills.stamina')}" value="{player.stamina}" percent="{player.stamina-percent}" />
-  <skill-line text="{tr('skills.offline-training')}" value="{player.offline-training}" percent="{player.offline-percent}" />
+  <skill-line text="{tr('skills.capacity')}" value="{number(player.capacity)}" change="{player.capacity-change}"
+    hint="{tr('skills.capacity-hint', free: player.capacity, all: player.most-capacity)}" />
+  <skill-line text="{tr('skills.speed')}" value="{number(player.speed)}" change="{player.speed-change}"
+    hint="{tr('skills.speed-hint', base: player.base-speed)}" />
+  <skill-line text="{tr('skills.food')}" value="{player.food}" hint="{tr('skills.food-' + player.food-state)}" />
+  <skill-line text="{tr('skills.stamina')}" value="{player.stamina}" percent="{player.stamina-percent}"
+    less="{layout.skills.hidden.stamina}" hint="{tr('skills.stamina-' + player.stamina-state, time: player.stamina)}" />
+  <skill-line text="{tr('skills.offline-training')}" value="{player.offline-training}" percent="{player.offline-training-percent}"
+    less="{layout.skills.hidden.offline-training}" hint="{tr('skills.offline-training-hint', time: player.offline-training)}" />
   <separator />
-  <skill-line for="skill in player.skills" text="{tr('skills.' + skill.id)}" value="{number(skill.level)}"
-    percent="{skill.percent}" icon="{skill.id}" change="{skill.change}" />
+  <skill-line text="{tr('skills.magic')}" value="{number(player.skills.magic.level)}" change="{player.skills.magic.change}"
+    percent="{player.skills.magic.percent}" icon="magic" less="{layout.skills.hidden.magic}"
+    hint="{tr('skills.base-' + player.skills.magic.change, base: player.skills.magic.base, difference: player.skills.magic.difference) + tr('skills.to-go-' + player.skills.magic.state, percent: player.skills.magic.to-go)}" />
+  <skill-line text="{tr('skills.fist')}" value="{number(player.skills.fist.level)}" change="{player.skills.fist.change}"
+    percent="{player.skills.fist.percent}" icon="fist" less="{layout.skills.hidden.fist}"
+    hint="{tr('skills.base-' + player.skills.fist.change, base: player.skills.fist.base, difference: player.skills.fist.difference) + tr('skills.to-go-' + player.skills.fist.state, percent: player.skills.fist.to-go)}" />
+  <skill-line text="{tr('skills.club')}" value="{number(player.skills.club.level)}" change="{player.skills.club.change}"
+    percent="{player.skills.club.percent}" icon="club" less="{layout.skills.hidden.club}"
+    hint="{tr('skills.base-' + player.skills.club.change, base: player.skills.club.base, difference: player.skills.club.difference) + tr('skills.to-go-' + player.skills.club.state, percent: player.skills.club.to-go)}" />
+  <skill-line text="{tr('skills.sword')}" value="{number(player.skills.sword.level)}" change="{player.skills.sword.change}"
+    percent="{player.skills.sword.percent}" icon="sword" less="{layout.skills.hidden.sword}"
+    hint="{tr('skills.base-' + player.skills.sword.change, base: player.skills.sword.base, difference: player.skills.sword.difference) + tr('skills.to-go-' + player.skills.sword.state, percent: player.skills.sword.to-go)}" />
+  <skill-line text="{tr('skills.axe')}" value="{number(player.skills.axe.level)}" change="{player.skills.axe.change}"
+    percent="{player.skills.axe.percent}" icon="axe" less="{layout.skills.hidden.axe}"
+    hint="{tr('skills.base-' + player.skills.axe.change, base: player.skills.axe.base, difference: player.skills.axe.difference) + tr('skills.to-go-' + player.skills.axe.state, percent: player.skills.axe.to-go)}" />
+  <skill-line text="{tr('skills.distance')}" value="{number(player.skills.distance.level)}" change="{player.skills.distance.change}"
+    percent="{player.skills.distance.percent}" icon="distance" less="{layout.skills.hidden.distance}"
+    hint="{tr('skills.base-' + player.skills.distance.change, base: player.skills.distance.base, difference: player.skills.distance.difference) + tr('skills.to-go-' + player.skills.distance.state, percent: player.skills.distance.to-go)}" />
+  <skill-line text="{tr('skills.shielding')}" value="{number(player.skills.shielding.level)}" change="{player.skills.shielding.change}"
+    percent="{player.skills.shielding.percent}" icon="shielding" less="{layout.skills.hidden.shielding}"
+    hint="{tr('skills.base-' + player.skills.shielding.change, base: player.skills.shielding.base, difference: player.skills.shielding.difference) + tr('skills.to-go-' + player.skills.shielding.state, percent: player.skills.shielding.to-go)}" />
+  <skill-line text="{tr('skills.fishing')}" value="{number(player.skills.fishing.level)}" change="{player.skills.fishing.change}"
+    percent="{player.skills.fishing.percent}" icon="fishing" less="{layout.skills.hidden.fishing}"
+    hint="{tr('skills.base-' + player.skills.fishing.change, base: player.skills.fishing.base, difference: player.skills.fishing.difference) + tr('skills.to-go-' + player.skills.fishing.state, percent: player.skills.fishing.to-go)}" />
+  <column class="group" if="{!layout.skills.hidden.offence}">
+    <column if="{player.offence}">
+      <separator />
+      <stat-line for="stat in player.offence" stat="{stat}" />
+    </column>
+  </column>
+  <column class="group" if="{!layout.skills.hidden.defence}">
+    <column if="{player.defence}">
+      <separator />
+      <stat-line for="stat in player.defence" stat="{stat}" />
+    </column>
+  </column>
+  <column class="group" if="{!layout.skills.hidden.misc}">
+    <column if="{player.misc}">
+      <separator />
+      <stat-line for="stat in player.misc" stat="{stat}" />
+    </column>
+  </column>
 </side-panel>

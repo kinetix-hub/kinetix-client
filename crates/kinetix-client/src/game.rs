@@ -12,6 +12,7 @@ use kinetix_core::{Position, Way};
 use kinetix_protocol::{Message, MessageError, Reader};
 use kinetix_state::{State, Thing};
 
+use crate::fight::Fight;
 use crate::walks::{Shown, Walks, step_time};
 
 /// How many times longer than a straight step: the character waits after it.
@@ -33,6 +34,7 @@ pub enum Own {
 pub struct Game {
     pub appearances: Rc<Appearances>,
     pub state: State,
+    pub fight: Fight,
     /// Times the server talked about something that is not here.
     pub mismatches: u32,
     reader: Reader,
@@ -49,6 +51,7 @@ impl Game {
         Self {
             appearances,
             state: State::default(),
+            fight: Fight::default(),
             mismatches: 0,
             reader: Reader::default(),
             start: Instant::now(),
@@ -116,6 +119,7 @@ impl Game {
                 (Message::Map { .. }, _) => self.walks.stop_all(),
                 _ => {}
             }
+            self.fight.hear(&message, now);
             each(&message);
         }
         self.reader = reader;

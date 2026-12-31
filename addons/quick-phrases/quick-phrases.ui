@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is in `own` belongs to this addon, and `own.saved` is still there the next time. -->
+<side-panel id="quick-phrases" title="{tr('quick-phrases.title')}" dock="right">
+  <label if="{!own.saved.phrases}" class="empty" text="{tr('quick-phrases.empty')}" />
+  <row class="phrase" for="phrase in own.saved.phrases">
+    <button class="say" text="{phrase}" />
+    <icon-button class="remove" icon="erase" hint="{tr('quick-phrases.remove')}" />
+  </row>
+  <row class="phrase">
+    <input id="new" value="{own.text}" prompt="{tr('quick-phrases.new')}" most="100" />
+    <icon-button id="add" icon="more" hint="{tr('quick-phrases.add')}" />
+  </row>
+</side-panel>

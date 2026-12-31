@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The three actions that one button can have, in the order that they are tried. -->
+<component name="action-list" props="of side">
+  <column class="{'list to-' + side}" hint="{tr('actions.many-hint')}">
+    <box class="order">
+      <label class="number" for="number in of.order" text="{number}" />
+      <box class="then one" />
+      <box class="then other" />
+    </box>
+    <box class="parts">
+      <action-button for="part in of.parts" of="{part}" />
+    </box>
+  </column>
+</component>

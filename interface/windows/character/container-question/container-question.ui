@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before something is done also in the containers that are inside of others. -->
+<dialog id="container-question" modal="" title="{tr('container.question.' + container-question.kind + '-title')}">
+  <label class="text" text="{tr('container.question.' + container-question.kind)}" />
+  <checkbox text="{tr('container.question.silent')}" value="{container-question.silent}" />
+  <separator />
+  <row class="buttons">
+    <button id="yes" text="{tr('common.yes')}" />
+    <button id="no" text="{tr('common.no')}" />
+  </row>
+</dialog>

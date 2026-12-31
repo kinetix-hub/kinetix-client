@@ -67,7 +67,21 @@ fn tell(message: &Message, codes: &mut Codes) {
         }
         Message::Text { mode, text, .. } => println!("text {mode}: {text}"),
         Message::Speech(speech) => println!("{} says: {}", speech.who, speech.text),
-        Message::Player(player) => println!("health {}/{}", player.health, player.most_health),
+        Message::Player(player) => println!(
+            "health {}/{}, mana {}/{}, shield {:?}, level {}, experience {}",
+            player.health,
+            player.most_health,
+            player.mana,
+            player.most_mana,
+            player.mana_shield,
+            player.level,
+            player.experience
+        ),
+        Message::Skills(skills) => {
+            println!("magic {}, others {:?}", skills.magic.level, skills.others.map(|skill| skill.level));
+        }
+        Message::Conditions { marks, taint } => println!("conditions {marks:#x}, taint {taint}"),
+        Message::Edge { center, .. } => println!("went to {} {} {}", center.x, center.y, center.z),
         Message::StepRefused(direction) => println!("could not go {direction:?}"),
         Message::Ended(_) => println!("the server let the character go"),
         Message::Later(code) => *codes.entry(*code).or_default() += 1,

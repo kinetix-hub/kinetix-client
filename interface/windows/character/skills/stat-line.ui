@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character does in a fight. Without a value it is a title. -->
+<component name="stat-line" props="stat">
+  <row class="stat {stat.kind}" hint="{tr(stat.hint, value: stat.value, element: tr('elements.' + stat.element))}">
+    <label class="text" text="{tr(stat.text)}" />
+    <label class="value" text="{stat.sign + number(stat.value) + stat.unit}" />
+    <element-icon element="{stat.element}" if="{stat.element}" />
+  </row>
+</component>

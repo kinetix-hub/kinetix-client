@@ -3,7 +3,8 @@
 A game client written in Rust for the Kinetix server, protocol 15.40.
 
 **State:** it logs in through the website, shows the map that the server sends, walks with the keyboard and has a chat with
-channels and private messages. There is no inventory, battle or minimap yet.
+channels and private messages. What the character wears is shown, and things are looked at, used and carried with the mouse. There are no
+open bags, battle or minimap yet.
 
 ## Run
 
@@ -31,7 +32,10 @@ in `assets/images/components/button/`.
 
 A window has a `.ui` file (what is in it), a `.css` file (how it looks) and a `.luau` file (what it does). Save any of
 them with the client open and the window changes. A mistake is shown with its file and line, and what was on the screen
-stays.
+stays. Ctrl+Shift+I opens the inspector: point at anything to see its files, its data and its styles.
+
+[`docs/`](docs/README.md) has everything that these files can have, and how to make an addon: a folder with a window of
+your own, that the player turns on in the options.
 
 ## Check a change
 

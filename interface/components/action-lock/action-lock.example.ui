@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="action-lock-example">
+  <row class="states">
+    <action-lock style="width: 12px; height: 34px" value="{examples.actions.locked}" />
+  </row>
+</component>

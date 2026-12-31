@@ -1,0 +1,12 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#addon-request { width: 340px; }
+#addon-request > .content { gap: var(--margin-unrelated); }
+.asked {
+  padding: 5px;
+  gap: var(--margin-label);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.buttons { justify-content: end; gap: var(--margin-related); }

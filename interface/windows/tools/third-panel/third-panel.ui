@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- To try the bars at the side. Opened by the page of components. -->
+<side-panel id="third-panel" title="{tr('components.panels.third')}" dock="right">
+  <label for="line in examples.lines" text="{line.name}" />
+</side-panel>

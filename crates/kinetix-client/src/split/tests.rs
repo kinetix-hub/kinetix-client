@@ -7,12 +7,14 @@ use kinetix_ui::Cursor;
 
 use super::*;
 use crate::arguments::Arguments;
+use crate::settings::Kept;
 use crate::talk::Talk;
 
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
 struct Player {
     stage: Stage,
+    layouts: Layouts,
     split: Split,
     now: Instant,
 }
@@ -21,10 +23,11 @@ impl Player {
     fn new(width: u32, height: u32, scale: f32, kept: Option<Kept>) -> Self {
         let given = ["--root", PROJECT].map(str::to_owned);
         let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
-        let split = Split::new(kept);
-        split.open(&mut stage);
+        let layouts = Layouts::new(kept);
+        let mut split = Split::default();
+        split.open(&mut stage, &layouts);
         Talk::open(&mut stage);
-        let mut new = Self { stage, split, now: Instant::now() };
+        let mut new = Self { stage, layouts, split, now: Instant::now() };
         new.size(width, height, scale);
         new
     }
@@ -36,7 +39,7 @@ impl Player {
 
     fn step(&mut self) {
         self.stage.update();
-        self.split.update(self.now, &mut self.stage);
+        self.split.update(self.now, &mut self.stage, &self.layouts);
         self.stage.update();
     }
 
@@ -99,10 +102,10 @@ fn the_map_sticks_to_whole_sizes() {
             if exact < 176.0 * scale {
                 continue;
             }
-            let height = fit(exact + moved, game, scale);
+            let height = fit(exact + moved, game, BAR, scale);
             let place = map::framed(Rect::new(0.0, 0.0, game.width, height), scale);
             assert_eq!((place.width, place.height), (480.0 * times, 352.0 * times), "{scale} {times}");
-            assert!((fit(exact + 30.0, game, scale) - exact - 30.0).abs() <= 1.0);
+            assert!((fit(exact + 30.0, game, BAR, scale) - exact - 30.0).abs() <= 1.0);
         }
     }
     // Also on the screen, where the sizes are divided by the scale and multiplied again.

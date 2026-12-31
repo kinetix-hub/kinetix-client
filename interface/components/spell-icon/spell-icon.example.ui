@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="spell-icon-example">
+  <row class="states">
+    <spell-icon icon="{0}" />
+    <spell-icon icon="{38}" />
+    <spell-icon class="small" icon="{38}" />
+    <spell-icon class="group" icon="{0}" />
+    <spell-icon class="group" icon="{1}" />
+    <spell-icon class="group" icon="{2}" />
+  </row>
+</component>

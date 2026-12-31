@@ -1,0 +1,13 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+scroll = "Mover o minimapa (Alt+Setas)"
+zoom-in = "Aproximar (Alt+End)"
+zoom-out = "Afastar (Alt+Home)"
+cyclopedia = "Ir para o mapa da Cyclopedia"
+floor = "Mudar de andar (roda do mouse, Alt+PageUp para um andar acima, Alt+PageDown para um abaixo)"
+
+[mark]
+title = "Editar marca"
+text = "Escreva uma descrição curta:"
+type = "Escolha um tipo:"

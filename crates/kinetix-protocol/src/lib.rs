@@ -17,10 +17,11 @@ pub use bytes::{Input, Output, ReadError};
 pub use frame::{BodyError, Receiving, Sending, body_size, open_first, seal_login};
 pub use login::{Challenge, Greeting, LoginError, LoginRequest, Reply};
 pub use message::{
-    Creature, Effect, Item, ItemTypes, Kind, Message, MessageError, MessageProblem, Messages, News, Outfit, Place,
-    Player, Podium, Reader, Speech, Thing, Tile, Trail,
+    Boost, Carried, Container, Creature, Echo, Effect, Icon, Inside, Item, ItemTypes, Kind, Message, MessageError,
+    MessageProblem, Messages, Monk, News, Outfit, Place, Player, Podium, Rates, Reader, Skill, Skills, Speech,
+    SpellChange, SpellPart, Standing, Tactics, Thing, Tile, Trail,
 };
-pub use order::{Order, Voice};
+pub use order::{Aim, CREATURE, Order, Spot, Target, Voice};
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};
 pub use session::{PING, PING_BACK, SESSION_ENDED};

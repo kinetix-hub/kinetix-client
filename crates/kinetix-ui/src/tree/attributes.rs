@@ -4,6 +4,7 @@
 //! What each attribute of the markup does to its element.
 
 use super::Interface;
+use super::bars::Panel;
 use super::node::{Action, Binding, Limits, Target};
 use crate::UiError;
 use crate::error::unknown;
@@ -12,10 +13,10 @@ use crate::markup::{Attribute, Element};
 use crate::style::State;
 use crate::value::{Store, Value};
 
-const ATTRIBUTES: [&str; 32] = [
+pub(super) const ATTRIBUTES: [&str; 37] = [
     "text", "class", "style", "if", "disabled", "checked", "toggle", "set", "to", "step", "drag", "limits", "grip",
     "dismiss", "moves", "closes", "value", "secret", "most", "modal", "reveal", "main", "through", "of", "pull",
-    "behind", "hint", "soon", "repeats", "popup", "prompt", "shows",
+    "behind", "hint", "soon", "repeats", "popup", "prompt", "shows", "panel", "carries", "sizes", "folds", "cell",
 ];
 
 impl Interface {
@@ -28,9 +29,8 @@ impl Interface {
         errors: &mut Vec<UiError>,
     ) {
         for attribute in attributes {
-            let read = attribute
-                .value
-                .resolve(scope)
+            let read = self
+                .meaning(node, &attribute.name, &attribute.value, scope)
                 .and_then(|value| self.read_attribute(node, &attribute.name, value, attributes, scope));
             if let Err(reason) = read {
                 errors.push(UiError::new(&element.file, attribute.line, format!("{}: {reason}", attribute.name)));
@@ -76,9 +76,25 @@ impl Interface {
                 field.is_main = true;
                 return Ok(());
             }
+            // A component that was not given a thing shows none.
+            "of" if self.nodes[node].tag == "item" && value == Expression::Literal(Value::Nil) => return Ok(()),
+            "of" if self.nodes[node].tag == "item" => {
+                let Expression::Path(path) = &value else {
+                    return Err("needs the path of an item between braces, such as {inventory.head}".into());
+                };
+                self.nodes[node].thing = Some(path.clone());
+                Target::Thing
+            }
+            "of" if self.nodes[node].tag == "picture" => {
+                let Expression::Literal(Value::Text(name)) = value else {
+                    return Err("needs the name of a picture, such as minimap".into());
+                };
+                self.nodes[node].drawn = Some(name);
+                return Ok(());
+            }
             "of" => {
                 let Some(log) = &mut self.nodes[node].log else {
-                    return Err("only 'lines' has it".into());
+                    return Err("only 'lines', 'item' and 'picture' have it".into());
                 };
                 let Expression::Path(path) = value else {
                     return Err("needs the path of a list between braces".into());
@@ -97,6 +113,10 @@ impl Interface {
             }
             "modal" => {
                 self.nodes[node].modal = true;
+                return Ok(());
+            }
+            "panel" => {
+                self.nodes[node].panel = Some(Panel::default());
                 return Ok(());
             }
             "popup" => {
@@ -126,20 +146,30 @@ impl Interface {
             }
             "hint" => Target::Hint,
             "reveal" => Target::Reveal,
+            "cell" => {
+                self.nodes[node].cell = Some(None);
+                Target::Cell
+            }
             "class" => Target::Class,
             "style" => Target::Style,
             "if" => Target::Shown,
             "disabled" => Target::Disabled,
             "checked" => Target::Checked,
             "to" | "limits" | "grip" => return Ok(()),
-            "moves" | "closes" => {
-                let action = if name == "moves" { Action::MoveWindow } else { Action::CloseWindow };
+            "moves" | "closes" | "carries" | "sizes" | "folds" => {
+                let action = match name {
+                    "moves" => Action::MoveWindow,
+                    "carries" => Action::Carry,
+                    "sizes" => Action::Size,
+                    "folds" => Action::Fold,
+                    _ => Action::CloseWindow,
+                };
                 self.nodes[node].actions.push(action);
                 return Ok(());
             }
             "toggle" | "set" | "drag" | "pull" | "step" | "dismiss" => {
                 let limits = match other("limits") {
-                    Some(attribute) => Limits::new(attribute.value.resolve(scope)?)?,
+                    Some(attribute) => Limits::new(self.meaning(node, "limits", &attribute.value, scope)?)?,
                     None => Limits::default(),
                 };
                 let step = match other(if name == "step" { "to" } else { "" }) {
@@ -159,7 +189,7 @@ impl Interface {
                     "pull" => Action::Pull(path),
                     "set" => {
                         let to = other("to").ok_or("needs 'to' with the new value")?;
-                        Action::Set(path, to.value.resolve(scope)?)
+                        Action::Set(path, self.meaning(node, "to", &to.value, scope)?)
                     }
                     "step" => Action::Step { path, by: step, limits },
                     "drag" => {

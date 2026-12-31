@@ -1,0 +1,45 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Trade cancelled." = "Troca cancelada."
+"You are already trading. Finish this trade first." = "Você já está em uma troca. Termine essa primeiro."
+"This player is already trading." = "Este jogador já está em uma troca."
+"Trade player is too far away." = "O jogador da troca está longe demais."
+"This item is already being traded." = "Este item já está em uma troca."
+"This item cannot be trade." = "Este item não pode ser trocado."
+"You can not trade more than 100 items." = "Você não pode trocar mais de 100 itens."
+"{s} wants to trade with you." = "{1} quer trocar com você."
+"{s} tells you to move closer." = "{1} pede para você chegar mais perto."
+"Sold {d}x {s} for {d} gold." = "Você vendeu {1}x {2} por {3} de gold."
+"You have no items to sell." = "Você não tem itens para vender."
+"{d} gold coins transferred to your bank." = "{1} gold coins foram para o seu banco."
+"Paid {d} gold from inventory." = "Você pagou {1} de gold do inventário."
+"Paid {d} gold from bank account. Your account balance is now {d} gold." = "Você pagou {1} de gold da conta do banco. O seu saldo agora é {2}."
+"Paid {d} from inventory and {d} gold from bank account. Your account balance is now {d} gold." = "Você pagou {1} do inventário e {2} da conta do banco. O seu saldo agora é {3}."
+"Your current bank balance is {d}." = "O seu saldo no banco é {1}."
+"You have deposited {d} gold coins." = "Você depositou {1} gold coins."
+"You have withdrawn {d} gold coins." = "Você sacou {1} gold coins."
+"You have transferred {d} gold coins to {s}." = "Você transferiu {1} gold coins para {2}."
+"{s} has transferred {d} gold coins to you." = "{1} transferiu {2} gold coins para você."
+"New mail has arrived." = "Chegou correspondência nova."
+"Retrieved {d}x {s}." = "Você retirou {1}x {2}."
+"You cannot stow containers." = "Você não pode guardar recipientes no stash."
+"This item cannot be stowed here." = "Este item não pode ser guardado aqui."
+"There are no stowable items in this container." = "Nenhum item deste recipiente pode ir para o stash."
+"You have reached the maximum stow limit of {d} items. Try to stow again." = "Você chegou ao limite de {1} itens guardados por vez. Tente de novo."
+"You can't use stash right now." = "Você não pode usar o stash agora."
+"Your depot contains {d} item{p}. Your supply stash contains {d} item{p}." = "O seu depot tem {1} item(ns). O seu supply stash tem {2} item(ns)."
+"Your depot contains {d} item{p}." = "O seu depot tem {1} item(ns)."
+"Your supply stash contains {d} item{p}." = "O seu supply stash tem {1} item(ns)."
+"Your stash contains {d} item{p}." = "O seu stash tem {1} item(ns)."
+"Cannot accept offer." = "Não é possível aceitar a oferta."
+"You cannot accept your own offer." = "Você não pode aceitar a sua própria oferta."
+"Not enough space in your inbox." = "Não há espaço na sua inbox."
+"The buyer does not have enough space in the inbox." = "O comprador não tem espaço na inbox."
+"Only premium accounts may create offers for that object." = "Só contas Premium podem criar ofertas deste objeto."
+"There was an error processing your offer, please contact the administrator." = "Houve um erro na sua oferta. Fale com o administrador."

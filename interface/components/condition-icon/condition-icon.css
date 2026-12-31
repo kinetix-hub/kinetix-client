@@ -1,0 +1,52 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+condition-icon, condition-icon > box { width: 9px; height: 9px; flex-shrink: 0; }
+condition-icon > .poisoned { background-image: url(components/condition-icon/poisoned.png); }
+condition-icon > .burning { background-image: url(components/condition-icon/burning.png); }
+condition-icon > .electrified { background-image: url(components/condition-icon/electrified.png); }
+condition-icon > .drunk { background-image: url(components/condition-icon/drunk.png); }
+condition-icon > .slowed { background-image: url(components/condition-icon/slowed.png); }
+condition-icon > .hasted { background-image: url(components/condition-icon/hasted.png); }
+condition-icon > .fighting { background-image: url(components/condition-icon/fighting.png); }
+condition-icon > .drowning { background-image: url(components/condition-icon/drowning.png); }
+condition-icon > .freezing { background-image: url(components/condition-icon/freezing.png); }
+condition-icon > .dazzled { background-image: url(components/condition-icon/dazzled.png); }
+condition-icon > .cursed { background-image: url(components/condition-icon/cursed.png); }
+condition-icon > .strengthened { background-image: url(components/condition-icon/strengthened.png); }
+condition-icon > .zone-block { background-image: url(components/condition-icon/zone-block.png); }
+condition-icon > .protected { background-image: url(components/condition-icon/protected.png); }
+condition-icon > .bleeding { background-image: url(components/condition-icon/bleeding.png); }
+condition-icon > .hex-1 { background-image: url(components/condition-icon/hex-1.png); }
+condition-icon > .hex-2 { background-image: url(components/condition-icon/hex-2.png); }
+condition-icon > .hex-3 { background-image: url(components/condition-icon/hex-3.png); }
+condition-icon > .rooted { background-image: url(components/condition-icon/rooted.png); }
+condition-icon > .feared { background-image: url(components/condition-icon/feared.png); }
+condition-icon > .goshnar-1 { background-image: url(components/condition-icon/goshnar-1.png); }
+condition-icon > .goshnar-2 { background-image: url(components/condition-icon/goshnar-2.png); }
+condition-icon > .goshnar-3 { background-image: url(components/condition-icon/goshnar-3.png); }
+condition-icon > .goshnar-4 { background-image: url(components/condition-icon/goshnar-4.png); }
+condition-icon > .goshnar-5 { background-image: url(components/condition-icon/goshnar-5.png); }
+condition-icon > .magic-shield { background-image: url(components/condition-icon/magic-shield.png); }
+condition-icon > .agony { background-image: url(components/condition-icon/agony.png); }
+condition-icon > .powerless { background-image: url(components/condition-icon/powerless.png); }
+condition-icon > .virtue { background-image: url(components/condition-icon/virtue.png); }
+condition-icon > .anniversary { background-image: url(components/condition-icon/anniversary.png); }
+condition-icon > .resting { background-image: url(components/condition-icon/resting.png); }
+condition-icon > .hungry { background-image: url(components/condition-icon/hungry.png); }
+condition-icon > .bakragore-1 { background-image: url(components/condition-icon/bakragore-1.png); }
+condition-icon > .bakragore-2 { background-image: url(components/condition-icon/bakragore-2.png); }
+condition-icon > .bakragore-3 { background-image: url(components/condition-icon/bakragore-3.png); }
+condition-icon > .bakragore-4 { background-image: url(components/condition-icon/bakragore-4.png); }
+condition-icon > .bakragore-5 { background-image: url(components/condition-icon/bakragore-5.png); }
+condition-icon > .bakragore-6 { background-image: url(components/condition-icon/bakragore-6.png); }
+condition-icon > .bakragore-7 { background-image: url(components/condition-icon/bakragore-7.png); }
+condition-icon > .bakragore-8 { background-image: url(components/condition-icon/bakragore-8.png); }
+condition-icon > .bakragore-9 { background-image: url(components/condition-icon/bakragore-9.png); }
+condition-icon > .skull-yellow { background-image: url(components/condition-icon/skull-yellow.png); }
+condition-icon > .skull-green { background-image: url(components/condition-icon/skull-green.png); }
+condition-icon > .skull-white { background-image: url(components/condition-icon/skull-white.png); }
+condition-icon > .skull-red { background-image: url(components/condition-icon/skull-red.png); }
+condition-icon > .skull-black { background-image: url(components/condition-icon/skull-black.png); }
+condition-icon > .skull-orange { background-image: url(components/condition-icon/skull-orange.png); }
+condition-icon > .guild-war { background-image: url(components/condition-icon/guild-war.png); }

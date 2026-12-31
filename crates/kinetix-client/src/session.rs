@@ -221,7 +221,12 @@ impl Session {
 
     /// Asks the server for something. False when it cannot be asked now.
     pub fn ask(&mut self, order: Order) -> bool {
-        self.is_on() && self.actions.ask(Asker::Player, order, self.game.now())
+        let order = self.game.fight.numbered(order);
+        let is_asked = self.is_on() && self.actions.ask(Asker::Player, order.clone(), self.game.now());
+        if is_asked {
+            self.game.fight.asked(&order);
+        }
+        is_asked
     }
 
     /// A key to walk went down.

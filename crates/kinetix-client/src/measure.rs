@@ -25,7 +25,7 @@ pub fn run(arguments: &Arguments) -> Result<()> {
     let (width, height) = arguments.size;
     stage.set_view(width, height, arguments.scale);
     stage.update();
-    stage.paint(|_, _, _| {});
+    stage.paint(|_| {});
     println!("open the two windows for the first time: {:.2} ms", start.elapsed().as_secs_f64() * 1000.0);
     println!("elements: {}, rectangles drawn: {}", stage.interface.element_count(), stage.list.len());
     println!("memory without graphics: {}, scripts: {} KB", memory(), stage.script_memory() / 1024);
@@ -51,7 +51,7 @@ pub fn run(arguments: &Arguments) -> Result<()> {
         Ok(())
     })?;
     time("list what to draw", ROUNDS, |_| {
-        stage.paint(|_, _, _| {});
+        stage.paint(|_| {});
         Ok(())
     })?;
     let (mut gpu, _) = Gpu::new(arguments.backends, arguments.card.as_deref(), None)?;

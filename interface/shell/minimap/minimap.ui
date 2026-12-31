@@ -1,0 +1,40 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The small map, over the other panels of the first bar at the right. -->
+<column id="minimap" dock="pane">
+  <row class="top">
+    <box class="room">
+      <picture class="world" of="minimap">
+        <map-mark-icon for="mark in minimap.marks" icon="{mark.icon}" new="{mark.new}" hint="{mark.text}"
+          style="left: {mark.x}px; top: {mark.y}px" />
+        <box class="crosshair {'dark-' + minimap.crosshair.dark}" if="{minimap.crosshair}" through=""
+          style="left: {minimap.crosshair.x}px; top: {minimap.crosshair.y}px" />
+      </picture>
+    </box>
+    <box class="controls">
+      <box class="day" style="background-position: {minimap.time}px 0px" />
+      <box class="compass" hint="{tr('minimap.scroll')}">
+        <box class="way nw"><box class="light" through="" style="left: 0px; top: 0px" /></box>
+        <box class="way n"><box class="light" through="" style="left: -15px; top: 0px" /></box>
+        <box class="way ne"><box class="light" through="" style="left: -29px; top: 0px" /></box>
+        <box class="way w"><box class="light" through="" style="left: 0px; top: -15px" /></box>
+        <box class="way c" />
+        <box class="way e"><box class="light" through="" style="left: -29px; top: -15px" /></box>
+        <box class="way sw"><box class="light" through="" style="left: 0px; top: -29px" /></box>
+        <box class="way s"><box class="light" through="" style="left: -15px; top: -29px" /></box>
+        <box class="way se"><box class="light" through="" style="left: -29px; top: -29px" /></box>
+        <box class="glass" through="" />
+      </box>
+      <column class="buttons">
+        <box class="zoom-out" hint="{tr('minimap.zoom-out')}" />
+        <box class="zoom-in" hint="{tr('minimap.zoom-in')}" />
+        <box class="cyclopedia" hint="{tr('minimap.cyclopedia')}" disabled="{true}" />
+      </column>
+      <box class="floors" pull="{minimap.pull}" hint="{tr('minimap.floor')}">
+        <box class="all" cell="{minimap.floor}" through="" />
+        <vertical-separator through="" />
+        <box class="floor" through="" style="top: {minimap.floor-top}px" />
+      </box>
+    </box>
+  </row>
+</column>

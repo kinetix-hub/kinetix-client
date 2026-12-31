@@ -65,7 +65,7 @@ impl Queue {
 
     /// False when it is not accepted: too much is waiting, or the player is the one who walks now.
     pub fn ask(&mut self, asker: Asker, order: Order, now: u64) -> bool {
-        let walks = matches!(order, Order::Step(_) | Order::StopWalking | Order::Turn(_));
+        let walks = matches!(order, Order::Step(_) | Order::Path(_) | Order::StopWalking | Order::Turn(_));
         let is_taken = self.legs.is_busy() || self.walked_at.is_some_and(|at| now < at + HANDS_OFF);
         let waiting = self.waiting.iter().filter(|(other, _)| *other == asker).count();
         if waiting >= MOST_WAITING || (asker == Asker::Program && walks && is_taken) {
@@ -113,7 +113,8 @@ impl Queue {
     }
 
     fn drop_steps_of_programs(&mut self) {
-        self.waiting.retain(|(asker, order)| *asker == Asker::Player || !matches!(order, Order::Step(_)));
+        self.waiting
+            .retain(|(asker, order)| *asker == Asker::Player || !matches!(order, Order::Step(_) | Order::Path(_)));
     }
 }
 

@@ -17,6 +17,16 @@ pub enum Menu {
     #[default]
     Field,
     Script(usize),
+    /// Something of the game. Each entry is known by its place.
+    Thing(Asker),
+}
+
+/// Who waits for what is chosen in the menu of something of the game.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asker {
+    Hands,
+    ActionBars,
+    Minimap,
 }
 
 impl Stage {
@@ -25,6 +35,18 @@ impl Stage {
         self.change("menu.entries", Value::List(entries));
         self.menu = menu;
         self.open_window(WINDOW);
+    }
+
+    /// Opens the menu of a thing of the game, unless there is nothing to do with it.
+    pub fn open_things_menu(&mut self, asker: Asker, entries: Vec<Value>) {
+        if !entries.is_empty() {
+            self.open_menu(Menu::Thing(asker), entries);
+        }
+    }
+
+    /// The place of the entry that was chosen in the menu that this one asked for.
+    pub fn take_choice(&mut self, asker: Asker) -> Option<usize> {
+        self.chosen.take_if(|(own, _)| *own == asker).map(|(_, choice)| choice)
     }
 
     /// Opens the menu of a field, or does what was chosen. Returns whether the event was for this.
@@ -53,14 +75,13 @@ impl Stage {
             Menu::Field => {
                 edit(&id, &mut self.interface);
             }
+            Menu::Thing(asker) => self.chosen = id.parse().ok().map(|choice| (asker, choice)),
             Menu::Script(number) => {
-                let Some(script) = self.scripts.get_mut(number) else { return true };
-                let error = script.choose(&id).err();
-                let commands = script.take_commands();
-                commands.into_iter().for_each(|command| self.obey(number, command));
-                if let Some(error) = error {
-                    self.report(vec![error.to_string()]);
+                let mut answered = vec![Vec::new(); self.scripts.len()];
+                if let (Some(running), Some(mistakes)) = (self.scripts.get_mut(number), answered.get_mut(number)) {
+                    mistakes.extend(running.script.choose(&id).err());
                 }
+                self.finish(answered);
             }
         }
         true

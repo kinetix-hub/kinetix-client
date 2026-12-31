@@ -16,7 +16,18 @@ struct Widths {
     most: f32,
 }
 
+/// Where a rule is and what it says, for who wants to know why an element looks as it does.
+#[derive(Debug)]
+pub struct Origin {
+    pub file: Arc<str>,
+    pub line: u32,
+    /// Property, value and line.
+    pub values: Vec<Line>,
+}
+
+#[derive(Clone)]
 struct Rule {
+    origin: Arc<Origin>,
     selector: Selector,
     window: Option<Arc<str>>,
     widths: Option<Widths>,
@@ -27,16 +38,16 @@ struct Rule {
 type Line = (String, String, u32);
 
 /// A rule whose values were not read yet, because the variables may be in a later file.
+#[derive(Clone)]
 struct Draft {
     selectors: Vec<Selector>,
     window: Option<Arc<str>>,
     widths: Option<Widths>,
-    values: Vec<Line>,
-    file: Arc<str>,
+    origin: Arc<Origin>,
 }
 
 /// Every rule of the interface, the strongest last.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Sheet {
     drafts: Vec<Draft>,
     rules: Vec<Rule>,
@@ -91,13 +102,17 @@ impl Sheet {
             let body_line = reader.line;
             let body = reader.until('}').ok_or((line, "'{' without its '}'".to_owned()))?;
             let values = declarations(body, body_line)?;
+            if header == ":root" && window.is_some() {
+                return Err((line, "variables are for every window, so they are written in the foundation".into()));
+            }
             if header == ":root" {
                 self.variables.extend(values.into_iter().map(|(name, value, _)| (name, value)));
                 continue;
             }
             let selectors = header.split(',').map(Selector::parse).collect::<Result<_, _>>();
             let selectors = selectors.map_err(|reason| (line, reason))?;
-            self.drafts.push(Draft { selectors, window: window.clone(), widths, values, file: file.clone() });
+            let origin = Arc::new(Origin { file: file.clone(), line, values });
+            self.drafts.push(Draft { selectors, window: window.clone(), widths, origin });
         }
     }
 
@@ -105,20 +120,23 @@ impl Sheet {
     pub fn finish(&mut self, errors: &mut Vec<UiError>) {
         for draft in std::mem::take(&mut self.drafts) {
             let mut setters = Vec::new();
-            for (name, value, line) in &draft.values {
+            for (name, value, line) in &draft.origin.values {
                 match declaration(name, value, &self.variables) {
                     Ok(setter) => setters.push(setter),
-                    Err(reason) => errors.push(UiError::new(&draft.file, *line, reason)),
+                    Err(reason) => errors.push(UiError::new(&draft.origin.file, *line, reason)),
                 }
             }
             let setters: Arc<[Setter]> = setters.into();
             self.rules.extend(draft.selectors.into_iter().map(|selector| Rule {
                 selector,
+                origin: draft.origin.clone(),
                 window: draft.window.clone(),
                 widths: draft.widths,
                 setters: setters.clone(),
             }));
         }
+        self.by_key.clear();
+        self.for_all.clear();
         self.rules.sort_by_key(|rule| rule.selector.weight);
         for (index, rule) in self.rules.iter().enumerate() {
             match rule.selector.key() {
@@ -137,17 +155,39 @@ impl Sheet {
         width: f32,
         style: &mut Style,
     ) {
+        for rule in self.matching(element, words, window, width) {
+            rule.setters.iter().for_each(|setter| setter(style));
+        }
+    }
+
+    /// What gives an element its look, the weakest first.
+    pub fn origins<'a>(
+        &self,
+        element: impl Matched,
+        words: impl Iterator<Item = &'a str>,
+        window: &str,
+        width: f32,
+    ) -> Vec<(&str, &Origin)> {
+        let rules = self.matching(element, words, window, width);
+        rules.map(|rule| (rule.selector.text.as_str(), &*rule.origin)).collect()
+    }
+
+    fn matching<'a>(
+        &self,
+        element: impl Matched,
+        words: impl Iterator<Item = &'a str>,
+        window: &str,
+        width: f32,
+    ) -> impl Iterator<Item = &Rule> {
         let mut candidates: Vec<usize> =
             words.filter_map(|word| self.by_key.get(word)).chain([&self.for_all]).flatten().copied().collect();
         candidates.sort_unstable();
         candidates.dedup();
-        for rule in candidates.into_iter().filter_map(|index| self.rules.get(index)) {
+        candidates.into_iter().filter_map(|index| self.rules.get(index)).filter(move |rule| {
             let counts = rule.window.as_deref().is_none_or(|name| name == window)
                 && rule.widths.is_none_or(|widths| width >= widths.least && width <= widths.most);
-            if counts && rule.selector.matches(element) {
-                rule.setters.iter().for_each(|setter| setter(style));
-            }
-        }
+            counts && rule.selector.matches(element)
+        })
     }
 
     pub fn has_containers(&self) -> bool {

@@ -15,6 +15,11 @@ pub trait Land {
     /// How strong the light of the day is, and the number of its color.
     fn daylight(&self) -> (u8, u8);
 
+    /// In how many milliseconds it changes by itself, whatever is on it.
+    fn next_change(&self) -> Option<u32> {
+        None
+    }
+
     /// Puts what is on a tile in `contents`, which comes empty.
     fn read(&self, at: Position, contents: &mut Contents);
 }
@@ -42,6 +47,8 @@ pub struct Item {
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Creature {
+    /// Zero for who is only in a file.
+    pub id: u32,
     /// Zero for who looks like an item.
     pub outfit: u16,
     pub item: u16,
@@ -59,6 +66,8 @@ pub struct Creature {
     pub offset: (f32, f32),
     /// For how long the feet are moving, and how long a step takes. `None` when it stands still.
     pub feet: Option<(u64, u64)>,
+    /// Around it, from outside.
+    pub frames: [Option<[u8; 3]>; 3],
     /// The player, who can turn at any moment.
     pub is_own: bool,
 }
@@ -72,6 +81,10 @@ impl Land for Game {
 
     fn daylight(&self) -> (u8, u8) {
         self.state.world_light()
+    }
+
+    fn next_change(&self) -> Option<u32> {
+        self.fight.next_change(self.now())
     }
 
     fn read(&self, at: Position, contents: &mut Contents) {
@@ -106,6 +119,7 @@ impl Game {
         let creature = self.state.creatures().get(id)?;
         let walking = self.walking.get(&id);
         Some(Creature {
+            id,
             outfit: creature.outfit.look,
             item: creature.outfit.item,
             colors: creature.outfit.colors,
@@ -116,6 +130,7 @@ impl Game {
             direction: walking.map_or(creature.direction, |walking| walking.way.facing()),
             offset: walking.map_or((0.0, 0.0), |walking| walking.offset),
             feet: walking.map(|walking| walking.feet),
+            frames: self.fight.frames_on_map(id, creature.frame, self.now()),
             is_own: self.own() == Some(id),
         })
     }

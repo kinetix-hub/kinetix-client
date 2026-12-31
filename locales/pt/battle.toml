@@ -1,0 +1,33 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Batalha"
+configure = "Clique aqui para configurar a lista de batalha."
+open-another = "Abrir outra lista de batalha"
+show = "Mostrar {what}"
+hide = "Esconder {what}"
+ask-name = "Digite um novo nome para esta lista. Deixe vazio para voltar ao nome original:"
+players = "Jogadores"
+knights = "Knights"
+paladins = "Paladins"
+druids = "Druids"
+sorcerers = "Sorcerers"
+monks = "Monks"
+summons = "Invocações"
+npcs = "NPCs"
+monsters = "Monstros"
+non-skulled = "Jogadores sem caveira"
+party = "Membros do grupo"
+own-guild = "Membros da sua guild"
+
+[menu]
+name = "Editar nome"
+primary = "Tornar a lista de batalha principal"
+by-age = "Ordem crescente de tempo à vista"
+by-age-backwards = "Ordem decrescente de tempo à vista"
+by-distance = "Ordem crescente de distância"
+by-distance-backwards = "Ordem decrescente de distância"
+by-health = "Ordem crescente de % de vida"
+by-health-backwards = "Ordem decrescente de % de vida"
+by-name = "Ordem crescente de nome"
+by-name-backwards = "Ordem decrescente de nome"

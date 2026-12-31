@@ -1,0 +1,7 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+spell-icon { width: 32px; height: 32px; flex-shrink: 0; background-image: url(components/spell-icon/spells.png); }
+spell-icon.small { width: 20px; height: 20px; background-image: url(components/spell-icon/spells-small.png); }
+/* The kinds of spells: attack, healing, support and the others. */
+spell-icon.group { width: 20px; height: 20px; background-image: url(components/spell-icon/groups.png); }

@@ -41,11 +41,19 @@ pub struct SpriteLoader {
 
 impl SpriteLoader {
     pub fn start(catalog: Catalog) -> std::io::Result<Self> {
-        let catalog = Arc::new(catalog);
-        let (send, ready) = sync_channel(READY_SPRITES);
         let threads = std::thread::available_parallelism().map_or(1, |threads| threads.get() / 2);
+        Self::with_workers(Arc::new(catalog), threads.clamp(1, MOST_WORKERS))
+    }
+
+    /// Another one for the same files, for who needs few sprites and must not take the ones of this.
+    pub fn beside(&self) -> std::io::Result<Self> {
+        Self::with_workers(self.catalog.clone(), 1)
+    }
+
+    fn with_workers(catalog: Arc<Catalog>, count: usize) -> std::io::Result<Self> {
+        let (send, ready) = sync_channel(READY_SPRITES);
         let mut workers = Vec::new();
-        for number in 0..threads.clamp(1, MOST_WORKERS) {
+        for number in 0..count {
             let (queue, jobs) = sync_channel(WAITING_SHEETS);
             let (catalog, send) = (catalog.clone(), send.clone());
             std::thread::Builder::new()

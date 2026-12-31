@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <dialog id="code" modal="" title="{tr('code.title')}">
   <label text="{tr('code.' + code.kind)}" />
-  <label class="reason" text="{code.reason}" if="{code.reason}" />
+  <label class="reason" text="{server(code.reason)}" if="{code.reason}" />
   <input id="number" value="{secret.code}" most="32" />
   <separator />
   <row class="buttons">

@@ -25,13 +25,14 @@ USES = {
     "kinetix-core": set(),
     "kinetix-assets": {"kinetix-core"},
     "kinetix-protocol": {"kinetix-core"},
+    "kinetix-explored": {"kinetix-assets", "kinetix-core"},
     "kinetix-state": {"kinetix-core", "kinetix-protocol"},
     "kinetix-actions": {"kinetix-core", "kinetix-protocol"},
     "kinetix-net": {"kinetix-protocol"},
     "kinetix-render": set(),
     "kinetix-ui": {"kinetix-render"},
     "kinetix-script": {"kinetix-ui"},
-    "kinetix-client": {"kinetix-actions", "kinetix-assets", "kinetix-core", "kinetix-net", "kinetix-protocol", "kinetix-render", "kinetix-script", "kinetix-state", "kinetix-ui"},
+    "kinetix-client": {"kinetix-actions", "kinetix-assets", "kinetix-core", "kinetix-explored", "kinetix-net", "kinetix-protocol", "kinetix-render", "kinetix-script", "kinetix-state", "kinetix-ui"},
 }
 
 
@@ -80,6 +81,9 @@ def image_problems():
                 yield f"{place}: the image '{name}' is in a folder that does not exist in interface/"
             elif images.is_dir() and not (images / name).is_file():
                 yield f"{place}: the image '{name}' does not exist"
+    # The ones that the client opens by itself, such as the pointers of the mouse.
+    for source in ROOT.glob("crates/*/src/**/*.rs"):
+        used.update(re.findall(r'"(foundation/[a-z0-9/-]+\.png)"', source.read_text(encoding="utf-8")))
     # The images are not published, so this part only runs where they are.
     for path in sorted(images.rglob("*")):
         if path.is_file() and path.relative_to(images).as_posix() not in used:

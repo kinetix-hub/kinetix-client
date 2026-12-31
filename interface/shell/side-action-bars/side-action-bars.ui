@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The bars at both sides of the map. -->
+<row id="side-action-bars" dock="map" through="">
+  <column class="{'side left locked-' + actions.left.locked}" if="{actions.left.bars}">
+    <box style="height: {actions.left.top}px" />
+    <row class="bars">
+      <action-bar class="upright" for="bar in actions.left.bars" of="{bar}" side="left"
+        back="up" forward="down" start="top" end="bottom" />
+    </row>
+    <box class="edge" />
+    <action-lock value="{actions.left.locked}" />
+  </column>
+  <box class="space" through="" />
+  <column class="{'side right locked-' + actions.right.locked}" if="{actions.right.bars}">
+    <box style="height: {actions.right.top}px" />
+    <row class="bars">
+      <action-bar class="upright" for="bar in actions.right.bars" of="{bar}" side="right"
+        back="up" forward="down" start="top" end="bottom" />
+    </row>
+    <box class="edge" />
+    <action-lock value="{actions.right.locked}" />
+  </column>
+</row>

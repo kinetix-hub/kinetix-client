@@ -1,0 +1,20 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Inspector"
+choose = "Choose"
+tip = "Point at something and click."
+close = "Close"
+nothing = "Point at something on the screen."
+inside = "Inside"
+element = "Element"
+source = "Written in"
+component = "Component"
+addon = "Addon"
+size = "Size"
+place = "Place"
+states = "State"
+data = "Data"
+styles = "Styles, the strongest first"
+no-styles = "No style reaches it."
+from = "from {name}, around it"

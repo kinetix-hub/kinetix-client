@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- At the top corners of the game: more or fewer bars at each side. And what was closed because there was no room. -->
+<box id="sidebars" dock="top" through="">
+  <column class="left">
+    <box class="add" step="{layout.sidebars.left}" to="1" limits="0 4" disabled="{!layout.sidebars.can-add-left}"
+      hint="{tr('sidebars.add-' + layout.sidebars.can-add-left)}" />
+    <box class="remove" step="{layout.sidebars.left}" to="-1" limits="0 4" disabled="{!layout.sidebars.can-remove-left}"
+      hint="{tr('sidebars.remove-' + layout.sidebars.can-remove-left)}" />
+  </column>
+  <column class="right">
+    <box class="add" step="{layout.sidebars.right}" to="1" limits="0 4" disabled="{!layout.sidebars.can-add-right}"
+      hint="{tr('sidebars.add-' + layout.sidebars.can-add-right)}" />
+    <box class="remove" step="{layout.sidebars.right}" to="-1" limits="0 4" disabled="{!layout.sidebars.can-remove-right}"
+      hint="{tr('sidebars.remove-' + layout.sidebars.can-remove-right)}" />
+  </column>
+  <label class="closed" through="" if="{layout.sidebars.closed}" text="{tr('sidebars.closed', names: layout.sidebars.closed)}" />
+</box>

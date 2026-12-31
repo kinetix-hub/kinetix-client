@@ -32,6 +32,22 @@ impl Value {
         }
     }
 
+    /// One with parts, each with its name.
+    pub fn map<const COUNT: usize>(parts: [(&str, Self); COUNT]) -> Self {
+        Self::Map(parts.into_iter().map(|(name, value)| (name.to_owned(), value)).collect())
+    }
+
+    /// About how much memory it uses.
+    pub fn weight(&self) -> usize {
+        let inside: usize = match self {
+            Self::Nil | Self::Bool(_) | Self::Number(_) => 0,
+            Self::Text(text) => text.len(),
+            Self::List(list) => list.iter().map(Self::weight).sum(),
+            Self::Map(map) => map.iter().map(|(key, value)| key.len() + value.weight()).sum(),
+        };
+        size_of::<Self>() + inside
+    }
+
     fn child(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Map(map) => map.get(key),
@@ -63,6 +79,36 @@ impl fmt::Display for Value {
             Self::List(list) => write!(formatter, "[{} items]", list.len()),
             Self::Map(_) => formatter.write_str("{...}"),
         }
+    }
+}
+
+impl From<bool> for Value {
+    fn from(value: bool) -> Self {
+        Self::Bool(value)
+    }
+}
+
+impl From<f64> for Value {
+    fn from(number: f64) -> Self {
+        Self::Number(number)
+    }
+}
+
+impl From<u32> for Value {
+    fn from(number: u32) -> Self {
+        Self::Number(number.into())
+    }
+}
+
+impl From<&str> for Value {
+    fn from(text: &str) -> Self {
+        Self::Text(text.to_owned())
+    }
+}
+
+impl From<String> for Value {
+    fn from(text: String) -> Self {
+        Self::Text(text)
     }
 }
 
@@ -130,6 +176,11 @@ impl Store {
         }
     }
 
+    /// What changed since the interface was last updated. An empty path is everything.
+    pub fn changes(&self) -> &[String] {
+        &self.changed
+    }
+
     pub(crate) fn remove(&mut self, key: &str) {
         if let Value::Map(map) = &mut self.root {
             map.remove(key);
@@ -142,7 +193,7 @@ impl Store {
 }
 
 /// Whether a change in one path can be seen through the other: `player` and `player.name`, but not `player2`.
-pub(crate) fn overlap(one: &str, other: &str) -> bool {
+pub fn overlap(one: &str, other: &str) -> bool {
     let (short, long) = if one.len() <= other.len() { (one, other) } else { (other, one) };
     short.is_empty() || long.strip_prefix(short).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
 }

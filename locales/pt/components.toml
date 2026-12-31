@@ -26,3 +26,8 @@ show = "Mostrar"
 one = "Um"
 two = "Dois"
 three = "Três"
+
+[panels]
+first = "Primeiro painel"
+second = "Segundo painel"
+third = "Terceiro painel"

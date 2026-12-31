@@ -33,7 +33,7 @@ pub struct Attribute {
 }
 
 /// A reusable piece: `<component name="checkbox" props="text checked">`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Component {
     pub props: Vec<String>,
     /// Data of each copy, such as whether a list is open.

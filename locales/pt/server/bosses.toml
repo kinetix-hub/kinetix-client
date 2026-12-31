@@ -1,0 +1,20 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Someone is fighting in the soulpit!" = "Alguém está lutando no soulpit!"
+"Soulpit encounters are not available on this server." = "As lutas do soulpit não estão disponíveis neste servidor."
+"You can only use a soul prism with a soul core." = "Você só pode usar um soul prism com um soul core."
+"You stepped too late on the primal pod and it explodes." = "Você pisou tarde demais no primal pod e ele explodiu."
+"There's already someone fighting with {s}." = "Já tem alguém lutando com {1}."
+"You must wait. Someone is challenging {s} now." = "Você precisa esperar. Alguém está desafiando {1}."
+"Someone is fighting against the boss! You need wait awhile." = "Alguém está lutando com o boss! Espere um pouco."
+"You or a member in your team have to wait {t} to face {s} again!" = "Você ou alguém do seu time precisa esperar {1} para enfrentar {2} de novo!"
+"You have faced this boss in the last {d} hours." = "Você enfrentou este boss nas últimas {1} horas."
+"{s} has been defeated. You have {d} seconds to leave the room." = "{1} foi derrotado. Você tem {2} segundos para sair da sala."
+"The boss is temporarily disabled." = "O boss está desativado por enquanto."
+"You were kicked by exceding time inside the boss room." = "O seu tempo na sala do boss acabou."

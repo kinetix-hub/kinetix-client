@@ -5,6 +5,8 @@ use std::time::Instant;
 
 use kinetix_render::{Point, Rect};
 
+use super::carry::Carry;
+use super::copies::{file_name, is_copy};
 use super::node::{Action, Nodes};
 use super::update::SCROLLBAR;
 use super::{Event, Interface};
@@ -26,11 +28,15 @@ pub(super) struct Pointer {
     pressed: Option<usize>,
     /// Pressed with the other button.
     pressed_right: Option<usize>,
-    drag: Option<Drag>,
+    pub drag: Option<Drag>,
+    /// What was let go, and still has its value.
+    pub pulled: Option<String>,
     /// What clicks again while it is held, and when.
     pub held: Option<Held>,
     pub repeat_at: Option<Instant>,
     pub repeated: bool,
+    /// How much of a step the wheel turned: some mice tell many small parts.
+    turned: f32,
 }
 
 #[derive(Clone)]
@@ -45,7 +51,7 @@ pub(super) enum Held {
 }
 
 #[derive(Clone)]
-enum Drag {
+pub(super) enum Drag {
     Slider {
         node: usize,
         path: String,
@@ -67,6 +73,13 @@ enum Drag {
         path: String,
         from: f32,
     },
+    Panel(Carry),
+    /// The height it had, and where the pointer was.
+    Size {
+        node: usize,
+        from: f32,
+        height: f32,
+    },
     /// Chooses letters of a field.
     Choose {
         node: usize,
@@ -76,6 +89,10 @@ enum Drag {
 impl Pointer {
     pub fn is_pressed(&self) -> bool {
         self.pressed.is_some()
+    }
+
+    pub fn is_over(&self) -> bool {
+        self.at.is_some()
     }
 
     /// Where it is, or where it was before it left the window.
@@ -93,13 +110,18 @@ impl Pointer {
         });
         self.drag = self.drag.take().filter(|drag| match drag {
             Drag::Slider { node, .. } | Drag::Window { node, .. } | Drag::Scroll { node, .. } => nodes[*node].alive,
-            Drag::Choose { node } | Drag::Pull { node, .. } => nodes[*node].alive,
+            Drag::Choose { node } | Drag::Pull { node, .. } | Drag::Size { node, .. } => nodes[*node].alive,
+            Drag::Panel(carry) => nodes[carry.node].alive,
         });
     }
 }
 
 /// Positions arrive in screen pixels.
 impl Interface {
+    pub(super) fn last_place(&self) -> Point {
+        self.pointer.last
+    }
+
     pub fn pointer_moved(&mut self, x: f32, y: f32) {
         let at = Point { x: x / self.scale, y: y / self.scale };
         self.hint.moved |= self.pointer.at != Some(at);
@@ -115,6 +137,13 @@ impl Interface {
     /// Whether the player is holding something that is pulled.
     pub fn is_pulling(&self) -> bool {
         matches!(self.pointer.drag, Some(Drag::Pull { .. }))
+    }
+
+    /// Takes away the value of what was pulled and let go. It comes after an update, so that who follows the value also
+    /// sees what was held for less than a frame.
+    pub fn let_go(&mut self) -> bool {
+        let path = self.pointer.pulled.take().filter(|_| !self.is_pulling());
+        path.is_some_and(|path| self.store.borrow_mut().set(&path, Value::Nil))
     }
 
     /// Whether the pointer is over this window.
@@ -154,6 +183,9 @@ impl Interface {
         let Some(at) = self.pointer.at else { return };
         self.follow();
         self.stop_hint();
+        if self.chooses() {
+            return;
+        }
         let hit = self.pointer.hover;
         self.dismiss(hit);
         self.close_popups(hit);
@@ -201,6 +233,8 @@ impl Interface {
                 let node = self.nodes[node].window_node;
                 Some(Drag::Window { node, hold: at, start: self.nodes[node].offset })
             }
+            Action::Carry => self.start_carry(node, at),
+            Action::Size => self.start_size(node, at),
             _ => None,
         });
         self.drag();
@@ -210,6 +244,9 @@ impl Interface {
     pub fn pointer_pressed_right(&mut self) {
         self.follow();
         self.stop_hint();
+        if self.chooses() {
+            return;
+        }
         let hit = self.pointer.hover;
         self.dismiss(hit);
         self.close_popups(hit);
@@ -255,6 +292,13 @@ impl Interface {
         if self.nodes[hit].field.is_some() {
             self.pointer.drag = None;
             self.select_all();
+        }
+        let acting = self.nodes.above(hit).find(|&node| !self.nodes[node].actions.is_empty());
+        if let Some(node) = acting
+            && self.nodes[node].actions.iter().any(|action| matches!(action, Action::Carry))
+        {
+            self.pointer.drag = None;
+            self.fold(node);
         }
         self.emit("double-click", hit);
     }
@@ -305,8 +349,11 @@ impl Interface {
                 let mut store = self.store.borrow_mut();
                 store.set(&format!("{path}.up"), Value::Number(f64::from(from - at.y)));
                 store.set(&format!("{path}.x"), Value::Number(f64::from(at.x - self.nodes[node].rect.x)));
+                store.set(&format!("{path}.y"), Value::Number(f64::from(at.y - self.nodes[node].rect.y)));
             }
             Drag::Choose { node } => self.point(node, at, true),
+            Drag::Panel(carry) => self.pointer.drag = Some(Drag::Panel(self.carry(carry, at))),
+            Drag::Size { node, from, height } => self.size_panel(node, height + at.y - from),
             Drag::Scroll { node, hold } => {
                 let bar = self.scrollbar(node);
                 let room = (bar.height - 2.0 * SCROLLBAR - self.scrollbar_handle(node).height).max(1.0);
@@ -319,16 +366,19 @@ impl Interface {
     pub fn pointer_released(&mut self) {
         let pressed = self.pointer.pressed.take();
         self.mark(pressed, State::ACTIVE, false);
-        let drag = self.pointer.drag.take();
+        // A panel that was not moved was only clicked.
+        let drag = self.pointer.drag.take().filter(|drag| !matches!(drag, Drag::Panel(carry) if !carry.moved));
         (self.pointer.held, self.pointer.repeat_at) = (None, None);
         let repeated = std::mem::take(&mut self.pointer.repeated);
         self.follow();
         match &drag {
             Some(Drag::Slider { node, .. }) => self.emit("change", *node),
             Some(Drag::Pull { node, path, .. }) => {
-                self.store.borrow_mut().set(path, Value::Nil);
+                self.pointer.pulled = Some(path.clone());
                 self.emit("change", *node);
             }
+            Some(Drag::Panel(carry)) => self.drop_panel(*carry),
+            Some(Drag::Size { .. }) => self.bars.changed = true,
             _ => {}
         }
         let (Some(pressed), Some(hit)) = (pressed, self.pointer.hover) else {
@@ -356,6 +406,7 @@ impl Interface {
                         self.close(&self.nodes[acting].window.clone());
                         return;
                     }
+                    Action::Fold => self.fold(acting),
                     // Choosing in an open list also closes it.
                     Action::Set(..) => self.dismiss_around(acting),
                     _ => {}
@@ -378,6 +429,7 @@ impl Interface {
                 (path, Value::Number((now + by).clamp(least, most)))
             }
             Action::Slide { .. } | Action::Pull(_) | Action::MoveWindow | Action::CloseWindow => return false,
+            Action::Carry | Action::Size | Action::Fold => return false,
         };
         // What a component keeps for itself, such as whether its list is open, is not a change for the window.
         store.set(path, value) && !path.starts_with('$')
@@ -385,7 +437,9 @@ impl Interface {
 
     pub(super) fn emit(&mut self, name: &'static str, node: usize) {
         if self.events.len() < MOST_EVENTS {
-            self.events.push(Event { name, window: self.nodes[node].window.clone(), node });
+            let own = &self.nodes[node].window;
+            let window = if is_copy(own) { file_name(own).into() } else { own.clone() };
+            self.events.push(Event { name, window, node });
         }
     }
 
@@ -410,8 +464,16 @@ impl Interface {
         };
         let above = self.nodes.above(hover).find(|&node| self.nodes[node].scroll_range > 0.0);
         if let Some(node) = above {
-            self.scroll(node, -steps * WHEEL_STEP);
+            return self.scroll(node, -steps * WHEEL_STEP);
         }
+        // Turning back begins again.
+        self.pointer.turned = if self.pointer.turned * steps < 0.0 { steps } else { self.pointer.turned + steps };
+        let name = if self.pointer.turned > 0.0 { "wheel-up" } else { "wheel-down" };
+        while self.pointer.turned.abs() >= 1.0 && self.events.len() < MOST_EVENTS {
+            self.pointer.turned -= self.pointer.turned.signum();
+            self.emit(name, hover);
+        }
+        self.pointer.turned = self.pointer.turned.clamp(-1.0, 1.0);
     }
 
     pub(super) fn scroll(&mut self, node: usize, by: f32) {
@@ -422,8 +484,16 @@ impl Interface {
 
     /// The element in front at this point.
     fn hit(&self, at: Point) -> Option<usize> {
-        let overlay = self.overlays.iter().rev().find_map(|&node| self.hit_inside(node, at));
-        overlay.or_else(|| self.hit_inside(self.modal().unwrap_or(self.root), at))
+        let modal = self.modal();
+        // What is raised around a modal window, as the place where the dialogs are, does not answer either.
+        let answers = |&node: &usize| {
+            let is_popup = self.nodes[self.nodes[node].window_node].popup;
+            is_popup
+                || self.is_inspector(node)
+                || modal.is_none_or(|modal| self.nodes.above(node).any(|above| above == modal))
+        };
+        let overlay = self.overlays.iter().copied().rev().filter(answers).find_map(|node| self.hit_inside(node, at));
+        overlay.or_else(|| self.hit_inside(modal.unwrap_or(self.root), at))
     }
 
     fn hit_inside(&self, node: usize, at: Point) -> Option<usize> {

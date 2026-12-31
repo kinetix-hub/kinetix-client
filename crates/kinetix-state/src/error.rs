@@ -22,6 +22,10 @@ pub enum Mismatch {
     CreatureNotOnMap(u32),
     #[error("creature {0} appeared in two places")]
     TwoPlaces(u32),
+    #[error("container {0} is not open")]
+    NoContainer(u8),
+    #[error("there is nothing at place {index} of container {window}")]
+    NothingInside { window: u8, index: u16 },
     #[error("too many creatures")]
     TooMany,
 }

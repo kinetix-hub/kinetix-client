@@ -5,10 +5,12 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use kinetix_ui::{EVENTS, Event, Interface, Store, Value};
+use kinetix_ui::{EVENTS, Event, Interface, Store, Value, overlap};
 use mlua::chunk::ChunkMode;
 use mlua::{Function, Lua, LuaOptions, StdLib, Table, VmState};
 
+use crate::access::{Access, MOST_OWN, Turn};
+use crate::act::{self, GameCommand};
 use crate::chat::{self, ChatCommand};
 use crate::convert::{from_script, to_script};
 use crate::menu::{self, Chosen};
@@ -18,6 +20,9 @@ const MOST_DELAYS: u32 = 3;
 const MOST_HANDLERS: usize = 256;
 /// Commands are taken after each event; more than this in one event is a mistake.
 const MOST_COMMANDS: usize = 64;
+/// The events where the player chose to do something. The others also come by themselves.
+const PRESSES: [&str; 9] =
+    ["click", "double-click", "right-click", "submit", "cancel", "up", "down", "next", "previous"];
 
 /// What a script asks the client to do.
 #[derive(Debug, Clone, PartialEq)]
@@ -37,12 +42,16 @@ pub enum Command {
     /// Opens a page of the site, by its name, in the browser.
     OpenPage(String),
     Chat(ChatCommand),
+    Game(GameCommand),
     /// Opens a menu where the pointer is, with these entries.
     Menu(Vec<Value>),
+    /// Starts or stops an addon.
+    TurnAddon(String, bool),
+    /// Opens the main window of an addon.
+    OpenAddon(String),
+    /// Shows the folder where the player puts addons.
+    OpenAddonFolder,
 }
-
-/// What the player typed and no script can read, such as the password.
-const SECRET: &str = "secret";
 
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
@@ -71,6 +80,7 @@ struct Handler {
 }
 
 type Handlers = Rc<RefCell<Vec<Handler>>>;
+type Watches = Rc<RefCell<Vec<(String, Function)>>>;
 type Commands = Rc<RefCell<Vec<Command>>>;
 
 /// One script, with its own memory.
@@ -78,37 +88,33 @@ pub struct Script {
     name: String,
     lua: Lua,
     handlers: Handlers,
+    watches: Watches,
     commands: Commands,
     chosen: Chosen,
+    turn: Turn,
     deadline: Rc<Cell<Instant>>,
     limits: Limits,
     delays: u32,
 }
 
 impl Script {
-    /// Runs the file once, which is when it says what it wants to hear about. `writable` are the parts of the data it
-    /// can change; what comes from the server is never one of them.
+    /// Runs the file once, which is when it says what it wants to hear about.
     pub fn start(
         name: &str,
         source: &str,
         store: &Rc<RefCell<Store>>,
-        writable: &'static [&'static str],
+        access: &Access,
         limits: Limits,
     ) -> Result<Self, ScriptError> {
         let failed = |error: mlua::Error| ScriptError { script: name.to_owned(), message: error.to_string() };
-        let mut script = Self::prepare(name, store, writable, limits).map_err(failed)?;
+        let mut script = Self::prepare(name, store, access, limits).map_err(failed)?;
         let chunk = script.lua.load(source).set_name(format!("@{name}")).set_mode(ChunkMode::Text);
         let start = chunk.into_function().map_err(failed)?;
         script.call(&start, ())?;
         Ok(script)
     }
 
-    fn prepare(
-        name: &str,
-        store: &Rc<RefCell<Store>>,
-        writable: &'static [&'static str],
-        limits: Limits,
-    ) -> mlua::Result<Self> {
+    fn prepare(name: &str, store: &Rc<RefCell<Store>>, access: &Access, limits: Limits) -> mlua::Result<Self> {
         let libraries = StdLib::COROUTINE | StdLib::TABLE | StdLib::STRING | StdLib::UTF8 | StdLib::BIT | StdLib::MATH;
         let lua = Lua::new_with(libraries, LuaOptions::default())?;
         lua.set_memory_limit(limits.memory)?;
@@ -124,13 +130,15 @@ impl Script {
             name: name.to_owned(),
             lua,
             handlers: Handlers::default(),
+            watches: Watches::default(),
             commands: Commands::default(),
             chosen: Chosen::default(),
+            turn: Turn::default(),
             deadline,
             limits,
             delays: 0,
         };
-        script.add_functions(store, writable)?;
+        script.add_functions(store, access)?;
         // From here on the functions of the client cannot be replaced by the script.
         script.lua.sandbox(true)?;
         Ok(script)
@@ -148,7 +156,7 @@ impl Script {
         }
     }
 
-    fn add_functions(&self, store: &Rc<RefCell<Store>>, writable: &'static [&'static str]) -> mlua::Result<()> {
+    fn add_functions(&self, store: &Rc<RefCell<Store>>, access: &Access) -> mlua::Result<()> {
         let lua = &self.lua;
         let globals = lua.globals();
         for name in ["loadstring", "require", "collectgarbage", "getfenv", "setfenv"] {
@@ -164,7 +172,15 @@ impl Script {
             })?,
         )?;
 
+        // The functions receive the table of a window, which a script could also make by itself.
+        let known = access.clone();
+        let id_of = move |window: &Table| {
+            let id = window.get::<String>("id")?;
+            known.window(&id).map_err(|_| mlua::Error::runtime("the window must be the one made by 'ui.window'"))?;
+            Ok::<_, mlua::Error>(id)
+        };
         let window = lua.create_table()?;
+        let given = id_of.clone();
         let handlers = self.handlers.clone();
         window.set(
             "on",
@@ -177,21 +193,25 @@ impl Script {
                     let known = EVENTS.join(", ");
                     return Err(mlua::Error::runtime(format!("unknown event '{event}', use one of: {known}")));
                 }
-                handlers.push(Handler { window: window.get("id")?, event, selector, run });
+                handlers.push(Handler { window: given(&window)?, event, selector, run });
                 Ok(())
             })?,
         )?;
         for (name, make) in
             [("open", Command::Open as fn(String) -> Command), ("close", Command::Close as fn(String) -> Command)]
         {
-            let command = command.clone();
-            window.set(name, lua.create_function(move |_, window: Table| command(make(window.get("id")?)))?)?;
+            let (command, given) = (command.clone(), id_of.clone());
+            window.set(name, lua.create_function(move |_, window: Table| command(make(given(&window)?)))?)?;
         }
         window.set("__index", &window)?;
+        // The methods must not be reached, or an addon could give them the table of another window.
+        window.set("__metatable", false)?;
         let ui = lua.create_table()?;
+        let known = access.clone();
         ui.set(
             "window",
             lua.create_function(move |lua, id: String| {
+                known.window(&id)?;
                 let table = lua.create_table()?;
                 table.set("id", id)?;
                 table.set_metatable(Some(window.clone()))?;
@@ -202,36 +222,62 @@ impl Script {
         globals.set("ui", ui)?;
 
         let state = lua.create_table()?;
-        let read = store.clone();
+        let (read, known) = (store.clone(), access.clone());
         state.set(
             "get",
             lua.create_function(move |lua, path: String| {
-                if path.split('.').next() == Some(SECRET) {
-                    return Err(mlua::Error::runtime(format!("'{path}' cannot be read")));
-                }
+                let path = known.readable(&path)?;
                 read.borrow().get(&path).map_or(Ok(mlua::Value::Nil), |value| to_script(lua, value))
             })?,
         )?;
-        let write = store.clone();
+        let (write, known) = (store.clone(), access.clone());
         state.set(
             "set",
-            lua.create_function(move |_, (path, value): (String, mlua::Value)| {
-                let area = path.split('.').next().unwrap_or_default();
-                if !writable.contains(&area) {
-                    return Err(mlua::Error::runtime(format!("'{path}' can only be read")));
+            lua.create_function(move |_, (asked, value): (String, mlua::Value)| {
+                let path = known.writable(&asked)?;
+                let value = from_script(value)?;
+                let mut store = write.borrow_mut();
+                if let Some(own) = known.own() {
+                    let weight = |path: &str| store.get(path).map_or(0, Value::weight);
+                    if weight(&own).saturating_sub(weight(&path)) + value.weight() > MOST_OWN {
+                        return Err(mlua::Error::runtime(format!("'{asked}' would have too much in it")));
+                    }
                 }
-                if write.borrow_mut().set(&path, from_script(value)?) {
+                if store.set(&path, value) {
                     Ok(())
                 } else {
-                    Err(mlua::Error::runtime(format!("'{path}' does not exist")))
+                    Err(mlua::Error::runtime(format!("'{asked}' does not exist")))
                 }
+            })?,
+        )?;
+        let (watches, known) = (self.watches.clone(), access.clone());
+        state.set(
+            "watch",
+            lua.create_function(move |_, (path, run): (String, Function)| {
+                let mut watches = watches.borrow_mut();
+                if watches.len() >= MOST_HANDLERS {
+                    return Err(mlua::Error::runtime("too many calls to 'watch'"));
+                }
+                watches.push((known.readable(&path)?, run));
+                Ok(())
             })?,
         )?;
         globals.set("state", state)?;
 
+        chat::add_functions(lua, &command, access, &self.turn)?;
+        act::add_functions(lua, &command, access, &self.turn)?;
+        // The account, the settings and the other addons are only for the windows of the client.
+        if matches!(access, Access::Addon(_)) {
+            return Ok(());
+        }
         let client = lua.create_table()?;
         // They are given to `on` as they are, so what comes with the event is ignored.
-        for (name, made) in [("login", Command::Login), ("log_out", Command::LogOut), ("cancel", Command::Cancel)] {
+        for (name, made) in [
+            ("login", Command::Login),
+            ("log_out", Command::LogOut),
+            ("cancel", Command::Cancel),
+            ("open_addon_folder", Command::OpenAddonFolder),
+        ] {
             let command = command.clone();
             client.set(name, lua.create_function(move |_, _: mlua::MultiValue| command(made.clone()))?)?;
         }
@@ -239,12 +285,15 @@ impl Script {
             ("set_language", Command::SetLanguage as fn(String) -> Command),
             ("play", Command::Play as fn(String) -> Command),
             ("open_page", Command::OpenPage as fn(String) -> Command),
+            ("open_addon", Command::OpenAddon as fn(String) -> Command),
         ] {
             let command = command.clone();
             client.set(name, lua.create_function(move |_, given: String| command(make(given)))?)?;
         }
-        globals.set("client", client)?;
-        chat::add_functions(lua, &command)
+        let turn = command.clone();
+        let turn = lua.create_function(move |_, (id, on): (String, bool)| turn(Command::TurnAddon(id, on)))?;
+        client.set("turn_addon", turn)?;
+        globals.set("client", client)
     }
 
     fn call(&mut self, function: &Function, arguments: impl mlua::IntoLuaMulti) -> Result<(), ScriptError> {
@@ -279,6 +328,7 @@ impl Script {
             .filter(|handler| *handler.window == *event.window && handler.event == event.name)
             .map(|handler| (handler.selector.clone(), handler.run.clone()))
             .collect();
+        self.turn.set(PRESSES.contains(&event.name));
         for (selector, run) in chosen {
             if self.is_stopped() {
                 break;
@@ -290,13 +340,32 @@ impl Script {
             };
             errors.extend(result.err());
         }
+        self.turn.set(false);
+        errors
+    }
+
+    /// Tells the script that what it watches changed. What it changes in answer is not told to it again.
+    pub fn tell(&mut self, changes: &[String]) -> Vec<ScriptError> {
+        let is_changed = |path: &String| changes.iter().any(|change| overlap(path, change));
+        let watches = self.watches.borrow();
+        let chosen: Vec<_> = watches.iter().filter(|(path, _)| is_changed(path)).map(|(_, run)| run.clone()).collect();
+        drop(watches);
+        let mut errors = Vec::new();
+        for run in chosen {
+            if !self.is_stopped() {
+                errors.extend(self.call(&run, ()).err());
+            }
+        }
         errors
     }
 
     /// Tells the script which entry of its menu was chosen.
     pub fn choose(&mut self, id: &str) -> Result<(), ScriptError> {
         let run = self.chosen.borrow_mut().take().filter(|_| !self.is_stopped());
-        run.map_or(Ok(()), |run| self.call(&run, id))
+        self.turn.set(true);
+        let result = run.map_or(Ok(()), |run| self.call(&run, id));
+        self.turn.set(false);
+        result
     }
 
     fn event_table(&self, interface: &Interface, node: usize) -> Result<Table, ScriptError> {
@@ -318,6 +387,7 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::access::{Grant, Permission};
 
     const SHORT: Limits = Limits { memory: 2 * 1024 * 1024, time: Duration::from_millis(20) };
 
@@ -325,9 +395,13 @@ mod tests {
         let store = Rc::new(RefCell::new(Store::default()));
         store.borrow_mut().set("player.level", Value::Number(120.0));
         store.borrow_mut().set("options.sound", Value::Bool(true));
-        Script::start("test.luau", source, &store, &["options"], SHORT)
+        start(source, &store, &Access::Client(&["options"]))
             .map(|script| (script, store))
             .map_err(|error| error.to_string())
+    }
+
+    fn start(source: &str, store: &Rc<RefCell<Store>>, access: &Access) -> Result<Script, ScriptError> {
+        Script::start("test.luau", source, store, access, SHORT)
     }
 
     fn mistake(source: &str) -> String {
@@ -369,6 +443,58 @@ mod tests {
         assert_eq!(script.take_commands(), [Command::Log("copy".into())]);
         assert!(mistake("ui.menu({}, print)").contains("from 1 to"));
         assert!(mistake("ui.menu({ { id = 'copy' } }, print)").contains("'id' and 'text'"));
+        assert!(mistake("ui.menu({ { id = 'copy', text = 'Copy', tr = 'chat.copy' } }, print)").contains("or 'tr'"));
+    }
+
+    fn addon(permissions: &[Permission], source: &str) -> Result<(Script, Rc<RefCell<Store>>), String> {
+        let store = Rc::new(RefCell::new(Store::default()));
+        store.borrow_mut().set("player.level", Value::Number(120.0));
+        store.borrow_mut().set("chat.shown", Value::Text("local".into()));
+        store.borrow_mut().set("addons.other.text", Value::Text("hidden".into()));
+        let grant = Grant { id: "mine".into(), windows: vec!["mine".into()], permissions: permissions.to_vec() };
+        let script = start(source, &store, &Access::Addon(grant));
+        script.map(|script| (script, store)).map_err(|error| error.to_string())
+    }
+
+    #[test]
+    fn an_addon_only_reaches_what_is_its_own_and_what_was_allowed() {
+        let (_, store) =
+            addon(&[], "state.set('own.saved.count', 1) assert(state.get('own.saved').count == 1)").unwrap();
+        assert_eq!(store.borrow().get("addons.mine.saved.count"), Some(&Value::Number(1.0)));
+        let mistake = |permissions: &[Permission], source: &str| addon(permissions, source).err().unwrap_or_default();
+        assert!(mistake(&[], "state.get('player.level')").contains("needs 'read.player'"));
+        assert!(addon(&[Permission::ReadPlayer], "assert(state.get('player.level') == 120)").is_ok());
+        assert!(mistake(&[Permission::ReadPlayer], "state.get('chat.shown')").contains("needs 'read.chat'"));
+        for path in
+            ["secret.password", "account.characters", "login.email", "addons.other.text", "addons", "", "options"]
+        {
+            let all = Permission::ALL;
+            assert!(mistake(&all, &format!("state.get('{path}')")).contains("no addon can read it"), "{path}");
+            assert!(mistake(&all, &format!("state.watch('{path}', print)")).contains("no addon can read it"), "{path}");
+            assert!(mistake(&all, &format!("state.set('{path}', 1)")).contains("can only be read"), "{path}");
+        }
+        assert!(mistake(&Permission::ALL, "state.set('player.level', 1)").contains("can only be read"));
+        assert!(mistake(&[], "ui.window('login')").contains("no window 'login'"));
+        assert!(mistake(&[], "ui.window('mine').open({ id = 'login' })").contains("made by 'ui.window'"));
+        assert!(addon(&[], "assert(client == nil and getmetatable(ui.window('mine')) == false)").is_ok());
+        assert!(mistake(&[], "state.set('own.text', string.rep('x', 300000))").contains("too much"));
+        let slowly = "for n = 1, 100 do state.set('own.t' .. n, string.rep('x', 10000)) end";
+        assert!(mistake(&[], slowly).contains("too much"));
+    }
+
+    #[test]
+    fn an_addon_acts_once_and_only_when_the_player_does() {
+        let mistake = |permissions: &[Permission], source: &str| addon(permissions, source).err().unwrap_or_default();
+        assert!(mistake(&[], "chat.say('hi')").contains("needs the permission 'act.chat'"));
+        assert!(mistake(&[Permission::ActChat], "chat.say('hi')").contains("once for each"));
+        let source = "ui.menu({ { id = 'a', text = 'A' } }, function() chat.say('hi') chat.say('again') end)
+            state.watch('own.text', function() chat.say('by itself') end)";
+        let (mut script, _) = addon(&[Permission::ActChat], source).unwrap();
+        script.take_commands();
+        assert!(script.choose("a").unwrap_err().to_string().contains("once for each"));
+        assert_eq!(script.take_commands().len(), 1);
+        assert_eq!(script.tell(&["addons.mine".into()]).len(), 1);
+        assert_eq!((script.tell(&["addons.mine2".into()]).len(), script.take_commands().len()), (0, 0));
     }
 
     #[test]
@@ -400,5 +526,38 @@ mod tests {
         assert!(mistake("state.set('options.me', print)").contains("cannot be kept"));
         assert!(mistake("local t = {} t.t = t state.set('options.me', t)").contains("inside each other"));
         assert!(mistake("local = 1").contains("test.luau"));
+    }
+
+    /// The names in the first column of the tables that begin with this title.
+    fn listed(page: &str, title: &str) -> std::collections::BTreeSet<String> {
+        let path = format!("{}/../../docs/{page}", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(path).unwrap();
+        let mut inside = false;
+        let mut names = std::collections::BTreeSet::new();
+        for line in text.lines() {
+            let first = line.strip_prefix('|').and_then(|line| line.split('|').next());
+            inside = first.is_some_and(|first| inside || first.trim() == title);
+            let quoted = first.filter(|_| inside).and_then(|first| first.split('`').nth(1));
+            names.extend(quoted.map(|name| name.split('(').next().unwrap_or(name).to_owned()));
+        }
+        names
+    }
+
+    #[test]
+    fn everything_an_addon_can_call_or_ask_for_is_documented() {
+        let source = "for _, area in { 'ui', 'state', 'chat', 'game' } do
+            for name in _G[area] do print(area .. '.' .. name) end
+        end";
+        let (script, _) = addon(&[], source).unwrap();
+        let mut functions: std::collections::BTreeSet<_> = script
+            .take_commands()
+            .into_iter()
+            .filter_map(|command| if let Command::Log(name) = command { Some(name) } else { None })
+            .collect();
+        // Those of a window cannot be listed by a script.
+        functions.extend(["window:on", "window:open", "window:close"].map(str::to_owned));
+        assert_eq!(listed("scripts.md", "Function"), functions);
+        let permissions = Permission::ALL.map(|permission| permission.name().to_owned());
+        assert_eq!(listed("addons.md", "Permission"), permissions.into());
     }
 }

@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the player writes on a tile of the small map. The client opens it. -->
+<dialog id="map-mark" modal="" title="{tr('minimap.mark.title')}">
+  <label text="{tr('minimap.mark.text')}" />
+  <input id="text" value="{map-mark.text}" most="100" />
+  <label class="type" text="{tr('minimap.mark.type')}" />
+  <row class="icons">
+    <box class="icon" for="icon in map-mark.icons" set="{map-mark.icon}" to="{icon}" checked="{map-mark.icon == icon}">
+      <map-mark-icon icon="{icon}" through="" />
+    </box>
+  </row>
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

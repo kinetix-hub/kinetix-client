@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use kinetix_core::{Direction, Position};
-use kinetix_protocol::{Kind, News, Outfit};
+use kinetix_protocol::{Echo, Icon, Kind, News, Outfit};
 
 use crate::Mismatch;
 
@@ -25,6 +25,8 @@ pub struct Creature {
     /// Level and color.
     pub light: (u8, u8),
     pub speed: u16,
+    pub icons: Vec<Icon>,
+    pub echo: Option<Echo>,
     pub skull: u8,
     /// Its mark of the party.
     pub shield: u8,
@@ -85,6 +87,8 @@ impl Creatures {
             outfit: told.outfit,
             light: told.light,
             speed: told.speed,
+            icons: told.icons.clone(),
+            echo: told.echo,
             skull: told.skull,
             shield: told.shield,
             bubble: told.bubble,
@@ -97,10 +101,10 @@ impl Creatures {
     }
 
     pub(crate) fn change(&mut self, id: u32, news: &News) -> Result<(), Mismatch> {
-        if let News::Whole(told) = news {
-            return self.learn(told);
-        }
-        let creature = self.get_mut(id)?;
+        let creature = match news {
+            News::Whole(told) => return self.learn(told),
+            _ => self.get_mut(id)?,
+        };
         match *news {
             News::Health(health) => creature.health = health,
             News::Light { level, color } => creature.light = (level, color),
@@ -113,6 +117,8 @@ impl Creatures {
             // Its vocation does not come here.
             News::Kind(Kind::Player(_)) if matches!(creature.kind, Kind::Player(_)) => {}
             News::Kind(kind) => creature.kind = kind,
+            News::Icons(ref icons) => creature.icons.clone_from(icons),
+            News::Echo(echo) => creature.echo = echo,
             News::Frame { .. } | News::Whole(_) | News::Later => {}
         }
         Ok(())

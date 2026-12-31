@@ -1,0 +1,39 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Congratulations! You received the {n} mount." = "Parabéns! Você recebeu a montaria {1}."
+"Congratulations you received the {n} mount." = "Parabéns! Você recebeu a montaria {1}."
+"Congratulations! You received a primal bag." = "Parabéns! Você recebeu uma primal bag."
+"You gained a mystery box." = "Você ganhou uma mystery box."
+"Please make sure you have free slots in your store inbox." = "Deixe espaço livre na sua store inbox."
+"Today's boosted boss: {s}." = "Boss com bônus de hoje: {1}."
+"Today's boosted creature: {s}." = "Criatura com bônus de hoje: {1}."
+"You have {d} reward{p} in your reward chest." = "Você tem {1} recompensa(s) no seu reward chest."
+"The chest is currently empty. You did not take part in any battles in the last seven days or already claimed your reward." = "O baú está vazio. Você não lutou nos últimos sete dias ou já pegou a recompensa."
+"You already claimed your reward." = "Você já pegou a sua recompensa."
+"This reward cannot be claimed now." = "Esta recompensa não pode ser pega agora."
+"You just lost your daily reward streak." = "Você perdeu a sua sequência da recompensa diária."
+"You lost {d} joker tokens to prevent losing your streak." = "Você gastou {1} joker tokens para não perder a sequência."
+"Your questlog has been updated." = "O seu Registro de Quest foi atualizado."
+"You have been teleported to your hometown." = "Você foi levado para a sua cidade."
+"You are now a citizen of {s}." = "Agora você é cidadão de {1}."
+"You are already blessed." = "Você já tem as bênçãos."
+"You can't buy bless while in battle." = "Você não pode comprar bênçãos durante uma batalha."
+"{s} protects you." = "{1} protege você."
+"Your prey bonus has expired." = "O seu bônus de prey acabou."
+"Your prey bonus time has been succesfully reseted." = "O tempo do seu bônus de prey foi renovado."
+"Your prey bonus type and time has been succesfully reseted." = "O tipo e o tempo do seu bônus de prey foram renovados."
+"You don't have enought prey cards to enable automatic reroll when your slot expire." = "Você não tem Prey Wildcards suficientes para a troca automática."
+"You don't have enought prey cards to lock monster and bonus when the slot expire." = "Você não tem Prey Wildcards suficientes para travar a criatura e o bônus."
+"You have received a fame point." = "Você recebeu um ponto de fama."
+"Your Anniversary Calendar bonus has ended." = "O seu bônus do Calendário de Aniversário acabou."
+"You have {d} drome points." = "Você tem {1} pontos do drome."
+"Your Bounty Talisman's bestiary bonus activated! This kill counted twice." = "O bônus de bestiário do seu Bounty Talisman foi ativado! Esta morte contou em dobro."
+"You entered the subarea you have selected for discovery." = "Você entrou na subárea que escolheu descobrir."
+"You left the subarea you have selected for discovery." = "Você saiu da subárea que escolheu descobrir."
+"Congratulations! You discovered subarea {s} completely!" = "Parabéns! Você descobriu toda a subárea {1}!"

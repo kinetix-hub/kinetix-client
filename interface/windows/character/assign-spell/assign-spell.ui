@@ -1,0 +1,45 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which spell a button casts, and where. -->
+<dialog id="assign-spell" modal="" title="{assign.caption}">
+  <row class="chosen">
+    <box class="picture"><spell-icon icon="{assign.icon}" if="{assign.icon}" /></box>
+    <column class="about">
+      <label text="{assign.name}" if="{assign.name}" />
+      <label text="{assign.words}" if="{assign.name}" />
+      <label text="{tr('actions.no-spell')}" if="{!assign.name}" />
+    </column>
+  </row>
+  <search value="{assign.search}" />
+  <column class="spells">
+    <row class="spell" for="spell in assign.spells" set="{assign.chosen}" to="{spell.id}"
+      checked="{spell.id == assign.chosen}" reveal="{spell.id == assign.chosen}">
+      <spell-icon icon="{spell.icon}" through="" />
+      <column class="about" through="">
+        <label class="name" text="{spell.name}" through="" />
+        <label class="words" text="{spell.words}" through="" />
+      </column>
+      <column class="more" through="">
+        <spell-icon class="group" icon="{spell.group}" through="" />
+        <label class="level" text="{spell.level}" through="" />
+      </column>
+    </row>
+  </column>
+  <checkbox text="{tr('actions.only-learnt')}" value="{assign.known}" />
+  <row class="parameter" if="{assign.has-parameter}">
+    <label text="{tr('actions.parameter')}" />
+    <input id="parameter" value="{assign.parameter}" most="60" />
+  </row>
+  <column class="toward">
+    <label text="{tr('actions.target-options')}" />
+    <label text="{tr('actions.none')}" if="{!assign.has-options}" />
+    <radio for="option in assign.options" text="{option.text}" value="{assign.toward}" option="{option.name}"
+      if="{assign.has-options}" />
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />
+    <button id="apply" text="{tr('common.apply')}" disabled="{!assign.ready}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

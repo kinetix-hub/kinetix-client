@@ -1,0 +1,32 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Over the status bar, which leaves room for these buttons. */
+#sidebars { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; }
+.left, .right { position: absolute; top: 0; }
+.left { left: 0; }
+.right { right: 0; }
+
+.add, .remove { width: 9px; height: 27px; }
+.left > .add { background-image: url(shell/sidebars/left-add.png); }
+.left > .add:active { background-image: url(shell/sidebars/left-add-pressed.png); }
+.left > .add:disabled { background-image: url(shell/sidebars/left-add-disabled.png); }
+.left > .remove { background-image: url(shell/sidebars/left-remove.png); }
+.left > .remove:active { background-image: url(shell/sidebars/left-remove-pressed.png); }
+.left > .remove:disabled { background-image: url(shell/sidebars/left-remove-disabled.png); }
+.right > .add { background-image: url(shell/sidebars/right-add.png); }
+.right > .add:active { background-image: url(shell/sidebars/right-add-pressed.png); }
+.right > .add:disabled { background-image: url(shell/sidebars/right-add-disabled.png); }
+.right > .remove { background-image: url(shell/sidebars/right-remove.png); }
+.right > .remove:active { background-image: url(shell/sidebars/right-remove-pressed.png); }
+.right > .remove:disabled { background-image: url(shell/sidebars/right-remove-disabled.png); }
+
+.closed {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 100%;
+  text-align: center;
+  color: var(--speech-white);
+  text-outline: var(--speech-outline);
+}

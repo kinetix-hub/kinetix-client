@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- To try the bars at the side. Opened by the page of components. -->
+<side-panel id="first-panel" title="{tr('components.panels.first')}" dock="right">
+  <label for="line in examples.lines" text="{line.name}" />
+  <label text="{number(1)}" />
+  <label text="{number(2)}" />
+  <label text="{number(3)}" />
+  <label text="{number(4)}" />
+  <label text="{number(5)}" />
+  <label text="{number(6)}" />
+</side-panel>

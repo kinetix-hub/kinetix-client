@@ -2,4 +2,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="side-panel-example">
   <row class="states"><side-panel title="{tr('components.title')}"><label text="{tr('components.normal')}" /></side-panel></row>
+  <row class="states">
+    <button id="first-panel" text="{tr('components.panels.first')}" />
+    <button id="second-panel" text="{tr('components.panels.second')}" />
+    <button id="third-panel" text="{tr('components.panels.third')}" />
+  </row>
 </component>

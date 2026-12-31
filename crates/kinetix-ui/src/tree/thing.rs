@@ -1,0 +1,267 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! `item`: a thing of the game on the screen. Only the client knows how it looks and what can be done with it; here is
+//! where it is and which one the pointer is over.
+
+use kinetix_render::{Color, ImageId, ImageQuad, Images, Point, Rect};
+
+use super::Interface;
+use super::paint::Canvas;
+use crate::style::State;
+use crate::value::Value;
+
+/// How the things of the game look.
+pub trait Things {
+    /// The picture of a thing now. `None` when there is none, or not yet.
+    fn picture(&mut self, images: &mut Images, id: u16, amount: u16) -> Option<ImageId>;
+
+    /// The same for someone, still and seen from the front.
+    fn creature(&mut self, images: &mut Images, look: Look) -> Option<ImageId>;
+}
+
+/// Where the pointer is in a `picture`, in interface pixels from its corner.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pointed {
+    pub name: String,
+    pub at: Point,
+}
+
+/// How someone looks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Look {
+    pub outfit: u16,
+    /// Head, body, legs and feet.
+    pub colors: [u8; 4],
+    /// One bit for each of the two.
+    pub addons: u8,
+}
+
+/// Where there is no game.
+pub struct NoThings;
+
+impl Things for NoThings {
+    fn picture(&mut self, _: &mut Images, _: u16, _: u16) -> Option<ImageId> {
+        None
+    }
+
+    fn creature(&mut self, _: &mut Images, _: Look) -> Option<ImageId> {
+        None
+    }
+}
+
+impl Interface {
+    /// The thing in the middle of its element, as large as it fits.
+    pub(super) fn paint_thing(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
+        if let Some(name) = &self.nodes[node].drawn {
+            if let Some(image) = canvas.images.drawing(name) {
+                self.paint_image(canvas, node, image, opacity);
+            }
+            return;
+        }
+        let Some(path) = &self.nodes[node].thing else { return };
+        let number = |name: &str| {
+            let store = self.store.borrow();
+            let number = store.get(&format!("{path}.{name}")).and_then(Value::number)?;
+            (0.0..=f64::from(u16::MAX)).contains(&number).then_some(number as u16)
+        };
+        let small = |name: &str| number(name).and_then(|number| u8::try_from(number).ok()).unwrap_or(0);
+        let image = if let Some(outfit) = number("outfit").filter(|&outfit| outfit > 0) {
+            let colors = ["colors.0", "colors.1", "colors.2", "colors.3"].map(small);
+            canvas.things.creature(canvas.images, Look { outfit, colors, addons: small("addons") })
+        } else {
+            let Some(id) = number("id").filter(|&id| id > 0) else { return };
+            canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1))
+        };
+        if let Some(image) = image {
+            self.paint_image(canvas, node, image, opacity);
+        }
+    }
+
+    fn paint_image(&self, canvas: &mut Canvas<'_>, node: usize, image: ImageId, opacity: f32) {
+        let (width, height) = canvas.images.size(image);
+        let (width, height) = (width as f32, height as f32);
+        let own = self.nodes[node].rect;
+        let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(1.0);
+        let (wide, tall) = (width * zoom, height * zoom);
+        let target = Rect::new(own.x + (own.width - wide) / 2.0, own.y + (own.height - tall) / 2.0, wide, tall);
+        let quad = ImageQuad {
+            image,
+            source: Rect::new(0.0, 0.0, width, height),
+            target: target.to_pixels(self.scale),
+            scale: self.scale * zoom,
+            shift: Point::default(),
+            tint: Color::WHITE.faded(opacity),
+        };
+        canvas.list.image(canvas.images, quad);
+    }
+
+    /// Where in the data is the thing under the pointer, even if there is nothing there now. What is around an empty
+    /// place comes before it.
+    pub fn thing_under(&self) -> Option<&str> {
+        self.node_of_thing().and_then(|node| self.nodes[node].thing.as_deref())
+    }
+
+    fn node_of_thing(&self) -> Option<usize> {
+        let hover = self.pointer.hover?;
+        let store = self.store.borrow();
+        let is_empty = |node: usize| {
+            let path = self.nodes[node].thing.as_deref();
+            path.and_then(|path| store.get(path)).is_none_or(|thing| *thing == Value::Nil)
+        };
+        // An empty place inside of something, as in a container, is only a part of it.
+        let mut places = self.nodes.above(hover).filter(|&node| self.nodes[node].thing.is_some());
+        let first = places.next()?;
+        let node = if is_empty(first) { places.last().unwrap_or(first) } else { first };
+        let is_off = self.nodes.above(node).any(|node| self.nodes[node].state.has(State::DISABLED));
+        (!is_off).then_some(node)
+    }
+
+    /// The picture under the pointer, also when it is over something inside it.
+    pub fn picture_under(&self) -> Option<Pointed> {
+        let hover = self.pointer.hover?;
+        let node = self.nodes.above(hover).find(|&node| self.nodes[node].drawn.is_some())?;
+        let is_off = self.nodes.above(node).any(|node| self.nodes[node].state.has(State::DISABLED));
+        let (at, corner) = (self.last_place(), self.nodes[node].rect);
+        let at = Point { x: at.x - corner.x, y: at.y - corner.y };
+        self.nodes[node].drawn.clone().filter(|_| !is_off).map(|name| Pointed { name, at })
+    }
+
+    /// Whether nothing of the interface is under the pointer, only the game.
+    pub fn is_over_game(&self) -> bool {
+        self.pointer.is_over() && self.pointer.hover.is_none() && self.modal().is_none()
+    }
+
+    /// Whether there is a menu, or something else that a press outside closes.
+    pub fn has_popup(&self) -> bool {
+        self.windows().into_iter().any(|(_, node)| self.nodes[node].popup)
+    }
+
+    /// While the player carries a thing, the element that would receive it is marked.
+    pub fn mark_receiver(&mut self, is_carrying: bool) {
+        let receiver = self.node_of_thing().filter(|_| is_carrying);
+        if receiver != self.receiver {
+            for (node, on) in [(self.receiver, false), (receiver, true)] {
+                if let Some(node) = node.filter(|&node| self.nodes[node].alive) {
+                    self.set_state(node, State::RECEIVES, on);
+                    let around = self.nodes.above(node).skip(1).filter(|&node| self.nodes[node].thing.is_some());
+                    for node in around.collect::<Vec<_>>() {
+                        self.set_state(node, State::RECEIVES_INSIDE, on);
+                    }
+                }
+            }
+            self.receiver = receiver;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::sync::Arc;
+
+    use kinetix_render::{DrawList, Fonts};
+
+    use super::*;
+    use crate::markup::{self, Document};
+    use crate::{Library, Store};
+
+    /// Says what was asked for.
+    #[derive(Default)]
+    struct Asked(Vec<(u16, u16)>, Vec<Look>);
+
+    impl Things for Asked {
+        fn picture(&mut self, images: &mut Images, id: u16, amount: u16) -> Option<ImageId> {
+            self.0.push((id, amount));
+            images.picture(id.into()).or_else(|| images.keep_picture(id.into(), 32, 32, vec![255; 32 * 32 * 4]))
+        }
+
+        fn creature(&mut self, _: &mut Images, look: Look) -> Option<ImageId> {
+            self.1.push(look);
+            None
+        }
+    }
+
+    #[test]
+    fn a_picture_says_where_the_pointer_is_and_tells_the_wheel() {
+        let window = r#"<row id="map" dock="center"><picture of="minimap"><box class="mark"/></picture></row>"#;
+        let sheet = "#map { width: 80px; padding: 10px; } picture { width: 40px; height: 40px; } .mark { width: 9px; height: 9px; }";
+        let (mut library, mut errors) = (Library::default(), Vec::new());
+        library.sheet.add(&"map.css".into(), sheet, None, &mut errors);
+        let Ok(Document::Window(element)) = markup::parse(&"map.ui".into(), window) else { panic!() };
+        library.windows.insert("map".into(), element);
+        library.sheet.finish(&mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let mut interface = Interface::new(Arc::new(library), Rc::new(RefCell::new(Store::default())), "en");
+        interface.set_view(400.0, 400.0, 2.0);
+        interface.open("map").unwrap();
+        interface.update(&mut Fonts::load(&[]));
+        let area = interface.area("picture").unwrap();
+        for (x, y) in [(4.0, 6.0), (30.0, 30.0)] {
+            interface.pointer_moved(area.x + 2.0 * x, area.y + 2.0 * y);
+            let at = Point { x, y };
+            assert_eq!(interface.picture_under(), Some(Pointed { name: "minimap".into(), at }));
+        }
+        interface.take_events();
+        [1.0, 0.4, 0.4, -0.5, -0.5].into_iter().for_each(|steps| interface.wheel(steps));
+        let turned: Vec<_> = interface.take_events().into_iter().map(|event| event.name).collect();
+        assert_eq!(turned, ["wheel-up", "wheel-down"]);
+        interface.pointer_moved(area.x - 5.0, area.y);
+        assert_eq!(interface.picture_under(), None);
+    }
+
+    #[test]
+    fn a_thing_is_shown_and_found_by_its_place_in_the_data() {
+        let window = r#"<row id="bag" dock="center"><item class="one" of="{bag.0}"/><item of="{bag.1}"/></row>"#;
+        let sheet = "#bag { width: 80px; } item { width: 40px; height: 40px; }";
+        let (mut library, mut errors) = (Library::default(), Vec::new());
+        library.sheet.add(&"bag.css".into(), sheet, None, &mut errors);
+        let Ok(Document::Window(element)) = markup::parse(&"bag.ui".into(), window) else { panic!() };
+        library.windows.insert("bag".into(), element);
+        library.sheet.finish(&mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let store = Rc::new(RefCell::new(Store::default()));
+        let coin = Value::map([("id", 3031_u32.into()), ("amount", 50_u32.into())]);
+        store.borrow_mut().set("bag", Value::List(vec![coin, Value::Nil]));
+        let mut interface = Interface::new(Arc::new(library), store.clone(), "en");
+        interface.set_view(200.0, 200.0, 1.0);
+        interface.open("bag").unwrap();
+        let (mut fonts, mut images, mut list) = (Fonts::load(&[]), Images::new("images"), DrawList::default());
+        interface.update(&mut fonts);
+        let mut asked = Asked::default();
+        interface.paint(&mut list, &mut images, &mut fonts, &mut asked);
+        assert_eq!(asked.0, [(3031, 50)]);
+
+        let area = interface.area(".one").unwrap();
+        interface.pointer_moved(area.x + 5.0, area.y + 5.0);
+        assert_eq!(interface.thing_under(), Some("bag.0"));
+        interface.mark_receiver(true);
+        assert!(interface.area("item.one:receives").is_some());
+        // The empty one also receives.
+        interface.pointer_moved(area.x + 45.0, area.y + 5.0);
+        interface.mark_receiver(true);
+        assert!(interface.thing_under() == Some("bag.1") && interface.area("item.one:receives").is_none());
+        interface.mark_receiver(false);
+        assert!(interface.area("item:receives").is_none());
+        interface.pointer_moved(190.0, 190.0);
+        assert!(interface.thing_under().is_none() && interface.is_over_game());
+
+        // A change of the data is painted again.
+        store.borrow_mut().set("bag.1.id", 7_u32.into());
+        store.borrow_mut().set("bag.0.id", 99_999_u32.into());
+        assert!(interface.update(&mut fonts));
+        asked.0.clear();
+        interface.paint(&mut list, &mut images, &mut fonts, &mut asked);
+        assert_eq!(asked.0, [(7, 1)]);
+
+        // Someone has colors in the place of an amount.
+        let colors = Value::List([1_u32, 2, 3, 4].map(Value::from).into());
+        store
+            .borrow_mut()
+            .set("bag.1", Value::map([("outfit", 128_u32.into()), ("colors", colors), ("addons", 3_u32.into())]));
+        interface.update(&mut fonts);
+        interface.paint(&mut list, &mut images, &mut fonts, &mut asked);
+        assert_eq!(asked.1, [Look { outfit: 128, colors: [1, 2, 3, 4], addons: 3 }]);
+    }
+}

@@ -1,0 +1,14 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+physical = "Físico"
+fire = "Fogo"
+earth = "Terra"
+energy = "Energia"
+ice = "Gelo"
+holy = "Sagrado"
+death = "Morte"
+healing = "Cura"
+drowning = "Afogamento"
+life-drain = "Dreno de Vida"
+mana-drain = "Dreno de Mana"

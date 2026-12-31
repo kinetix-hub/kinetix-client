@@ -16,7 +16,7 @@ use super::{Cursor, Style};
 /// Changes a style as one line of CSS asks.
 pub type Setter = Arc<dyn Fn(&mut Style) + Send + Sync>;
 
-const NAMES: &[&str] = &[
+pub const NAMES: &[&str] = &[
     "align-items",
     "align-self",
     "background-color",

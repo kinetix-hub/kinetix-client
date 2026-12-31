@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a button says. -->
+<dialog id="assign-text" modal="" title="{assign.caption}">
+  <input id="text" value="{assign.text}" most="255" />
+  <checkbox text="{tr('actions.send')}" value="{assign.sent}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />
+    <button id="apply" text="{tr('common.apply')}" disabled="{!assign.ready}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

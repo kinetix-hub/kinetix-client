@@ -1041,6 +1041,7 @@ dependencies = [
  "kinetix-actions",
  "kinetix-assets",
  "kinetix-core",
+ "kinetix-explored",
  "kinetix-net",
  "kinetix-protocol",
  "kinetix-render",
@@ -1051,6 +1052,7 @@ dependencies = [
  "notify",
  "open",
  "pollster",
+ "sys-locale",
  "toml",
  "wgpu",
  "winit",
@@ -1059,6 +1061,15 @@ dependencies = [
 [[package]]
 name = "kinetix-core"
 version = "0.1.0"
+
+[[package]]
+name = "kinetix-explored"
+version = "0.1.0"
+dependencies = [
+ "kinetix-assets",
+ "kinetix-core",
+ "png",
+]
 
 [[package]]
 name = "kinetix-net"

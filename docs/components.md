@@ -1,0 +1,69 @@
+# Components
+
+The pieces that every window can use. To see all of them, in each of their states, run the client with
+`--open components`. Their files are in [`interface/components`](../interface/components), and each one has an example
+beside it.
+
+"Path" is the place of a value that the component changes, such as `{own.name}`.
+
+| Component | What it is | What it is given |
+|---|---|---|
+| `button` | a button | `text` |
+| `icon-button` | a small button with a picture | `icon`: `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom` |
+| `checkbox` | something to mark | `text`, `value`: path |
+| `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
+| `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
+| `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are |
+| `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
+| `slider` | a number from 0 to 100, by dragging | `value`: path |
+| `amount-slider` | a number from 1 to another | `value`: path; `most`; `place`: the same number from 0 to 100 |
+| `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
+| `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
+| `search` | a field with a button that erases it | `value`: path |
+| `text-area` | a long text that scrolls | `text` |
+| `link` | a text to press | `text` |
+| `help` | the small "i" that explains something | `text` |
+| `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
+| `balance` | an amount of money | `amount`, `coin`, `short` |
+| `separator`, `vertical-separator` | a line between things | nothing |
+| `frame` | a frame with a title | `caption`, and what is inside it |
+| `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |
+| `dialog` | a window over the game | `title`, and what is inside it |
+| `side-panel` | a window for the bars at the sides | `title`, `menu` for a button that opens a menu, with its `menu-hint`, `thing` for the icon, `up` for a button to what is around, `add` for one that opens another like it, with its `add-hint`, `expands` for one that shows more, pressed while `expanded`, and what is inside it |
+| `element-icon` | the icon of a kind of damage, as `fire` | `element` |
+| `condition-icon` | something the character is under, as `poisoned` | `condition` |
+| `condition-bar` | the frame with an image for each one, and what each means | `conditions` |
+| `combat-controls` | how the character fights, beside the inventory | `small`: in one line |
+| `spell-icon` | the picture of a spell, or of a kind of spell with `class="group"` | `icon`: its number |
+| `map-mark-icon` | the picture of a mark of the small map | `icon`: its number, from 0 to 39; `new`: with a light behind it |
+| `action-bar` | a bar with buttons that do something | `of`: path of the bar; `side`; `back`, `forward`, `start` and `end`: the icons of its ends |
+| `action-button` | one of those buttons | `of`: path of the button |
+| `action-face` | what is over such a button, for when it is seen elsewhere | `of`: path of the button |
+| `action-list` | the three actions of a button that has many | `of`: path of the list; `side`: where the bar is |
+| `action-lock` | the lock of the bars of one side | `value`: path |
+| `waiting-icon` | a spell that waits, with the icon inside of it | `percent`: how much is left; `text` |
+| `amount-box` | a number of the character under its name, as the capacity in the inventory | `caption`; `value`; `state`: `worse` or `same` |
+
+`items` with `texts="hello.page"` shows the text `hello.page.<name>` of each name. `select` without `texts` shows the
+names themselves.
+
+## Table
+
+```xml
+<table>
+  <table-head>
+    <table-title class="name" text="{tr('hello.name')}" />
+    <table-title class="amount" text="{tr('hello.amount')}" />
+  </table-head>
+  <table-rows>
+    <table-row for="one in own.list" set="{own.chosen}" to="{one.name}" checked="{one.name == own.chosen}">
+      <table-cell class="name" text="{one.name}" />
+      <table-cell class="amount" text="{number(one.amount)}" />
+    </table-row>
+  </table-rows>
+</table>
+```
+
+`table`, `table-head`, `table-rows` and `table-row` hold what is inside them. `table-title` is given `text` and `order`
+(`up` or `down` in the column that decides the order), and `table-cell` is given `text`. The width of each column is in the
+style of the window, by its class.

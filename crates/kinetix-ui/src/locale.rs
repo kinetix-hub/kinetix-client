@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::UiError;
+use crate::phrases::Phrases;
 use crate::value::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -23,6 +24,8 @@ pub struct Locale {
     texts: BTreeMap<String, Text>,
     /// Used for what this language does not have.
     base: Option<Arc<Locale>>,
+    /// What the server says.
+    phrases: Phrases,
 }
 
 impl Locale {
@@ -33,12 +36,37 @@ impl Locale {
 
     /// Adds a file: `title = "Skills"` in `skills.toml` becomes `skills.title`.
     pub(crate) fn add(&mut self, area: &str, file: &Arc<str>, source: &str) -> Result<(), UiError> {
-        let table: toml::Table = toml::from_str(source).map_err(|error| {
-            let start = error.span().map_or(0, |span| span.start);
-            let line = source.get(..start).map_or(1, |before| before.matches('\n').count() + 1);
-            UiError::new(file, line as u32, error.message())
-        })?;
-        self.add_table(area, file, table)
+        self.add_table(area, file, read(file, source)?)
+    }
+
+    /// Adds a file of `server/`, with sentences in English and how they are in this language.
+    pub(crate) fn add_phrases(&mut self, file: &Arc<str>, source: &str) -> Result<(), UiError> {
+        self.phrases.add(read(file, source)?).map_err(|reason| UiError::new(file, 0, reason))
+    }
+
+    /// What the server said, in this language.
+    pub fn server_text(&self, text: &str) -> String {
+        self.phrases.translate(text, &|digits| {
+            let plain = digits.replace(',', "");
+            let is_whole = plain.len() <= 15 && plain.bytes().all(|digit| digit.is_ascii_digit());
+            plain.parse().ok().filter(|_| is_whole).map_or_else(|| digits.to_owned(), |number| self.number(number))
+        })
+    }
+
+    /// The names of all the languages, as `language.pt`, that every language can show.
+    pub(crate) fn names(names: impl Iterator<Item = (String, String)>) -> Self {
+        let texts = names.map(|(language, name)| (format!("language.{language}"), Text::One(name)));
+        Self { texts: texts.collect(), ..Self::default() }
+    }
+
+    /// How it calls itself, and how much of it is ready when something is missing.
+    pub(crate) fn name(&self, language: &str, base: &Self) -> String {
+        let own = match self.texts.get("common.language") {
+            Some(Text::One(name)) => name.as_str(),
+            _ => language,
+        };
+        let ready = base.texts.keys().filter(|key| self.texts.contains_key(*key)).count();
+        if ready >= base.texts.len() { own.to_owned() } else { format!("{own} ({} %)", ready * 100 / base.texts.len()) }
     }
 
     fn add_table(&mut self, area: &str, file: &Arc<str>, table: toml::Table) -> Result<(), UiError> {
@@ -128,6 +156,14 @@ impl Locale {
         );
         found
     }
+}
+
+fn read(file: &Arc<str>, source: &str) -> Result<toml::Table, UiError> {
+    toml::from_str(source).map_err(|error| {
+        let start = error.span().map_or(0, |span| span.start);
+        let line = source.get(..start).map_or(1, |before| before.matches('\n').count() + 1);
+        UiError::new(file, line as u32, error.message())
+    })
 }
 
 fn placeholders(text: &Text) -> Vec<&str> {

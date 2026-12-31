@@ -1,0 +1,27 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You have started training on an exercise dummy." = "Você começou a treinar em um exercise dummy."
+"You have stopped training." = "Você parou de treinar."
+"You are already training!" = "Você já está treinando!"
+"Your training weapon has disappeared." = "A sua arma de treino acabou."
+"You need the training weapon in the backpack, the training has stopped." = "A arma de treino precisa estar na mochila. O treino parou."
+"You are no longer in a protection zone, the training has stopped." = "Você saiu da zona de proteção. O treino parou."
+"Someone has moved the dummy, the training has stopped." = "Alguém moveu o dummy. O treino parou."
+"The selected item is not a training weapon, the training has stopped." = "O item escolhido não é uma arma de treino. O treino parou."
+"You must be inside the house to use this dummy." = "Você precisa estar dentro da casa para usar este dummy."
+"Get closer to the dummy." = "Chegue mais perto do dummy."
+"That exercise dummy is busy." = "Este dummy já está em uso."
+"This exercise dummy can only be used after a {d} seconds cooldown." = "Este dummy só pode ser usado depois de {1} segundos."
+"You need to be in a protection zone." = "Você precisa estar em uma zona de proteção."
+"Offline training aborted." = "Treino offline cancelado."
+"You must be logged out for more than 10 minutes to start offline training." = "Você precisa ficar fora do jogo por mais de 10 minutos para começar o treino offline."
+"One minute of stamina has been refilled." = "Um minuto de stamina foi recuperado."
+"{d} minute{p} of stamina has been refilled." = "{1} minuto(s) de stamina recuperado(s)."
+"One soul point has been restored." = "Um ponto de alma foi recuperado."
+"You are no longer refilling stamina, since you left a regeneration zone." = "Você saiu da área de recuperação e não recupera mais stamina."

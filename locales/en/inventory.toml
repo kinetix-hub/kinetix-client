@@ -1,0 +1,38 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+soul = "Soul:"
+soul-hint = "Soul Points: Needed to cast spells that create items such as runes, food or ammunition. They can be regained by killing monsters, sleeping in a bed, or in resting areas provided you have reached the needed reward streak."
+capacity = "Cap:"
+capacity-hint = "Capacity: The amount of weight you are able to carry."
+minimize = "Minimise inventory"
+maximize = "Maximise inventory"
+stop = "Stop"
+stop-hint = "Stop current action (Esc)"
+
+[fight]
+stand = "Stand while fighting"
+chase = "Chase opponent"
+expert = "Toggle expert pvp settings"
+pvp = "PvP"
+secure = """
+Secure Mode On: You are able to attack only those players
+your expert mode allows. You risk skulls and protection zone
+blocks depending on your active expert mode."""
+not-secure = """
+Secure Mode Off: You are able to attack someone by targeting,
+regardless of your expert mode. You risk white, red and black
+skulls as well as a protection zone block."""
+dove = """
+Dove Mode: You are only able to defend yourself against aggressors.
+Be wary, if you use spells that affect also other characters you may get a red or black skull."""
+white-hand = """
+White Hand Mode: You are able to defend yourself and your
+group against aggressors. You risk getting a yellow skull.
+Be wary, in certain situations you may even get a red or black skull."""
+yellow-hand = """
+Yellow Hand Mode: You are able to attack any skulled player.
+You risk getting a yellow skull and a protection zone block."""
+red-fist = """
+Red Fist Mode: You are able to attack and block anyone. You risk
+white, red and black skulls as well as a protection zone block."""

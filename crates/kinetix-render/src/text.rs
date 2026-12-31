@@ -104,7 +104,7 @@ impl Fonts {
             slots: HashMap::new(),
             fittings: HashMap::new(),
             widenings: HashMap::new(),
-            atlas: Atlas::new(SIDE),
+            atlas: Atlas::new((SIDE, SIDE)),
         }
     }
 

@@ -35,7 +35,7 @@ impl Player {
         let asked = std::mem::take(&mut self.stage.requests);
         self.talk.show(Instant::now(), &mut self.stage);
         self.stage.update();
-        self.stage.paint(|_, _, _| {});
+        self.stage.paint(|_| {});
         let asked = asked.into_iter().map(|command| match command {
             Command::Chat(command) => command,
             other => panic!("{other:?}"),
@@ -168,4 +168,29 @@ fn a_long_chat_stays_at_its_end() {
     let line = |place: u32| player.stage.text(&format!("chat.lines.{place}.text"));
     assert!(line(0).ends_with("line 500") && line(999).ends_with("line 1499") && line(1_000).is_empty());
     assert!(player.stage.list.len() < 3_000, "{}", player.stage.list.len());
+}
+
+#[test]
+fn what_the_server_says_follows_the_language_and_what_players_say_does_not() {
+    let mut player = Player::new("pt");
+    let sentence = "You are exhausted.";
+    player.hear(&Message::Text { mode: 19, channel: None, text: sentence.into() });
+    player.hear(&said(1, None, sentence));
+    player.hear(&said(4, None, sentence));
+    let mut look = |tab: Tab, language: &str| {
+        player.stage.set_language(language);
+        player.talk.chat.show(&tab);
+        player.talk.has_changed = true;
+        player.step();
+        let text = |path: &str| player.stage.text(path);
+        (text("chat.lines.0.text"), text("messages.center.text"), text("messages.private.text"))
+    };
+    for language in ["pt", "en", "pt"] {
+        let (log, center, private) = look(Tab::Log, language);
+        let own = if language == "pt" { "Você está exausto." } else { sentence };
+        assert!(log.ends_with(&format!(" {own}")) && center == own, "{log} {center}");
+        assert!(private.ends_with(sentence), "{private}");
+        let (spoken, ..) = look(Tab::Local, language);
+        assert!(spoken.ends_with(&format!(" Ana [8]: {sentence}")), "{spoken}");
+    }
 }

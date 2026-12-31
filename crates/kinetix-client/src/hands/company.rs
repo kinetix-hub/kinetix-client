@@ -1,0 +1,70 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! What the mouse does with creatures: attacks them, follows them and talks to who has something to say.
+
+use kinetix_protocol::{Kind, Order};
+
+use super::{Hands, Place, Reach};
+use crate::stage::Stage;
+
+/// How far one can be from who is greeted. The official client does not even ask from farther.
+const TALKING: i32 = 3;
+const TOO_FAR: &str = "You are too far away.";
+
+impl Reach<'_> {
+    /// The creature of a place, even if it is the player.
+    pub(super) fn anyone(&self, place: Place) -> Option<u32> {
+        match place {
+            Place::Tile(at) => self.pile(at).creature()?.creature,
+            Place::Listed(creature) => Some(creature),
+            Place::Worn(_) | Place::Inside(..) => None,
+        }
+    }
+
+    pub(super) fn someone(&self, place: Place) -> Option<u32> {
+        let own = self.state.greeting().map(|greeting| greeting.player);
+        self.anyone(place).filter(|&creature| Some(creature) != own)
+    }
+
+    fn is_near(&self, creature: u32) -> bool {
+        let at = self.state.creatures().get(creature).and_then(|creature| creature.at);
+        let (Some(at), Some(own)) = (at, self.state.map().center()) else { return false };
+        let away = |one: u16, other: u16| (i32::from(one) - i32::from(other)).abs();
+        at.z == own.z && away(at.x, own.x).max(away(at.y, own.y)) <= TALKING
+    }
+}
+
+impl Hands {
+    pub(super) fn meet(&mut self, place: Place, reach: &Reach<'_>) {
+        if let Some(creature) = reach.someone(place) {
+            self.meet_who(creature, reach);
+        }
+    }
+
+    /// Attacks it, or stops if it already was attacked. Who does not fight is greeted.
+    pub(super) fn meet_who(&mut self, creature: u32, reach: &Reach<'_>) {
+        let is_npc = reach.state.creatures().get(creature).is_some_and(|creature| creature.kind == Kind::Npc);
+        if !is_npc {
+            let creature = if reach.fight.attacked() == Some(creature) { 0 } else { creature };
+            self.orders.push(Order::Attack { creature, count: 0 });
+        } else if reach.is_near(creature) {
+            self.orders.push(Order::Greet(creature));
+        } else {
+            self.refusal = Some(TOO_FAR);
+        }
+    }
+
+    pub(super) fn follow(&mut self, creature: u32, reach: &Reach<'_>) {
+        let creature = if reach.fight.followed() == Some(creature) { 0 } else { creature };
+        self.orders.push(Order::Follow { creature, count: 0 });
+    }
+
+    /// Who is under the pointer, if it could be chosen now.
+    pub fn pointed(&self, reach: &Reach<'_>, stage: &Stage) -> Option<u32> {
+        if self.carried.is_some() || stage.interface.has_popup() {
+            return None;
+        }
+        reach.someone(reach.place(stage, self.pointer)?)
+    }
+}

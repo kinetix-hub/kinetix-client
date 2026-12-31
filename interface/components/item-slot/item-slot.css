@@ -1,0 +1,55 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ContainerSlot.qml. */
+item-slot {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-image-source: url(components/item-slot/frame.png);
+  border-image-slice: 1;
+}
+item-slot > .empty { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; }
+item-slot > item { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; }
+
+/* Something that is carried would go into it. */
+item-slot > item:receives { left: 0; top: 0; width: 34px; height: 34px; border-width: 1px; border-color: var(--receives); }
+
+item-slot .count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-over-item);
+  text-outline: var(--speech-outline);
+}
+item-slot .tier { position: absolute; right: 0; top: 0; width: 9px; height: 8px; }
+
+/* What the player chose for a container, and furniture in its pack. Over the count, when there is one. */
+item-slot .mark { position: absolute; right: 1px; bottom: 1px; width: 7px; height: 9px; }
+item-slot .mark.counted-true { top: 1px; bottom: auto; }
+item-slot .mark.managed { background-image: url(components/item-slot/managed.png); }
+item-slot .mark.packed { height: 8px; background-image: url(components/item-slot/packed.png); }
+
+item-slot .tier-1 { background-image: url(components/item-slot/tier-1.png); }
+item-slot .tier-2 { background-image: url(components/item-slot/tier-2.png); }
+item-slot .tier-3 { background-image: url(components/item-slot/tier-3.png); }
+item-slot .tier-4 { background-image: url(components/item-slot/tier-4.png); }
+item-slot .tier-5 { background-image: url(components/item-slot/tier-5.png); }
+item-slot .tier-6 { background-image: url(components/item-slot/tier-6.png); }
+item-slot .tier-7 { background-image: url(components/item-slot/tier-7.png); }
+item-slot .tier-8 { background-image: url(components/item-slot/tier-8.png); }
+item-slot .tier-9 { background-image: url(components/item-slot/tier-9.png); }
+item-slot .tier-10 { background-image: url(components/item-slot/tier-10.png); }
+
+item-slot > .empty-head { background-image: url(components/item-slot/head.png); }
+item-slot > .empty-neck { background-image: url(components/item-slot/neck.png); }
+item-slot > .empty-back { background-image: url(components/item-slot/back.png); }
+item-slot > .empty-torso { background-image: url(components/item-slot/torso.png); }
+item-slot > .empty-right-hand { background-image: url(components/item-slot/right-hand.png); }
+item-slot > .empty-left-hand { background-image: url(components/item-slot/left-hand.png); }
+item-slot > .empty-legs { background-image: url(components/item-slot/legs.png); }
+item-slot > .empty-feet { background-image: url(components/item-slot/feet.png); }
+item-slot > .empty-finger { background-image: url(components/item-slot/finger.png); }
+item-slot > .empty-hip { background-image: url(components/item-slot/hip.png); }

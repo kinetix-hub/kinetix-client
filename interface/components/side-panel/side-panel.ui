@@ -1,14 +1,27 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<component name="side-panel" props="title" local="minimized=false">
-  <row class="header">
-    <box class="icon" />
+<!-- With `dock="left"` or `dock="right"` the window opens in a bar at the side of the game: it can be carried by its
+     title, made higher by its bottom and folded. Its height is in the `.css` of the window: `min-height`, `height` for
+     the first time, and `max-height`. It never is higher than what it shows. `menu` is a button to choose what it shows, with
+     its `menu-hint`; the script of the window hears the `click` on `.menu`. `thing` is a thing of the game to be the
+     icon, and `up` a button to what is around, heard as `.up`. `add` is one to open another like it, with its
+     `add-hint`, heard as `.add`, and `expands` one to see more in it, heard as `.expand` and pressed while `expanded`. -->
+<component name="side-panel" props="title menu menu-hint thing up add add-hint expands expanded" panel="">
+  <row class="header" carries="">
+    <box class="icon" if="{!thing}" />
+    <item class="thing" of="{thing}" through="" if="{thing}" />
     <label class="title" text="{title}" />
-    <row>
-      <box class="minimize" if="{!minimized}" toggle="{minimized}" />
-      <box class="maximize" if="{minimized}" toggle="{minimized}" />
-      <box class="close" closes="" />
+    <row class="buttons">
+      <box class="add" hint="{add-hint}" if="{add}"><box class="cross" through="" /></box>
+      <box class="menu" hint="{menu-hint}" if="{menu}" />
+      <box class="expand" hint="{menu-hint}" if="{expands}" checked="{expanded}" />
+      <box class="up" hint="{tr('side-panel.up')}" if="{up}" />
+      <box class="minimize" folds="" hint="{tr('side-panel.fold')}" />
+      <box class="maximize" folds="" hint="{tr('side-panel.unfold')}" />
+      <box class="close" closes="" hint="{tr('side-panel.close')}" />
     </row>
   </row>
-  <column class="content" if="{!minimized}"><slot /></column>
+  <column class="content"><slot /></column>
+  <box class="sizer" sizes=""><box class="grip" /></box>
+  <box class="news" through="" />
 </component>

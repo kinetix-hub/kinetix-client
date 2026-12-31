@@ -1,0 +1,102 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* What is painted over the creatures. The numbers at the end of a name are the ones of the server. */
+:root {
+  /* By how much life is left, in percent. */
+  --life-100: #00c000;
+  --life-95: #60c060;
+  --life-60: #c0c000;
+  --life-30: #c03030;
+  --life-10: #c00000;
+  --life-4: #600000;
+  /* Under a roof. */
+  --name-covered: #606060;
+  --name-outline: #000000;
+  /* Around the name of the monsters that are not like the others. */
+  --glow-fiendish: #ee8413;
+  --glow-warden: #ff2020;
+  --glow-empowered: #c850c0;
+
+  /* Around who the player attacks, follows and points at. */
+  --frame-attacked: #ff0000;
+  --frame-attacked-pointed: #ff8080;
+  --frame-followed: #00ff00;
+  --frame-followed-pointed: #80ff80;
+  --frame-pointed: #ffffff;
+
+  --bar-mana: #0000ff;
+  --bar-shield: #d437ff;
+  --bar-harmony: #ff9854;
+  --bar-serene: #d437ff;
+  --bar-missing: #393939;
+
+  --party-1: url(foundation/marks/party/inviting.png);
+  --party-2: url(foundation/marks/party/invited.png);
+  --party-3: url(foundation/marks/party/member.png);
+  --party-4: url(foundation/marks/party/leader.png);
+  --party-5: url(foundation/marks/party/member-shares.png);
+  --party-6: url(foundation/marks/party/leader-shares.png);
+  --party-7: url(foundation/marks/party/member-blocked.png);
+  --party-8: url(foundation/marks/party/leader-blocked.png);
+  --party-9: url(foundation/marks/party/member-blocked.png);
+  --party-10: url(foundation/marks/party/leader-blocked.png);
+  --party-11: url(foundation/marks/party/other.png);
+
+  --skull-1: url(foundation/marks/skull/yellow.png);
+  --skull-2: url(foundation/marks/skull/green.png);
+  --skull-3: url(foundation/marks/skull/white.png);
+  --skull-4: url(foundation/marks/skull/red.png);
+  --skull-5: url(foundation/marks/skull/black.png);
+  --skull-6: url(foundation/marks/skull/orange.png);
+
+  --guild-1: url(foundation/marks/guild/ally.png);
+  --guild-2: url(foundation/marks/guild/enemy.png);
+  --guild-3: url(foundation/marks/guild/neutral.png);
+  --guild-4: url(foundation/marks/guild/member.png);
+  --guild-5: url(foundation/marks/guild/other.png);
+
+  --servant-own: url(foundation/marks/servant/own.png);
+  --servant-other: url(foundation/marks/servant/other.png);
+
+  --npc-1: url(foundation/marks/npc/talks.png);
+  --npc-2: url(foundation/marks/npc/trades.png);
+  --npc-5: url(foundation/marks/npc/travels.png);
+  --npc-7: url(foundation/marks/npc/hireling.png);
+
+  --change-1: url(foundation/marks/change/change-1.png);
+  --change-2: url(foundation/marks/change/change-2.png);
+  --change-3: url(foundation/marks/change/change-3.png);
+  --change-4: url(foundation/marks/change/change-4.png);
+  --change-5: url(foundation/marks/change/change-5.png);
+  --change-6: url(foundation/marks/change/change-6.png);
+  --change-7: url(foundation/marks/change/change-7.png);
+  --change-8: url(foundation/marks/change/change-8.png);
+  --change-9: url(foundation/marks/change/change-9.png);
+  --change-10: url(foundation/marks/change/change-10.png);
+
+  --mission-1: url(foundation/marks/mission/mission-1.png);
+  --mission-2: url(foundation/marks/mission/mission-2.png);
+  --mission-3: url(foundation/marks/mission/mission-3.png);
+  --mission-4: url(foundation/marks/mission/mission-4.png);
+  --mission-5: url(foundation/marks/mission/mission-5.png);
+  --mission-6: url(foundation/marks/mission/mission-6.png);
+  --mission-7: url(foundation/marks/mission/mission-7.png);
+  --mission-8: url(foundation/marks/mission/mission-8.png);
+  --mission-9: url(foundation/marks/mission/mission-9.png);
+  --mission-10: url(foundation/marks/mission/mission-10.png);
+  --mission-11: url(foundation/marks/mission/mission-11.png);
+  --mission-12: url(foundation/marks/mission/mission-12.png);
+  --mission-13: url(foundation/marks/mission/mission-13.png);
+  --mission-14: url(foundation/marks/mission/mission-14.png);
+  --mission-15: url(foundation/marks/mission/mission-15.png);
+  --mission-16: url(foundation/marks/mission/mission-16.png);
+  --mission-17: url(foundation/marks/mission/mission-17.png);
+  --mission-18: url(foundation/marks/mission/mission-18.png);
+  --mission-19: url(foundation/marks/mission/mission-19.png);
+  --mission-20: url(foundation/marks/mission/mission-20.png);
+  --mission-21: url(foundation/marks/mission/mission-21.png);
+  --mission-22: url(foundation/marks/mission/mission-22.png);
+  --mission-23: url(foundation/marks/mission/mission-23.png);
+  --mission-24: url(foundation/marks/mission/mission-24.png);
+}

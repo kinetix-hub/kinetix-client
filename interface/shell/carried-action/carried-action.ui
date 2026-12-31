@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The action that the player takes from one button to another, under the pointer. -->
+<box id="carried-action" dock="center" through="">
+  <box class="carried" for="one in actions.carried" through="" style="left: {one.x}px; top: {one.y}px">
+    <action-face of="{one.action}" through="" />
+  </box>
+</box>

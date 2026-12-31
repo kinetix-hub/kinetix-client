@@ -1,0 +1,18 @@
+[package]
+name = "kinetix-explored"
+description = "The part of the world that the player already saw, its marks, and the way from one tile to another"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kinetix-assets.workspace = true
+kinetix-core.workspace = true
+png.workspace = true
+
+[lints]
+workspace = true

@@ -29,7 +29,7 @@ kinetix-client [options]
   --scene <name>        shows a piece of the map, from assets/scenes
   --things <folder>     files of the game (default: assets/things)
   --look <x,y>          moves the camera of the picture, in pixels of the world
-  --second              opens the map in a second window too; F4 does the same
+  --second              opens the map in a second window too; Ctrl+Shift+M does the same
   --connect <host:port> enters a server; the session comes in KINETIX_SESSION
   --world <name>        with --connect
   --character <name>    with --connect
@@ -57,7 +57,8 @@ pub struct Connect {
 
 pub struct Arguments {
     pub root: PathBuf,
-    pub language: String,
+    /// The one of the player when it is not given.
+    pub language: Option<String>,
     pub size: (u32, u32),
     pub scale: f32,
     pub backends: wgpu::Backends,
@@ -83,7 +84,7 @@ impl Arguments {
     pub fn read(mut given: impl Iterator<Item = String>) -> Result<Self> {
         let mut arguments = Self {
             root: PathBuf::from("."),
-            language: "en".into(),
+            language: None,
             size: (1280, 720),
             scale: 1.0,
             backends: wgpu::Backends::DX12 | wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::GL,
@@ -126,7 +127,7 @@ impl Arguments {
             let value = given.next().with_context(|| format!("'{name}' needs a value\n{HELP}"))?;
             match name.as_str() {
                 "--root" => arguments.root = value.into(),
-                "--language" => arguments.language = value,
+                "--language" => arguments.language = Some(value),
                 "--size" => {
                     let (width, height) = value.split_once('x').context("write the size as 1280x720")?;
                     arguments.size = (width.parse()?, height.parse()?);

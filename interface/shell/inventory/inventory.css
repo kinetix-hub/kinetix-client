@@ -1,0 +1,85 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official inventory.qml. */
+#inventory { padding: 2px 6px; gap: 2px; }
+
+.body { width: 108px; height: 142px; }
+.places { gap: 3px; }
+.side, .middle { gap: 2px; }
+.side { margin-top: 14px; }
+.size { position: absolute; left: 0; top: 0; width: 12px; height: 12px; }
+.fold { background-image: url(shell/inventory/fold.png); }
+.fold:active { background-image: url(shell/inventory/fold-pressed.png); }
+.unfold { background-image: url(shell/inventory/unfold.png); }
+.unfold:active { background-image: url(shell/inventory/unfold-pressed.png); }
+
+.body.small { width: 46px; height: 42px; }
+.any {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  width: 32px;
+  height: 42px;
+  gap: 2px;
+  border-image-source: url(components/item-slot/frame.png);
+  border-image-slice: 1;
+}
+.any:receives { border-width: 1px; border-color: var(--receives); }
+
+amount-box {
+  width: 34px;
+  height: 20px;
+  align-items: center;
+  border-image-source: url(components/item-slot/frame.png);
+  border-image-slice: 1;
+}
+.any amount-box { width: 32px; border-image-source: none; }
+amount-box > .caption { margin-top: -1px; font-size: 8px; line-height: 10px; color: var(--text-over-item); }
+amount-box > .value { margin-top: -1px; font-size: 9px; line-height: 11px; font-weight: normal; color: var(--text-over-item); }
+amount-box > .value.worse { color: var(--text-short); }
+
+.top { justify-content: space-between; }
+combat-controls { width: 42px; }
+combat-controls > .stand, combat-controls > .chase, combat-controls > .expert { width: 20px; height: 20px; margin-bottom: 3px; }
+combat-controls > .stand { background-image: url(shell/inventory/stand.png); }
+combat-controls > .stand:active, combat-controls > .stand:checked { background-image: url(shell/inventory/stand-pressed.png); }
+combat-controls > .chase { background-image: url(shell/inventory/follow.png); }
+combat-controls > .chase:active, combat-controls > .chase:checked { background-image: url(shell/inventory/follow-pressed.png); }
+combat-controls > .expert { background-image: url(shell/inventory/expert.png); margin-bottom: 6px; }
+combat-controls > .expert:active, combat-controls > .expert:checked { background-image: url(shell/inventory/expert-pressed.png); }
+combat-controls > .expert:disabled { background-image: url(shell/inventory/expert-disabled.png); }
+.secure {
+  height: 20px;
+  margin-bottom: 7px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+.secure:active, .secure:checked { border-image-source: url(components/button/pressed.png); }
+.hand { position: absolute; left: 4px; top: 3px; width: 14px; height: 14px; background-image: url(shell/inventory/secure.png); }
+.secure:checked > .hand { background-image: url(shell/inventory/not-secure.png); }
+.pvp { position: absolute; left: 20px; top: 5px; font-size: 8px; line-height: 10px; color: var(--text-button); }
+.modes { gap: 2px; }
+.pair { gap: 3px; }
+.mode { width: 20px; height: 20px; }
+.dove { background-image: url(shell/inventory/dove.png); }
+.dove:active, .dove:checked { background-image: url(shell/inventory/dove-pressed.png); }
+.white-hand { background-image: url(shell/inventory/white-hand.png); }
+.white-hand:active, .white-hand:checked { background-image: url(shell/inventory/white-hand-pressed.png); }
+.yellow-hand { background-image: url(shell/inventory/yellow-hand.png); }
+.yellow-hand:active, .yellow-hand:checked { background-image: url(shell/inventory/yellow-hand-pressed.png); }
+.red-fist { background-image: url(shell/inventory/red-fist.png); }
+.red-fist:active, .red-fist:checked { background-image: url(shell/inventory/red-fist-pressed.png); }
+
+combat-controls.small { flex-direction: row; width: 112px; }
+combat-controls.small > .stand, combat-controls.small > .chase, combat-controls.small > .secure { margin-bottom: 0; }
+combat-controls.small > .secure { width: 20px; }
+combat-controls.small .hand { left: 3px; }
+combat-controls.small > .modes { position: absolute; right: 0; top: 0; }
+.expert-small { position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; background-image: url(shell/inventory/expert-small.png); }
+.expert-small:active, .expert-small:checked { background-image: url(shell/inventory/expert-small-pressed.png); }
+.expert-small:disabled { background-image: url(shell/inventory/expert-small-disabled.png); }
+
+.state { justify-content: space-between; }
+.state > condition-bar { width: 108px; }
+#stop { width: 42px; height: 13px; min-width: 0; padding: 0 2px; }

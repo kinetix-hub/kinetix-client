@@ -1,0 +1,24 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Words inside the {t} of the sentences.
+
+[terms]
+"fist fighting" = "Combate Desarmado"
+"club fighting" = "Combate com Maça"
+"sword fighting" = "Combate com Espada"
+"axe fighting" = "Combate com Machado"
+"distance fighting" = "Combate a Distância"
+"shielding" = "Defesa"
+"fishing" = "Pesca"
+
+[words]
+days = "dias"
+day = "dia"
+hours = "horas"
+hour = "hora"
+minutes = "minutos"
+minute = "minuto"
+seconds = "segundos"
+second = "segundo"
+and = "e"

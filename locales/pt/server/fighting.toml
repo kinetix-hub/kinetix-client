@@ -1,0 +1,24 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Target lost." = "Alvo perdido."
+"You may not attack this creature." = "Você não pode atacar esta criatura."
+"You may not attack this player." = "Você não pode atacar este jogador."
+"You may not attack a person in a protection zone." = "Você não pode atacar alguém em uma zona de proteção."
+"You may not attack a person while you are in a protection zone." = "Você não pode atacar alguém enquanto está em uma zona de proteção."
+"This action is not permitted in a protection zone." = "Esta ação não é permitida em uma zona de proteção."
+"This action is not permitted in a non pvp zone." = "Esta ação não é permitida em uma zona sem PvP."
+"You can not enter a protection zone after attacking another player." = "Você não pode entrar em uma zona de proteção depois de atacar outro jogador."
+"You can not enter a pvp zone after attacking another player." = "Você não pode entrar em uma zona PvP depois de atacar outro jogador."
+"You can not leave a pvp zone after attacking another player." = "Você não pode sair de uma zona PvP depois de atacar outro jogador."
+"You are not allowed to shoot directly on players." = "Você não pode atirar diretamente em jogadores."
+"Turn secure mode off if you really want to attack unmarked players." = "Desligue o modo seguro se quiser mesmo atacar jogadores sem marca."
+"You may not logout during or immediately after a fight!" = "Você não pode sair do jogo durante ou logo depois de uma luta!"
+"You can not logout here." = "Você não pode sair do jogo aqui."
+"You can't use this when you're in a fight." = "Você não pode usar isto durante uma luta."
+"There was no variation in your behaviour for {d} minutes. You will be disconnected in one minute if there is no change in your actions until then." = "Você está parado há {1} minutos. Se continuar assim, será desconectado em um minuto."

@@ -1,12 +1,15 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use kinetix_render::{Point, Rect, Size, TextBlock};
 use taffy::NodeId;
 
+use super::bars::Panel;
 use super::field::Field;
 use super::log::Log;
 use crate::expression::Expression;
@@ -32,11 +35,36 @@ pub enum Target {
     Hint,
     /// Scrolls to the element when it becomes true.
     Reveal,
+    /// What an `item` shows.
+    Thing,
+    /// Which square of its image is shown.
+    Cell,
 }
 
 pub struct Binding {
     pub target: Target,
     pub value: Expression,
+}
+
+impl Target {
+    /// The attribute it comes from.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Class => "class",
+            Self::Style => "style",
+            Self::Shown => "if",
+            Self::Disabled => "disabled",
+            Self::Checked => "checked",
+            Self::Value => "value",
+            Self::Secret => "secret",
+            Self::Prompt => "prompt",
+            Self::Hint => "hint",
+            Self::Reveal => "reveal",
+            Self::Thing => "of",
+            Self::Cell => "cell",
+        }
+    }
 }
 
 /// The least and the most a number can be: `limits="0 100"`. They can come from the data: `limits="1 {item.count}"`.
@@ -102,7 +130,27 @@ pub enum Action {
     /// While it is held, the data has how far it was pulled up and where the pointer is.
     Pull(String),
     MoveWindow,
+    /// Takes the panel to another place.
+    Carry,
+    /// Makes the panel higher or lower.
+    Size,
+    /// Shows only the title of the panel.
+    Fold,
     CloseWindow,
+}
+
+impl Action {
+    /// The attribute it comes from, and the data that it changes.
+    pub fn changes(&self) -> Option<(&'static str, &str)> {
+        match self {
+            Self::Toggle(path) => Some(("toggle", path)),
+            Self::Set(path, _) => Some(("set", path)),
+            Self::Step { path, .. } => Some(("step", path)),
+            Self::Slide { path, .. } => Some(("drag", path)),
+            Self::Pull(path) => Some(("pull", path)),
+            Self::MoveWindow | Self::Carry | Self::Size | Self::Fold | Self::CloseWindow => None,
+        }
+    }
 }
 
 /// A text and its letters, drawn again only when something about them changes.
@@ -111,14 +159,32 @@ pub struct TextBox {
     pub text: String,
     /// Size without a limit of width, in interface pixels.
     pub natural: Option<Size>,
+    /// The last limits that broke it into lines, and how wide the lines were, in screen pixels.
+    pub broken: VecDeque<(f32, f32)>,
     pub block: Option<TextBlock>,
     /// The width `block` was made for, in screen pixels. `None` when it was free.
     pub limit: Option<f32>,
 }
 
 impl TextBox {
+    /// Where it is broken into lines in a place of this width, in screen pixels. A place as wide as lines that were
+    /// measured gets them again, because their letters may not fit there by less than a pixel.
+    pub fn break_at(&self, inside: f32) -> f32 {
+        let same = self.broken.iter().find(|(_, width)| (inside - width).abs() <= 0.5);
+        same.map_or(inside.ceil(), |&(limit, _)| limit)
+    }
+
+    /// Keeps few: the interface asks for the least width, for the place that there is and for the one that it gave.
+    pub fn broke(&mut self, limit: f32, width: f32) {
+        if !self.broken.iter().any(|&(known, _)| known == limit) {
+            self.broken.truncate(3);
+            self.broken.push_front((limit, width));
+        }
+    }
+
     pub fn forget(&mut self) {
         self.natural = None;
+        self.broken.clear();
         self.block = None;
         self.limit = None;
     }
@@ -146,6 +212,8 @@ pub struct Node {
     /// Path made false by a click elsewhere.
     pub dismiss: Option<String>,
     pub inline: Vec<Setter>,
+    /// File and line where it was written, or where its component was used.
+    pub source: Option<(Arc<str>, u32)>,
     pub hidden: bool,
     /// Lets clicks through where it has nothing: the screen itself and its areas.
     pub through: bool,
@@ -155,6 +223,10 @@ pub struct Node {
     pub field: Option<Field>,
     /// Only for `lines`.
     pub log: Option<Log>,
+    /// Only for an `item`: where in the data is what it shows.
+    pub thing: Option<String>,
+    /// Of a `picture`: which one of those that the client draws.
+    pub drawn: Option<String>,
     /// Only for a window: nothing else answers while it is in front.
     pub modal: bool,
     /// Only for a window: opens where the pointer is, and closes with a press anywhere else.
@@ -169,12 +241,21 @@ pub struct Node {
     /// Painted before the world, which covers it.
     pub behind: bool,
     pub revealed: bool,
+    /// Its image has many squares with the size of the element, and only this one is shown. `None` when it has one
+    /// picture, and `Some(None)` when none of them is chosen.
+    pub cell: Option<Option<u32>>,
     pub place: NodeId,
     /// Where it is, in interface pixels.
     pub rect: Rect,
     pub clip: Rect,
     pub scroll: f32,
     pub scroll_range: f32,
+    /// Its `z-index` with the ones of what it is in, so that a part of a window never covers the window over it.
+    pub layer: i32,
+    /// Height of everything inside, when it scrolls.
+    pub content: f32,
+    /// Only for what can be in a bar at the side of the game.
+    pub panel: Option<Panel>,
     /// How far the player moved the window.
     pub offset: Point,
 }
@@ -198,12 +279,15 @@ impl Node {
             actions: Vec::new(),
             dismiss: None,
             inline: Vec::new(),
+            source: None,
             hidden: false,
             through: false,
             style: Style::inheriting(&TextLook::default()),
             text: None,
             field: None,
             log: None,
+            thing: None,
+            drawn: None,
             modal: false,
             popup: false,
             pin: None,
@@ -212,13 +296,26 @@ impl Node {
             repeats: false,
             behind: false,
             revealed: false,
+            cell: None,
             place,
             rect: Rect::default(),
             clip: Rect::default(),
             scroll: 0.0,
             scroll_range: 0.0,
+            layer: 0,
+            content: 0.0,
+            panel: None,
             offset: Point::default(),
         }
+    }
+
+    /// Out of its place, over all the others.
+    pub fn is_carried(&self) -> bool {
+        self.panel.as_ref().is_some_and(|panel| panel.carried.is_some() || panel.glide.is_some())
+    }
+
+    pub fn is_gliding(&self) -> bool {
+        self.panel.as_ref().is_some_and(|panel| panel.glide.is_some())
     }
 }
 
@@ -270,6 +367,7 @@ impl Nodes {
         self[node].text = None;
         self[node].field = None;
         self[node].log = None;
+        self[node].panel = None;
         self.free.push(node);
     }
 
@@ -322,5 +420,26 @@ impl Matched for Element<'_> {
 
     fn parent(&self) -> Option<Self> {
         self.nodes[self.node].parent.map(|node| Self { nodes: self.nodes, node })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::TextBox;
+
+    #[test]
+    fn a_text_measured_again_in_its_own_width_keeps_its_lines() {
+        let mut text = TextBox::default();
+        assert_eq!(text.break_at(25.4), 26.0);
+        // The place that there is, and then the width that the lines had in it.
+        text.broke(30.0, 26.0);
+        assert_eq!(text.break_at(26.0), 30.0);
+        text.broke(text.break_at(26.0), 26.0);
+        text.broke(20.0, 19.0);
+        assert_eq!((text.break_at(25.6), text.break_at(19.0), text.break_at(40.0)), (30.0, 20.0, 40.0));
+        (0..9_u8).for_each(|other| text.broke(100.0 + f32::from(other), 90.0));
+        assert_eq!(text.broken.len(), 4);
+        text.forget();
+        assert_eq!(text.break_at(26.0), 26.0);
     }
 }

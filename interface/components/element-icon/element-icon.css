@@ -1,0 +1,15 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+element-icon, element-icon > box { width: 9px; height: 9px; flex-shrink: 0; }
+element-icon > .physical { background-image: url(foundation/elements/physical.png); }
+element-icon > .fire { background-image: url(foundation/elements/fire.png); }
+element-icon > .earth { background-image: url(foundation/elements/earth.png); }
+element-icon > .energy { background-image: url(foundation/elements/energy.png); }
+element-icon > .ice { background-image: url(foundation/elements/ice.png); }
+element-icon > .holy { background-image: url(foundation/elements/holy.png); }
+element-icon > .death { background-image: url(foundation/elements/death.png); }
+element-icon > .healing { background-image: url(foundation/elements/healing.png); }
+element-icon > .drowning { background-image: url(foundation/elements/drowning.png); }
+element-icon > .life-drain { background-image: url(foundation/elements/life-drain.png); }
+element-icon > .mana-drain { background-image: url(foundation/elements/mana-drain.png); }

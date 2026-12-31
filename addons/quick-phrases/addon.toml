@@ -1,0 +1,11 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# An example to copy. The folder, the "id" and the names of the windows are the same.
+id = "quick-phrases"
+name = "Quick Phrases"
+version = "1.0.0"
+author = "Lucas Giovanni"
+about = "Phrases that you write once and say with a click."
+api = 1
+permissions = ["act.chat"]

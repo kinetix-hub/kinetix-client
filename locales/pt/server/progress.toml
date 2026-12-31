@@ -1,0 +1,23 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You gained {d} experience point{p}.{s}" = "Você ganhou {1} de experiência.{2}"
+"{n} gained {d} experience point{p}." = "{1} ganhou {2} de experiência."
+"You lost {d} experience." = "Você perdeu {1} de experiência."
+"You lost {d} experience point{p}." = "Você perdeu {1} de experiência."
+"{n} lost {d} experience point{p}." = "{1} perdeu {2} de experiência."
+"You advanced from Level {d} to Level {d}." = "Você avançou do nível {1} para o nível {2}."
+"You were downgraded from Level {d} to Level {d}." = "Você caiu do nível {1} para o nível {2}."
+"You advanced to magic level {d}." = "Você avançou para o nível mágico {1}."
+"You advanced to {t} level {d}." = "Você avançou para o nível {2} de {1}."
+"Congratulations! You earned the achievement \"{s}\"." = "Parabéns! Você ganhou a conquista \"{1}\"."
+"You unlocked details for the creature '{s}'" = "Você liberou detalhes da criatura '{1}'"
+"You are dead." = "Você morreu."
+"Warning! The murder of {s} was not justified." = "Atenção! A morte de {1} não foi justificada."
+"That was close! Fortunately, your were saved by the Gift of Life." = "Foi por pouco! Por sorte, a Gift of Life salvou você."
+"The penalty of your most recent death has been reduced." = "A penalidade da sua última morte foi reduzida."

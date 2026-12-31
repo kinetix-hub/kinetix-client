@@ -1,0 +1,20 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You are not invited." = "Você não foi convidado."
+"You are not the owner." = "Você não é o dono."
+"You don't own this house." = "Você não é o dono desta casa."
+"You are not the owner of this house." = "Você não é o dono desta casa."
+"You can not trade this house." = "Você não pode trocar esta casa."
+"Trade player already owns a house." = "O jogador da troca já tem uma casa."
+"You are not inside a house." = "Você não está dentro de uma casa."
+"You reached the maximum beds in this house" = "Esta casa já tem o máximo de camas."
+"Your items from the house have been sent to your inbox." = "Os seus itens da casa foram para a sua inbox."
+"You have lost your house because you are no longer a premium account." = "Você perdeu a casa porque a sua conta não é mais Premium."
+"You have successfully left your house." = "Você saiu da sua casa."
+"You must stand in your house to initiate the trade." = "Você precisa estar na sua casa para começar a troca."

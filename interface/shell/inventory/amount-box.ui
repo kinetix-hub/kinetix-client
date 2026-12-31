@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A number of the character with its name over it, in one of the places of the inventory. -->
+<component name="amount-box" props="caption value state">
+  <label class="caption" text="{caption}" />
+  <label class="value {state}" text="{value}" />
+</component>

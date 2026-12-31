@@ -1,0 +1,18 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official EditMinimapMarkerDialog.qml. */
+#map-mark { width: 285px; }
+#map-mark > .content { gap: var(--margin-related); }
+.type { margin-top: var(--margin-related); }
+.icons { width: 214px; flex-wrap: wrap; gap: var(--margin-related); }
+.icon {
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+.icon:active, .icon:checked { border-image-source: url(components/button/pressed.png); }
+.buttons { justify-content: end; gap: var(--margin-unrelated); }

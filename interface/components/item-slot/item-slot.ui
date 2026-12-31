@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The place of a thing: `of` says which one, and `picture` what is seen while it is empty. -->
+<component name="item-slot" props="of picture">
+  <box class="empty {'empty-' + picture}" if="{!of}" />
+  <item of="{of}">
+    <box class="tier {'tier-' + of.tier}" if="{of.tier}" />
+    <box class="mark {of.mark} {'counted-' + of.counted}" hint="{of.mark-hint}" if="{of.mark}" />
+    <label class="count" text="{of.count}" if="{of.count}" />
+  </item>
+</component>

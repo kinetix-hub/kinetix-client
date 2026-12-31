@@ -1,0 +1,38 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Loot of {n}: nothing" = "Loot de {1}: nada"
+"Loot of {n}: nothing." = "Loot de {1}: nada."
+"Loot of {n}: {s}" = "Loot de {1}: {2}"
+"No loot." = "Sem loot."
+"No loot" = "Sem loot"
+"No lootable corpses nearby." = "Não há corpos para saquear por perto."
+"You could not loot any nearby corpses." = "Não foi possível saquear os corpos por perto."
+"You looted {d} corpses." = "Você saqueou {1} corpos."
+"You looted none of the dropped items." = "Você não pegou nenhum dos itens."
+"You looted some of the dropped items." = "Você pegou alguns dos itens."
+"You looted all of the dropped items." = "Você pegou todos os itens."
+"You looted all items." = "Você pegou todos os itens."
+"You looted 1 item." = "Você pegou 1 item."
+"You looted none of the dropped gold." = "Você não pegou o gold."
+"You looted {d} gold." = "Você pegou {1} de gold."
+"You looted the complete {d} gold." = "Você pegou todo o gold: {1}."
+"You looted the complete {d} gold and all dropped items." = "Você pegou todo o gold ({1}) e todos os itens."
+"You looted the complete {d} gold and some of the dropped items." = "Você pegou todo o gold ({1}) e alguns dos itens."
+"You looted the complete {d} gold but none of the dropped items." = "Você pegou todo o gold ({1}), mas nenhum dos itens."
+"You looted all of the dropped items but none of the dropped gold." = "Você pegou todos os itens, mas não o gold."
+"You looted some of the dropped items but none of the dropped gold." = "Você pegou alguns dos itens, mas não o gold."
+"You looted all of the dropped items, but you only looted {d} of the dropped gold." = "Você pegou todos os itens, mas só {1} do gold."
+"You looted some of the dropped items, but you only looted {d} of the dropped gold." = "Você pegou alguns dos itens, mas só {1} do gold."
+"You only looted {d} of the dropped gold." = "Você pegou só {1} do gold."
+"You only looted {d} of the dropped gold and none of the items." = "Você pegou só {1} do gold e nenhum dos itens."
+"Attention! The loot you are trying to pick up is too heavy for you to carry." = "Atenção! O loot é pesado demais para você carregar."
+"Attention! The container assigned to category {s} is full." = "Atenção! O recipiente da categoria {1} está cheio."
+"Attention! The container for {s} is full." = "Atenção! O recipiente de {1} está cheio."
+"You must be holding the container to set it as a loot container." = "Você precisa estar com o recipiente para usá-lo como recipiente de loot."
+"You can only set the gold pouch as a loot container." = "Só a gold pouch pode ser usada como recipiente de loot."

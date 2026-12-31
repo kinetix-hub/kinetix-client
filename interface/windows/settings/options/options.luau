@@ -20,6 +20,28 @@ options:on("change", "#language", function()
     client.set_language(state.get("options.language"))
 end)
 
+-- Addons are turned on and off at once. What one asks for is shown before it starts.
+options:on("click", ".turn-on", function(event)
+    if event.item.asks then
+        state.set("addon-request", event.item)
+        ui.window("addon-request"):open()
+    else
+        client.turn_addon(event.item.id, true)
+    end
+end)
+
+options:on("click", ".turn-off", function(event)
+    client.turn_addon(event.item.id, false)
+end)
+
+options:on("click", ".open-addon", function(event)
+    client.open_addon(event.item.id)
+end)
+
+options:on("click", "#addon-folder", function()
+    client.open_addon_folder()
+end)
+
 options:on("click", "#apply", keep)
 
 options:on("click", "#ok", function()

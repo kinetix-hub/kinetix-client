@@ -1,0 +1,7 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+fold = "Mostrar só o título"
+unfold = "Mostrar tudo"
+up = "Mostrar o recipiente de cima"
+close = "Fechar"

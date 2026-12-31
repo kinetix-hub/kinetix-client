@@ -4,9 +4,11 @@
 //! Shows a piece of the map: what is seen from the camera, in which order and in which phase of its animation.
 
 mod figure;
+mod frames;
 mod land;
 mod light;
 mod scene;
+mod spots;
 
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -17,12 +19,15 @@ use kinetix_assets::{Appearance, Appearances, Catalog, Flags, Look, SpriteLoader
 use kinetix_core::{GROUND_FLOOR, Position, View, outfit_color};
 use kinetix_render::{LightMap, Paint, Point, Rect, Size, World};
 
-use figure::{Body, Figure, bodies, figures, foot, hook};
+pub use figure::Figure;
+use figure::{Body, bodies, figures, foot, hook};
 pub use land::Land;
 use land::{Contents, Creature};
 use light::{Lights, Seen};
 pub use scene::Scene;
+pub use spots::Spot;
 
+use crate::pictures::ItemPictures;
 use crate::walks::rounded;
 
 const TILE: i32 = 32;
@@ -70,6 +75,9 @@ pub struct MapView {
     pub missing: u32,
     /// The highest floor that is seen now.
     pub highest: u8,
+    /// The creatures around the player, from the farthest.
+    pub spots: Vec<Spot>,
+    spot_tiles: Vec<Position>,
 }
 
 impl MapView {
@@ -93,7 +101,14 @@ impl MapView {
             failures: 0,
             missing: 0,
             highest: 0,
+            spots: Vec::new(),
+            spot_tiles: Vec::new(),
         })
+    }
+
+    /// The pictures of the items for the windows, from the same files.
+    pub fn pictures(&self) -> Result<ItemPictures> {
+        ItemPictures::open(self.appearances.clone(), &self.loader)
     }
 
     /// Moves the camera some pixels away from where it belongs. Parts of a pixel count, because the picture is
@@ -136,6 +151,8 @@ impl MapView {
         let seen = Seen { corner: self.corner, camera, highest: self.highest, deepest };
         let light = &mut self.world.light;
         self.next_change = self.next_change.min(self.lights.fill(light, land, &self.appearances, seen, now));
+        self.next_change = self.next_change.min(land.next_change().unwrap_or(u32::MAX));
+        self.finish_spots(land);
         if self.ready_at != Some(camera) {
             self.look_ahead(land, camera, deepest);
         }
@@ -237,6 +254,8 @@ impl MapView {
         self.world.clear();
         self.next_change = u32::MAX;
         self.missing = 0;
+        self.spots.clear();
+        self.spot_tiles.clear();
     }
 
     fn finish(&mut self) -> u32 {
@@ -305,6 +324,14 @@ impl MapView {
     fn creature(&mut self, creature: &Creature, at: Position, place: (f32, f32), elevation: i32, now: u64) {
         let files = self.appearances.clone();
         let mut place = (place.0 + creature.offset.0, place.1 + creature.offset.1);
+        if self.floor == Some(at.z) && creature.id != 0 {
+            let lowest = bodies(&files, creature, at).into_iter().flatten().next();
+            let (across, up) = lowest.map_or((0, 0), |body| body.still.thing.shift);
+            let raised = elevation as f32;
+            let corner = (place.0 - raised - f32::from(across), place.1 - raised - f32::from(up));
+            self.add_spot(creature.id, at, corner);
+            self.frames(creature, corner);
+        }
         for body in bodies(&files, creature, at).into_iter().flatten() {
             self.body(body, creature.feet, place, elevation, now);
             // Who rides is moved with the mount.
@@ -443,6 +470,30 @@ impl MapView {
             let covers = flags.has(Flags::BOTTOM) && (middle || flags.has(Flags::BLOCKS_SIGHT));
             !flags.has(Flags::DONT_HIDE) && (flags.has(Flags::GROUND) || covers)
         })
+    }
+}
+
+/// Finds what is on the screen.
+pub trait Sight {
+    /// The tile that is seen at a point of the screen, with the picture at `place`: the highest one that has something,
+    /// or the one of the floor of the camera.
+    fn tile_at(&self, at: Point, place: Rect, is_seen: &dyn Fn(Position) -> bool) -> Option<Position>;
+}
+
+impl Sight for MapView {
+    // ASSUMED(15.40): by the ground of the tiles, as the OTClient, even where something tall leans over them.
+    fn tile_at(&self, at: Point, place: Rect, is_seen: &dyn Fn(Position) -> bool) -> Option<Position> {
+        let floor = self.floor.filter(|_| place.contains(at))?;
+        let zoom = place.width / (COLUMNS * TILE) as f32;
+        let shift = self.world.shift;
+        let (x, y) = ((at.x - place.x) / zoom + shift.x, (at.y - place.y) / zoom + shift.y);
+        let tile = |z: u8| {
+            let above = (i32::from(floor) - i32::from(z)) * TILE;
+            let x = (x.floor() as i32 + self.corner.0 + above).div_euclid(TILE);
+            let y = (y.floor() as i32 + self.corner.1 + above).div_euclid(TILE);
+            Some(Position { x: u16::try_from(x).ok()?, y: u16::try_from(y).ok()?, z })
+        };
+        (self.highest..floor).filter_map(tile).find(|&tile| is_seen(tile)).or_else(|| tile(floor))
     }
 }
 

@@ -1,0 +1,23 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You are bleeding." = "Você está sangrando."
+"You are burning." = "Você está queimando."
+"You are cursed." = "Você está amaldiçoado."
+"You are dazzled." = "Você está ofuscado."
+"You are drowning." = "Você está se afogando."
+"You are drunk." = "Você está bêbado."
+"You are electrified." = "Você está eletrificado."
+"You are feared." = "Você está com medo."
+"You are freezing." = "Você está congelando."
+"You are hexed." = "Você está enfeitiçado."
+"You are in agony." = "Você está em agonia."
+"You are paralyzed." = "Você está paralisado."
+"You are poisoned." = "Você está envenenado."
+"You are rooted." = "Você está enraizado."
+"You are unparalyzed by vibrancy." = "O Vibrancy tirou a sua paralisia."

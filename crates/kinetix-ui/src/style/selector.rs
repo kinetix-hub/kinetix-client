@@ -5,7 +5,7 @@ use std::ops::{BitOr, BitOrAssign};
 
 /// What is happening with an element now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct State(u8);
+pub struct State(u16);
 
 impl State {
     pub const NONE: Self = Self(0);
@@ -15,6 +15,12 @@ impl State {
     pub const CHECKED: Self = Self(1 << 3);
     /// Receives what is typed.
     pub const FOCUS: Self = Self(1 << 4);
+    /// The thing that the player carries would go into it.
+    pub const RECEIVES: Self = Self(1 << 6);
+    /// It would go into something inside this.
+    pub const RECEIVES_INSIDE: Self = Self(1 << 7);
+    /// A panel that just opened.
+    pub const NEW: Self = Self(1 << 8);
     /// The second, the fourth and so on of a list.
     pub const EVEN: Self = Self(1 << 5);
 
@@ -46,13 +52,16 @@ impl BitOrAssign for State {
     }
 }
 
-const STATES: [(&str, State); 6] = [
+pub const STATES: [(&str, State); 9] = [
     ("hover", State::HOVER),
     ("active", State::ACTIVE),
     ("disabled", State::DISABLED),
     ("checked", State::CHECKED),
     ("focus", State::FOCUS),
     ("even", State::EVEN),
+    ("receives", State::RECEIVES),
+    ("receives-inside", State::RECEIVES_INSIDE),
+    ("new", State::NEW),
 ];
 
 /// One element of a selector: `button.wide:hover`.
@@ -68,6 +77,8 @@ struct Part {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Selector {
+    /// As it was written.
+    pub text: String,
     parts: Vec<Part>,
     pub weight: u32,
 }
@@ -111,7 +122,7 @@ impl Selector {
                 + ((part.classes.len() + states) as u32 * 256)
                 + u32::from(part.tag.is_some())
         });
-        Ok(Self { weight: weight.sum(), parts })
+        Ok(Self { text: text.split_whitespace().collect::<Vec<_>>().join(" "), weight: weight.sum(), parts })
     }
 
     pub fn matches(&self, element: impl Matched) -> bool {

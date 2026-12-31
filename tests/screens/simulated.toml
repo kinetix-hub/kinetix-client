@@ -8,16 +8,19 @@ version = "0.1.0"
 
 [choices]
 language = ["en", "pt"]
-mouse = ["regular", "classic", "smart"]
+mouse = ["classic", "regular", "smart"]
 loot-button = ["right", "shift-right", "left"]
 loot-color = ["none", "corners", "frames"]
 antialiasing = ["none", "smooth", "retro"]
 
 # What the page with all the components shows and changes.
 [examples]
+pile = 40
+items = { sword = { id = 3264, amount = 0, tier = 3 }, coins = { id = 3031, amount = 87, count = "87" } }
 page = "action"
 pages = ["action", "entry", "organize", "show"]
 held = true
+conditions = ["poisoned", "hasted", "fighting", "hex-3", "goshnar-5", "bakragore-9", "skull-white", "hungry"]
 checked = false
 choice = "one"
 choices = ["one", "two", "three"]
@@ -28,6 +31,10 @@ search = "sword"
 amount = 5
 percent = 40
 gold = 27544600
+elements = [
+    "physical", "fire", "earth", "energy", "ice", "holy",
+    "death", "healing", "drowning", "life-drain", "mana-drain",
+]
 open = true
 line = "Sword"
 lines = [
@@ -77,7 +84,7 @@ show-hidden = false
 page = "basic"
 advanced = false
 language = "en"
-mouse = "regular"
+mouse = "smart"
 loot-button = "right"
 allow-inspect = false
 chase-off = true
@@ -98,7 +105,7 @@ action-bars = [
 page = "basic"
 advanced = false
 language = "en"
-mouse = "regular"
+mouse = "smart"
 loot-button = "right"
 allow-inspect = false
 chase-off = true
@@ -115,28 +122,277 @@ action-bars = [
     { id = "right", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
 ]
 
+[layout.skills]
+hidden = {}
+
 [player]
 level = 120
 level-percent = 37
+level-to-go = 63
+level-state = "far"
 experience = 27544600
-experience-rate = 150
 hit-points = 1145
-mana = 3515
+most-hit-points = 1145
+hit-points-percent = 100
+hit-points-step = "100"
+mana = 2210
+most-mana = 3515
+mana-percent = 62.9
 soul = 100
 capacity = 2840
+most-capacity = 3150
+capacity-change = "same"
 speed = 262
+base-speed = 228
+speed-change = "better"
 food = "12:40"
+food-state = "fed"
 stamina = "41:20"
 stamina-percent = 98
+stamina-state = "rested"
 offline-training = "11:35"
-offline-percent = 96
-skills = [
-    { id = "magic", level = 78, percent = 41, change = "" },
-    { id = "fist", level = 10, percent = 3, change = "" },
-    { id = "club", level = 11, percent = 20, change = "" },
-    { id = "sword", level = 80, percent = 55, change = "better" },
-    { id = "axe", level = 12, percent = 8, change = "" },
-    { id = "distance", level = 14, percent = 33, change = "" },
-    { id = "shielding", level = 60, percent = 72, change = "worse" },
-    { id = "fishing", level = 18, percent = 12, change = "" },
+offline-training-percent = 96
+offence = [
+    { id = "flat-bonus", text = "skills.flat-bonus", hint = "skills.flat-bonus-hint", value = 24, sign = "", unit = "" },
+    { id = "attack", text = "skills.attack", hint = "skills.attack-hint", value = 87, sign = "", unit = "", element = "physical" },
+    { id = "life-leech", text = "skills.life-leech", hint = "skills.life-leech-hint", value = 12.5, sign = "+", unit = "%" },
+    { id = "critical", text = "skills.critical", hint = "skills.critical-hint" },
+    { id = "critical-chance", text = "skills.critical-chance", hint = "skills.critical-chance-hint", value = 10, sign = "+", unit = "%", kind = "inner" },
+    { id = "critical-damage", text = "skills.critical-damage", hint = "skills.critical-damage-hint", value = 35.5, sign = "+", unit = "%", kind = "inner" },
 ]
+defence = [
+    { id = "resistance", text = "elements.physical", hint = "skills.resistance-hint", value = 8, sign = "+", unit = "%", element = "physical" },
+    { id = "resistance", text = "elements.ice", hint = "skills.resistance-hint", value = -5, sign = "", unit = "%", element = "ice" },
+    { id = "defense", text = "skills.defense", hint = "skills.defense-hint", value = 64, sign = "", unit = "" },
+    { id = "armor", text = "skills.armor", hint = "skills.armor-hint", value = 52, sign = "", unit = "" },
+    { id = "mitigation", text = "skills.mitigation", hint = "skills.mitigation-hint", value = 3.4, sign = "+", unit = "%" },
+]
+misc = [
+    { id = "momentum", text = "skills.momentum", hint = "skills.momentum-hint", value = 2.17, sign = "+", unit = "%" },
+]
+
+[player.rate]
+percent = 225
+change = "better"
+base = 100
+low-level = 0
+low-level-state = "none"
+store = { percent = 50, time = "0:42", state = "running" }
+daily = { percent = 0, time = "0:00", state = "none" }
+calendar = 0
+calendar-state = "none"
+stamina = 1.5
+stamina-state = "bonus"
+
+[player.skills]
+magic = { level = 78, base = 78, percent = 41, to-go = 59, state = "far", difference = 0, change = "same" }
+fist = { level = 10, base = 10, percent = 3, to-go = 97, state = "far", difference = 0, change = "same" }
+club = { level = 11, base = 11, percent = 20, to-go = 80, state = "far", difference = 0, change = "same" }
+sword = { level = 84, base = 80, percent = 55, to-go = 45, state = "far", difference = 4, change = "better" }
+axe = { level = 12, base = 12, percent = 8, to-go = 92, state = "far", difference = 0, change = "same" }
+distance = { level = 14, base = 14, percent = 33, to-go = 67, state = "far", difference = 0, change = "same" }
+shielding = { level = 60, base = 62, percent = 72, to-go = 28, state = "far", difference = 2, change = "worse" }
+fishing = { level = 18, base = 18, percent = 12, to-go = 88, state = "far", difference = 0, change = "same" }
+
+# A backpack inside of another, with a pile, something with a tier and one place free in the last line.
+[containers.0]
+number = 0
+name = "Backpack"
+thing = { id = 2854, amount = 1 }
+items = [
+    { id = 3031, amount = 100, count = "100" },
+    { id = 2853, amount = 1, mark = "managed", mark-hint = "Loot container for:\nGold", counted = false },
+    { id = 3043, amount = 5, count = "5" },
+]
+fixed = false
+has-parent = true
+has-search = false
+has-menu = true
+can-sort = true
+can-distribute = true
+is-manual = false
+has-pages = true
+page = 1
+pages = 3
+has-before = false
+has-after = true
+may-have-more = false
+filter = 0
+filters = []
+marker = { left = 118, top = 4 }
+least-height = 84
+first-height = 90
+most-height = 238
+
+[fight]
+chases = false
+secure = true
+mode = "dove"
+has-expert = true
+
+[battle-name]
+number = 0
+text = "Friends"
+
+[battle.0]
+number = 0
+title = "Battle List"
+primary = true
+has-filters = true
+least-height = 105
+filters = [
+    [
+        { list = 0, name = "players", shown = true, hint = "Hide Players" },
+        { list = 0, name = "knights", shown = true, hint = "Hide Knights" },
+        { list = 0, name = "paladins", shown = false, hint = "Show Paladins" },
+        { list = 0, name = "druids", shown = true, hint = "Hide Druids" },
+        { list = 0, name = "sorcerers", shown = true, hint = "Hide Sorcerers" },
+        { list = 0, name = "monks", shown = true, hint = "Hide Monks" },
+        { list = 0, name = "summons", shown = true, hint = "Hide Summons" },
+    ],
+    [
+        { list = 0, name = "npcs", shown = true, hint = "Hide NPCs" },
+        { list = 0, name = "monsters", shown = true, hint = "Hide Monsters" },
+        { list = 0, name = "non-skulled", shown = true, hint = "Hide Non-Skulled Players" },
+        { list = 0, name = "party", shown = true, hint = "Hide Party Members" },
+        { list = 0, name = "own-guild", shown = false, hint = "Show Members of Own Guild" },
+    ],
+]
+
+[[battle.0.creatures]]
+number = 21
+name = "Rat"
+look = { outfit = 21, colors = [0, 0, 0, 0], addons = 0 }
+life = 45
+step = "60"
+frames = [{ color = "#ff0000", at = 0, size = 20 }, { color = "#ffff00", at = 1, size = 18 }]
+marks = []
+glow = "none"
+state = "near"
+
+[[battle.0.creatures]]
+number = 22
+name = "Ana da Silva"
+look = { outfit = 136, colors = [78, 69, 58, 76], addons = 3 }
+life = 100
+step = "100"
+frames = []
+marks = ["party-3", "skull-3", "guild-4"]
+glow = "none"
+state = "pointed"
+
+[[battle.0.creatures]]
+number = 23
+name = "A monster with a very long name"
+look = { outfit = 35, colors = [0, 0, 0, 0], addons = 0 }
+life = 8
+step = "10"
+frames = [{ color = "#00ff00", at = 0, size = 20 }]
+marks = []
+glow = "fiendish"
+state = "away"
+
+[container-question]
+kind = "sort"
+silent = false
+
+# The bars with actions.
+[examples.actions]
+locked = false
+list = { order = ["III", "II", "I"], parts = [{ look = "full", icon = 0 }, { look = "full", icon = 38, wait = 40, left = "2.0" }, { look = "empty" }] }
+bar = { first = 3, last = 40, buttons = [{ look = "full", icon = 0 }, { look = "full", icon = 38, wait = 40, left = "2.0" }, { look = "empty" }] }
+
+[examples.actions.empty]
+look = "empty"
+
+[examples.actions.spell]
+look = "full"
+icon = 0
+key = "F1"
+parameter = "Ana"
+
+[examples.actions.object]
+look = "full"
+thing = { id = 3031, amount = 87 }
+count = "87"
+key = "sF2"
+
+[examples.actions.text]
+look = "full"
+text = "bank all"
+dim = true
+
+[examples.actions.waiting]
+look = "full"
+icon = 38
+wait = 65
+left = "1.3"
+
+[examples.actions.many]
+look = "full"
+icon = 5
+many = true
+key = "F5"
+
+[actions.left]
+locked = true
+top = 33
+
+[[actions.left.bars]]
+first = 0
+last = 47
+buttons = [{ look = "full", icon = 5 }, { look = "empty" }, { look = "empty" }]
+
+[actions.bottom]
+locked = false
+
+[[actions.bottom.bars]]
+first = 0
+last = 40
+buttons = [
+    { look = "full", icon = 0, key = "F1", wait = 40, left = "2.0" },
+    { look = "full", icon = 38, key = "F2", many = true },
+    { look = "full", thing = { id = 3031, amount = 87 }, count = "87", key = "F3" },
+    { look = "empty", key = "F4" },
+    { look = "full", text = "viva a barra", key = "F5" },
+    { look = "full", text = "viva a barra" },
+    { look = "full", text = "oi", key = "F7" },
+]
+
+[cooldowns]
+groups = [{ icon = 0, hint = "Attack", percent = 50 }, { icon = 1, hint = "Healing" }]
+spells = [{ icon = 38, hint = "Light", percent = 20 }]
+
+[assign]
+caption = "Assign Spell to Action Button 1.1"
+known = true
+search = ""
+chosen = 1
+parameter = ""
+toward = "crosshair"
+spells = [
+    { id = 1, name = "Light Healing", words = "exura", icon = 5, group = 1, level = "level: 8" },
+    { id = 2, name = "Find Person", words = "exiva", icon = 9, group = 2, level = "level: 8" },
+]
+options = [{ name = "crosshair", text = "With crosshair", disabled = false }]
+has-options = true
+has-parameter = true
+name = "Light Healing"
+words = "exura"
+icon = 5
+ready = true
+thing = { id = 3031, amount = 1 }
+how = "crosshair"
+text = "hi"
+sent = true
+mode = "Mode"
+ask = "Click"
+key = "F1"
+warning = "Used"
+
+# The window that writes on the small map.
+[map-mark]
+text = "Depot"
+icon = 7
+icons = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+  20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]

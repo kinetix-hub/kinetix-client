@@ -1,0 +1,28 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Please choose your outfit." = "Escolha a sua roupa."
+"Your last visit in {s}: {s}." = "Sua última visita em {1}: {2}."
+"New record: {d} players are logged in." = "Novo recorde: {1} jogadores no jogo."
+"Adding free access quests to your character." = "Liberando as quests de acesso do seu personagem."
+"Adding free quests completed." = "As quests de acesso foram liberadas."
+"You have adventurer's blessings for being level lower than {d}!" = "Você tem as bênçãos de aventureiro por estar abaixo do nível {1}!"
+"Account email or password is not correct." = "E-mail ou senha incorretos."
+"Two-factor token required for authentication." = "É preciso o código de duas etapas para entrar."
+"Two-factor token is not correct." = "O código de duas etapas não está certo."
+"Login service error. Please contact support. Error: {s} (LS-{d})." = "Erro no serviço de login. Fale com o suporte. Erro: {1} (LS-{2})."
+"Only client version 15.40 is supported." = "Só a versão 15.40 do cliente é aceita."
+"Your session has expired. Please log in again." = "A sua sessão acabou. Entre de novo."
+"The server could not load your character. Please try again later." = "O servidor não conseguiu carregar o seu personagem. Tente de novo mais tarde."
+"Your character could not be loaded. Please try again." = "O seu personagem não pôde ser carregado. Tente de novo."
+"Your character could not be loaded. Please try again later." = "O seu personagem não pôde ser carregado. Tente de novo mais tarde."
+"Your character could not be placed. Please contact the staff." = "Não há lugar para o seu personagem entrar. Fale com a equipe."
+"You may only login with one character" = "Você só pode entrar com um personagem"
+"Too many players are logging in at the moment." = "Há jogadores demais entrando neste momento."
+"There are too many players online." = "Há jogadores demais no jogo."
+"You are at the place {d} on the waiting list." = "Você está no lugar {1} da fila de espera."

@@ -1,0 +1,39 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Message sent to {s}." = "Mensagem enviada para {1}."
+"{s} has logged in." = "{1} entrou no jogo."
+"{s} has logged out." = "{1} saiu do jogo."
+"This player is already in your list." = "Este jogador já está na sua lista."
+"You cannot add more buddies." = "Você não pode adicionar mais amigos."
+"You can not add this player" = "Você não pode adicionar este jogador."
+"You cannot create more VIP groups." = "Você não pode criar mais grupos VIP."
+"You need a premium account to create VIP groups." = "Você precisa de uma conta Premium para criar grupos VIP."
+"A group with this name already exists. Please choose another name." = "Já existe um grupo com este nome. Escolha outro."
+"You cannot remove this group." = "Você não pode apagar este grupo."
+"You cannot rename this group." = "Você não pode renomear este grupo."
+"You are muted for {d} seconds." = "Você está mudo por {1} segundos."
+"You are still muted for {d} seconds." = "Você ainda está mudo por {1} segundos."
+"You may not yell as long as you are on level 1." = "Você não pode gritar enquanto estiver no nível 1."
+"You may not speak into channels as long as you are on level 1." = "Você não pode falar nos canais enquanto estiver no nível 1."
+"You may not speak in this channel unless you have reached level 20 or your account has premium status." = "Para falar neste canal você precisa do nível 20 ou de uma conta Premium."
+"You may only place one offer in two minutes." = "Você só pode fazer um anúncio a cada dois minutos."
+"You cannot set up a private message channel with yourself." = "Você não pode abrir uma conversa particular com você mesmo."
+"{s} invites you to {s} private chat channel." = "{1} convida você para um canal particular."
+"You are muted from the Help channel for using it inappropriately." = "Você está mudo no canal Help por mau uso."
+"You may not send private messages unless you have reached level {d}." = "Você só pode mandar mensagens particulares a partir do nível {1}."
+"You are not authorized to {s} that player." = "Você não tem permissão para fazer isso com este jogador."
+"That player is already muted." = "Este jogador já está mudo."
+"That player is not muted." = "Este jogador não está mudo."
+"A guild with this name does not exist." = "Não existe uma guild com este nome."
+"A character with this name does not exist." = "Não existe um personagem com este nome."
+"This is not possible right now. Please try again later." = "Isto não é possível agora. Tente de novo mais tarde."
+"Your report is being processed." = "A sua denúncia está sendo processada."
+"Your report has been sent to {s}." = "A sua denúncia foi enviada para {1}."
+"You cannot report anyone because too many of your last reports were invalid." = "Você não pode denunciar porque muitas das suas últimas denúncias não eram válidas."
+"You have sent too many reports. Please try again later." = "Você mandou denúncias demais. Tente de novo mais tarde."

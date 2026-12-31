@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Between the map and the chat: the bars with actions, and what still has to wait. -->
+<column id="action-bars" dock="bottom">
+  <row class="{'group locked-' + actions.bottom.locked}" if="{actions.bottom.bars}">
+    <column class="bars">
+      <action-bar class="across" for="bar in actions.bottom.bars" of="{bar}" side="bottom"
+        back="less" forward="more" start="first" end="last" />
+    </column>
+    <action-lock value="{actions.bottom.locked}" />
+  </row>
+  <row class="waits">
+    <waiting-icon for="one in cooldowns.groups" percent="{one.percent}" text="{one.hint}">
+      <spell-icon class="group" icon="{one.icon}" through="" />
+    </waiting-icon>
+    <vertical-separator />
+    <waiting-icon for="one in cooldowns.spells" percent="{one.percent}" text="{one.hint}">
+      <spell-icon class="small" icon="{one.icon}" through="" />
+    </waiting-icon>
+  </row>
+</column>

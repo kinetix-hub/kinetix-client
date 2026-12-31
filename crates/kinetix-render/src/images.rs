@@ -8,9 +8,10 @@ use std::path::{Path, PathBuf};
 
 use crate::RenderError;
 use crate::atlas::Atlas;
+use crate::pictures::{BLOCK, PICTURE, Pictures, halved};
 
-/// Side of the texture of interface images: 4 MB on the graphics card.
-pub(crate) const SIDE: u32 = 1024;
+/// Size of the texture of interface images: 8 MB on the graphics card.
+pub(crate) const SIZE: (u32, u32) = (1024, 2048);
 const LARGEST_IMAGE: u32 = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -27,28 +28,122 @@ pub(crate) struct Region {
 /// The images of the interface, each read once.
 pub struct Images {
     folder: PathBuf,
+    /// Where the names that begin in another way are.
+    others: Vec<(String, PathBuf)>,
     known: HashMap<String, ImageId>,
+    /// What the client draws by itself, by its name.
+    drawings: HashMap<&'static str, ImageId>,
     regions: Vec<Region>,
+    pictures: Pictures,
+    /// Where each of the pictures is.
+    picture_ids: Vec<ImageId>,
     pub(crate) atlas: Atlas,
 }
 
 impl Images {
     pub fn new(folder: impl Into<PathBuf>) -> Self {
-        Self { folder: folder.into(), known: HashMap::new(), regions: Vec::new(), atlas: Atlas::new(SIDE) }
+        Self {
+            folder: folder.into(),
+            others: Vec::new(),
+            known: HashMap::new(),
+            drawings: HashMap::new(),
+            regions: Vec::new(),
+            pictures: Pictures::default(),
+            picture_ids: Vec::new(),
+            atlas: Atlas::new(SIZE),
+        }
+    }
+
+    /// Names that begin with `start` come from another folder.
+    pub fn add_folder(&mut self, start: &str, folder: PathBuf) {
+        self.others.push((format!("{start}/"), folder));
     }
 
     pub fn load(&mut self, name: &str) -> Result<ImageId, RenderError> {
         if let Some(&id) = self.known.get(name) {
             return Ok(id);
         }
-        let path = self.folder.join(name);
+        let other = self.others.iter().find_map(|(start, folder)| Some(folder.join(name.strip_prefix(start)?)));
+        let path = other.unwrap_or_else(|| self.folder.join(name));
         let failed = |reason: String| RenderError::Image { path: path.clone(), reason };
+        // A name from an addon must not reach other folders, nor another computer.
+        let is_plain = |part: &str| !part.is_empty() && !matches!(part, "." | "..") && !part.contains(['\\', ':']);
+        if !name.split('/').all(is_plain) {
+            return Err(failed("is not the name of an image in a folder".into()));
+        }
         let (width, height, pixels) = decode(&path).map_err(failed)?;
         let place = self.atlas.insert(width, height, pixels).ok_or_else(|| failed("too many images".into()))?;
-        let id = ImageId(self.regions.len());
-        self.regions.push(Region { x: place.0, y: place.1, width, height });
+        let id = self.add_region(Region { x: place.0, y: place.1, width, height });
         self.known.insert(name.to_owned(), id);
         Ok(id)
+    }
+
+    fn add_region(&mut self, region: Region) -> ImageId {
+        self.regions.push(region);
+        ImageId(self.regions.len() - 1)
+    }
+
+    /// Before everything is painted again. Pictures that are not asked for in a frame can lose their place.
+    pub fn next_frame(&mut self) {
+        self.pictures.next_frame();
+    }
+
+    /// A picture that was kept, by its number.
+    pub fn picture(&mut self, key: u32) -> Option<ImageId> {
+        let index = self.pictures.find(key)?;
+        self.picture_ids.get(index).copied()
+    }
+
+    /// Keeps a small picture that does not come from a file of the interface. One twice as large becomes half of it.
+    /// `None` when it has another size, or when there are too many on the screen.
+    pub fn keep_picture(&mut self, key: u32, width: u32, height: u32, pixels: Vec<u8>) -> Option<ImageId> {
+        if self.pictures.needs_block()
+            && let Some((x, y)) = self.atlas.reserve(BLOCK * PICTURE, BLOCK * PICTURE)
+        {
+            self.pictures.add_block();
+            for number in 0..BLOCK * BLOCK {
+                let (x, y) = (x + number % BLOCK * PICTURE, y + number / BLOCK * PICTURE);
+                let id = self.add_region(Region { x, y, width: PICTURE, height: PICTURE });
+                self.picture_ids.push(id);
+            }
+        }
+        let (mut width, mut height, mut pixels) = (width, height, pixels);
+        if width.max(height) == 2 * PICTURE {
+            pixels = halved(width, height, &pixels);
+            (width, height) = (width / 2, height / 2);
+        }
+        if width > PICTURE || height > PICTURE || pixels.len() != (width * height * 4) as usize {
+            return None;
+        }
+        let index = self.pictures.take(key)?;
+        let id = self.picture_ids.get(index).copied()?;
+        let place = self.region(id)?;
+        self.atlas.replace(place, bottom_right(width, height, &pixels));
+        Some(id)
+    }
+
+    /// Keeps a picture that is drawn again and again, always with the same size. False when it does not fit.
+    pub fn draw(&mut self, name: &'static str, width: u32, height: u32, pixels: Vec<u8>) -> bool {
+        if pixels.len() != (width * height * 4) as usize {
+            return false;
+        }
+        let known = self.drawings.get(name).and_then(|id| self.region(*id));
+        let place = known.or_else(|| {
+            let (x, y) = self.atlas.reserve(width, height)?;
+            let region = Region { x, y, width, height };
+            let id = self.add_region(region);
+            self.drawings.insert(name, id);
+            Some(region)
+        });
+        let place = place.filter(|place| (place.width, place.height) == (width, height));
+        if let Some(place) = place {
+            self.atlas.replace(place, pixels);
+        }
+        place.is_some()
+    }
+
+    pub fn drawing(&self, name: &str) -> Option<ImageId> {
+        self.drawings.get(name).copied()
     }
 
     pub fn size(&self, id: ImageId) -> (u32, u32) {
@@ -58,6 +153,23 @@ impl Images {
     pub(crate) fn region(&self, id: ImageId) -> Option<Region> {
         self.regions.get(id.0).copied()
     }
+}
+
+/// The picture in the corner of its place where the game puts what is smaller, with nothing around it.
+fn bottom_right(width: u32, height: u32, pixels: &[u8]) -> Vec<u8> {
+    let mut whole = vec![0; (PICTURE * PICTURE * 4) as usize];
+    let lines = whole.as_chunks_mut::<{ (PICTURE * 4) as usize }>().0.iter_mut().skip((PICTURE - height) as usize);
+    for (line, given) in lines.zip(pixels.chunks_exact((width * 4).max(1) as usize)) {
+        if let Some(end) = line.get_mut(((PICTURE - width) * 4) as usize..) {
+            end.copy_from_slice(given);
+        }
+    }
+    whole
+}
+
+/// Width, height and pixels of an image that does not go to the card, such as the one of the pointer.
+pub fn read_image(path: &Path) -> Result<(u32, u32, Vec<u8>), RenderError> {
+    decode(path).map_err(|reason| RenderError::Image { path: path.to_owned(), reason })
 }
 
 fn decode(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
@@ -80,4 +192,71 @@ fn decode(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
         other => return Err(format!("unexpected colors {other:?}")),
     };
     Ok((width, height, pixels))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_never_leaves_its_folder() {
+        let mut images = Images::new("images");
+        images.add_folder("addons/mine", PathBuf::from("mine"));
+        let reason = |images: &mut Images, name: &str| images.load(name).unwrap_err().to_string();
+        for name in
+            ["../a.png", "addons/mine/../a.png", "C:/a.png", "\\\\computer\\a.png", "//computer/a.png", "a//b.png", ""]
+        {
+            let reason = reason(&mut images, name);
+            assert!(reason.contains("is not the name of an image"), "{name}: {reason}");
+        }
+        assert!(!reason(&mut images, "addons/mine/a.png").contains("is not the name"));
+    }
+
+    /// The images do not come with the code, so there is nothing to see without them.
+    #[test]
+    fn every_image_of_the_interface_and_all_the_pictures_fit() {
+        let folder = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/images"));
+        let mut images = Images::new(&folder);
+        let mut folders = vec![folder.clone()];
+        while let Some(inside) = folders.pop() {
+            for entry in std::fs::read_dir(inside).into_iter().flatten().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else {
+                    let name = path.strip_prefix(&folder).unwrap().to_string_lossy().replace('\\', "/");
+                    images.load(&name).unwrap();
+                }
+            }
+        }
+        for _ in 0..crate::pictures::MOST_BLOCKS {
+            images.atlas.reserve(BLOCK * PICTURE, BLOCK * PICTURE).unwrap();
+        }
+    }
+
+    #[test]
+    fn what_is_drawn_again_stays_in_one_place() {
+        let mut images = Images::new("images");
+        assert!(images.draw("map", 100, 90, vec![1; 36_000]));
+        let id = images.drawing("map").unwrap();
+        assert!(images.draw("map", 100, 90, vec![2; 36_000]) && images.drawing("map") == Some(id));
+        // Only the last one goes to the card.
+        assert!(images.atlas.pending.len() == 1 && images.atlas.pending[0].pixels[0] == 2);
+        assert!(!images.draw("map", 90, 100, vec![2; 36_000]) && !images.draw("other", 90, 100, vec![2; 3]));
+        assert_eq!(images.drawing("other"), None);
+    }
+
+    #[test]
+    fn a_picture_of_the_game_has_its_place_until_others_need_it() {
+        let mut images = Images::new("images");
+        images.next_frame();
+        assert_eq!(images.picture(7), None);
+        let id = images.keep_picture(7, 64, 32, vec![255; 64 * 32 * 4]).unwrap();
+        assert_eq!((images.picture(7), images.size(id)), (Some(id), (32, 32)));
+        // Half of it, at the bottom.
+        let pixels = &images.atlas.pending[0].pixels;
+        assert_eq!((pixels.len(), pixels[0], pixels[32 * 32 * 4 - 1]), (32 * 32 * 4, 0, 255));
+        assert_eq!(images.keep_picture(8, 100, 100, vec![0; 40_000]), None);
+        assert_eq!(images.keep_picture(8, 32, 32, vec![0; 3]), None);
+    }
 }

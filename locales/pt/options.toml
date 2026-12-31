@@ -10,10 +10,7 @@ basic = "Opções"
 hotkeys = "Atalhos"
 buttons = "Botões"
 help = "Ajuda"
-
-[language]
-en = "English"
-pt = "Português"
+addons = "Addons"
 
 [gameplay]
 title = "Jogabilidade"
@@ -44,6 +41,9 @@ all = "Todos"
 bar = "Barra {number}"
 loot = "Cor do valor do loot:"
 language = "Idioma:"
+same-layout = "Mesma disposição para todos os personagens"
+copy-layout = "Copiar disposição de:"
+copy = "Copiar"
 
 [interface.loot-choice]
 none = "Nenhum"
@@ -82,3 +82,5 @@ action-bars = "As barras de ação que aparecem. Sem nenhuma marcada, nenhuma ap
 loot = "Marca com uma cor, pelo valor, o que foi saqueado nas mensagens e nos containers."
 antialiasing = "Nenhum mantém os pixels das imagens. Suavizado deixa tudo liso. Retrô suave fica entre os dois."
 fullscreen = "Usa a tela inteira, sem as bordas da janela."
+same-layout = "As barras, os painéis e a altura do mapa são iguais para todos os personagens. Desligado, cada um tem os seus. Muda na hora."
+copy-layout = "Este personagem fica com as barras, os painéis e a altura do mapa do outro, no lugar dos dele. Muda na hora."

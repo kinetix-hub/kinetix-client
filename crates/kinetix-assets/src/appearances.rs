@@ -45,6 +45,27 @@ impl Flags {
         self.0 & other.0 != 0
     }
 
+    /// Used before anything else on its tile.
+    pub const FORCED_USE: Self = Self(1 << 19);
+    /// Used with something else.
+    pub const USED_WITH: Self = Self(1 << 20);
+    /// Can be carried.
+    pub const TAKEN: Self = Self(1 << 21);
+    pub const ROTATES: Self = Self(1 << 22);
+    /// Nobody looks at it: what is under it answers.
+    pub const NOT_SEEN: Self = Self(1 << 23);
+    /// A liquid on the ground.
+    pub const POOL: Self = Self(1 << 24);
+    pub const USABLE: Self = Self(1 << 25);
+    /// Can be packed, or taken out of its pack.
+    pub const PACKS: Self = Self(1 << 26);
+    pub const UNPACKS: Self = Self(1 << 27);
+    pub const CORPSE: Self = Self(1 << 28);
+    /// Has a place of the body.
+    pub const WORN: Self = Self(1 << 29);
+    /// Nobody walks over it on the way to another place, as a fire.
+    pub const AVOIDED: Self = Self(1 << 30);
+
     const fn from_field(number: u32) -> Self {
         match number {
             1 => Self::GROUND,
@@ -52,14 +73,27 @@ impl Flags {
             3 => Self::BOTTOM,
             4 => Self::TOP,
             6 => Self::COUNTED,
-            12 | 19 => Self::LIQUID,
+            7 => Self::USABLE,
+            8 => Self::FORCED_USE,
+            9 => Self::USED_WITH,
+            12 => Self(1 << 10 | 1 << 24),
+            // The other one is only of two things, that block who walks by itself.
+            16 | 17 => Self::AVOIDED,
+            18 => Self::TAKEN,
+            19 => Self::LIQUID,
             13 => Self::BLOCKS_WAY,
             14 => Self::FIXED,
             15 => Self::BLOCKS_SIGHT,
             20 => Self::HANGS,
+            22 => Self::ROTATES,
             24 => Self::DONT_HIDE,
             25 => Self::TRANSLUCENT,
             32 => Self::FULL_GROUND,
+            33 => Self::NOT_SEEN,
+            34 => Self::WORN,
+            37 => Self::PACKS,
+            38 => Self::UNPACKS,
+            42 | 43 => Self::CORPSE,
             49 => Self(1 << 16),
             50 => Self(1 << 18),
             51 => Self(1 << 17),
@@ -69,12 +103,25 @@ impl Flags {
     }
 }
 
+/// What one click does with a thing, when the mouse chooses by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FirstAction {
+    #[default]
+    None,
+    Look,
+    Use,
+    Open,
+    /// Walks to it.
+    Walk,
+}
+
 /// How a thing is drawn. The lists of sprites of all things are together, in [`Appearances`].
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Appearance {
     pub flags: Flags,
     /// What the server says about it, if it is an item.
     pub parts: ItemParts,
+    pub first_action: FirstAction,
     /// Pixels to the left and up.
     pub shift: (u16, u16),
     /// Pixels that what comes above is raised.
@@ -83,6 +130,8 @@ pub struct Appearance {
     pub slowness: u16,
     /// Tiles that its light reaches, and the number of the color.
     pub light: (u8, u8),
+    /// The number of its color on the small map. Zero when it is not on it.
+    pub map_color: u8,
     first_sprite: u32,
     sprites: u32,
     first_phase: u32,
@@ -129,7 +178,7 @@ impl Appearances {
     pub fn read(bytes: &[u8]) -> Result<Self> {
         let mut all = Self::default();
         let mut fields = Fields::new(bytes);
-        while let Some((number, field)) = fields.next()? {
+        while let Some((number, field)) = fields.next_field()? {
             if !matches!(number, 1 | 2) {
                 continue;
             }
@@ -192,13 +241,13 @@ impl Appearances {
         let mut id = None;
         let mut appearance = Appearance::default();
         let mut walking = Appearance::default();
-        while let Some((number, field)) = fields.next()? {
+        while let Some((number, field)) = fields.next_field()? {
             match number {
                 1 => id = Some(field.small()?),
                 2 => {
                     let mut group = field.message()?;
                     let mut kind = STILL;
-                    while let Some((number, field)) = group.next()? {
+                    while let Some((number, field)) = group.next_field()? {
                         match number {
                             1 => kind = field.number()?,
                             3 if kind == WALKING && walking.sprites == 0 => {
@@ -215,9 +264,8 @@ impl Appearances {
         }
         // Some creatures are always walking, and some files have only that.
         if appearance.sprites == 0 {
-            let (flags, parts, shift, elevation) =
-                (appearance.flags, appearance.parts, appearance.shift, appearance.elevation);
-            appearance = Appearance { flags, parts, shift, elevation, ..walking };
+            let Appearance { flags, parts, first_action, shift, elevation, .. } = appearance;
+            appearance = Appearance { flags, parts, first_action, shift, elevation, ..walking };
         }
         walking.shift = appearance.shift;
         Ok((id.ok_or("something has no number")?, appearance, walking))
@@ -227,7 +275,7 @@ impl Appearances {
         let first_sprite = self.sprites.len();
         let first_phase = self.phase_ends.len();
         let mut pattern = [1_u8; 4];
-        while let Some((number, field)) = fields.next()? {
+        while let Some((number, field)) = fields.next_field()? {
             match number {
                 1..=4 => {
                     if let Some(size) = pattern.get_mut(number as usize - 1) {
@@ -251,13 +299,13 @@ impl Appearances {
 
     fn animation(&mut self, mut fields: Fields<'_>) -> Result<()> {
         let mut end = 0_u32;
-        while let Some((number, field)) = fields.next()? {
+        while let Some((number, field)) = fields.next_field()? {
             if number != 6 {
                 continue;
             }
             let mut limits = [0_u32; 2];
             let mut phase = field.message()?;
-            while let Some((number, field)) = phase.next()? {
+            while let Some((number, field)) = phase.next_field()? {
                 match number {
                     1 => limits[0] = field.number()?,
                     2 => limits[1] = field.number()?,
@@ -302,7 +350,7 @@ fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
     let pair = |field: Field<'_>| -> Result<(u16, u16)> {
         let mut fields = field.message()?;
         let mut pair = (0, 0);
-        while let Some((number, field)) = fields.next()? {
+        while let Some((number, field)) = fields.next_field()? {
             match number {
                 1 => pair.0 = field.small()?,
                 2 => pair.1 = field.small()?,
@@ -311,7 +359,7 @@ fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
         }
         Ok(pair)
     };
-    while let Some((number, field)) = fields.next()? {
+    while let Some((number, field)) = fields.next_field()? {
         let flag = match number {
             1 => {
                 appearance.slowness = pair(field)?.0;
@@ -333,6 +381,20 @@ fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
             }
             27 => {
                 appearance.elevation = pair(field)?.0;
+                continue;
+            }
+            30 => {
+                appearance.map_color = pair(field)?.0.min(255) as u8;
+                continue;
+            }
+            35 => {
+                appearance.first_action = match pair(field)?.0 {
+                    1 => FirstAction::Look,
+                    2 => FirstAction::Use,
+                    3 => FirstAction::Open,
+                    4 => FirstAction::Walk,
+                    _ => FirstAction::None,
+                };
                 continue;
             }
             48 => {
@@ -370,6 +432,10 @@ mod tests {
             vec![0xda, 1, 2, 8, 8],
             vec![40, 1, 0x82, 3, 2, 8, 1],
             vec![0xba, 1, 5, 8, 6, 16, 0xce, 1],
+            // Used with something, a pool, taken, and opened by one click.
+            vec![72, 1, 96, 1, 0x90, 1, 1, 0x9a, 2, 2, 8, 3],
+            // Avoided, and with a color on the small map.
+            vec![0x80, 1, 1, 0xf2, 1, 3, 8, 210, 1],
         ]
         .concat();
         field(1, &[vec![8, 100], field(2, &field(3, &sprites)), field(3, &flags)].concat())
@@ -382,9 +448,14 @@ mod tests {
         assert!(
             object.flags.has(Flags::GROUND) && object.flags.has(Flags::BLOCKS_SIGHT) && !object.flags.has(Flags::TOP)
         );
+        assert!(
+            [Flags::USED_WITH, Flags::POOL, Flags::LIQUID, Flags::TAKEN].into_iter().all(|flag| object.flags.has(flag))
+        );
+        assert!(!object.flags.has(Flags::USABLE) && object.first_action == FirstAction::Open);
         assert_eq!((object.elevation, object.slowness, object.light), (8, 150, (6, 206)));
+        assert!(object.flags.has(Flags::AVOIDED) && object.map_color == 210);
         assert_eq!(all.sprite(object, Look { layer: 1, ..Look::default() }), None);
-        assert_eq!(object.parts, ItemParts::CONTAINER.with(ItemParts::TIER));
+        assert_eq!(object.parts, ItemParts::AMOUNT.with(ItemParts::CONTAINER).with(ItemParts::TIER));
         let sprite = |x, phase| all.sprite(object, Look { x, phase, ..Look::default() }).unwrap();
         assert_eq!([sprite(0, 0), sprite(1, 0), sprite(0, 1), sprite(3, 1)], [11, 12, 13, 14]);
         assert_eq!(

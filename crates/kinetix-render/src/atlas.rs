@@ -3,6 +3,8 @@
 
 //! Packs small pictures into one texture. Shelves are enough for interface images and letters.
 
+use crate::images::Region;
+
 struct Shelf {
     top: u32,
     height: u32,
@@ -18,14 +20,15 @@ pub struct Upload {
 }
 
 pub struct Atlas {
-    side: u32,
+    width: u32,
+    height: u32,
     shelves: Vec<Shelf>,
     pub pending: Vec<Upload>,
 }
 
 impl Atlas {
-    pub fn new(side: u32) -> Self {
-        Self { side, shelves: Vec::new(), pending: Vec::new() }
+    pub fn new((width, height): (u32, u32)) -> Self {
+        Self { width, height, shelves: Vec::new(), pending: Vec::new() }
     }
 
     pub fn clear(&mut self) {
@@ -40,12 +43,19 @@ impl Atlas {
         Some(place)
     }
 
-    fn reserve(&mut self, width: u32, height: u32) -> Option<(u32, u32)> {
-        let side = self.side;
+    /// Other pixels in a place that was reserved. What was going to be there is forgotten, so that nothing piles up while
+    /// nothing is drawn.
+    pub fn replace(&mut self, place: Region, pixels: Vec<u8>) {
+        let Region { x, y, width, height } = place;
+        self.pending.retain(|other| (other.x, other.y) != (x, y));
+        self.pending.push(Upload { x, y, width, height, pixels });
+    }
+
+    pub fn reserve(&mut self, width: u32, height: u32) -> Option<(u32, u32)> {
         let fitting = self
             .shelves
             .iter_mut()
-            .filter(|shelf| shelf.height >= height && side - shelf.used >= width)
+            .filter(|shelf| shelf.height >= height && self.width - shelf.used >= width)
             .min_by_key(|shelf| shelf.height);
         if let Some(shelf) = fitting
             && shelf.height <= height + height / 2 + 2
@@ -55,7 +65,7 @@ impl Atlas {
             return Some(place);
         }
         let top = self.shelves.last().map_or(0, |shelf| shelf.top + shelf.height);
-        if width > side || top + height > side {
+        if width > self.width || top + height > self.height {
             return None;
         }
         self.shelves.push(Shelf { top, height, used: width });
@@ -69,7 +79,7 @@ mod tests {
 
     #[test]
     fn pictures_never_overlap_and_a_full_atlas_says_so() {
-        let mut atlas = Atlas::new(64);
+        let mut atlas = Atlas::new((64, 64));
         let mut places = Vec::new();
         while let Some(place) = atlas.insert(10, 7 + places.len() as u32 % 3, Vec::new()) {
             places.push((place, 7 + places.len() as u32 % 3));

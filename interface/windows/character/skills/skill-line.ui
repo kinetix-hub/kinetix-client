@@ -1,12 +1,17 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<component name="skill-line" props="text value percent icon kind change">
-  <row class="names">
-    <label class="text" text="{text}" />
-    <label class="value {change}" text="{value}" />
-  </row>
-  <row class="progress" if="{percent}">
-    <box class="icon {icon}" if="{icon}" />
-    <progress-bar class="{kind}" percent="{percent}" />
-  </row>
+<!-- With `less` the bar is not there. -->
+<component name="skill-line" props="text value percent icon kind change hint less">
+  <column class="line" hint="{hint}">
+    <row class="names">
+      <label class="text" text="{text}" />
+      <label class="value {change}" text="{value}" />
+    </row>
+    <box if="{percent}">
+      <row class="progress" if="{!less}">
+        <box class="icon {icon}" if="{icon}" />
+        <progress-bar class="{kind}" percent="{percent}" />
+      </row>
+    </box>
+  </column>
 </component>

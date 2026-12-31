@@ -1,0 +1,50 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"You see yourself." = "Você vê a si mesmo."
+"You see yourself, {s}." = "Você vê a si mesmo, {1}."
+"You see {n} (Level {d})." = "Você vê: {1} (nível {2})."
+"You see {n} (Level {d}), {s}." = "Você vê: {1} (nível {2}), {3}."
+"You see {n} (Master: {s})." = "Você vê: {1} (dono: {2})."
+"You see {n} that has {d} charge{p} left." = "Você vê: {1}, com {2} carga(s)."
+"You see {n} that will expire in {t}." = "Você vê: {1}, que expira em {2}."
+"You see {n} that is brand-new." = "Você vê: {1}, sem uso."
+"You see {n}." = "Você vê: {1}."
+"You see {n}" = "Você vê: {1}"
+"It weighs {s} oz." = "Pesa {1} oz."
+"They weigh {s} oz." = "Pesam {1} oz."
+"It has {d} refillings left." = "Ainda dá para encher {1} vez(es)."
+"You are too far away to read it." = "Você está longe demais para ler."
+"Nothing is written on it." = "Não há nada escrito."
+"You read: {s}" = "Você lê: {1}"
+"Classification: {d} Tier: {s}." = "Classificação: {1} Tier: {2}."
+"Classification: {d}" = "Classificação: {1}"
+"It is a house transfer document for '{s}'." = "É um documento de transferência da casa '{1}'."
+"{s} allows you to inspect them." = "{1} permitiu que você o inspecione."
+"{s} asks for your permission to inspect you." = "{1} pede permissão para inspecionar você."
+"You are not allowed to inspect this character." = "Você não pode inspecionar este personagem."
+
+[look]
+"You are {n}." = "Você é {1}."
+"You have no vocation." = "Você não tem vocação."
+"He has no vocation." = "Ele não tem vocação."
+"She has no vocation." = "Ela não tem vocação."
+"They has no vocation." = "Não tem vocação."
+"They have no vocation." = "Não tem vocação."
+"Your party has {d} member{p} and {d} pending invitation{p}." = "Sua party tem {1} membro(s) e {2} convite(s) pendente(s)."
+"He is in a party with {d} member{p} and {d} pending invitation{p}." = "Ele está em uma party com {1} membro(s) e {2} convite(s) pendente(s)."
+"She is in a party with {d} member{p} and {d} pending invitation{p}." = "Ela está em uma party com {1} membro(s) e {2} convite(s) pendente(s)."
+"They are in a party with {d} member{p} and {d} pending invitation{p}." = "Está em uma party com {1} membro(s) e {2} convite(s) pendente(s)."
+"You are {s} of the {s}, which has {d} member{p}, {d} of them online." = "Você é {1} da {2}, que tem {3} membro(s), {4} online."
+"He is {s} of the {s}, which has {d} member{p}, {d} of them online." = "Ele é {1} da {2}, que tem {3} membro(s), {4} online."
+"She is {s} of the {s}, which has {d} member{p}, {d} of them online." = "Ela é {1} da {2}, que tem {3} membro(s), {4} online."
+"They are {s} of the {s}, which has {d} member{p}, {d} of them online." = "É {1} da {2}, que tem {3} membro(s), {4} online."
+"He is {n}." = "Ele é {1}."
+"She is {n}." = "Ela é {1}."
+"They are {n}." = "É {1}."
+"It will disappear in {t}" = "Desaparece em {1}"

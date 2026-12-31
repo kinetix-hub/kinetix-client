@@ -116,12 +116,33 @@ fn creatures_are_read_new_and_known() {
     let Message::Added { thing: Thing::Creature(rat), .. } = one(rat(place(Output::default()))) else { panic!() };
     assert_eq!((rat.id, rat.kind, rat.speed, rat.blocks), (9, Kind::Monster, 134, true));
     assert_eq!(rat.new, Some(("Rat".into(), 7, 3)));
+    assert_eq!((&*rat.icons, rat.echo), (&[Icon { picture: 1, group: 0, count: 5 }][..], Some(Echo::Warden)));
 
     // A player the client knows, who looks like an item.
     let known = place(Output::default()).u16(0x62).u32(8).u8(50).u8(0).u16(0).u16(100).u16(0);
     let known = known.bytes(&[0, 0]).u16(200).bytes(&[0, 0, 0, 0]).bytes(&[0, 4]).bytes(&[0, 0xFF, 0, 0]);
     let Message::Added { thing: Thing::Creature(known), .. } = one(known) else { panic!() };
     assert_eq!((known.new, known.kind, known.outfit.item), (None, Kind::Player(4), 100));
+}
+
+#[test]
+fn what_the_player_is_under_is_read() {
+    let start = |code: u8| Output::default().u8(code);
+    let standing = start(0x9F).u8(1).u32(9).u8(3).u8(1).u16(2).u16(5).u16(6).u8(0);
+    assert_eq!(one(standing), Message::Standing(Standing { has_premium: true, vocation: 3, has_shield: false }));
+    let conditions = start(0xA2).u32(1 << 30).u32(0).u8(4);
+    assert_eq!(one(conditions), Message::Conditions { marks: 1 << 30, taint: 4 });
+    assert_eq!(one(start(0xA9).u8(1)), Message::Rests(true));
+    let tactics = Tactics { chases: true, is_secure: false, pvp: 3 };
+    assert_eq!(one(start(0xA7).u8(1).u8(0).u8(3)), Message::Tactics(tactics));
+    assert_eq!(one(start(0xA3).u32(0).u32(0)), Message::TargetLost);
+    assert_eq!(one(start(0xC1).u8(0).u8(5)), Message::Monk(Monk::Harmony(5)));
+    assert_eq!(one(start(0xC1).u8(1).u8(1)), Message::Monk(Monk::IsSerene(true)));
+    assert_eq!(one(start(0xC1).u8(2).u8(1).u16(4)), Message::Monk(Monk::Virtue));
+    let news = |part: u8, rest: &[u8]| one(start(0x8B).u32(9).u8(part).bytes(rest));
+    let icons = vec![Icon { picture: 5, group: 1, count: 0 }];
+    assert_eq!(news(0x0E, &[1, 5, 1, 0, 0, 0]), Message::Creature { id: 9, news: News::Icons(icons) });
+    assert_eq!(news(0x0F, &[1, 1]), Message::Creature { id: 9, news: News::Echo(Some(Echo::Empowered)) });
 }
 
 #[test]
@@ -163,28 +184,77 @@ fn an_error_says_where_and_ends_the_package() {
 
 /// Each of these must end exactly where the next message begins.
 #[test]
+fn what_is_worn_comes_one_place_at_a_time() {
+    let item = Item { id: 101, amount: 50, ..Item::default() };
+    let worn = one(Output::default().u8(0x78).u8(10).u16(101).u8(50));
+    assert_eq!(worn, Message::Worn { slot: 10, item: Some(item) });
+    assert_eq!(one(Output::default().u8(0x79).u8(3)), Message::Worn { slot: 3, item: None });
+}
+
+#[test]
+fn a_container_comes_with_what_is_in_it() {
+    let start = |code: u8| Output::default().u8(code);
+    let plain = Item { id: 100, ..Item::default() };
+    let coins = |amount| Item { id: 101, amount, ..Item::default() };
+    let bag = start(0x6E).u8(2).u16(100).text("Bag").bytes(&[8, 1, 0, 1, 1]).u16(10).u16(8);
+    let bag = bag.u8(2).u16(100).u16(101).u8(50).bytes(&[3, 1, 3]).text("Potions").bytes(&[1, 0]);
+    let expected = Container {
+        window: 2,
+        item: plain.clone(),
+        name: "Bag".into(),
+        capacity: 8,
+        has_parent: true,
+        can_change: true,
+        has_pages: true,
+        total: 10,
+        first: 8,
+        items: vec![plain, coins(50)],
+        filter: 3,
+        filters: vec![(3, "Potions".into())],
+        can_sort: true,
+        ..Container::default()
+    };
+    assert_eq!(one(bag), Message::Container(Box::new(expected)));
+    assert_eq!(one(start(0x6F).u8(3)), Message::ContainerClosed(3));
+    let inside = |change| Message::Inside { window: 1, change };
+    assert_eq!(one(start(0x70).u8(1).u16(3).u16(101).u8(5)), inside(Inside::Added(3, coins(5))));
+    assert_eq!(one(start(0x71).u8(1).u16(3).u16(101).u8(5)), inside(Inside::Changed(3, coins(5))));
+    assert_eq!(one(start(0x72).u8(1).u16(3).u16(0)), inside(Inside::Removed(3, None)));
+    assert_eq!(one(start(0x72).u8(1).u16(3).u16(101).u8(5)), inside(Inside::Removed(3, Some(coins(5)))));
+}
+
+#[test]
+fn spells_their_waits_and_what_is_carried_are_kept() {
+    let start = |code: u8| Output::default().u8(code);
+    assert_eq!(one(start(0x2E).u16(2).u16(1).u16(260)), Message::Spells(vec![1, 260]));
+    let changes = start(0x60).u16(2).u16(24).u8(0).u32(20u32.wrapping_neg()).u16(24).u8(9).u32(7);
+    let change = |part, amount| SpellChange { spell: 24, part, amount };
+    let expected = vec![change(SpellPart::Mana, -20), change(SpellPart::Other(9), 7)];
+    assert_eq!(one(changes), Message::SpellChanges(expected));
+    assert_eq!(one(start(0xA4).u16(24).u32(4_000)), Message::SpellWaits { spell: 24, time: 4_000 });
+    assert_eq!(one(start(0xA5).u8(1).u32(2_000)), Message::GroupWaits { group: 1, time: 2_000 });
+    assert_eq!(one(start(0xA6).u32(1_000)), Message::UseWaits(1_000));
+    // Amounts in one, two and four bytes.
+    let carried = start(0xF5).u16(3).bytes(&[1, 0, 0, 63]).bytes(&[2, 0, 1, 0x7F, 0xFF]);
+    let of = |id, tier, amount| Carried { id, tier, amount };
+    let expected = vec![of(1, 0, 63), of(2, 1, 0x3FFF), of(3, 0, 0x01_0203)];
+    assert_eq!(one(carried.bytes(&[3, 0, 0, 0x80, 1, 2, 3])), Message::Belongings(expected));
+}
+
+#[test]
 fn messages_nobody_uses_yet_are_read_to_the_end() {
     let start = |code: u8| Output::default().u8(code);
-    let container = start(0x6E).u8(0).u16(100).text("Bag").bytes(&[8, 0, 0, 1, 0]).u16(2).u16(0);
-    let container = container.u8(2).u16(100).u16(101).u8(50).bytes(&[0, 0, 0, 0]);
     let wardrobe = start(0xC8).u16(128).bytes(&[1, 2, 3, 4, 0]).u16(0).bytes(&[0; 4]).u16(0);
     let wardrobe = wardrobe.u16(2).u16(128).text("Citizen").u8(3).u8(0).u16(129).text("Hunter").u8(0).u8(1).u32(7);
     let wardrobe = wardrobe.u16(1).u16(368).text("Widow Queen").u8(0).u16(0).bytes(&[0, 0, 0]);
     let prey = start(0xE8).u8(0).u8(3).u8(2).text("Rat").u16(21).bytes(&[0; 5]).text("Item").u16(0).u16(100);
     let all = [
-        container,
-        start(0x72).u8(0).u16(3).u16(0),
-        start(0x72).u8(0).u16(3).u16(101).u8(5),
         wardrobe,
         prey.u32(0).u8(0),
         start(0xCD).u16(2).u16(100).u32(1).u32(0).u16(102).u8(1).u32(1).u32(0),
-        // Amounts in one, two and four bytes.
-        start(0xF5).u16(3).bytes(&[1, 0, 0, 63]).bytes(&[1, 0, 0, 64, 1]).bytes(&[1, 0, 0, 128, 0, 0, 1]),
         start(0xD0).u8(0).u16(1).u16(2).text("Quest").text("Mission").text("Do it"),
         start(0x75).u8(9).u16(128).text("Citizen").u8(0),
         start(0xDD).u8(7).u8(1).u16(5).u8(2).bytes(&[0; 8]),
-        start(0xC1).u8(2).u8(1).u16(4),
-        start(0xC1).u8(1).u8(1),
         start(0xEE).u8(0x1E).u32(5),
         start(0xEE).u8(0).u32(5).u32(0),
     ];
@@ -194,6 +264,13 @@ fn messages_nobody_uses_yet_are_read_to_the_end() {
         let expected = vec![Message::Later(message[0]), Message::WorldLight { level: 1, color: 2 }];
         assert_eq!(read(&mut Reader::default(), &next), Ok(expected), "{:#04x}", message[0]);
     }
+}
+
+#[test]
+fn a_mark_for_the_map_comes_with_its_place() {
+    let mark = position(Output::default().u8(0xDD).u8(0), at(100, 200, 7)).u8(3).text("Quest").done();
+    let expected = Message::MapMark { at: at(100, 200, 7), icon: 3, text: "Quest".into() };
+    assert_eq!(read(&mut Reader::default(), &mark), Ok(vec![expected]));
 }
 
 /// Good messages cut and changed anywhere, and bytes that never were a message.
@@ -248,4 +325,49 @@ fn what_is_said_comes_with_its_place() {
     assert_eq!(one(Output::default().u8(0xB4).u8(19).text("hi")), text(19, None));
     let visit = Message::ChannelVisit { channel: 1, who: "Ana".into(), event: 1 };
     assert_eq!(one(Output::default().u8(0xF3).u16(1).text("Ana").u8(1)), visit);
+}
+
+/// As the server writes 12.5%: how many decimals, and the digits moved up.
+fn decimal(out: Output, digits: i32) -> Output {
+    out.u8(4).u32((i64::from(digits) + i64::from(i32::MAX)) as u32)
+}
+
+#[test]
+fn the_numbers_of_the_player_are_all_kept() {
+    let out = Output::default().u8(0xA0).u32(150).u32(200).u32(40_050).u32(4_200).u32(0).u16(8).u16(1_234);
+    let out = out.u16(100).u16(50).u16(30).u16(150).u32(35).u32(90).u8(100).u16(2_400).u16(110).u16(90).u16(720);
+    let Message::Player(player) = one(out.u16(600).u8(1).u32(10).u32(300).u16(25).u16(0).u16(5)) else { panic!() };
+    assert_eq!((player.health, player.most_health, player.free_capacity), (150, 200, 40_050));
+    assert_eq!((player.level, player.progress, player.mana_shield), (8, 1_234, (10, 300)));
+    let rates = Rates {
+        base: 100,
+        low_level: 50,
+        store: Boost { percent: 30, seconds: 600 },
+        daily: Boost { percent: 25, seconds: 0 },
+        calendar: 5,
+        stamina: 150,
+    };
+    assert_eq!(player.rates, rates);
+}
+
+#[test]
+fn the_skills_are_read_in_their_order() {
+    let mut out = Output::default().u8(0xA1);
+    for skill in 0..8 {
+        out = out.u16(20 + skill).u16(10 + skill).u16(11 + skill).u16(5_000);
+    }
+    out = out.u8(1).u8(1).u16(u16::MAX - 1).u32(50_000).u32(47_000).u16(9).u16(77).u8(0);
+    out = decimal(out, 2_500).u8(1);
+    for digits in [1_250, 300, 1_000, 5_000, 60] {
+        out = decimal(out, digits);
+    }
+    out = decimal(decimal(out.u16(40).u16(30).u16(2), 345), 0).u16(6);
+    out = decimal(decimal(out.u8(2).u8(4), -500).u8(5), 800);
+    let Message::Skills(skills) = one(decimal(decimal(decimal(out, 217), 0), 100)) else { panic!() };
+    assert_eq!(skills.magic, Skill { level: 20, base: 10, loyal: 11, progress: 5_000 });
+    assert_eq!((skills.others[0].level, skills.others[6].level), (21, 27));
+    assert_eq!((skills.magic_of.clone(), skills.capacity, skills.attack), (vec![(1, -2)], (50_000, 47_000), (77, 0)));
+    let parts = [skills.converted.0, skills.life_leech, skills.critical_damage, skills.mitigation, skills.momentum];
+    assert_eq!(parts, [0.25, 0.125, 0.5, 0.0345, 0.0217]);
+    assert_eq!((skills.reflection, skills.resistances.clone()), (6, vec![(4, -0.05), (5, 0.08)]));
 }

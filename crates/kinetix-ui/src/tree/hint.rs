@@ -30,7 +30,12 @@ pub(super) struct Hint {
 impl Interface {
     /// Does what is due. Returns when to do it again, if there is something to wait for.
     pub fn tick(&mut self, now: Instant) -> Option<Instant> {
-        self.tick_hint(now).into_iter().chain(self.tick_repeat(now)).min()
+        self.tick_hint(now)
+            .into_iter()
+            .chain(self.tick_repeat(now))
+            .chain(self.tick_glides(now))
+            .chain(self.tick_news(now))
+            .min()
     }
 
     fn tick_hint(&mut self, now: Instant) -> Option<Instant> {

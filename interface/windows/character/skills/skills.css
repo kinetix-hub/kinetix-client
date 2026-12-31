@@ -1,7 +1,9 @@
 /* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
 /* SPDX-License-Identifier: GPL-3.0-only */
 
-side-panel > .content { gap: 1px; }
+/* As high as in the official client the first time. */
+side-panel { height: 219px; }
+side-panel > .content, .group > column { gap: 1px; }
 separator { margin: 4px 0; }
 
 side-panel > .header > .icon { background-image: url(windows/character/skills/icon.png); }
@@ -10,6 +12,13 @@ side-panel > .header > .icon { background-image: url(windows/character/skills/ic
 .names > .value { white-space: nowrap; }
 .value.better { color: var(--text-better); }
 .value.worse { color: var(--text-worse); }
+.value.short { color: var(--text-short); }
+
+.stat { align-items: center; }
+.stat > .text { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.stat > .value { white-space: nowrap; }
+.stat.inner { padding: 0 0 0 var(--margin-unrelated); }
+.stat > element-icon { margin-left: var(--margin-related); }
 
 .progress { align-items: center; gap: var(--margin-related); margin-bottom: 2px; }
 .progress > progress-bar { flex: 1; }

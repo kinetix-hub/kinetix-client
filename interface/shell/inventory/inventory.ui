@@ -1,0 +1,47 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character wears, over the first bar at the right. It can be made small, as in the official client. -->
+<column id="inventory" dock="pane">
+  <row class="top">
+    <box class="body" if="{!layout.inventory.minimized}">
+      <row class="places">
+        <column class="side">
+          <item-slot of="{inventory.neck}" picture="neck" />
+          <item-slot of="{inventory.left-hand}" picture="left-hand" />
+          <item-slot of="{inventory.finger}" picture="finger" />
+          <amount-box caption="{tr('inventory.soul')}" value="{player.soul}" state="same" hint="{tr('inventory.soul-hint')}" />
+        </column>
+        <column class="middle">
+          <item-slot of="{inventory.head}" picture="head" />
+          <item-slot of="{inventory.torso}" picture="torso" />
+          <item-slot of="{inventory.legs}" picture="legs" />
+          <item-slot of="{inventory.feet}" picture="feet" />
+        </column>
+        <column class="side">
+          <item-slot of="{inventory.back}" picture="back" />
+          <item-slot of="{inventory.right-hand}" picture="right-hand" />
+          <item-slot of="{inventory.hip}" picture="hip" />
+          <amount-box caption="{tr('inventory.capacity')}" value="{player.capacity}" state="{player.capacity-change}"
+            hint="{tr('inventory.capacity-hint')}" />
+        </column>
+      </row>
+      <box class="size fold" toggle="{layout.inventory.minimized}" hint="{tr('inventory.minimize')}" />
+    </box>
+    <box class="body small" if="{layout.inventory.minimized}">
+      <box class="size unfold" toggle="{layout.inventory.minimized}" hint="{tr('inventory.maximize')}" />
+      <box class="expert-small" toggle="{layout.fight.expert}" checked="{layout.fight.expert}" disabled="{!fight.has-expert}"
+        hint="{tr('inventory.fight.expert')}" />
+      <item class="any" of="{inventory.any}">
+        <amount-box caption="{tr('inventory.capacity')}" value="{player.capacity}" state="{player.capacity-change}" />
+        <amount-box caption="{tr('inventory.soul')}" value="{player.soul}" state="same" />
+      </item>
+    </box>
+    <combat-controls if="{!layout.inventory.minimized}" />
+    <combat-controls class="small" small="{true}" if="{layout.inventory.minimized}" />
+  </row>
+  <row class="state">
+    <condition-bar if="{!layout.status-bar.compact}" conditions="{player.conditions}" />
+    <condition-bar if="{layout.status-bar.compact}" conditions="{inventory.none}" />
+    <button id="stop" text="{tr('inventory.stop')}" hint="{tr('inventory.stop-hint')}" />
+  </row>
+</column>

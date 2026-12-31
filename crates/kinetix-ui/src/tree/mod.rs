@@ -4,13 +4,18 @@
 //! The elements on the screen: built from the markup, tied to the data, placed, painted and clicked.
 
 mod attributes;
+mod bars;
 mod build;
+mod carry;
+mod copies;
 mod field;
 mod hint;
 mod input;
+mod inspect;
 mod log;
 mod node;
 mod paint;
+mod thing;
 mod update;
 
 use std::cell::RefCell;
@@ -26,18 +31,36 @@ use crate::locale::Locale;
 use crate::style::{Selector, Token, read_tokens};
 use crate::value::{Store, Value};
 use crate::{UiError, tree::build::Repeat};
+use bars::Bars;
+pub use bars::{Corner, MOST_BARS, PanelPlace, Side};
+pub use copies::copy_of;
 pub use field::{Key, Keyboard};
 use hint::Hint;
 use input::Pointer;
+use inspect::Inspector;
 use node::Nodes;
+pub use thing::{Look, NoThings, Pointed, Things};
 
 /// Mistakes found while running are kept up to this many, each once.
 const MOST_PROBLEMS: usize = 50;
 
 /// Everything a script can wait for. `submit` and `cancel` are the keys Enter and Escape. `next` and `previous` are Tab
 /// in the main field, where the arrows only give `up` and `down` with Shift.
-pub const EVENTS: [&str; 11] =
-    ["click", "double-click", "right-click", "change", "open", "submit", "cancel", "up", "down", "next", "previous"];
+pub const EVENTS: [&str; 13] = [
+    "click",
+    "double-click",
+    "right-click",
+    "wheel-up",
+    "wheel-down",
+    "change",
+    "open",
+    "submit",
+    "cancel",
+    "up",
+    "down",
+    "next",
+    "previous",
+];
 
 /// Something the player did, for the script of the window.
 #[derive(Debug, Clone)]
@@ -75,7 +98,11 @@ pub struct Interface {
     caret: bool,
     reveal: Option<usize>,
     pointer: Pointer,
+    inspector: Inspector,
     hint: Hint,
+    bars: Bars,
+    /// The one that would receive the thing that is carried.
+    receiver: Option<usize>,
     /// Whether what is painted now is what the world covers.
     behind: bool,
     /// Elements drawn above all others, such as open lists.
@@ -111,7 +138,10 @@ impl Interface {
             caret: true,
             reveal: None,
             pointer: Pointer::default(),
+            inspector: Inspector::default(),
             hint: Hint::default(),
+            bars: Bars::default(),
+            receiver: None,
             behind: false,
             overlays: Vec::new(),
             events: Vec::new(),
@@ -137,8 +167,10 @@ impl Interface {
         self.restyle = true;
     }
 
+    /// Changes every text at once. A language that does not exist changes nothing.
     pub fn set_language(&mut self, language: &str) {
-        language.clone_into(&mut self.language);
+        let Some(language) = self.library.find_language(language) else { return };
+        self.language = language.to_owned();
         self.locale = self.library.locale(language);
         self.refresh_all();
     }
@@ -147,6 +179,8 @@ impl Interface {
     pub fn reload(&mut self, library: Arc<Library>) -> Result<(), Vec<UiError>> {
         let open: Vec<_> = self.windows().into_iter().map(|(name, node)| (name, self.nodes[node].offset)).collect();
         let scrolls = self.scrolls();
+        self.keep_chosen();
+        self.keep_places();
         self.library = library;
         self.locale = self.library.locale(&self.language);
         self.build_screen();
@@ -168,11 +202,29 @@ impl Interface {
         self.locale.text(key, values)
     }
 
+    /// What the server said, in the language in use.
+    pub fn server_text(&self, text: &str) -> String {
+        self.locale.server_text(text)
+    }
+
+    pub fn languages(&self) -> impl Iterator<Item = &str> {
+        self.library.languages()
+    }
+
     /// The color a variable has in the files, such as `--speech-yellow`.
     pub fn color(&self, variable: &str) -> Option<Color> {
         let tokens = read_tokens(&format!("var({variable})"), &self.library.sheet.variables).ok()?;
         match *tokens.as_slice() {
             [Token::Color(color)] => Some(color),
+            _ => None,
+        }
+    }
+
+    /// The image a variable has in the files, such as `--skull-1`.
+    pub fn picture(&self, variable: &str) -> Option<Arc<str>> {
+        let tokens = read_tokens(&format!("var({variable})"), &self.library.sheet.variables).ok()?;
+        match tokens.as_slice() {
+            [Token::Url(name)] => Some(name.clone()),
             _ => None,
         }
     }
@@ -190,8 +242,14 @@ impl Interface {
         self.windows().iter().any(|(name, _)| &**name == window)
     }
 
+    /// Whether it is open in a bar at the side, or was taken out of one.
+    pub fn is_panel(&self, window: &str) -> bool {
+        self.windows().iter().any(|(name, node)| &**name == window && self.is_placed(*node))
+    }
+
     pub fn close(&mut self, window: &str) {
         if let Some((_, node)) = self.windows().into_iter().find(|(name, _)| &**name == window) {
+            self.remember_panel(node);
             self.remove(node);
             self.restyle = true;
             self.focus_front();
@@ -246,6 +304,12 @@ impl Interface {
         Some(self.nodes[shown].rect.to_pixels(self.scale))
     }
 
+    /// Where a window is, by its name.
+    pub fn window_area(&self, name: &str) -> Option<Rect> {
+        let (_, node) = self.windows().into_iter().find(|(open, _)| **open == *name)?;
+        Some(self.nodes[node].rect.to_pixels(self.scale))
+    }
+
     /// Every text on the screen.
     pub fn texts(&self) -> impl Iterator<Item = &str> {
         let shown = |node: &usize| self.nodes.above(*node).all(|node| !self.nodes[node].hidden);
@@ -260,7 +324,10 @@ impl Interface {
     }
 }
 
-/// Opens every window with no data, to find what only shows when an element is built.
-pub fn check(library: &Arc<Library>, errors: &mut Vec<UiError>) {
-    build::check(library, errors);
+/// Opens the windows that `is_new` says, with no data, to find what only shows when an element is built.
+pub fn check(library: &Arc<Library>, is_new: impl Fn(&str) -> bool, errors: &mut Vec<UiError>) {
+    build::check(library, is_new, errors);
 }
+
+#[cfg(test)]
+mod documentation;

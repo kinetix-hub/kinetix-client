@@ -10,10 +10,7 @@ basic = "Options"
 hotkeys = "Hotkeys"
 buttons = "Control Buttons"
 help = "Help"
-
-[language]
-en = "English"
-pt = "Português"
+addons = "Addons"
 
 [gameplay]
 title = "Gameplay"
@@ -44,6 +41,9 @@ all = "All"
 bar = "Bar {number}"
 loot = "Colourise Loot Value:"
 language = "Language:"
+same-layout = "Same layout for all characters"
+copy-layout = "Copy layout from:"
+copy = "Copy"
 
 [interface.loot-choice]
 none = "None"
@@ -82,3 +82,5 @@ action-bars = "The action bars that are shown. Without any mark, none is shown."
 loot = "Marks what was looted with a color, by its value, in the messages and in the containers."
 antialiasing = "None keeps the pixels of the images. Antialiasing makes them smooth. Smooth Retro is between the two."
 fullscreen = "Uses the whole screen, without the borders of the window."
+same-layout = "The bars, their panels and the height of the map are the same for every character. When it is off, each one has its own. It changes at once."
+copy-layout = "This character gets the bars, panels and height of the map of the other one, in place of its own. It changes at once."

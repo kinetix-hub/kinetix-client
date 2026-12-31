@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One window for each list of the creatures around. What is chosen for them is in `layout.battle`. -->
+<side-panel id="battle" dock="right" for="list in battle" class="{'primary-' + list.primary}" title="{list.title}"
+  menu="{true}" menu-hint="{tr('battle.configure')}" add="{true}" add-hint="{tr('battle.open-another')}"
+  expands="{true}" expanded="{list.has-filters}" style="min-height: {list.least-height}px">
+  <column class="filters" if="{list.has-filters}">
+    <row class="buttons" for="line in list.filters">
+      <box class="filter" for="filter in line" checked="{filter.shown}" hint="{filter.hint}">
+        <box class="{'picture ' + filter.name}" through="" />
+      </box>
+    </row>
+    <separator />
+  </column>
+  <box class="creatures">
+    <item class="{'creature ' + creature.state}" for="creature in list.creatures" of="{creature}">
+      <box class="frame">
+        <item class="look" of="{creature.look}" through="" />
+        <box class="line" for="line in creature.frames"
+          style="border-color: {line.color}; left: {line.at}px; top: {line.at}px; width: {line.size}px; height: {line.size}px" through="" />
+      </box>
+      <column class="about">
+        <row class="top">
+          <label class="{'name glow-' + creature.glow}" text="{creature.name}" />
+          <box class="mark" for="mark in creature.marks" style="background-image: var(--{mark})" />
+        </row>
+        <box class="life"><box class="{'left life-' + creature.step}" style="width: {creature.life}%" /></box>
+      </column>
+    </item>
+    <box class="end" />
+  </box>
+</side-panel>

@@ -1,0 +1,13 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+scroll = "Scroll minimap (Alt+Cursor)"
+zoom-in = "Zoom in (Alt+End)"
+zoom-out = "Zoom out (Alt+Home)"
+cyclopedia = "Go to Cyclopedia Map"
+floor = "Change Layer (Mouse Wheel or Alt+PageUp for a higher floor, Alt+PageDown for a lower floor)"
+
+[mark]
+title = "Edit Mark"
+text = "Enter a short description:"
+type = "Select a type:"

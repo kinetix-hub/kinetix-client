@@ -4,12 +4,13 @@
 //! Everything that is said: the chat, the texts over the map and what the player answers.
 
 mod notices;
+mod spread;
 mod voices;
 
 use std::time::Instant;
 
 use kinetix_protocol::{Message, Order, Voice};
-use kinetix_render::{DrawList, Fonts, Rect};
+use kinetix_render::Rect;
 use kinetix_script::ChatCommand;
 use kinetix_state::{Chat, Line, Tab, Tint, Words};
 use kinetix_ui::{Interface, Value};
@@ -17,7 +18,7 @@ use winit::keyboard::KeyCode;
 
 use crate::map::MapView;
 use crate::session::Session;
-use crate::stage::Stage;
+use crate::stage::{Over, Stage};
 use notices::Notices;
 use voices::{Letters, Voices};
 
@@ -201,16 +202,9 @@ impl Talk {
     }
 
     /// Paints what is said over who said it.
-    pub fn paint(
-        &mut self,
-        list: &mut DrawList,
-        fonts: &mut Fonts,
-        interface: &Interface,
-        view: &MapView,
-        place: Rect,
-    ) {
-        let (families, scale) = interface.letters();
-        self.voices.paint(list, fonts, &Letters { families, scale }, place, |at| view.find(at, place));
+    pub fn paint(&mut self, over: &mut Over<'_>, view: &MapView, place: Rect) {
+        let (families, scale) = over.interface.letters();
+        self.voices.paint(over.list, over.fonts, &Letters { families, scale }, place, |at| view.find(at, place));
     }
 
     /// When some text over the map goes away.
@@ -220,12 +214,11 @@ impl Talk {
 
     /// Brings the interface up to date. Returns whether the texts that the map has changed.
     pub fn show(&mut self, now: Instant, stage: &mut Stage) -> bool {
-        self.notices.show(now, stage);
         if let Some(channels) = self.channels.take() {
             let first = channels.first().map_or(Value::Nil, |(number, _)| Value::Number((*number).into()));
-            let channels = channels
-                .into_iter()
-                .map(|(number, name)| map([("number", Value::Number(number.into())), ("name", Value::Text(name))]));
+            let channels = channels.into_iter().map(|(number, name)| {
+                Value::map([("number", Value::Number(number.into())), ("name", Value::Text(name))])
+            });
             stage.change("open-channel.list", Value::List(channels.collect()));
             stage.change("open-channel.chosen", first);
             stage.change("open-channel.name", Value::Text(String::new()));
@@ -235,7 +228,9 @@ impl Talk {
             stage.interface.language().clone_into(&mut self.language);
             self.given = None;
             self.has_changed = true;
+            self.notices.language_changed();
         }
+        self.notices.show(now, stage);
         if std::mem::take(&mut self.has_changed) {
             self.show_tabs(stage);
             self.show_lines(stage);
@@ -257,7 +252,7 @@ impl Talk {
                 _ if channel.has_news => "news",
                 _ => "idle",
             };
-            map([
+            Value::map([
                 ("id", Value::Text(id_of(&channel.tab))),
                 ("kind", Value::Text(kind.into())),
                 ("name", Value::Text(channel.name.clone())),
@@ -305,15 +300,12 @@ fn id_of(tab: &Tab) -> String {
     }
 }
 
-fn map<const COUNT: usize>(parts: [(&str, Value); COUNT]) -> Value {
-    Value::Map(parts.into_iter().map(|(name, value)| (name.to_owned(), value)).collect())
-}
-
 /// A line as it is read.
 fn written(line: &Line, interface: &Interface) -> Value {
     let of = |key: &str, name: &str| interface.translate(key, &[("name", Value::Text(name.to_owned()))]);
     let words = match &line.words {
-        Words::Text(text) => text.clone(),
+        // Only the game says these, never a player.
+        Words::Text(text) => interface.server_text(text),
         // Who is not a player has no level.
         Words::Said { who, level: 0, text } => format!("{who}: {text}"),
         Words::Said { who, level, text } => format!("{who} [{level}]: {text}"),
@@ -322,7 +314,7 @@ fn written(line: &Line, interface: &Interface) -> Value {
         Words::Closed => of("chat.closed", ""),
     };
     let (hour, minute) = line.time;
-    map([
+    Value::map([
         ("number", Value::Number(line.number as f64)),
         ("text", Value::Text(format!("{hour:02}:{minute:02} {words}"))),
         ("color", Value::Text(format!("var(--speech-{})", line.tint.name()))),

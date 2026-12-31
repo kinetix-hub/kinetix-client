@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 use kinetix_render::{Rect, Size};
 use kinetix_ui::Value;
 
+use crate::layouts::Layouts;
 use crate::map;
-use crate::settings::Kept;
 use crate::stage::Stage;
 
 const WINDOWS: [&str; 2] = ["map-frame", "splitter"];
@@ -67,24 +67,30 @@ pub struct Split {
     held: Option<Heights>,
     tip_shown: bool,
     hide_at: Option<Instant>,
-    /// Where it is remembered; nowhere in tests and proofs.
-    kept: Option<Kept>,
+}
+
+impl Default for Split {
+    fn default() -> Self {
+        // Without a map yet, the chat has its height and the map has the rest.
+        let chosen = Heights { map: DEFAULT_CHAT, chat: DEFAULT_CHAT };
+        Self { chosen, seen: chosen, grows: Grows::Map, held: None, tip_shown: false, hide_at: None }
+    }
 }
 
 impl Split {
-    pub fn new(kept: Option<Kept>) -> Self {
-        let read = kept.as_ref().and_then(|kept| kept.read("layout"));
-        let number = |name| read.as_ref().and_then(|table| number(table.get(name)?));
-        // Without a map yet, the chat has its height and the map has the rest.
-        let chosen =
-            Heights { map: number("map").unwrap_or(DEFAULT_CHAT), chat: number("chat").unwrap_or(DEFAULT_CHAT) };
+    /// Shows what was chosen the last time.
+    pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        let read = layouts.read("layout");
+        let number = |name| read.as_ref().and_then(|table| number(table.get(name)?)).unwrap_or(DEFAULT_CHAT);
+        let chosen = Heights { map: number("map"), chat: number("chat") };
         let grows = read.as_ref().and_then(|table| table.get("grows")?.as_str()).map_or(Grows::Map, Grows::read);
-        Self { chosen, seen: chosen, grows, held: None, tip_shown: false, hide_at: None, kept }
-    }
-
-    pub fn open(&self, stage: &mut Stage) {
+        *self = Self { chosen, seen: chosen, grows, ..Self::default() };
         stage.change("layout.grows", Value::Text(self.grows.name().into()));
-        WINDOWS.iter().for_each(|window| stage.open_window(window));
+        for window in WINDOWS {
+            if !stage.interface.is_open(window) {
+                stage.open_window(window);
+            }
+        }
     }
 
     pub fn close(stage: &mut Stage) {
@@ -97,35 +103,41 @@ impl Split {
     }
 
     /// Follows the player and the size of the window.
-    pub fn update(&mut self, now: Instant, stage: &mut Stage) {
+    pub fn update(&mut self, now: Instant, stage: &mut Stage, layouts: &Layouts) {
         if !stage.interface.is_open(WINDOWS[1]) {
             return;
         }
-        let Some(area) = stage.interface.area("#game").filter(|area| !area.is_empty()) else { return };
+        let Some(mut area) = stage.interface.area("#game").filter(|area| !area.is_empty()) else { return };
+        // What is over the map has its own height, and is not part of what is divided.
+        area.height -= stage.interface.area("#top").map_or(0.0, |top| top.height);
         let scale = stage.interface.letters().1;
+        // The bars with actions are between the map and the chat, and at the sides of the map.
+        let bar = BAR + stage.taken.below;
+        let width = area.width / scale;
+        area.width -= (stage.taken.left + stage.taken.right) * scale;
         let grows = Grows::read(&stage.text("layout.grows"));
         if grows != self.grows {
             self.grows = grows;
             self.chosen = self.seen;
-            self.keep();
+            self.keep(layouts);
         }
         if stage.interface.is_pulling() {
             let held = *self.held.get_or_insert(self.seen);
             let read = |name: &str| stage.text(&format!("layout.pull.{name}")).parse::<f32>().unwrap_or_default();
             let (up, x) = (read("up"), read("x"));
-            let map = fit((held.map - up) * scale, area, scale) / scale;
-            self.chosen = Heights { map, chat: area.height / scale - BAR - map };
-            let left = (x - TIP_WIDTH / 2.0).min(area.width / scale - TIP_WIDTH).max(0.0).round();
+            let map = fit((held.map - up) * scale, area, bar, scale) / scale;
+            self.chosen = Heights { map, chat: area.height / scale - bar - map };
+            let left = (x - TIP_WIDTH / 2.0).min(width - TIP_WIDTH).max(0.0).round();
             stage.change("layout.tip.x", Value::Number(left.into()));
         } else if self.held.take().is_some() {
-            self.keep();
+            self.keep(layouts);
         }
-        let map = fit(wanted(self.chosen, self.grows, area.height / scale) * scale, area, scale);
-        self.seen = Heights { map: map / scale, chat: (area.height - map) / scale - BAR };
+        let map = fit(wanted(self.chosen, self.grows, area.height / scale - bar) * scale, area, bar, scale);
+        self.seen = Heights { map: map / scale, chat: (area.height - map) / scale - bar };
         stage.interface.set_area_height("bottom", ((area.height - map) / scale).max(0.0));
         self.show_tip(now, stage);
 
-        let place = map::framed(Rect::new(0.0, 0.0, area.width, map), scale);
+        let place = map::framed(Rect::new(stage.taken.left * scale, 0.0, area.width, map), scale);
         stage.change("layout.zoom", Value::Number((place.height / map::SEEN.height * 100.0).round().into()));
         let edge = scale.round().max(1.0);
         let style = format!(
@@ -150,15 +162,12 @@ impl Split {
         stage.change("layout.tip.shown", Value::Bool(self.tip_shown));
     }
 
-    fn keep(&mut self) {
-        let Some(kept) = &self.kept else { return };
+    fn keep(&self, layouts: &Layouts) {
         let mut table = toml::Table::new();
         table.insert("map".into(), f64::from(self.chosen.map.round()).into());
         table.insert("chat".into(), f64::from(self.chosen.chat.round()).into());
         table.insert("grows".into(), self.grows.name().into());
-        if let Err(error) = kept.keep("layout", Some(table.into())) {
-            eprintln!("the layout could not be saved: {error:#}");
-        }
+        layouts.keep("layout", Some(table.into()));
     }
 }
 
@@ -167,9 +176,8 @@ fn number(value: &toml::Value) -> Option<f32> {
     (0.0..=MOST).contains(&number).then_some(number)
 }
 
-/// The height of the map that follows from what was chosen, in a game with this height.
-fn wanted(chosen: Heights, grows: Grows, height: f32) -> f32 {
-    let room = height - BAR;
+/// The height of the map that follows from what was chosen, when it and the chat have this room.
+fn wanted(chosen: Heights, grows: Grows, room: f32) -> f32 {
     match grows {
         Grows::Map => room - chosen.chat,
         Grows::Chat => chosen.map,
@@ -178,13 +186,13 @@ fn wanted(chosen: Heights, grows: Grows, height: f32) -> f32 {
 }
 
 /// The nearest height the map can have, with its frame, in pixels of the screen. It is never higher than what its width
-/// asks for, so that all the rest is of the chat.
-fn fit(wanted: f32, game: Rect, scale: f32) -> f32 {
+/// asks for, so that all the rest is of the chat. `bar` is what is between them, in interface pixels.
+fn fit(wanted: f32, game: Rect, bar: f32, scale: f32) -> f32 {
     let Size { width, height } = map::SEEN;
     let frame = 2.0 * map::margin(scale);
     let least = (height / 2.0 * scale).round() + frame;
     let by_width = ((game.width - frame) * height / width).floor() + frame;
-    let most = by_width.min((game.height - (BAR + SHORTEST_CHAT) * scale).floor()).max(least);
+    let most = by_width.min((game.height - (bar + SHORTEST_CHAT) * scale).floor()).max(least);
     let times = (wanted - frame) / height;
     let whole = times.round() * height + frame;
     if times.round() >= 1.0 && (times - times.round()).abs() <= STICKS && whole <= most {

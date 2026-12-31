@@ -1,0 +1,144 @@
+# Scripts
+
+Scripts are written in [Luau](https://luau.org), and say what a window does. That of an addon is `main.luau`. It runs once,
+when the addon is turned on or a file is saved; after that, only the functions that it left waiting are called.
+
+```lua
+local window = ui.window("hello")
+
+window:on("click", ".remove", function(event)
+    print("remove " .. event.item.name)
+end)
+```
+
+A script does not touch the elements of a window. It changes the data, and the window shows it.
+
+## Windows
+
+| Function | What it does |
+|---|---|
+| `ui.window(id)` | a window of the addon |
+| `window:open()` | opens it |
+| `window:close()` | closes it |
+| `window:on(event, selector, run)` | calls `run(event)` when it happens in an element that the [selector](styles.md#selectors) chooses, or in something inside it |
+| `ui.menu(entries, run)` | opens a menu at the pointer, and calls `run(id)` with what was chosen |
+
+When more than one of your functions waits for the same event, they are called in the order in which you added them.
+
+`event.id` is the `id` of the element. `event.item` is the item of the `for` that the element is in.
+
+```lua
+window:on("right-click", ".person", function(event)
+    ui.menu({
+        { id = "copy", text = "Copy", shortcut = "Ctrl+C" },
+        "-",
+        { id = "friend", text = "Friend", checked = true },
+        { id = "gone", text = "Not now", disabled = true },
+    }, function(id)
+        print(id)
+    end)
+end)
+```
+
+Instead of `text`, `tr` is the name of a text of the language. A menu has from 1 to 64 entries, and `"-"` is a line between them.
+
+## Events
+
+| Event | When |
+|---|---|
+| `click` | it was pressed and released |
+| `double-click` | the second of two quick clicks |
+| `right-click` | the same, with the other button of the mouse |
+| `wheel-up`, `wheel-down` | the wheel of the mouse was turned over it, where there is nothing to scroll |
+| `change` | the player changed a value, with a field or with `toggle`, `set`, `step`, `drag` or `pull` |
+| `open` | the window opened |
+| `submit` | Enter |
+| `cancel` | Esc |
+| `up`, `down` | the arrows, in the field where the player writes |
+| `next`, `previous` | Tab and Shift+Tab, in the main field of the client |
+
+## The data
+
+It is one tree, that the windows show and the scripts read: `own.saved.count` in one is the same in the other. The items of
+a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `state.get("own.names")[1]`.
+
+| Function | What it does |
+|---|---|
+| `state.get(path)` | a copy of what is there, or `nil` |
+| `state.set(path, value)` | changes it. An addon only changes `own` |
+| `state.watch(path, run)` | calls `run()` when it changes, or anything inside it. What `run` changes does not call it again |
+
+| Path | What is there | Who reads it |
+|---|---|---|
+| `own` | what the addon keeps | the addon |
+| `own.saved` | the same, and it is there the next time | the addon |
+| `client.playing` | whether a character is in the game | everyone |
+| `player` | the character: `level`, `experience`, `hit-points`, `mana`, `skills`... | `read.player` |
+| `inventory` | what it wears: `neck`, `head`, `back`, `left-hand`, `torso`, `right-hand`, `finger`, `legs`, `hip` and `feet`, each with `id`, `amount`, `count` and `tier`; `nil` when there is nothing | `read.player` |
+| `battle` | the lists of creatures, by number, as `battle.0`: `title`, `primary`, `filters` and `creatures`, each with `number`, `name`, `look`, `life` from 0 to 100, `frames`, `marks` and `state`: `near`, `away` or `pointed` | `read.player` |
+| `fight` | how the character fights: `attacked` and `followed`, the `number` of a creature or `nil`; `chases`; `secure`; `mode`: `dove`, `white-hand`, `yellow-hand` or `red-fist`; `has-expert`, whether the world lets it choose the mode | `read.player` |
+| `minimap` | the small map: `floor`, from 0, the highest, to 15; `marks`, those that are seen, each with `text`, `icon`, `new`, and `x` and `y` in its picture; `crosshair`, where the character is in it, with `x`, `y` and `dark`; `time`, how far the image of the day goes to the left | `read.player` |
+| `containers` | those that are open, by number, as `containers.0`: `name`, `items` with the same as in `inventory`, `page`, `pages` and `filters` | `read.player` |
+| `chat.tabs` | the open channels: `id`, `kind`, `name` and `state` | `read.chat` |
+| `chat.shown` | the `id` of the channel in front | `read.chat` |
+| `chat.lines` | what was said in it: `number`, `text` and `color` | `read.chat` |
+| `messages` | what is written over the map: `center`, `notice`, `private` and `status` | `read.chat` |
+
+What there is in `player`. A `...-percent` goes from 0 to 100, and a `...-state` or `...-change` is a word, as `better`,
+`worse` and `same`.
+
+| In `player` | What is there |
+|---|---|
+| `level`, `experience`, `level-percent` | how far the character went |
+| `rate.percent` | how much experience hunting gives |
+| `hit-points`, `most-hit-points`, `hit-points-percent` | the life, and the whole of it |
+| `mana`, `most-mana`, `mana-percent` | the same for the mana |
+| `mana-shield`, `most-mana-shield` | the magic shield; `mana-shield` is `nil` without one |
+| `soul`, `capacity`, `most-capacity`, `speed`, `base-speed` | numbers |
+| `food`, `stamina`, `offline-training` | texts, as `12:40` |
+| `conditions` | names of what the character is under, as `poisoned` and `hasted`. The text of each is `conditions.poisoned` in the languages |
+| `skills` | `magic`, `fist`, `club`, `sword`, `axe`, `distance`, `shielding` and `fishing`, each with `level`, `base` and `percent` |
+| `offence`, `defence`, `misc` | lists of what it does in a fight, each with `id`, `value` and `unit`; `nil` when there is nothing |
+
+## Chat
+
+They need the permission `act.chat`, and work once for each click or key.
+
+| Function | What it does |
+|---|---|
+| `chat.say(text, voice)` | speaks in the channel in front; `voice` is `"say"`, `"whisper"` or `"yell"`, and can be left out |
+| `chat.show(id)` | puts a channel in front |
+| `chat.show_next()` | the next one |
+| `chat.show_previous()` | the one before |
+| `chat.close(id)` | closes a channel |
+| `chat.open_private(name)` | opens a private conversation |
+| `chat.ask_channels()` | asks the server for the channels, in the window of the client |
+| `chat.open_channel(number)` | opens one of them |
+
+## The character
+
+It needs the permission `act.player`, and works once for each click or key.
+
+| Function | What it does |
+|---|---|
+| `game.stop()` | stops attacking, following and walking |
+| `game.attack(number)` | attacks the creature with this `number`, as in `battle`. Without a number, it stops |
+| `game.follow(number)` | the same to follow it. Who attacks does not follow |
+| `game.chase(chases)` | whether it goes after who it attacks |
+| `game.fight_safely(safely)` | whether it only reaches the players that the mode allows |
+| `game.fight_as(mode)` | one of the modes of `fight.mode` |
+| `game.open_parent(number)` | shows, in the window of a container, the one that it is in. The numbers are those of `containers` |
+| `game.turn_page(number, page)` | shows another page of a container |
+| `game.filter_container(number, id)` | shows only one of the kinds in its `filters` |
+| `game.sort_container(number, order, containers_first, nested)` | puts it in order by `"name"`, `"weight"`, `"time"` or `"amount"`, or by `"-name"` and the others for backwards |
+| `game.scroll_map(x, y)` | moves the small map one step to the side: `-1`, `0` or `1` for each. With two zeros it goes back to the character |
+| `game.zoom_map(steps)` | shows it twice as large at each step, or half with `-1` |
+| `game.show_floor(floor)` | shows another floor on it |
+| `game.distribute_container(number, nested)` | sends what is inside to the containers that the player chose for each kind of thing |
+
+## The rest
+
+`print(...)` writes in the terminal of the client. The libraries of Luau are there (`string`, `table`, `math` and the
+others), without `require`, `loadstring`, `getfenv`, `setfenv` and `collectgarbage`.
+
+There are no functions for the time, keys, sounds or files yet.

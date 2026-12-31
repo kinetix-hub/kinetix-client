@@ -3,7 +3,7 @@
 
 use kinetix_core::Position;
 
-use super::{Creature, ItemTypes, Kind, Message, MessageProblem, Messages, Outfit, Result};
+use super::{Creature, Echo, Icon, ItemTypes, Kind, Message, MessageProblem, Messages, Outfit, Result};
 use crate::bytes::Input;
 
 /// What changed in a creature.
@@ -28,6 +28,8 @@ pub enum News {
         color: u8,
     },
     Kind(Kind),
+    Icons(Vec<Icon>),
+    Echo(Option<Echo>),
     Whole(Box<Creature>),
     /// Read to the end, but no part of the client uses it yet.
     Later,
@@ -54,31 +56,6 @@ pub struct Trail {
     pub from: Position,
     pub to: Position,
     pub missile: u16,
-}
-
-/// Numbers of the player itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Player {
-    pub health: u32,
-    pub most_health: u32,
-    /// In hundredths of an ounce.
-    pub free_capacity: u32,
-    pub experience: u64,
-    pub level: u16,
-    /// Of the way to the next level, in hundredths of a percent.
-    pub progress: u16,
-    pub mana: u32,
-    pub most_mana: u32,
-    pub soul: u8,
-    /// In minutes.
-    pub stamina: u16,
-    pub base_speed: u16,
-    /// In seconds.
-    pub food: u16,
-    /// In minutes.
-    pub offline_training: u16,
-    /// What is left of the magic shield, and the whole of it.
-    pub mana_shield: (u32, u32),
 }
 
 /// Someone says something.
@@ -127,8 +104,8 @@ impl Input<'_> {
             }
             // Mana, whether the party list shows it, and vocation.
             0x0B..=0x0D => drop(self.u8()?),
-            0x0E => self.icons()?,
-            0x0F => self.echo()?,
+            0x0E => return Ok(News::Icons(self.icons()?)),
+            0x0F => return Ok(News::Echo(self.echo()?)),
             value => return Err(MessageProblem::Value { what: "a part of a creature", value: value.into() }),
         }
         Ok(News::Later)
@@ -171,37 +148,6 @@ impl Input<'_> {
                 value => return Err(MessageProblem::Value { what: "the kind of an effect", value: value.into() }),
             }
         }
-    }
-
-    pub(super) fn player(&mut self) -> Result<Player> {
-        let (health, most_health, free_capacity) = (self.u32()?, self.u32()?, self.u32()?);
-        let (experience, level, progress) = (self.u64()?, self.u16()?, self.u16()?);
-        // How much experience hunting gives: world, low level, store and stamina.
-        self.take(8)?;
-        let (mana, most_mana, soul) = (self.u32()?, self.u32()?, self.u8()?);
-        let (stamina, base_speed) = (self.u16()?, self.u16()?);
-        let (food, offline_training) = (self.u16()?, self.u16()?);
-        // The boost of the store: seconds left and whether it is for sale.
-        self.take(3)?;
-        let mana_shield = (self.u32()?, self.u32()?);
-        // The boosts of the daily reward, with its seconds, and of the calendar.
-        self.take(6)?;
-        Ok(Player {
-            health,
-            most_health,
-            free_capacity,
-            experience,
-            level,
-            progress,
-            mana,
-            most_mana,
-            soul,
-            stamina,
-            base_speed,
-            food,
-            offline_training,
-            mana_shield,
-        })
     }
 
     pub(super) fn speech(&mut self) -> Result<Speech> {

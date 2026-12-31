@@ -2,5 +2,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 /* In a corner, to not cover the window being edited. */
-side-panel { top: 10px; left: 10px; width: 420px; max-width: 100%; }
+side-panel { min-height: 0; top: 10px; left: 10px; width: 420px; max-width: 100%; }
 side-panel > .content { gap: var(--margin-related); }

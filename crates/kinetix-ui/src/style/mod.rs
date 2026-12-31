@@ -3,7 +3,7 @@
 
 //! The part of CSS the interface understands. What is not here gives an error with file and line.
 
-mod property;
+pub(crate) mod property;
 mod selector;
 mod sheet;
 mod token;
@@ -13,7 +13,7 @@ use std::sync::Arc;
 use kinetix_render::Color;
 
 pub use property::{Setter, declaration};
-pub use selector::{Matched, Selector, State};
+pub use selector::{Matched, STATES, Selector, State};
 pub use sheet::Sheet;
 pub use token::{Token, Variables, read as read_tokens};
 

@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is over a button of the bars: the thing, the spell or the text, with its key and how long it waits. -->
+<component name="action-face" props="of">
+  <item class="thing" of="{of.thing}" through="" if="{of.thing}" />
+  <spell-icon icon="{of.icon}" through="" if="{of.icon}" />
+  <box class="text" through="" if="{of.text}">
+    <box class="low" through="" if="{of.key}"><label text="{of.text}" through="" /></box>
+    <label text="{of.text}" through="" if="{!of.key}" />
+  </box>
+  <box class="many" through="" if="{of.many}" />
+  <box class="dim" through="" if="{of.dim}" />
+  <box class="wait" cell="{of.wait}" through="" if="{of.wait}" />
+  <label class="key" text="{of.key}" through="" if="{of.key}" />
+  <label class="count" text="{of.count}" through="" if="{of.count}" />
+  <label class="parameter" text="{of.parameter}" through="" if="{of.parameter}" />
+  <box class="left" through="" if="{of.left}"><label text="{of.left}" through="" /></box>
+</component>

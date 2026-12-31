@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Life and mana over the map. With a magic shield, the mana shares its place with it. -->
+<column id="status-bar" dock="top">
+  <box class="back" />
+  <row class="vitals">
+    <box class="vital">
+      <box class="fill {'life-' + player.hit-points-step}" style="width: {player.hit-points-percent}%" />
+      <label class="amount" text="{player.hit-points}/{player.most-hit-points}" />
+    </box>
+    <condition-bar if="{layout.status-bar.compact}" conditions="{player.conditions}" />
+    <box class="vital" if="{!player.mana-shield}">
+      <box class="fill mana" style="width: {player.mana-percent}%" />
+      <label class="amount" text="{player.mana}/{player.most-mana}" />
+    </box>
+    <box class="vital" if="{player.mana-shield}">
+      <box class="fill mana small" style="width: {player.mana-percent}%" />
+      <box class="fill shield" style="width: {player.mana-shield-percent}%" />
+      <row class="amount">
+        <label text="{player.mana}/{player.most-mana} ({player.mana-shield}/{player.most-mana-shield}" />
+        <box class="icon" />
+        <label text=")" />
+      </row>
+    </box>
+  </row>
+  <box class="edge" />
+</column>

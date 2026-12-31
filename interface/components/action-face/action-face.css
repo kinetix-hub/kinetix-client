@@ -1,0 +1,26 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ActionBarButton.qml. */
+action-face {
+  width: var(--action);
+  height: var(--action);
+  flex-shrink: 0;
+  font-size: 8px;
+  line-height: 10px;
+  color: var(--text-over-action);
+  text-outline: var(--speech-outline);
+}
+action-face > * { position: absolute; }
+action-face > .thing, action-face > spell-icon { left: 1px; top: 1px; width: 32px; height: 32px; }
+action-face > .text { left: 2px; top: 2px; width: 30px; height: 30px; overflow: hidden; align-items: center; justify-content: center; text-align: center; }
+/* A text of many lines leaves the first one to the key, as the official one does. One line stays in the middle. */
+action-face > .text > .low { width: 100%; height: 100%; align-items: center; justify-content: end; }
+action-face > .text > .low > label { min-height: 20px; }
+action-face > .many { left: 1px; top: 1px; width: 5px; height: 11px; background-image: url(components/action-face/many.png); background-repeat: no-repeat; }
+action-face > .dim { left: 1px; top: 1px; width: 32px; height: 32px; background-image: url(components/action-face/dim.png); }
+action-face > .wait { left: 1px; top: 1px; width: 32px; height: 32px; background-image: url(components/action-face/wait.png); }
+action-face > .key { right: 2px; top: 1px; max-width: 30px; overflow: hidden; white-space: nowrap; text-align: right; }
+action-face > .count { right: 2px; bottom: 1px; white-space: nowrap; text-align: right; }
+action-face > .parameter { left: 2px; bottom: 1px; width: 30px; overflow: hidden; white-space: nowrap; text-align: center; }
+action-face > .left { left: 0; top: 0; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 11px; line-height: 13px; }

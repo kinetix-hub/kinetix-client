@@ -1,0 +1,30 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Your party has been disbanded." = "A sua party foi desfeita."
+"You have left the party." = "Você saiu da party."
+"You are now the leader of the party." = "Agora você é o líder da party."
+"You are already in a party." = "Você já está em uma party."
+"No party members in range." = "Nenhum membro da party por perto."
+"Shared Experience has been deactivated." = "A experiência compartilhada foi desativada."
+"Invitation for {s} has been revoked." = "O convite de {1} foi cancelado."
+"You have joined {s}'s party. Open the party channel to communicate with your companions." = "Você entrou na party de {1}. Abra o canal da party para falar com o grupo."
+"You have joined {s}' party. Open the party channel to communicate with your companions." = "Você entrou na party de {1}. Abra o canal da party para falar com o grupo."
+"{s} has invited you to {s} party (Share range: {s})." = "{1} convidou você para a party (faixa de níveis: {3})."
+"{s} has revoked {s} invitation." = "{1} cancelou o convite."
+"{s} has been invited to join the party (Share range: {s}). Open the party channel to communicate with your members." = "{1} recebeu o convite para a party (faixa de níveis: {2}). Abra o canal da party para falar com o grupo."
+"{s} has been invited to join the party (Share range: {s})." = "{1} recebeu o convite para a party (faixa de níveis: {2})."
+"{s} has joined the party." = "{1} entrou na party."
+"{s} has left the party." = "{1} saiu da party."
+"{s} is now the leader of the party." = "{1} agora lidera a party."
+"{s} is already in a party." = "{1} já está em uma party."
+"You are invited to a new team." = "Você foi convidado para um novo time."
+"There is a new request to join your team." = "Há um novo pedido para entrar no seu time."
+"Your team finder request was accepted." = "O seu pedido no Team Finder foi aceito."
+"Your team finder request was denied." = "O seu pedido no Team Finder foi recusado."
+"Your team finder listing has expired." = "O seu anúncio no Team Finder expirou."

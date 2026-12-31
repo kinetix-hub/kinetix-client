@@ -41,6 +41,9 @@ pub struct Item {
     pub left: Option<(u32, bool)>,
     /// What is packed in it, or zero.
     pub packed: u16,
+    /// Of a container: the kinds of loot that go to it and the kinds that are taken from it, one bit for each.
+    pub gathers: u32,
+    pub gives: u32,
     pub podium: Option<Box<Podium>>,
 }
 
@@ -56,6 +59,25 @@ pub enum Kind {
     ServantOfOther,
 }
 
+/// A small picture beside the name of a creature.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Icon {
+    /// From 1, in the images of its group.
+    pub picture: u8,
+    /// 0 for missions and 1 for what changed in the creature.
+    pub group: u8,
+    /// Written beside it, unless it is zero.
+    pub count: u16,
+}
+
+/// What an echo made of a monster.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Echo {
+    Warden,
+    /// Stronger because of one.
+    Empowered,
+}
+
 /// A creature described from the beginning.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Creature {
@@ -69,6 +91,8 @@ pub struct Creature {
     /// Level and color.
     pub light: (u8, u8),
     pub speed: u16,
+    pub icons: Vec<Icon>,
+    pub echo: Option<Echo>,
     pub skull: u8,
     /// Its mark of the party.
     pub shield: u8,
@@ -120,11 +144,10 @@ impl<T: ItemTypes> Messages<'_, T> {
         if parts.has(ItemParts::CONTAINER) {
             // What it is used for: kinds of loot, how much is inside and kinds taken from it. 4 is only a mark.
             let marks = input.u8()?;
-            for mark in [1, 2, 8] {
-                if marks & mark != 0 {
-                    input.u32()?;
-                }
-            }
+            let mut read = |mark| if marks & mark != 0 { input.u32() } else { Ok(0) };
+            item.gathers = read(1)?;
+            read(2)?;
+            item.gives = read(8)?;
         }
         if parts.has(ItemParts::PODIUM) {
             let (outfit, direction) = (input.outfit()?, input.direction()?);
@@ -159,8 +182,7 @@ impl Input<'_> {
         let (health, direction, outfit) = (self.u8()?, self.direction()?, self.outfit()?);
         let light = (self.u8()?, self.u8()?);
         let speed = self.u16()?;
-        self.icons()?;
-        self.echo()?;
+        let (icons, echo) = (self.icons()?, self.echo()?);
         let (skull, shield) = (self.u8()?, self.u8()?);
         let new = match name {
             Some(name) => Some((name, self.u8()?, forget)),
@@ -174,7 +196,23 @@ impl Input<'_> {
         // Who may inspect whom.
         self.u8()?;
         let blocks = self.flag()?;
-        Ok(Creature { id, new, kind, health, direction, outfit, light, speed, skull, shield, bubble, frame, blocks })
+        Ok(Creature {
+            id,
+            new,
+            kind,
+            health,
+            direction,
+            outfit,
+            light,
+            speed,
+            icons,
+            echo,
+            skull,
+            shield,
+            bubble,
+            frame,
+            blocks,
+        })
     }
 
     /// The vocation of a player does not come here.
@@ -189,20 +227,25 @@ impl Input<'_> {
         })
     }
 
-    /// Small pictures beside the name.
-    pub(super) fn icons(&mut self) -> Result<()> {
+    pub(super) fn icons(&mut self) -> Result<Vec<Icon>> {
+        let mut icons = Vec::new();
         for _ in 0..self.u8()? {
-            // Picture, group, number beside it and one more mark.
-            self.take(5)?;
+            icons.push(Icon { picture: self.u8()?, group: self.u8()?, count: self.u16()? });
+            // One more mark, which our server never sets.
+            self.u8()?;
         }
-        Ok(())
+        Ok(icons)
     }
 
-    /// What is drawn around a monster that an echo changed.
-    pub(super) fn echo(&mut self) -> Result<()> {
+    /// The first one that is known, when there are many.
+    pub(super) fn echo(&mut self) -> Result<Option<Echo>> {
         let count = self.u8()?;
-        self.take(count.into())?;
-        Ok(())
+        let marks = self.take(count.into())?;
+        Ok(marks.iter().find_map(|mark| match mark {
+            0 => Some(Echo::Warden),
+            1 => Some(Echo::Empowered),
+            _ => None,
+        }))
     }
 
     fn colors(&mut self) -> Result<[u8; 4]> {

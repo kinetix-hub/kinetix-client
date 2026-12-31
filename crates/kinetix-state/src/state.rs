@@ -1,11 +1,15 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use kinetix_core::{Direction, Position};
-use kinetix_protocol::{Greeting, Message, Place, Player, Thing as Told, Tile};
+use kinetix_protocol::{
+    Greeting, Item, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing, Thing as Told, Tile,
+};
 
 use crate::map::creature_of;
-use crate::{Creatures, Map, Mismatch, Thing};
+use crate::{Containers, Creatures, Map, Mismatch, Thing};
 
 /// Things of a tile that are kept. The server counts on it.
 const MOST_THINGS: usize = 10;
@@ -22,6 +26,22 @@ impl<F: Fn(u16) -> bool> ItemOrder for F {
     }
 }
 
+/// What the character is under.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Conditions {
+    /// One bit for each.
+    pub marks: u64,
+    /// How much of the taint of Bakragore, up to 9.
+    pub taint: u8,
+    pub rests: bool,
+    /// Of a monk: points, and whether it is at peace.
+    pub harmony: u8,
+    pub is_serene: bool,
+}
+
+/// The places of the body, from 1. The first of the list is not used.
+const PLACES: usize = 11;
+
 /// Everything known about one session.
 #[derive(Debug, Default)]
 pub struct State {
@@ -29,6 +49,15 @@ pub struct State {
     map: Map,
     creatures: Creatures,
     player: Player,
+    skills: Box<Skills>,
+    standing: Standing,
+    conditions: Conditions,
+    worn: [Option<Item>; PLACES],
+    containers: Containers,
+    spells: BTreeSet<u16>,
+    spell_changes: Vec<SpellChange>,
+    /// How many of each type and tier.
+    carried: BTreeMap<(u16, u8), u32>,
     world_light: (u8, u8),
     world_time: (u8, u8),
     has_ended: bool,
@@ -50,6 +79,45 @@ impl State {
 
     pub fn player(&self) -> &Player {
         &self.player
+    }
+
+    pub fn skills(&self) -> &Skills {
+        &self.skills
+    }
+
+    pub fn standing(&self) -> Standing {
+        self.standing
+    }
+
+    pub fn conditions(&self) -> &Conditions {
+        &self.conditions
+    }
+
+    /// What is in one of the places of the body.
+    pub fn worn(&self, slot: u8) -> Option<&Item> {
+        self.worn.get(usize::from(slot))?.as_ref()
+    }
+
+    pub fn containers(&self) -> &Containers {
+        &self.containers
+    }
+
+    /// Whether the character learned it.
+    pub fn knows(&self, spell: u16) -> bool {
+        self.spells.contains(&spell)
+    }
+
+    /// How much something of a spell is more, or less, than what the files say.
+    pub fn change_of(&self, spell: u16, part: SpellPart) -> i64 {
+        let changes = self.spell_changes.iter().filter(|change| change.spell == spell && change.part == part);
+        changes.map(|change| i64::from(change.amount)).sum()
+    }
+
+    /// How many are carried, wherever they are. Without a tier, all of them.
+    pub fn carried(&self, id: u16, tier: Option<u8>) -> u32 {
+        let (least, most) = tier.map_or((0, u8::MAX), |tier| (tier, tier));
+        let found = self.carried.range((id, least)..=(id, most));
+        found.fold(0, |sum, (_, amount)| sum.saturating_add(*amount))
     }
 
     /// Level and color.
@@ -109,6 +177,28 @@ impl State {
             Message::WorldLight { level, color } => self.world_light = (*level, *color),
             Message::WorldTime(hour, minute) => self.world_time = (*hour, *minute),
             Message::Player(player) => self.player = *player,
+            Message::Skills(skills) => self.skills = skills.clone(),
+            Message::Standing(standing) => self.standing = *standing,
+            Message::Conditions { marks, taint } => {
+                (self.conditions.marks, self.conditions.taint) = (*marks, *taint);
+            }
+            Message::Rests(rests) => self.conditions.rests = *rests,
+            Message::Monk(Monk::Harmony(points)) => self.conditions.harmony = *points,
+            Message::Monk(Monk::IsSerene(is_serene)) => self.conditions.is_serene = *is_serene,
+            Message::Worn { slot, item } => {
+                // The place of a bag of the shop, which is not on the body, may come as another number.
+                if let Some(place) = self.worn.get_mut(usize::from(*slot)) {
+                    place.clone_from(item);
+                }
+            }
+            Message::Container(container) => return self.containers.open(container),
+            Message::ContainerClosed(window) => self.containers.close(*window),
+            Message::Inside { window, change } => return self.containers.change(*window, change),
+            Message::Spells(spells) => self.spells = spells.iter().copied().collect(),
+            Message::SpellChanges(changes) => self.spell_changes.clone_from(changes),
+            Message::Belongings(carried) => {
+                self.carried = carried.iter().map(|one| ((one.id, one.tier), one.amount)).collect();
+            }
             Message::Ended(_) => self.has_ended = true,
             Message::InWorld
             | Message::Effects(_)
@@ -121,6 +211,13 @@ impl State {
             | Message::ChannelClosed(_)
             | Message::ChannelVisit { .. }
             | Message::PrivateOpened(_)
+            | Message::MapMark { .. }
+            | Message::Monk(Monk::Virtue)
+            | Message::Tactics(_)
+            | Message::TargetLost
+            | Message::SpellWaits { .. }
+            | Message::GroupWaits { .. }
+            | Message::UseWaits(_)
             | Message::Later(_) => {}
         }
         Ok(())

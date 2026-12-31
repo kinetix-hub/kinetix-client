@@ -11,9 +11,12 @@
   --text-field: #c0c0c0;
   --text-hint: #3f3f3f;
   --text-short: #d33c3c;
+  --text-bar: #ffffff;
   --text-menu: #f7f7f7;
   --text-better: #44ad25;
   --text-worse: #ff9854;
+  --text-manual-order: #c28400;
+  --text-away: #808080;
 
   --text-field-channel: #9f9ffe;
 
@@ -50,6 +53,16 @@
   --hint-border: #000000;
   --hint-width: 450px;
   --menu-selection: #808080;
+  --drop-place: #ffffff;
+  --receives: #ffffff;
+  --refuses: #ff0000;
+  --news: #ffffff;
+  --text-over-item: #bfbfbf;
+  --text-over-action: #f4f4f4;
+  --waiting: #000000;
+  --waiting-left: #ffffff;
+  --inspector-line: #60f8f8;
+  --inspector-area: #60f8f830;
 
   --margin-tight: 2px;
   --margin-label: 4px;
@@ -64,6 +77,8 @@
   --option-label: 150px;
   --chat-height: 200px;
   --splitter: 7px;
+  --action: 34px;
+  --sidebar-width: 176px;
 
   /* Track, handle, up, down, and the two buttons while pressed. */
   --scrollbar: url(foundation/scrollbar/track.png) url(foundation/scrollbar/handle.png)

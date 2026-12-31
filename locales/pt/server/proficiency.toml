@@ -1,0 +1,15 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https:#github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the server says in English, and how it is in this language. Parts that change: {n} a name, {d} a number,
+# {s} anything, {t} a term or a time, {p} the "s" of a plural, which does not count. {1}, {2}... are those parts.
+# Names of creatures, items and spells stay in English.
+
+[texts]
+"Not enough dust available." = "Você não tem dust suficiente."
+"You need a Lunar Ascension Orb." = "Você precisa de um Lunar Ascension Orb."
+"You can only adjust your perks while in a protection zone." = "Você só pode mudar os perks em uma zona de proteção."
+"You do not have enough fragments." = "Você não tem fragmentos suficientes."
+"You can carry a maximum of {d} revealed gems. Destroy some to reveal more." = "Você pode ter no máximo {1} gemas reveladas. Destrua algumas para revelar mais."
+"Before you can dismantle the gem, you must unlock it." = "Para desmontar a gema, primeiro destrave-a."
+"The gem must be removed from its Vessel before it can be dismantled." = "Para desmontar a gema, primeiro tire-a do Vessel."

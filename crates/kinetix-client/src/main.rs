@@ -4,12 +4,26 @@
 //! The Kinetix client. For now it shows the map that a server tells about; the windows have made up data.
 
 mod account;
+mod action_bars;
+mod addons;
 mod arguments;
+mod battle;
+mod character;
+mod containers;
+mod fight;
 mod game;
+mod hands;
 mod headless;
+mod inventory;
 mod keys;
+mod language;
+mod layouts;
 mod map;
 mod measure;
+mod minimap;
+mod overhead;
+mod panels;
+mod pictures;
 mod session;
 mod settings;
 mod split;
@@ -20,14 +34,24 @@ mod walks;
 mod window;
 
 use std::path::Path;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail};
 use kinetix_render::Gpu;
 
+use action_bars::ActionBars;
 use arguments::Arguments;
-use map::Land;
+use battle::Battle;
+use containers::Containers;
+use hands::{Hands, Reach};
+use inventory::Inventory;
+use layouts::Layouts;
+use map::{Land, Scene};
+use minimap::Minimap;
+use overhead::Overhead;
 use session::Session;
+use settings::Kept;
 use split::Split;
 use stage::Stage;
 use talk::Talk;
@@ -53,9 +77,13 @@ fn main() -> Result<()> {
     }
 }
 
+/// A picture is saved even if some item is still missing.
+const LONGEST_LOADING: Duration = Duration::from_secs(5);
+
 /// Saves a picture of the window. From a recording, it is of its last moment.
 fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
     let mut stage = Stage::open(arguments)?;
+    stage.open_addons(arguments.data.clone().map(|folder| Kept::open(Some(folder))));
     let (mut gpu, _) = Gpu::new(arguments.backends, arguments.card.as_deref(), None)?;
     let (width, height) = arguments.size;
     stage.set_view(width, height, arguments.scale);
@@ -66,44 +94,91 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
     }
     if let Some(selector) = &arguments.point {
         // What was cut is only known after it is painted.
-        stage.paint(|_, _, _| {});
+        stage.paint(|_| {});
         stage.point(selector).with_context(|| format!("nothing matches '{selector}'"))?;
     }
     let mut map = None;
     let mut talk = None;
+    let mut played = None;
     let scene = arguments.open_scene()?;
     if scene.is_some() || arguments.replay.is_some() {
         let (mut view, game) = arguments.open_game()?;
         view.look_at(arguments.look.0, arguments.look.1);
-        let land: Box<dyn Land> = match (scene, &arguments.replay) {
+        stage.pictures = Some(view.pictures()?);
+        let empty = Scene::default();
+        let land: &dyn Land = match (&scene, &arguments.replay) {
             (None, Some(recording)) => {
                 let mut session = Session::replay(recording, game)?;
                 let mut talked = Talk::new(&mut stage);
-                Split::new(None).open(&mut stage);
+                let layouts = Layouts::default();
+                Split::default().open(&mut stage, &layouts);
+                let mut action_bars = ActionBars::new(&arguments.root);
+                action_bars.open(&mut stage, &layouts);
                 Talk::open(&mut stage);
+                let mut minimap = Minimap::new(None, Arc::new(|| {}));
+                minimap.open(&mut stage);
+                let mut inventory = Inventory::default();
+                inventory.open(&mut stage, &layouts);
                 let (start, mut last) = (Instant::now(), Duration::ZERO);
                 session.finish(|message, at| {
                     talked.hear(message, start + at, &stage.interface);
+                    action_bars.hear(message, start + at);
                     last = at;
                 });
                 talked.show(start + last, &mut stage);
                 talk = Some(talked);
-                Box::new(session.game)
+                let game = &session.game;
+                minimap.look(&game.state, &game.appearances);
+                minimap.update(start + last, &game.state, &mut stage);
+                inventory.update(start + last, &game.state, &game.appearances, &mut stage, &layouts);
+                let mut containers = Containers::default();
+                containers.open(&mut stage, &layouts);
+                containers.update(&game.state, &game.appearances, &mut stage, &layouts);
+                let mut battle = Battle::default();
+                battle.open(&mut stage, &layouts);
+                battle.update(&game.state, &game.fight, game.now(), &mut stage, &layouts);
+                // The bars have as many buttons as fit beside the map as it will be.
+                stage.update();
+                Split::default().update(Instant::now(), &mut stage, &layouts);
+                stage.update();
+                let reach = Reach {
+                    view: &view,
+                    state: &game.state,
+                    files: &game.appearances,
+                    fight: &game.fight,
+                    room: stage.map_place(),
+                };
+                action_bars.update(Instant::now(), &reach, &mut Hands::default(), &mut stage, &layouts);
+                played.insert(session.game)
             }
-            (Some(scene), _) => Box::new(scene),
-            (None, None) => Box::new(game),
+            (Some(scene), _) => scene,
+            (None, None) => &empty,
         };
-        view.finish_loading(&*land);
+        view.finish_loading(land);
         println!("{} sprites drawn, {} on the card", view.world.len(), view.world.sprites.len());
         map = Some(view);
+    } else if arguments.things.is_some() {
+        stage.pictures = Some(arguments.open_game()?.0.pictures()?);
     }
     stage.update();
-    Split::new(None).update(Instant::now(), &mut stage);
+    Split::default().update(Instant::now(), &mut stage, &Layouts::default());
     stage.update();
     let place = stage.map_place();
-    stage.paint(|list, fonts, interface| {
+    // The items come from another thread.
+    let start = Instant::now();
+    while start.elapsed() < LONGEST_LOADING {
+        stage.paint(|_| {});
+        if stage.pictures.as_ref().is_none_or(|pictures| !pictures.is_loading()) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    stage.paint(|mut over| {
+        if let (Some(game), Some(view)) = (&played, &map) {
+            Overhead::default().paint(&mut over, &view.spots, place, &game.state, Instant::now());
+        }
         if let (Some(talk), Some(view)) = (&mut talk, &map) {
-            talk.paint(list, fonts, interface, view, place);
+            talk.paint(&mut over, view, place);
         }
     });
     let world = map.as_mut().map(|map| (&mut map.world, place));

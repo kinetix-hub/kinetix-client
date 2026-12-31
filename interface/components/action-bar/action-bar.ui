@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A bar with its buttons and, at each end, the ones that walk through it. -->
+<component name="action-bar" props="of side back forward start end">
+  <column class="ends">
+    <icon-button icon="{back}" step="{of.first}" to="-1" limits="0 {of.last}" repeats="" disabled="{of.first == 0}"
+      hint="{tr('actions.less.' + (of.first == 0))}" />
+    <icon-button icon="{start}" set="{of.first}" to="{0}" disabled="{of.first == 0}"
+      hint="{tr('actions.start.' + (of.first == 0))}" />
+  </column>
+  <box class="buttons">
+    <box class="place" for="button in of.buttons">
+      <action-button of="{button}" />
+      <action-list class="{'at-' + side}" for="list in button.popup" of="{list}" side="{side}" />
+    </box>
+  </box>
+  <column class="ends">
+    <icon-button icon="{forward}" step="{of.first}" to="1" limits="0 {of.last}" repeats=""
+      disabled="{of.first == of.last}" hint="{tr('actions.more.' + (of.first == of.last))}" />
+    <icon-button icon="{end}" set="{of.first}" to="{of.last}" disabled="{of.first == of.last}"
+      hint="{tr('actions.end.' + (of.first == of.last))}" />
+  </column>
+</component>

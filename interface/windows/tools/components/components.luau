@@ -18,3 +18,10 @@ components:on("right-click", "frame", function()
         state.set("examples.choice", id)
     end)
 end)
+
+-- Panels to carry, fold and make higher.
+for _, name in { "first-panel", "second-panel", "third-panel" } do
+    components:on("click", "#" .. name, function()
+        ui.open(name)
+    end)
+end

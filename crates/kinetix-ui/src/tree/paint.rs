@@ -6,6 +6,7 @@ use std::sync::Arc;
 use kinetix_render::{Color, DrawList, Fonts, ImageId, ImageQuad, Images, Point, Rect};
 
 use super::Interface;
+use super::thing::{NoThings, Things};
 use super::update::{SCROLLBAR, text_style};
 
 /// What drawing needs, all in screen pixels.
@@ -13,6 +14,7 @@ pub struct Canvas<'a> {
     pub list: &'a mut DrawList,
     pub images: &'a mut Images,
     pub fonts: &'a mut Fonts,
+    pub things: &'a mut dyn Things,
 }
 
 /// The two ends of the handle, which are never repeated.
@@ -21,11 +23,14 @@ const HANDLE_END: f32 = 6.0;
 const SHORTEST_BAR: f32 = 2.0 * SCROLLBAR + 14.0;
 
 impl Interface {
-    pub fn paint(&mut self, list: &mut DrawList, images: &mut Images, fonts: &mut Fonts) {
+    pub fn paint(&mut self, list: &mut DrawList, images: &mut Images, fonts: &mut Fonts, things: &mut dyn Things) {
         self.behind = false;
-        let mut canvas = Canvas { list, images, fonts };
+        let mut canvas = Canvas { list, images, fonts, things };
         self.paint_node(&mut canvas, self.root, 1.0);
         for overlay in self.overlays.clone() {
+            if self.is_inspector(overlay) {
+                self.paint_chosen(&mut canvas);
+            }
             self.paint_node(&mut canvas, overlay, 1.0);
         }
     }
@@ -33,7 +38,7 @@ impl Interface {
     /// What the world covers. It comes first; then the world, and then the rest.
     pub fn paint_behind(&mut self, list: &mut DrawList, images: &mut Images, fonts: &mut Fonts) {
         self.behind = true;
-        let mut canvas = Canvas { list, images, fonts };
+        let mut canvas = Canvas { list, images, fonts, things: &mut NoThings };
         let nodes: Vec<_> = self.nodes.alive().filter(|&node| self.nodes[node].behind).collect();
         for node in nodes {
             // Its area is not shown before a character enters.
@@ -53,6 +58,7 @@ impl Interface {
         let target = own.rect.to_pixels(self.scale);
         if !target.is_empty() {
             self.paint_box(canvas, node, target, opacity);
+            self.paint_thing(canvas, node, opacity);
             self.paint_text(canvas, node, opacity);
         }
         canvas.list.pop_clip();
@@ -90,9 +96,14 @@ impl Interface {
         let style = self.nodes[node].style.clone();
         let tint = Color::WHITE.faded(opacity);
         canvas.list.solid(target, style.background.faded(opacity));
-        if let Some((image, width, height)) = style.background_image.as_ref().and_then(|name| self.image(canvas, name))
-        {
-            let (x, y) = style.background_position;
+        let own = &self.nodes[node];
+        let cell = (own.cell, own.rect.width.max(1.0), own.rect.height.max(1.0));
+        let picture = style.background_image.as_ref().filter(|_| cell.0 != Some(None));
+        if let Some((image, width, height)) = picture.and_then(|name| self.image(canvas, name)) {
+            let (x, y) = match cell {
+                (Some(Some(number)), wide, high) => place_of(number, width, (wide, high)),
+                _ => style.background_position,
+            };
             let mut quad = ImageQuad {
                 image,
                 source: Rect::new(0.0, 0.0, width, height),
@@ -101,10 +112,15 @@ impl Interface {
                 shift: Point { x: -x, y: -y },
                 tint,
             };
-            if !style.background_repeat {
+            if !style.background_repeat || cell.0.is_some() {
                 // The image starts at the position, which is negative to show a later part of it.
                 quad.shift = Point::default();
-                quad.source = Rect::new((-x).max(0.0), (-y).max(0.0), width - (-x).max(0.0), height - (-y).max(0.0));
+                quad.source = Rect::new(
+                    (-x).max(0.0),
+                    (-y).max(0.0),
+                    (width - (-x).max(0.0)).max(0.0),
+                    (height - (-y).max(0.0)).max(0.0),
+                );
                 let whole = Rect::new(
                     target.x + (x.max(0.0) * self.scale).round(),
                     target.y + (y.max(0.0) * self.scale).round(),
@@ -153,7 +169,7 @@ impl Interface {
         let inside = own.rect.width - left - layout.border.right - layout.padding.right;
         // Half a pixel less than needed comes from rounding, and must not break the line.
         let fits = text.natural.is_some_and(|natural| natural.width * scale <= inside * scale + 0.5);
-        let limit = (!fits).then(|| (inside * scale).ceil());
+        let limit = (!fits).then(|| text.break_at(inside * scale));
         if text.block.is_none() || text.limit != limit {
             let block = canvas.fonts.layout(&text.text, &text_style(&own.style, scale), limit);
             text.block = Some(block.aligned(own.style.text.align));
@@ -225,6 +241,12 @@ impl Interface {
     }
 }
 
+/// Where an image with lines of squares has to begin for this one of them to be seen.
+fn place_of(number: u32, width: f32, (wide, high): (f32, f32)) -> (f32, f32) {
+    let in_line = ((width / wide).floor() as u32).max(1);
+    (-((number % in_line) as f32) * wide, -((number / in_line) as f32) * high)
+}
+
 /// Corners as they are; sides and middle repeated.
 fn paint_frame(
     canvas: &mut Canvas<'_>,
@@ -258,5 +280,18 @@ fn paint_frame(
             };
             canvas.list.image(canvas.images, quad);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::place_of;
+
+    #[test]
+    fn a_square_of_an_image_is_found_by_its_number() {
+        assert_eq!(place_of(0, 512.0, (32.0, 32.0)), (0.0, 0.0));
+        assert_eq!(place_of(17, 512.0, (32.0, 32.0)), (-32.0, -32.0));
+        // An image smaller than the element has one in each line.
+        assert_eq!(place_of(2, 10.0, (20.0, 20.0)), (0.0, -40.0));
     }
 }

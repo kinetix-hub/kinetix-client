@@ -1,0 +1,23 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ActionBar.qml and CooldownBar.qml. The client knows them too, to divide the room of the game. */
+#action-bars { flex-shrink: 0; background-image: url(foundation/background.png); }
+.group { flex-shrink: 0; }
+.bars { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.group > action-lock { width: 12px; }
+
+.waits { height: 24px; margin: 2px 3px; gap: 3px; align-items: center; flex-shrink: 0; }
+.waits > vertical-separator { height: 24px; }
+
+waiting-icon {
+  width: 22px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-image-source: url(shell/action-bars/cooldown.png);
+  border-image-slice: 1;
+}
+waiting-icon > .ready { position: absolute; left: 1px; top: 1px; width: 20px; height: 20px; opacity: 0.7; background-color: var(--waiting); }
+waiting-icon > .time { height: 2px; background-color: var(--waiting); }
+waiting-icon > .time > .left { height: 2px; background-color: var(--waiting-left); }

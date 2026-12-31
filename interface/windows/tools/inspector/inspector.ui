@@ -1,0 +1,41 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the client says about the element is in `inspector.element`. `inspector.wanted` asks for another one. -->
+<dialog id="inspector" title="{tr('inspector.title')}">
+  <row class="actions">
+    <button id="choose" text="{tr('inspector.choose')}" toggle="{inspector.choosing}" checked="{inspector.choosing}" />
+    <label class="tip" text="{tr('inspector.tip')}" />
+    <button closes="" text="{tr('inspector.close')}" />
+  </row>
+  <label if="{!inspector.element}" text="{tr('inspector.nothing')}" />
+  <column class="page" if="{inspector.element}">
+    <row class="way">
+      <label class="step" for="one in inspector.element.above" text="{one.name}" set="{inspector.wanted}" to="{one.number}"
+        checked="{one.number == inspector.element.number}" />
+    </row>
+    <row class="way" if="{inspector.element.inside}">
+      <label class="name" text="{tr('inspector.inside')}" />
+      <label class="step" for="one in inspector.element.inside" text="{one.name}" set="{inspector.wanted}" to="{one.number}" />
+    </row>
+    <frame caption="{tr('inspector.element')}">
+      <inspector-line name="{tr('inspector.source')}" value="{inspector.element.source}" />
+      <inspector-line if="{inspector.element.component}" name="{tr('inspector.component')}" value="{inspector.element.component}" />
+      <inspector-line if="{inspector.element.addon}" name="{tr('inspector.addon')}" value="{inspector.element.addon}" />
+      <inspector-line name="{tr('inspector.size')}" value="{inspector.element.width} x {inspector.element.height}" />
+      <inspector-line name="{tr('inspector.place')}" value="{inspector.element.x}, {inspector.element.y}" />
+      <inspector-line if="{inspector.element.states}" name="{tr('inspector.states')}" value="{inspector.element.states}" />
+    </frame>
+    <frame if="{inspector.element.data}" caption="{tr('inspector.data')}">
+      <inspector-line for="one in inspector.element.data" name="{one.name}" value="{one.path} = {one.value}" />
+    </frame>
+    <frame caption="{tr('inspector.styles')}">
+      <label if="{!inspector.element.rules}" text="{tr('inspector.no-styles')}" />
+      <column class="rule" for="rule in inspector.element.rules">
+        <label class="selector" text="{rule.selector}" />
+        <label class="place" text="{rule.place}" />
+        <label class="place" if="{rule.from}" text="{tr('inspector.from', name: rule.from)}" />
+        <label class="value used-{one.used}" for="one in rule.values" text="{one.name}: {one.value}" />
+      </column>
+    </frame>
+  </column>
+</dialog>

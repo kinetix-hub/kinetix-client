@@ -1,42 +1,95 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+mod addons;
 mod menu;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Instant;
 
 use anyhow::{Context as _, Result, anyhow};
 use kinetix_render::{DrawList, Fonts, Frame, Images, Rect, World};
-use kinetix_script::{Command, Limits, Script};
-use kinetix_ui::{Interface, Library, Store, UiError, Value};
+use kinetix_script::{Access, Command, Limits, Script, ScriptError};
+use kinetix_ui::{Interface, Library, NoThings, Store, Things, UiError, Value};
 
+use crate::addons::Addons;
 use crate::arguments::Arguments;
 use crate::map;
+use crate::pictures::ItemPictures;
+pub use menu::Asker;
 use menu::Menu;
 
 const FIRST_WINDOWS: [&str; 2] = ["skills", "options"];
 const ERRORS_WINDOW: &str = "file-errors";
 /// Parts of the data that windows can change. The rest comes from the server.
-const WRITABLE: &[&str] =
-    &["options", "login", "secret", "characters", "chat-input", "open-channel", "layout", "examples"];
+const WRITABLE: &[&str] = &[
+    "options",
+    "login",
+    "secret",
+    "characters",
+    "chat-input",
+    "open-channel",
+    "layout",
+    "examples",
+    "addon-request",
+    "move-amount",
+    "container-question",
+    "battle-name",
+    "assign",
+    "map-mark",
+];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
 const MOST_REQUESTS: usize = 64;
 const MOST_ERRORS_SHOWN: usize = 8;
+
+/// A script that is running, and of which addon.
+struct Running {
+    script: Script,
+    addon: Option<String>,
+    mistakes: u32,
+}
+
+/// The room beside the map and between it and the chat that the bars with actions have, in interface pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Taken {
+    pub left: f32,
+    pub right: f32,
+    pub below: f32,
+}
+
+/// What is needed to paint over the map.
+pub struct Over<'a> {
+    pub list: &'a mut DrawList,
+    pub images: &'a mut Images,
+    pub fonts: &'a mut Fonts,
+    pub interface: &'a Interface,
+}
 
 /// The interface with its data and scripts, wherever it is drawn.
 pub struct Stage {
     root: PathBuf,
     store: Rc<RefCell<Store>>,
     pub interface: Interface,
-    scripts: Vec<Script>,
+    scripts: Vec<Running>,
+    addons: Addons,
+    /// The files of the client, without addons, and what is in use.
+    base: Arc<Library>,
+    library: Arc<Library>,
+    /// There is no game to show, and addons cannot open windows.
+    is_outside: bool,
     pub fonts: Fonts,
     pub images: Images,
     pub list: DrawList,
     nothing: DrawList,
     menu: Menu,
+    /// Which entry was chosen in the menu of a thing.
+    chosen: Option<(Asker, usize)>,
+    /// The items of the game. Nothing without its files.
+    pub pictures: Option<ItemPictures>,
+    pub taken: Taken,
     /// What the windows asked for and the stage cannot do.
     pub requests: Vec<Command>,
 }
@@ -47,21 +100,32 @@ impl Stage {
         let library = load(&root).map_err(|errors| anyhow!("{}", lines(&errors).join("\n")))?;
         let data = root.join("tests/screens/simulated.toml");
         let data = std::fs::read_to_string(&data).with_context(|| data.display().to_string())?;
-        let mut store = Store::new(toml::from_str::<toml::Value>(&data)?.into());
-        store.set("options.language", Value::Text(arguments.language.clone()));
+        let store = Store::new(toml::from_str::<toml::Value>(&data)?.into());
         let store = Rc::new(RefCell::new(store));
         let mut stage = Self {
-            interface: Interface::new(library.clone(), store.clone(), &arguments.language),
+            interface: Interface::new(library.clone(), store.clone(), "en"),
             store,
             scripts: Vec::new(),
+            addons: Addons::default(),
+            base: library.clone(),
+            library: library.clone(),
+            is_outside: false,
             fonts: Fonts::load(&system_fonts()),
             images: Images::new(root.join("assets/images")),
             list: DrawList::default(),
             nothing: DrawList::default(),
             menu: Menu::default(),
+            chosen: None,
+            pictures: None,
+            taken: Taken::default(),
             requests: Vec::new(),
             root,
         };
+        stage.change("client.playing", Value::Bool(true));
+        stage.show_languages();
+        if let Some(language) = &arguments.language {
+            stage.set_language(language);
+        }
         // The options would cover the map, and what the skills show is made up.
         let given = arguments.windows.iter().map(String::as_str).collect::<Vec<_>>();
         let windows = match arguments {
@@ -79,6 +143,7 @@ impl Stage {
         Ok(stage)
     }
 
+    /// The scripts of the client. The ones of addons are started when their files are added.
     fn start_scripts(&mut self, library: &Library) {
         self.scripts.clear();
         for (_, path) in library.scripts() {
@@ -90,8 +155,8 @@ impl Stage {
                     continue;
                 }
             };
-            match Script::start(&name, &source, &self.store, WRITABLE, Limits::default()) {
-                Ok(script) => self.scripts.push(script),
+            match Script::start(&name, &source, &self.store, &Access::Client(WRITABLE), Limits::default()) {
+                Ok(script) => self.scripts.push(Running { script, addon: None, mistakes: 0 }),
                 Err(error) => self.report(vec![error.to_string()]),
             }
         }
@@ -110,11 +175,23 @@ impl Stage {
             Ok(library) => library,
             Err(errors) => return self.report(lines(&errors)),
         };
-        self.images = Images::new(self.root.join("assets/images"));
-        if let Err(errors) = self.interface.reload(library.clone()) {
-            self.report(lines(&errors));
-        }
+        self.stop_addons();
         self.start_scripts(&library);
+        self.base = library;
+        self.addons.look();
+        self.use_addons();
+        self.show_languages();
+    }
+
+    /// Changes every text, and what the options say is chosen.
+    pub fn set_language(&mut self, language: &str) {
+        self.interface.set_language(language);
+        self.change("options.language", Value::Text(self.interface.language().to_owned()));
+    }
+
+    fn show_languages(&mut self) {
+        let languages = self.interface.languages().map(|language| Value::Text(language.to_owned())).collect();
+        self.change("choices.language", Value::List(languages));
     }
 
     fn report(&mut self, errors: Vec<String>) {
@@ -132,27 +209,53 @@ impl Stage {
             if self.answer_menu(&event) {
                 continue;
             }
-            let mut errors = Vec::new();
-            let mut commands = Vec::new();
-            for (number, script) in self.scripts.iter_mut().enumerate() {
-                errors.extend(script.handle(&event, &self.interface).iter().map(ToString::to_string));
-                commands.extend(script.take_commands().into_iter().map(|command| (number, command)));
-            }
-            commands.into_iter().for_each(|(script, command)| self.obey(script, command));
-            if !errors.is_empty() {
-                self.report(errors);
-            }
+            let interface = &self.interface;
+            let answered = self.scripts.iter_mut().map(|running| running.script.handle(&event, interface)).collect();
+            self.finish(answered);
         }
-        self.interface.update(&mut self.fonts)
+        self.tell_changes(Instant::now());
+        let mut changed = self.interface.update(&mut self.fonts);
+        if self.interface.let_go() {
+            self.tell_changes(Instant::now());
+            self.interface.update(&mut self.fonts);
+            changed = true;
+        }
+        // What it says about an element depends on where the element was put.
+        if self.interface.inspect() {
+            self.interface.update(&mut self.fonts);
+            return true;
+        }
+        changed
+    }
+
+    /// Does what the scripts asked for and shows their mistakes, given in the order of the scripts.
+    fn finish(&mut self, answered: Vec<Vec<ScriptError>>) {
+        let mut errors = Vec::new();
+        let mut commands = Vec::new();
+        for (number, (running, mistakes)) in self.scripts.iter_mut().zip(answered).enumerate() {
+            running.mistakes += mistakes.len() as u32;
+            errors.extend(mistakes.iter().map(ToString::to_string));
+            commands.extend(running.script.take_commands().into_iter().map(|command| (number, command)));
+        }
+        commands.into_iter().for_each(|(script, command)| self.obey(script, command));
+        if !errors.is_empty() {
+            errors.extend(self.stop_failing());
+            self.report(errors);
+        }
     }
 
     /// Does what one of the scripts asked for.
     fn obey(&mut self, script: usize, command: Command) {
+        let is_of_addon = self.scripts.get(script).is_some_and(|running| running.addon.is_some());
         match command {
+            Command::Open(_) if is_of_addon && self.is_outside => {}
+            Command::TurnAddon(id, on) => self.turn_addon(&id, on),
+            Command::OpenAddon(id) => self.open_addon(&id),
+            Command::OpenAddonFolder => self.open_addon_folder(),
             Command::Menu(entries) => self.open_menu(Menu::Script(script), entries),
             Command::Open(window) => self.open_window(&window),
             Command::Close(window) => self.interface.close(&window),
-            Command::SetLanguage(language) => self.interface.set_language(&language),
+            Command::SetLanguage(language) => self.set_language(&language),
             Command::Log(line) => println!("{line}"),
             other if self.requests.len() < MOST_REQUESTS => self.requests.push(other),
             _ => {}
@@ -172,13 +275,21 @@ impl Stage {
     /// Whether there is no game to show.
     pub fn mark_outside(&mut self, outside: bool) {
         self.interface.mark_screen("outside", outside);
+        self.is_outside = outside;
+        self.change("client.playing", Value::Bool(!outside));
+        if outside {
+            self.close_addon_dialogs();
+        }
     }
 
     /// Where the map goes, in pixels of the screen.
     pub fn map_place(&self) -> Rect {
-        let room = self.interface.area("#map").unwrap_or_default();
+        let mut room = self.interface.area("#map").unwrap_or_default();
         if self.interface.is_open("map-frame") {
-            map::framed(room, self.interface.letters().1)
+            let scale = self.interface.letters().1;
+            room.x += self.taken.left * scale;
+            room.width -= (self.taken.left + self.taken.right) * scale;
+            map::framed(room, scale)
         } else {
             map::place(room)
         }
@@ -204,12 +315,25 @@ impl Stage {
     }
 
     /// Paints the interface over what `below` paints over the world.
-    pub fn paint(&mut self, below: impl FnOnce(&mut DrawList, &mut Fonts, &Interface)) {
+    pub fn paint(&mut self, below: impl FnOnce(Over<'_>)) {
         self.list.clear();
+        self.images.next_frame();
+        if let Some(pictures) = &mut self.pictures {
+            pictures.begin(&mut self.images);
+        }
         self.interface.paint_behind(&mut self.list, &mut self.images, &mut self.fonts);
         self.list.put_world();
-        below(&mut self.list, &mut self.fonts, &self.interface);
-        self.interface.paint(&mut self.list, &mut self.images, &mut self.fonts);
+        let (images, fonts, interface) = (&mut self.images, &mut self.fonts, &self.interface);
+        below(Over { list: &mut self.list, images, fonts, interface });
+        let mut nothing = NoThings;
+        let things: &mut dyn Things = match &mut self.pictures {
+            Some(pictures) => pictures,
+            None => &mut nothing,
+        };
+        self.interface.paint(&mut self.list, &mut self.images, &mut self.fonts, things);
+        if let Some(pictures) = &mut self.pictures {
+            pictures.finish();
+        }
     }
 
     /// What was painted, over the world.
@@ -223,11 +347,20 @@ impl Stage {
     }
 
     pub fn script_memory(&self) -> usize {
-        self.scripts.iter().map(Script::memory).sum()
+        self.scripts.iter().map(|running| running.script.memory()).sum()
     }
 
     pub fn text(&self, path: &str) -> String {
         self.store.borrow().get(path).map(ToString::to_string).unwrap_or_default()
+    }
+
+    pub fn number(&self, path: &str) -> Option<f64> {
+        self.store.borrow().get(path).and_then(Value::number)
+    }
+
+    /// A copy of what is there.
+    pub fn value(&self, path: &str) -> Value {
+        self.store.borrow().get(path).cloned().unwrap_or_default()
     }
 
     pub fn is_true(&self, path: &str) -> bool {

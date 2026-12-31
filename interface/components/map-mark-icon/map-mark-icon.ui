@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The picture of a mark of the map. The light behind it says that it is new. -->
+<component name="map-mark-icon" props="icon new">
+  <box class="new" if="{new}" through="" />
+  <box class="picture" cell="{icon}" through="" />
+</component>
