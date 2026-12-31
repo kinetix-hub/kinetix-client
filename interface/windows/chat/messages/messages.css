@@ -1,13 +1,22 @@
 /* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
 /* SPDX-License-Identifier: GPL-3.0-only */
 
-.message { position: absolute; left: 10%; width: 80%; text-align: center; text-outline: var(--speech-outline); }
+/* As wide as nine tiles, like what is said by someone (`WIDEST` in `talk/voices.rs`), and never more than the map. */
+.message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  max-width: 288px;
+  margin: 0 auto;
+  text-align: center;
+  text-outline: var(--speech-outline);
+}
 
-/* Where each one ends or begins. */
-.private { bottom: 75%; }
-.center { bottom: 50%; }
+/* Where each one ends or begins, measured in pictures of the official client. */
+.private { bottom: 75%; margin-bottom: 1px; }
+.center { bottom: 50%; margin-bottom: 1px; }
 .notice { top: 50%; }
-.status { bottom: 7px; }
+.status { bottom: 8px; }
 
 .white { color: var(--speech-white); }
 .red { color: var(--speech-red); }

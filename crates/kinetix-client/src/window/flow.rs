@@ -11,6 +11,7 @@ use winit::event_loop::ActiveEventLoop;
 use super::{App, Shown, waker};
 use crate::account::Request;
 use crate::containers::order_of;
+use crate::party;
 use crate::session::Session;
 use crate::split::Split;
 use crate::talk::Talk;
@@ -152,7 +153,10 @@ impl App {
                 Command::Game(command) => self.with_session(|session| {
                     let game = &session.game;
                     let order = game.fight.order_of(*command, &game.state);
-                    if let Some(order) = order.or_else(|| order_of(*command, &game.state)) {
+                    if let Some(order) = order
+                        .or_else(|| order_of(*command, &game.state))
+                        .or_else(|| party::order_of(*command, &game.state))
+                    {
                         session.ask(order);
                     }
                 }),

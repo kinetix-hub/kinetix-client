@@ -456,6 +456,7 @@ impl Hands {
                 Act::List(id) => self.to_list = Some(id),
                 Act::ManageLoot => stage.open_window(crate::loot::WINDOW),
                 Act::Copy(name) => entries::copy(name),
+                Act::Ask(order) => self.orders.push(order),
             }
         }
         if let Some(amount) = &mut self.amount {

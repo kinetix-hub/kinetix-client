@@ -40,6 +40,15 @@ pub enum GameCommand {
     /// By the number of the creature, or zero for nobody.
     Attack(u32),
     Follow(u32),
+    InviteToParty(u32),
+    /// The one of who invited the character.
+    JoinParty(u32),
+    RevokeInvitation(u32),
+    PassLeadership(u32),
+    LeaveParty,
+    ShareExperience(bool),
+    /// Takes the side of this one in a fight between players.
+    JoinFight(u32),
     /// Whether it goes after who it attacks.
     Chase(bool),
     /// Whether it only reaches the players that its way of fighting allows.
@@ -221,6 +230,23 @@ pub fn add_functions(
     game.set("attack", lua.create_function(move |_, id: Option<u32>| run(GameCommand::Attack(id.unwrap_or(0))))?)?;
     let run = act.clone();
     game.set("follow", lua.create_function(move |_, id: Option<u32>| run(GameCommand::Follow(id.unwrap_or(0))))?)?;
+    type WithSomeone = (&'static str, fn(u32) -> GameCommand);
+    let with_someone: [WithSomeone; 5] = [
+        ("invite_to_party", GameCommand::InviteToParty),
+        ("join_party", GameCommand::JoinParty),
+        ("revoke_invitation", GameCommand::RevokeInvitation),
+        ("pass_leadership", GameCommand::PassLeadership),
+        ("join_fight", GameCommand::JoinFight),
+    ];
+    for (name, command) in with_someone {
+        let run = act.clone();
+        game.set(name, lua.create_function(move |_, id: u32| run(command(id)))?)?;
+    }
+    let run = act.clone();
+    game.set("leave_party", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LeaveParty))?)?;
+    let run = act.clone();
+    let share = move |_: &Lua, shares: bool| run(GameCommand::ShareExperience(shares));
+    game.set("share_experience", lua.create_function(share)?)?;
     let run = act.clone();
     game.set("chase", lua.create_function(move |_, chases: bool| run(GameCommand::Chase(chases)))?)?;
     let run = act.clone();

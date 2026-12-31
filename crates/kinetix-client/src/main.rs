@@ -27,6 +27,7 @@ mod minimap;
 mod options;
 mod overhead;
 mod panels;
+mod party;
 mod pictures;
 mod session;
 mod settings;

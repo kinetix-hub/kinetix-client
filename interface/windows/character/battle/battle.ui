@@ -1,8 +1,8 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- One window for each list of the creatures around. What is chosen for them is in `layout.battle`. -->
-<side-panel id="battle" dock="right" for="list in battle" class="{'primary-' + list.primary}" title="{list.title}"
-  menu="{true}" menu-hint="{tr('battle.configure')}" add="{true}" add-hint="{tr('battle.open-another')}"
+<!-- One window for each list of the creatures around, and one for the party. What is chosen for them is in `layout.battle`. -->
+<side-panel id="battle" dock="right" for="list in battle" class="{'primary-' + list.primary + ' party-' + list.party + ' premium-' + list.premium}" title="{list.title}"
+  menu="{true}" menu-hint="{tr('battle.configure')}" add="{list.others}" add-hint="{list.another-hint}"
   expands="{true}" expanded="{list.has-filters}" style="min-height: {list.least-height}px">
   <column class="filters" if="{list.has-filters}">
     <row class="buttons" for="line in list.filters">
@@ -25,6 +25,7 @@
           <box class="mark" for="mark in creature.marks" style="background-image: var(--{mark})" />
         </row>
         <box class="life"><box class="{'left life-' + creature.step}" style="width: {creature.life}%" /></box>
+        <box class="life mana" if="{creature.mana}"><box class="{'left mana-' + creature.step}" style="width: {creature.mana}%" /></box>
       </column>
     </item>
     <box class="end" />

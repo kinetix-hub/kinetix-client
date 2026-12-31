@@ -24,6 +24,10 @@ pub struct Row {
     name: String,
     outfit: Outfit,
     health: u8,
+    /// Only of the players in the list of the party.
+    mana: Option<u8>,
+    /// What it has left is not known, for being too far away.
+    is_far: bool,
     frames: [Option<Tone>; 3],
     marks: Vec<String>,
     glow: &'static str,
@@ -55,12 +59,20 @@ impl Row {
             name: creature.name.clone(),
             outfit: creature.outfit,
             health: creature.health.min(100),
+            mana: None,
+            is_far: false,
             frames: fight.frames(number, creature.frame, time),
             marks: marks.into_iter().flatten().collect(),
             glow: glow_name(creature).unwrap_or("none"),
             is_pointed: fight.pointed() == Some(number),
             is_away,
         }
+    }
+
+    /// As the list of the party shows it, which has more than the others.
+    pub fn in_party(self, creature: &Creature, is_party: bool) -> Self {
+        let mana = (is_party && matches!(creature.kind, Kind::Player(_))).then(|| creature.mana.min(100));
+        Self { mana, is_far: is_party && !creature.is_near, ..self }
     }
 
     pub fn value(&self) -> Value {
@@ -74,12 +86,15 @@ impl Row {
             (_, true) => "away",
             _ => "near",
         };
+        // Whole when it is not known.
+        let known = |left: u8| if self.is_far { 100 } else { u32::from(left) };
         Value::map([
             ("number", self.number.into()),
             ("name", self.name.clone().into()),
             ("look", look(&self.outfit)),
-            ("life", u32::from(self.health).into()),
-            ("step", step(self.health.into()).into()),
+            ("life", known(self.health).into()),
+            ("step", if self.is_far { "far" } else { step(self.health.into()) }.into()),
+            ("mana", self.mana.map_or(Value::Nil, |mana| known(mana).into())),
             ("frames", Value::List(frames.collect())),
             ("marks", Value::List(self.marks.iter().map(|mark| mark.clone().into()).collect())),
             ("glow", self.glow.into()),

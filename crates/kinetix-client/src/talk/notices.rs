@@ -43,7 +43,10 @@ impl Place {
     fn put_after(&mut self, text: Text, now: Instant) {
         if self.shown.is_none() {
             self.put(text, now);
-        } else if self.waiting.len() < MOST_WAITING {
+        } else {
+            if self.waiting.len() >= MOST_WAITING {
+                self.waiting.pop_front();
+            }
             // What waited is shown for half the time.
             self.waiting.push_back(Text { time: text.time / 2, ..text });
         }
@@ -75,28 +78,38 @@ pub struct Notices {
 
 impl Notices {
     pub fn hear(&mut self, message: &Message, now: Instant) {
-        let (mode, spot, tint, is_of_game, text) = match message {
+        let (mode, spot, tint, is_of_game, said, text) = match message {
             Message::Speech(speech) => {
                 let spot = match speech.mode {
                     4 => Spot::Private,
-                    13 => Spot::Notice,
+                    13 | 15 => Spot::Notice,
                     _ => return,
                 };
-                (speech.mode, spot, texts::speech(speech.mode), false, format!("{}:\n{}", speech.who, speech.text))
+                (
+                    speech.mode,
+                    spot,
+                    texts::speech(speech.mode),
+                    false,
+                    &speech.text,
+                    format!("{}:\n{}", speech.who, speech.text),
+                )
             }
             Message::Text { mode, text, .. } if !text.is_empty() => {
                 let look = texts::game_text(*mode);
                 let Some(spot) = look.spot else { return };
-                (*mode, spot, look.tint, true, texts::without_codes(text))
+                (*mode, spot, look.tint, true, text, texts::without_codes(text))
             }
             _ => return,
         };
-        let time = Duration::from_millis(texts::time_shown(mode, &text));
+        // The name of who says it does not count.
+        let time = Duration::from_millis(texts::time_shown(mode, said));
         match spot {
             Spot::Center => self.center.put(Text { text, is_of_game, tint, time }, now),
             Spot::Status => self.status.put(Text { text, is_of_game, tint, time: STATUS_TIME }, now),
             Spot::Private => self.private.put_after(Text { text, is_of_game, tint, time }, now),
-            Spot::Notice => self.notice.put_after(Text { text, is_of_game, tint, time }, now),
+            Spot::Notice => {
+                self.notice.put_after(Text { text, is_of_game, tint, time: time * 2 }, now);
+            }
         }
     }
 
@@ -133,12 +146,12 @@ impl Notices {
 
     /// When the oldest one that the player can take away came. The line at the bottom goes by itself.
     pub fn oldest(&self) -> Option<Instant> {
-        [&self.center, &self.private].into_iter().filter_map(|place| Some(place.shown.as_ref()?.1)).min()
+        [&self.center, &self.notice, &self.private].into_iter().filter_map(|place| Some(place.shown.as_ref()?.1)).min()
     }
 
     pub fn clear_oldest(&mut self, now: Instant) {
         let oldest = self.oldest();
-        for place in [&mut self.center, &mut self.private] {
+        for place in [&mut self.center, &mut self.notice, &mut self.private] {
             if oldest.is_some() && place.shown.as_ref().map(|(_, since)| *since) == oldest {
                 return place.clear(now);
             }
@@ -166,16 +179,21 @@ mod tests {
         let (mut notices, start) = (Notices::default(), Instant::now());
         for text in ["a", "b"].into_iter().chain(["c"; 20]) {
             notices.hear(&private(text), start);
-            notices.hear(&Message::Text { mode: 19, channel: None, text: text.into() }, start);
+            for mode in [19, 22] {
+                notices.hear(&Message::Text { mode, channel: None, text: text.into() }, start);
+            }
         }
         assert_eq!((shown(&notices.private), shown(&notices.center)), ("Ana:\na", "c"));
+        // What happens to the character waits too, and stays for longer when nothing else is there.
+        assert_eq!((shown(&notices.notice), notices.notice.waiting.len()), ("a", MOST_WAITING));
+        assert_eq!(notices.notice.ends_at().unwrap() - start, Duration::from_millis(61 * 100));
         assert_eq!(notices.private.waiting.len(), MOST_WAITING);
 
         let first = notices.private.ends_at().unwrap();
-        assert_eq!(first - start, Duration::from_millis(66 * 50));
+        assert_eq!(first - start, Duration::from_millis(61 * 50));
         notices.private.update(first);
-        assert_eq!(shown(&notices.private), "Ana:\nb");
-        assert_eq!(notices.private.ends_at().unwrap() - first, Duration::from_millis(66 * 25));
+        assert_eq!(shown(&notices.private), "Ana:\nc");
+        assert_eq!(notices.private.ends_at().unwrap() - first, Duration::from_millis(61 * 25));
     }
 
     #[test]
@@ -184,7 +202,7 @@ mod tests {
         let later = start + Duration::from_millis(10);
         notices.hear(&Message::Text { mode: 30, channel: None, text: "status".into() }, start);
         notices.hear(&private("a"), start);
-        notices.hear(&Message::Text { mode: 19, channel: None, text: "center".into() }, later);
+        notices.hear(&Message::Text { mode: 22, channel: None, text: "center".into() }, later);
         notices.clear_oldest(later);
         assert_eq!((shown(&notices.private), shown(&notices.center)), ("", "center"));
         notices.clear_oldest(later);

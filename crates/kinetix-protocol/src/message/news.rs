@@ -30,9 +30,12 @@ pub enum News {
     Kind(Kind),
     Icons(Vec<Icon>),
     Echo(Option<Echo>),
+    /// Of someone in the party, in a hundred.
+    Mana(u8),
+    /// Whether someone in the party is near enough to know how much life and mana is left.
+    IsNear(bool),
+    Vocation(u8),
     Whole(Box<Creature>),
-    /// Read to the end, but no part of the client uses it yet.
-    Later,
 }
 
 /// Something that is seen for a moment.
@@ -100,18 +103,18 @@ impl<T: ItemTypes> Messages<'_, T> {
 
 impl Input<'_> {
     fn creature_part(&mut self) -> Result<News> {
-        match self.u8()? {
+        Ok(match self.u8()? {
             0 => {
                 let how = self.u16()?;
-                return Ok(News::Whole(Box::new(self.creature(how)?)));
+                News::Whole(Box::new(self.creature(how)?))
             }
-            // Mana, whether the party list shows it, and vocation.
-            0x0B..=0x0D => drop(self.u8()?),
-            0x0E => return Ok(News::Icons(self.icons()?)),
-            0x0F => return Ok(News::Echo(self.echo()?)),
+            0x0B => News::Mana(self.u8()?),
+            0x0C => News::IsNear(self.flag()?),
+            0x0D => News::Vocation(self.u8()?),
+            0x0E => News::Icons(self.icons()?),
+            0x0F => News::Echo(self.echo()?),
             value => return Err(MessageProblem::Value { what: "a part of a creature", value: value.into() }),
-        }
-        Ok(News::Later)
+        })
     }
 
     /// One message can have many, on tiles counted from the first.

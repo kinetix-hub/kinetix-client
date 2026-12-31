@@ -178,6 +178,7 @@ impl App {
             }
             Deed::ToggleBattle => self.battle.toggle(&mut self.stage),
             Deed::OpenBattle => self.stage.change("layout.battle.more", true.into()),
+            Deed::ToggleParty => self.battle.toggle_party(&mut self.stage),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::LootNearby => self.ask(vec![Order::LootNearby]),

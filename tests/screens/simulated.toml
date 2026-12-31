@@ -192,6 +192,11 @@ text = "Friends"
 number = 0
 title = "Battle List"
 primary = true
+party = false
+premium = true
+others = true
+another-hint = "Open secondary battle list"
+note = ""
 has-filters = true
 least-height = 105
 filters = [
@@ -244,6 +249,51 @@ step = "10"
 frames = [{ color = "#00ff00", at = 0, size = 20 }]
 marks = []
 glow = "fiendish"
+state = "away"
+
+[battle.254]
+number = 254
+title = "Party List"
+primary = false
+party = true
+premium = true
+others = false
+has-filters = true
+least-height = 105
+filters = [
+    [
+        { list = 254, name = "players", shown = true, hint = "Hide Players" },
+        { list = 254, name = "knights", shown = true, hint = "Hide Knights" },
+        { list = 254, name = "paladins", shown = true, hint = "Hide Paladins" },
+        { list = 254, name = "druids", shown = true, hint = "Hide Druids" },
+        { list = 254, name = "sorcerers", shown = true, hint = "Hide Sorcerers" },
+        { list = 254, name = "monks", shown = true, hint = "Hide Monks" },
+        { list = 254, name = "summons", shown = false, hint = "Show Summons" },
+    ],
+]
+
+[[battle.254.creatures]]
+number = 31
+name = "Bento"
+look = { outfit = 131, colors = [78, 69, 58, 76], addons = 0 }
+life = 80
+step = "95"
+mana = 35
+frames = []
+marks = ["party-6"]
+glow = "none"
+state = "near"
+
+[[battle.254.creatures]]
+number = 32
+name = "Someone far away"
+look = { outfit = 129, colors = [10, 20, 30, 40], addons = 0 }
+life = 100
+step = "far"
+mana = 100
+frames = []
+marks = ["party-5"]
+glow = "none"
 state = "away"
 
 [clear-loot-list]

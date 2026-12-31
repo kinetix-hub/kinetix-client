@@ -152,6 +152,9 @@ fn what_the_player_is_under_is_read() {
     let news = |part: u8, rest: &[u8]| one(start(0x8B).u32(9).u8(part).bytes(rest));
     let icons = vec![Icon { picture: 5, group: 1, count: 0 }];
     assert_eq!(news(0x0E, &[1, 5, 1, 0, 0, 0]), Message::Creature { id: 9, news: News::Icons(icons) });
+    assert_eq!(news(0x0B, &[40]), Message::Creature { id: 9, news: News::Mana(40) });
+    assert_eq!(news(0x0C, &[1]), Message::Creature { id: 9, news: News::IsNear(true) });
+    assert_eq!(news(0x0D, &[4]), Message::Creature { id: 9, news: News::Vocation(4) });
     assert_eq!(news(0x0F, &[1, 1]), Message::Creature { id: 9, news: News::Echo(Some(Echo::Empowered)) });
 }
 

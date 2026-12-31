@@ -75,7 +75,7 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `client.playing` | whether a character is in the game | everyone |
 | `player` | the character: `level`, `experience`, `hit-points`, `mana`, `skills`... | `read.player` |
 | `inventory` | what it wears: `neck`, `head`, `back`, `left-hand`, `torso`, `right-hand`, `finger`, `legs`, `hip` and `feet`, each with `id`, `amount`, `count` and `tier`; `nil` when there is nothing | `read.player` |
-| `battle` | the lists of creatures, by number, as `battle.0`: `title`, `primary`, `filters` and `creatures`, each with `number`, `name`, `look`, `life` from 0 to 100, `frames`, `marks` and `state`: `near`, `away` or `pointed` | `read.player` |
+| `battle` | the lists of creatures, by number, as `battle.0`, and `battle.254` for the one of the party: `title`, `primary`, `party`, `filters` and `creatures`, each with `number`, `name`, `look`, `life` from 0 to 100, `mana` for the players in the party, `step`, which is `far` when what is left is not known, `frames`, `marks` and `state`: `near`, `away` or `pointed` | `read.player` |
 | `fight` | how the character fights: `attacked` and `followed`, the `number` of a creature or `nil`; `chases`; `secure`; `mode`: `dove`, `white-hand`, `yellow-hand` or `red-fist`; `has-expert`, whether the world lets it choose the mode | `read.player` |
 | `minimap` | the small map: `floor`, from 0, the highest, to 15; `marks`, those that are seen, each with `text`, `icon`, `new`, and `x` and `y` in its picture; `crosshair`, where the character is in it, with `x`, `y` and `dark`; `time`, how far the image of the day goes to the left | `read.player` |
 | `containers` | those that are open, by number, as `containers.0`: `name`, `items` with the same as in `inventory`, `page`, `pages` and `filters` | `read.player` |
@@ -124,6 +124,13 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.stop()` | stops attacking, following and walking |
 | `game.attack(number)` | attacks the creature with this `number`, as in `battle`. Without a number, it stops |
 | `game.follow(number)` | the same to follow it. Who attacks does not follow |
+| `game.invite_to_party(number)` | invites the player with this `number`. The server says whether each of these can be done |
+| `game.join_party(number)` | joins the party of who invited the character |
+| `game.revoke_invitation(number)` | takes the invitation back |
+| `game.pass_leadership(number)` | makes a member the leader |
+| `game.leave_party()` | leaves it |
+| `game.share_experience(shares)` | whether the members share the experience, by the leader |
+| `game.join_fight(number)` | takes the side of a player in a fight against others |
 | `game.chase(chases)` | whether it goes after who it attacks |
 | `game.fight_safely(safely)` | whether it only reaches the players that the mode allows |
 | `game.fight_as(mode)` | one of the modes of `fight.mode` |

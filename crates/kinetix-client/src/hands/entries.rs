@@ -8,11 +8,12 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::Kind;
+use kinetix_protocol::{Kind, Order};
 use kinetix_script::entry_of;
 use kinetix_ui::{Interface, Value};
 
 use super::{Found, Place, Reach};
+use crate::party;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Act {
@@ -39,6 +40,8 @@ pub enum Act {
     /// Opens the window that says where the loot goes.
     ManageLoot,
     Copy(String),
+    /// Only asks the server for this.
+    Ask(Order),
 }
 
 /// What each entry does, and the entries themselves. Lines between them have a place in both.
@@ -104,7 +107,15 @@ pub fn of(
             entries.add_text(&text, "", Act::Message(creature.name.clone()));
         }
     }
-    if let Some(creature) = reach.anyone(place).and_then(|id| reach.state.creatures().get(id)) {
+    if let Some((id, creature)) = reach.anyone(place).and_then(|id| Some((id, reach.state.creatures().get(id)?))) {
+        if reach.someone(place).is_none() {
+            entries.separate();
+        }
+        for (name, order) in party::choices(reach.state, id) {
+            let name = format!("context-menu.{name}");
+            let text = interface.translate(&name, &[("name", creature.name.as_str().into())]);
+            entries.add_text(&text, "", Act::Ask(order));
+        }
         entries.separate();
         entries.add("copy-name", "", Act::Copy(creature.name.clone()));
     }

@@ -134,7 +134,8 @@ fn channels_are_chosen_from_the_list_and_have_tabs() {
 fn everything_is_in_its_place_in_every_language() {
     for language in ["en", "pt"] {
         let mut player = Player::new(language);
-        player.hear(&Message::Text { mode: 19, channel: None, text: "center".into() });
+        player.hear(&Message::Text { mode: 22, channel: None, text: "center".into() });
+        player.hear(&Message::Text { mode: 19, channel: None, text: "event".into() });
         player.hear(&Message::Text { mode: 30, channel: None, text: "status".into() });
         player.hear(&said(4, None, "psst"));
         let area = |part: &str| player.stage.interface.area(part).unwrap_or_else(|| panic!("{part}"));
@@ -147,12 +148,28 @@ fn everything_is_in_its_place_in_every_language() {
                 "{part} {area:?}"
             );
         }
-        assert!((area(".center").bottom() - map.height / 2.0).abs() < 1.0, "{:?}", area(".center"));
-        assert!((area(".private").bottom() - map.height / 4.0).abs() < 1.0);
-        assert!((area(".status").bottom() - (map.height - 7.0)).abs() < 1.0);
+        assert!((area(".center").bottom() + 1.0 - map.height / 2.0).abs() < 1.0, "{:?}", area(".center"));
+        assert!((area(".notice").y - map.height / 2.0).abs() < 1.0, "{:?}", area(".notice"));
+        assert!((area(".private").bottom() + 1.0 - map.height / 4.0).abs() < 1.0);
+        assert!((area(".status").bottom() - (map.height - 8.0)).abs() < 1.0);
         let raw = |text: &&str| text.contains("chat.") || text.contains("messages.");
         assert_eq!(player.stage.interface.texts().find(raw), None, "{language}");
     }
+}
+
+// The official client writes these as it writes what is said by someone.
+#[test]
+fn a_long_message_over_the_map_breaks_at_nine_tiles() {
+    let mut player = Player::new("en");
+    let mut area = |text: &str| {
+        player.hear(&Message::Text { mode: 22, channel: None, text: text.into() });
+        (player.stage.interface.area(".center").unwrap(), player.stage.interface.area("#map").unwrap())
+    };
+    let (short, _) = area("You advanced.");
+    let (long, map) = area("Someone has been invited to join the party (Share range: 34-75). Open the party channel.");
+    assert!(long.width <= 288.0 && long.height > short.height * 1.9, "{short:?} {long:?}");
+    assert!((long.x + long.width / 2.0 - map.x - map.width / 2.0).abs() < 1.0, "{long:?} {map:?}");
+    assert!((long.bottom() + 1.0 - map.y - map.height / 2.0).abs() < 1.0, "{long:?}");
 }
 
 #[test]
@@ -174,7 +191,7 @@ fn a_long_chat_stays_at_its_end() {
 fn what_the_server_says_follows_the_language_and_what_players_say_does_not() {
     let mut player = Player::new("pt");
     let sentence = "You are exhausted.";
-    player.hear(&Message::Text { mode: 19, channel: None, text: sentence.into() });
+    player.hear(&Message::Text { mode: 22, channel: None, text: sentence.into() });
     player.hear(&said(1, None, sentence));
     player.hear(&said(4, None, sentence));
     let mut look = |tab: Tab, language: &str| {

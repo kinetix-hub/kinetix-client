@@ -37,7 +37,7 @@ impl Tint {
 pub enum Spot {
     /// Ends in the middle of the map.
     Center,
-    /// Begins in the middle, for what the staff says to everyone.
+    /// Begins in the middle, one after the other: what happens to the character, and what the staff says to everyone.
     Notice,
     /// At a quarter of the height, for private messages.
     Private,
@@ -58,11 +58,13 @@ pub struct Look {
 pub fn game_text(mode: u8) -> Look {
     let (tint, spot, is_kept) = match mode {
         17 | 30 => (Tint::White, Some(Spot::Status), true),
-        18 | 20 => (Tint::Red, Some(Spot::Center), true),
-        // ASSUMED(15.40): 51 is what the server says of the store, seen as the other events.
-        19 | 38 | 44 | 49..=51 => (Tint::White, Some(Spot::Center), true),
-        21 => (Tint::White, Some(Spot::Status), false),
-        22 | 31 | 32 | 34 | 39 => (Tint::Green, Some(Spot::Center), true),
+        21 | 54 => (Tint::White, Some(Spot::Status), false),
+        18 | 20 => (Tint::Red, Some(Spot::Notice), true),
+        19 | 38 | 49..=51 => (Tint::White, Some(Spot::Notice), true),
+        // Of the party.
+        34 => (Tint::Green, Some(Spot::Notice), true),
+        44 => (Tint::White, Some(Spot::Center), true),
+        22 | 31 | 32 | 39 => (Tint::Green, Some(Spot::Center), true),
         // Of the guild and the party, the log and the amounts, which float over the map by themselves.
         _ => (Tint::White, None, true),
     };
@@ -97,10 +99,12 @@ pub fn topic(mode: u8) -> Topic {
 /// The color of something said.
 pub fn speech(mode: u8) -> Tint {
     match mode {
-        4 | 10 => Tint::LightBlue,
+        4 | 10 | 11 => Tint::LightBlue,
+        5 | 12 | 16 => Tint::Blue,
         8 => Tint::Highlight,
-        13 | 14 => Tint::Red,
-        36 | 37 | 52 => Tint::Orange,
+        13..=15 | 18 | 20 => Tint::Red,
+        19 => Tint::White,
+        36 | 37 | 52 | 53 => Tint::Orange,
         _ => Tint::Yellow,
     }
 }
@@ -170,6 +174,15 @@ mod tests {
         for text in ["{", "a {b} c", "{x|y}", "{1|", "}{", ""] {
             assert_eq!(without_codes(text), text);
         }
+    }
+
+    // From the function of the official client that chooses where each one goes.
+    #[test]
+    fn only_what_is_looked_at_and_found_ends_in_the_middle() {
+        let of = |spot: Spot| (0..=60).filter(|&mode| game_text(mode).spot == Some(spot)).collect::<Vec<u8>>();
+        assert_eq!(of(Spot::Center), [22, 31, 32, 39, 44]);
+        assert_eq!(of(Spot::Notice), [18, 19, 20, 34, 38, 49, 50, 51]);
+        assert_eq!(of(Spot::Status), [17, 21, 30, 54]);
     }
 
     #[test]

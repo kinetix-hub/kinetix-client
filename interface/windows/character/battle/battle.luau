@@ -4,10 +4,6 @@
 local window = ui.window("battle")
 local naming = ui.window("battle-name")
 
-local FILTERS = {
-    "players", "knights", "paladins", "druids", "sorcerers", "monks", "summons",
-    "npcs", "monsters", "non-skulled", "party", "own-guild",
-}
 local ORDERS = { "age", "-age", "distance", "-distance", "health", "-health", "name", "-name" }
 
 local function path(number, name)
@@ -20,13 +16,11 @@ end
 
 local function entries_of(list)
     local entries = { { id = "name:", tr = "battle.menu.name" } }
-    if not list.primary then
-        table.insert(entries, { id = "primary:", tr = "battle.menu.primary" })
-    end
-    table.insert(entries, "-")
-    for _, name in FILTERS do
-        local hidden = state.get(path(list.number, "hidden." .. name)) == true
-        table.insert(entries, { id = "filter:" .. name, tr = "battle." .. name, checked = not hidden })
+    if not list.party then
+        table.insert(entries, { id = "another:", tr = "battle.open-another", shortcut = list.note })
+        if not list.primary then
+            table.insert(entries, { id = "primary:", tr = "battle.menu.primary" })
+        end
     end
     table.insert(entries, "-")
     local chosen = state.get(path(list.number, "sort"))
@@ -47,8 +41,8 @@ local function open_menu(list)
             naming:open()
         elseif action == "primary" then
             state.set("layout.battle.primary", list.number)
-        elseif action == "filter" then
-            toggle(path(list.number, "hidden." .. value))
+        elseif action == "another" then
+            state.set("layout.battle.more", true)
         elseif action == "sort" and value ~= state.get(path(list.number, "sort")) then
             -- Who is equal by the new one stays as in the one before.
             state.set(path(list.number, "before"), state.get(path(list.number, "sort")))

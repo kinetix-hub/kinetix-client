@@ -219,6 +219,16 @@ pub enum Order {
         count: u32,
     },
     Tactics(Tactics),
+    InviteToParty(u32),
+    /// The one of who invited the player.
+    JoinParty(u32),
+    RevokeInvitation(u32),
+    PassLeadership(u32),
+    LeaveParty,
+    /// Whether the members share the experience.
+    ShareExperience(bool),
+    /// Takes the side of this one in a fight between players.
+    JoinFight(u32),
     /// Turns something, such as a chair.
     Rotate(Target),
     /// Packs a piece of furniture, or takes it out of its pack.
@@ -334,6 +344,13 @@ impl Order {
             Self::Tactics(Tactics { chases, is_secure, pvp }) => {
                 code(0xA0).u8((*chases).into()).u8((*is_secure).into()).u8(*pvp)
             }
+            Self::InviteToParty(player) => code(0xA3).u32(*player),
+            Self::JoinParty(leader) => code(0xA4).u32(*leader),
+            Self::RevokeInvitation(player) => code(0xA5).u32(*player),
+            Self::PassLeadership(player) => code(0xA6).u32(*player),
+            Self::LeaveParty => code(0xA7),
+            Self::ShareExperience(shares) => code(0xA8).u8((*shares).into()),
+            Self::JoinFight(player) => code(0x8E).u32(*player),
             Self::Rotate(what) => what.write(code(0x85)),
             Self::Pack(what) => what.write(code(0x8B)),
             Self::Stop => code(0xBE),
@@ -441,6 +458,21 @@ mod tests {
             (Order::LookAt(9), &[0x8D, 9, 0, 0, 0]),
             (Order::Greet(9), &[0xEE, 9, 0, 0, 0]),
             (Order::Tactics(Tactics { chases: true, is_secure: false, pvp: 2 }), &[0xA0, 1, 0, 2]),
+        ] {
+            assert_eq!(order.write(), message, "{order:?}");
+        }
+    }
+
+    #[test]
+    fn a_party_is_asked_for_by_the_number_of_the_player() {
+        for (order, message) in [
+            (Order::InviteToParty(0x0102), &[0xA3, 2, 1, 0, 0][..]),
+            (Order::JoinParty(9), &[0xA4, 9, 0, 0, 0]),
+            (Order::RevokeInvitation(9), &[0xA5, 9, 0, 0, 0]),
+            (Order::PassLeadership(9), &[0xA6, 9, 0, 0, 0]),
+            (Order::LeaveParty, &[0xA7]),
+            (Order::ShareExperience(true), &[0xA8, 1]),
+            (Order::JoinFight(9), &[0x8E, 9, 0, 0, 0]),
         ] {
             assert_eq!(order.write(), message, "{order:?}");
         }

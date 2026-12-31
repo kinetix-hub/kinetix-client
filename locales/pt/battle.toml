@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 title = "Batalha"
+party-title = "Grupo"
 configure = "Clique aqui para configurar a lista de batalha."
 open-another = "Abrir outra lista de batalha"
 show = "Mostrar {what}"
@@ -21,6 +22,7 @@ party = "Membros do grupo"
 own-guild = "Membros da sua guild"
 
 [menu]
+premium = "(Função premium)"
 name = "Editar nome"
 primary = "Tornar a lista de batalha principal"
 by-age = "Ordem crescente de tempo à vista"

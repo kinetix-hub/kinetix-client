@@ -1,8 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The lists of the creatures around the player. The first one is there from the start; premium accounts open others,
-//! each with its own filters and order.
+//! The lists of the creatures on the screen. The first one is there from the start; premium accounts open others, each
+//! with its own filters and order, and the one of the party, with who is far away too.
 
 mod list;
 mod row;
@@ -29,10 +29,14 @@ const DATA: &str = "battle";
 const PART: &str = "battle";
 const CHOICES: &str = "layout.battle";
 const EXPERT: &str = "layout.fight.expert";
-/// Lists at the same time, as in the official client.
+/// Lists at the same time, as in the official client, with the one of the party.
 const MOST_LISTS: u8 = 20;
+/// The number of the list of the party.
+const PARTY: u8 = 254;
 const NEEDS_PREMIUM: &str = "You need to have Premium Time to use this feature.";
 const TOO_MANY: &str = "You cannot open more battle lists.";
+const TOO_MANY_FOR_PARTY: &str =
+    "You cannot open the party list if there are too many battle lists open. Close a battle list first.";
 /// Tiles to each side of the player that are on the screen.
 const SEEN: (i32, i32) = (7, 5);
 /// Title and lower border of the panel, the buttons of the filters, and the smallest bar to scroll.
@@ -51,6 +55,7 @@ pub enum Other {
 struct Shown {
     list: List,
     is_primary: bool,
+    has_premium: bool,
     rows: Vec<Row>,
 }
 
@@ -80,6 +85,12 @@ pub fn creature_of(path: &str, stage: &Stage) -> Option<u32> {
 fn away(creature: &Creature, own: Position) -> (i32, i32) {
     let apart = |one: u16, other: u16| (i32::from(one) - i32::from(other)).abs();
     creature.at.map_or((i32::MAX, i32::MAX), |at| (apart(at.x, own.x), apart(at.y, own.y)))
+}
+
+/// Whether it is among the tiles that the player sees, on the same floor.
+fn is_on_screen(creature: &Creature, own: Position) -> bool {
+    let (x, y) = away(creature, own);
+    x <= SEEN.0 && y <= SEEN.1 && creature.at.is_some_and(|at| at.z == own.z)
 }
 
 /// Tiles from the player, by the longest side.
@@ -122,6 +133,16 @@ impl Battle {
         }
     }
 
+    /// The same with the list of the party, which only premium accounts open.
+    pub fn toggle_party(&self, stage: &mut Stage) {
+        let name = copy_of(WINDOW, PARTY);
+        if stage.interface.is_open(&name) {
+            stage.close(&name);
+        } else {
+            stage.change(&format!("{CHOICES}.party"), Value::Bool(true));
+        }
+    }
+
     pub fn wake_at(&self) -> Option<Instant> {
         self.next
     }
@@ -146,11 +167,17 @@ impl Battle {
         let own = state.map().center().unwrap_or_default();
         for (id, shown) in &mut self.shown {
             let Some(list) = self.lists.get(id) else { continue };
-            let rows = ordered(list, &around, own).into_iter().map(|(id, _, creature)| {
-                let (x, y) = away(creature, own);
-                Row::new(*id, creature, state, fight, time, x > SEEN.0 || y > SEEN.1)
+            let is_party = *id == PARTY;
+            let is_there = |creature: &Creature| match is_party {
+                true => creature.is_in_party() || is_of_member(state, creature),
+                false => is_on_screen(creature, own) && is_seen(creature),
+            };
+            let rows = ordered(list, &around, own, is_there).into_iter().map(|(id, _, creature)| {
+                Row::new(*id, creature, state, fight, time, !is_on_screen(creature, own)).in_party(creature, is_party)
             });
-            let new = Shown { list: list.clone(), is_primary: *id == self.primary, rows: rows.collect() };
+            let has_premium = state.standing().has_premium;
+            let is_primary = *id == self.primary;
+            let new = Shown { list: list.clone(), is_primary, has_premium, rows: rows.collect() };
             show(*id, shown.as_ref().filter(|_| !is_new), &new, stage);
             *shown = Some(new);
         }
@@ -168,12 +195,10 @@ impl Battle {
         let around = self.around(state);
         let list = self.lists.get(&self.primary)?;
         let can_be = |creature: &Creature| {
-            let (x, y) = away(creature, own);
             let is_own = matches!(creature.kind, Kind::Servant(master) if Some(master) == player);
-            x <= SEEN.0 && y <= SEEN.1 && creature.kind != Kind::Npc && !is_own
+            is_on_screen(creature, own) && is_seen(creature) && creature.kind != Kind::Npc && !is_own
         };
-        let all = ordered(list, &around, own).into_iter().filter(|(.., creature)| can_be(creature));
-        let all: Vec<_> = all.map(|(id, ..)| *id).collect();
+        let all: Vec<_> = ordered(list, &around, own, can_be).into_iter().map(|(id, ..)| *id).collect();
         let now = fight.attacked().and_then(|attacked| all.iter().position(|id| *id == attacked));
         let next = match (other, now) {
             (Other::First, _) | (Other::Next, None) => 0,
@@ -183,12 +208,14 @@ impl Battle {
         all.get(next).copied().filter(|id| fight.attacked() != Some(*id))
     }
 
-    /// Everyone on the floor of the player, and when each one came.
+    /// Everyone on the floor of the player or in the party, and when each one came.
+    // The official client does not list the player, not even in the party.
     fn around<'a>(&mut self, state: &'a State) -> Vec<(u32, u64, &'a Creature)> {
         let own = state.greeting().map(|greeting| greeting.player);
         let floor = state.map().center().map(|center| center.z);
         let is_there = |id: u32, creature: &Creature| {
-            Some(id) != own && creature.at.is_some_and(|at| Some(at.z) == floor) && is_seen(creature)
+            let is_near = creature.at.is_some_and(|at| Some(at.z) == floor) && is_seen(creature);
+            Some(id) != own && (is_near || creature.is_in_party() || is_of_member(state, creature))
         };
         let mut there: Vec<_> = state.creatures().iter().filter(|(id, creature)| is_there(*id, creature)).collect();
         there.sort_by_key(|(id, _)| *id);
@@ -207,10 +234,22 @@ impl Battle {
     fn follow_choices(&mut self, state: &State, stage: &mut Stage, layouts: &Layouts) -> Option<&'static str> {
         let (primary, mut lists) = choices(stage);
         let mut refusal = None;
+        let has_premium = state.standing().has_premium;
+        let asks_party = stage.is_true(&format!("{CHOICES}.party"));
+        if asks_party {
+            let open = lists.iter().filter(|(id, list)| **id != PARTY && list.is_open).count();
+            match open < usize::from(MOST_LISTS) {
+                _ if !has_premium => refusal = Some(NEEDS_PREMIUM),
+                true => lists.entry(PARTY).or_default().is_open = true,
+                false => refusal = Some(TOO_MANY_FOR_PARTY),
+            }
+        }
         if stage.is_true(&format!("{CHOICES}.more")) {
-            let free = (0..MOST_LISTS).find(|free| !lists.contains_key(free));
+            let open = lists.values().filter(|list| list.is_open).count();
+            let has_room = open < usize::from(MOST_LISTS);
+            let free = (0..MOST_LISTS).find(|free| has_room && !lists.contains_key(free));
             match free {
-                _ if !state.standing().has_premium => refusal = Some(NEEDS_PREMIUM),
+                _ if !has_premium => refusal = Some(NEEDS_PREMIUM),
                 Some(free) => drop(lists.insert(free, List::default())),
                 None => refusal = Some(TOO_MANY),
             }
@@ -222,7 +261,7 @@ impl Battle {
             stage.change(&format!("{DATA}.{id}"), Value::Nil);
             // What was chosen for the others is lost with them.
             match lists.get_mut(&id) {
-                Some(list) if id == primary => list.is_open = false,
+                Some(list) if id == primary || id == PARTY => list.is_open = false,
                 _ => drop(lists.remove(&id)),
             }
         }
@@ -231,15 +270,18 @@ impl Battle {
             (self.primary, self.lists) = (primary, lists);
             layouts.keep(PART, Some(self.kept()));
             self.write(stage);
-        } else if refusal.is_some() || !is_known {
+        } else if refusal.is_some() || asks_party || !is_known {
             self.write(stage);
         }
-        let is_new = |(id, list): &(&u8, &List)| list.is_open && !self.shown.contains_key(id);
+        // The one of the party waits for the server to tell whether the account is premium.
+        let is_new =
+            |(id, list): &(&u8, &List)| list.is_open && !self.shown.contains_key(id) && (**id != PARTY || has_premium);
         let new: Vec<_> = self.lists.iter().filter(is_new).map(|(id, _)| *id).collect();
         for id in new {
             // What the window needs to know its size.
             let list = self.lists.get(&id).cloned().unwrap_or_default();
-            show(id, None, &Shown { list, is_primary: id == self.primary, rows: Vec::new() }, stage);
+            let new = Shown { list, is_primary: id == self.primary, has_premium, rows: Vec::new() };
+            show(id, None, &new, stage);
             stage.open_window(&copy_of(WINDOW, id));
             self.shown.insert(id, None);
         }
@@ -276,13 +318,22 @@ impl Battle {
     }
 }
 
-/// The ones that a list does not hide, in its order.
+/// Whether it serves someone of the party of the player.
+// ASSUMED(15.40): the official client goes by the mark of the summon, which our server does not send.
+fn is_of_member(state: &State, creature: &Creature) -> bool {
+    let Kind::Servant(master) = creature.kind else { return false };
+    state.creatures().get(master).is_some_and(Creature::is_in_party)
+}
+
+/// The ones that a list has and does not hide, in its order.
 fn ordered<'a, 'b>(
     list: &List,
     around: &'a [(u32, u64, &'b Creature)],
     own: Position,
+    is_there: impl Fn(&Creature) -> bool,
 ) -> Vec<&'a (u32, u64, &'b Creature)> {
-    let mut creatures: Vec<_> = around.iter().filter(|(.., creature)| !list.hides(creature)).collect();
+    let mut creatures: Vec<_> =
+        around.iter().filter(|(.., creature)| is_there(creature) && !list.hides(creature)).collect();
     creatures.sort_by(|(_, came, one), (_, after, other)| {
         let by = |sort| compare(sort, (*came, one), (*after, other), own);
         by(list.sort).then_with(|| by(list.before)).then(came.cmp(after))
@@ -294,27 +345,34 @@ fn ordered<'a, 'b>(
 fn choices(stage: &Stage) -> (u8, BTreeMap<u8, List>) {
     let value = stage.value(CHOICES);
     let Value::Map(parts) = &value else { return Default::default() };
-    let known = |id: &str| id.parse().ok().filter(|&id| id < MOST_LISTS);
+    let known = |id: &str| id.parse().ok().filter(|&id| id < MOST_LISTS || id == PARTY);
     let mut lists: BTreeMap<_, _> = match parts.get("lists") {
         Some(Value::Map(lists)) => lists.iter().filter_map(|(id, list)| Some((known(id)?, List::read(list)))).collect(),
         _ => BTreeMap::new(),
     };
     let primary = parts.get("primary").and_then(Value::number).filter(|&id| (0.0..MOST_LISTS.into()).contains(&id));
     let primary = primary.unwrap_or(0.0) as u8;
-    // Only the first one is remembered while it is closed.
-    lists.retain(|id, list| list.is_open || *id == primary);
+    // Only the first one and the one of the party are remembered while they are closed.
+    lists.retain(|id, list| list.is_open || *id == primary || *id == PARTY);
     (primary, lists)
 }
 
 fn show(id: u8, before: Option<&Shown>, new: &Shown, stage: &mut Stage) {
     let path = |part: &str| format!("{DATA}.{id}.{part}");
-    let is_same = before.is_some_and(|before| before.list == new.list && before.is_primary == new.is_primary);
+    let is_same = before.is_some_and(|before| {
+        (&before.list, before.is_primary, before.has_premium) == (&new.list, new.is_primary, new.has_premium)
+    });
     if !is_same {
-        let list = &new.list;
+        let (list, is_party) = (&new.list, id == PARTY);
         let title = match list.name.is_empty() {
-            true => stage.interface.translate("battle.title", &[]),
+            true => stage.interface.translate(if is_party { "battle.party-title" } else { "battle.title" }, &[]),
             false => list.name.clone(),
         };
+        let note = match new.has_premium {
+            true => String::new(),
+            false => stage.interface.translate("battle.menu.premium", &[]),
+        };
+        let another = stage.interface.translate("battle.open-another", &[]);
         let least = FRAME + LEAST_ROWS + if list.has_filters { BUTTONS } else { 0 };
         let filter = |name: &&str| {
             let is_hidden = list.hidden.contains(name);
@@ -328,13 +386,20 @@ fn show(id: u8, before: Option<&Shown>, new: &Shown, stage: &mut Stage) {
                 ("hint", hint.into()),
             ])
         };
-        let rows = FILTERS.map(|row| Value::List(row.iter().map(filter).collect()));
+        // Everyone in the party is of the first row.
+        let rows = FILTERS.iter().take(if is_party { 1 } else { FILTERS.len() });
+        let rows = rows.map(|row| Value::List(row.iter().map(filter).collect())).collect();
         let parts = [
             ("number", u32::from(id).into()),
             ("title", title.into()),
             ("primary", new.is_primary.into()),
             ("has-filters", list.has_filters.into()),
-            ("filters", Value::List(rows.into())),
+            ("party", is_party.into()),
+            ("premium", new.has_premium.into()),
+            ("another-hint", format!("{another} {note}").trim_end().into()),
+            ("note", note.into()),
+            ("others", (!is_party).into()),
+            ("filters", Value::List(rows)),
             ("least-height", least.into()),
         ];
         parts.into_iter().for_each(|(part, value)| stage.change(&path(part), value));

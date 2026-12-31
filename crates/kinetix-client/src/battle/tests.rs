@@ -5,6 +5,8 @@ use kinetix_core::Direction;
 use kinetix_protocol::{Greeting, Kind, Message, News, Order, Outfit, Standing, Thing, Tile};
 use kinetix_script::{Command, GameCommand};
 
+mod party;
+
 use super::*;
 use crate::arguments::Arguments;
 
@@ -107,20 +109,19 @@ impl Player {
 fn who_is_around_is_listed_in_the_order_that_was_chosen() {
     let mut player = Player::new();
     assert!(player.stage.interface.is_open("battle#0"));
-    assert_eq!(player.names(0), ["Rat", "Bento", "Alice", "Cave rat"]);
-    assert_eq!(player.stage.text("battle.0.creatures.3.state"), "away");
+    assert_eq!(player.names(0), ["Rat", "Bento", "Alice"]);
     player.choose("sort", "name".into());
-    assert_eq!(player.names(0), ["Alice", "Bento", "Cave rat", "Rat"]);
+    assert_eq!(player.names(0), ["Alice", "Bento", "Rat"]);
     player.choose("sort", "-distance".into());
-    assert_eq!(player.names(0), ["Cave rat", "Rat", "Alice", "Bento"]);
+    assert_eq!(player.names(0), ["Rat", "Alice", "Bento"]);
     // Who is equal stays as in the order before.
     player.choose("before", "-name".into());
     player.choose("sort", "-health".into());
-    assert_eq!(player.names(0), ["Bento", "Alice", "Rat", "Cave rat"]);
+    assert_eq!(player.names(0), ["Bento", "Alice", "Rat"]);
     // Nobody is seen in the list after dying.
     player.hear(Message::Creature { id: 11, news: News::Health(0) });
     player.step();
-    assert_eq!(player.names(0), ["Bento", "Alice", "Cave rat"]);
+    assert_eq!(player.names(0), ["Bento", "Alice"]);
     assert_eq!(creature_of("battle.0.creatures.1.look", &player.stage), Some(13));
     assert_eq!(creature_of("battle.0.creatures", &player.stage), None);
 }
@@ -132,10 +133,10 @@ fn the_buttons_of_the_filters_hide_and_show() {
     player.click("#battle .expand");
     assert_eq!(player.stage.text("battle.0.has-filters"), "true");
     player.click("#battle .filter");
-    assert_eq!(player.names(0), ["Rat", "Alice", "Cave rat"]);
+    assert_eq!(player.names(0), ["Rat", "Alice"]);
     assert_eq!(player.stage.text("battle.0.filters.0.0.hint"), "Show Players");
     player.click("#battle .filter");
-    assert_eq!(player.names(0).len(), 4);
+    assert_eq!(player.names(0).len(), 3);
     player.choose("hidden", Value::map([("monsters", true.into()), ("knights", true.into())]));
     assert_eq!(player.names(0), ["Alice"]);
 }
@@ -147,7 +148,7 @@ fn other_lists_are_for_premium_accounts() {
     assert_eq!(player.step(), None);
     player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true }));
     assert_eq!(player.click("#battle .add"), None);
-    assert_eq!(player.names(1).len(), 4);
+    assert_eq!(player.names(1).len(), 3);
     // One that is closed is forgotten, but not the first.
     player.stage.close("battle#1");
     player.stage.close("battle#0");
@@ -172,7 +173,7 @@ fn what_makes_no_sense_in_the_file_of_the_player_is_as_in_a_new_list() {
     for value in [Value::Nil, 7_u32.into(), Value::List(vec![Value::Nil; 3])] {
         player.stage.change("layout.battle", value);
         player.step();
-        assert_eq!(player.names(0).len(), 4);
+        assert_eq!(player.names(0).len(), 3);
     }
     player.choose("sort", "color".into());
     player.choose("name", "x".repeat(500).into());

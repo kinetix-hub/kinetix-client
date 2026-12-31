@@ -20,6 +20,10 @@ pub struct Creature {
     pub kind: Kind,
     /// In a hundred.
     pub health: u8,
+    /// In a hundred. Only told of who is in the party.
+    pub mana: u8,
+    /// Whether it is in the party and near enough to know its life and mana.
+    pub is_near: bool,
     pub direction: Direction,
     pub outfit: Outfit,
     /// Level and color.
@@ -37,6 +41,15 @@ pub struct Creature {
     pub blocks: bool,
     /// `None` when it is not in sight.
     pub at: Option<Position>,
+}
+
+impl Creature {
+    /// Whether it is in the party of the player.
+    pub fn is_in_party(&self) -> bool {
+        /// From a member to a leader who waits for someone to share the experience again.
+        const MEMBERS: std::ops::RangeInclusive<u8> = 3..=10;
+        MEMBERS.contains(&self.shield)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -83,6 +96,8 @@ impl Creatures {
             emblem,
             kind: told.kind,
             health: told.health,
+            mana: before.map_or(100, |before| before.mana),
+            is_near: before.is_some_and(|before| before.is_near),
             direction: told.direction,
             outfit: told.outfit,
             light: told.light,
@@ -117,9 +132,14 @@ impl Creatures {
             // Its vocation does not come here.
             News::Kind(Kind::Player(_)) if matches!(creature.kind, Kind::Player(_)) => {}
             News::Kind(kind) => creature.kind = kind,
+            News::Mana(mana) => creature.mana = mana,
+            News::IsNear(is_near) => creature.is_near = is_near,
+            News::Vocation(vocation) if matches!(creature.kind, Kind::Player(_)) => {
+                creature.kind = Kind::Player(vocation);
+            }
             News::Icons(ref icons) => creature.icons.clone_from(icons),
             News::Echo(echo) => creature.echo = echo,
-            News::Frame { .. } | News::Whole(_) | News::Later => {}
+            News::Frame { .. } | News::Whole(_) | News::Vocation(_) => {}
         }
         Ok(())
     }

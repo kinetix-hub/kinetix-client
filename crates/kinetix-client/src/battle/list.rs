@@ -21,10 +21,8 @@ pub const FILTERS: [&[&str]; 2] = [
 /// Backwards with `-` before it. The first is the one of a new list.
 const ORDERS: [&str; 4] = ["age", "distance", "health", "name"];
 const LONGEST_NAME: usize = 64;
-/// The mark of who is in the guild of the player.
-const OWN_GUILD: u8 = 4;
-/// The marks of who is in the party of the player.
-const IN_PARTY: std::ops::RangeInclusive<u8> = 3..=10;
+/// The marks of who is in the guild of the player, the first of them in a war.
+const OWN_GUILD: [u8; 2] = [1, 4];
 
 /// By what, and whether it is backwards.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,8 +103,8 @@ impl List {
             "npcs" => creature.kind == Kind::Npc,
             "monsters" => creature.kind == Kind::Monster,
             "non-skulled" => is_player && creature.skull == 0,
-            "party" => is_player && IN_PARTY.contains(&creature.shield),
-            _ => is_player && creature.emblem == OWN_GUILD,
+            "party" => is_player && creature.is_in_party(),
+            _ => is_player && OWN_GUILD.contains(&creature.emblem),
         })
     }
 }

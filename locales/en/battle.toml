@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 title = "Battle List"
+party-title = "Party List"
 configure = "Click here to configure the battle list."
 open-another = "Open secondary battle list"
 show = "Show {what}"
@@ -21,6 +22,7 @@ party = "Party Members"
 own-guild = "Members of Own Guild"
 
 [menu]
+premium = "(Premium feature)"
 name = "Edit Name"
 primary = "Set as primary battle list"
 by-age = "Sort Ascending by Display Time"
