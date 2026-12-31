@@ -1,0 +1,18 @@
+[package]
+name = "kinetix-protocol"
+description = "Turns bytes of the 15.40 protocol into messages and back"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kinetix-core.workspace = true
+num-bigint.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

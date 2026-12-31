@@ -1,0 +1,54 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="basic-page">
+  <frame caption="{tr('options.gameplay.title')}">
+    <row class="line">
+      <label class="name" text="{tr('options.gameplay.mouse')}" />
+      <select value="{options.mouse}" items="{choices.mouse}" texts="options.gameplay.mouse-choice" />
+      <select if="{options.mouse == 'regular'}" value="{options.loot-button}" items="{choices.loot-button}"
+        texts="options.gameplay.loot-choice" />
+      <help text="{tr('options.help.mouse')}" />
+    </row>
+    <option text="{tr('options.gameplay.inspect')}"
+      help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
+    <option text="{tr('options.gameplay.chase-off')}"
+      help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
+    <option text="{tr('options.gameplay.quick-loot')}"
+      help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
+  </frame>
+  <frame caption="{tr('options.interface.title')}">
+    <row class="line hud">
+      <label class="name" text="{tr('options.interface.hud')}" />
+      <checkbox text="{tr('options.interface.bars')}" value="{options.show-bars}" />
+      <checkbox text="{tr('options.interface.arcs')}" value="{options.show-arcs}" />
+      <help text="{tr('options.help.hud')}" />
+    </row>
+    <column class="action-bars">
+      <row class="line" for="side in options.action-bars">
+        <label class="name" text="{tr('options.interface.' + side.id)}" />
+        <checkbox text="{tr('options.interface.all')}" value="{side.all}" />
+        <checkbox for="bar in side.bars" text="{tr('options.interface.bar', number: bar.number)}" value="{bar.shown}" class="used-{side.all}" />
+      </row>
+      <help text="{tr('options.help.action-bars')}" />
+    </column>
+    <option-choice text="{tr('options.interface.loot')}"
+      help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
+    <row class="line">
+      <label class="name" text="{tr('options.interface.language')}" />
+      <select id="language" value="{options.language}" items="{choices.language}" texts="options.language" />
+    </row>
+  </frame>
+  <frame caption="{tr('options.graphics.title')}">
+    <option-choice text="{tr('options.graphics.antialiasing')}"
+      help="{tr('options.help.antialiasing')}" value="{options.antialiasing}" items="{choices.antialiasing}" texts="options.graphics.antialiasing-choice" />
+    <option text="{tr('options.graphics.fullscreen')}"
+      help="{tr('options.help.fullscreen')}" value="{options.fullscreen}" />
+  </frame>
+  <frame caption="{tr('options.sound.title')}">
+    <row class="volume">
+      <label text="{tr('options.sound.volume', percent: options.volume)}" />
+      <label if="{options.volume == 0}" text="{tr('options.sound.off')}" />
+      <slider value="{options.volume}" />
+    </row>
+  </frame>
+</component>

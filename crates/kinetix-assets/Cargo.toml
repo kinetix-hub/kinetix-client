@@ -1,0 +1,20 @@
+[package]
+name = "kinetix-assets"
+description = "Reads the files of the game: catalog, appearances and sprites"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kinetix-core.workspace = true
+lzma-rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

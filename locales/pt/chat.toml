@@ -1,0 +1,17 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+local = "Chat Local"
+log = "Registro"
+entered = "{name} entrou no canal."
+left = "{name} saiu do canal."
+closed = "O canal foi fechado. Para voltar, é preciso entrar nele de novo."
+says = "{name} diz:"
+whispers = "{name} sussurra:"
+yells = "{name} grita:"
+casts = "{name} conjura:"
+
+[mode]
+on = "Chat ligado"
+off = "Chat desl."
+temporary = "Chat ligado*"

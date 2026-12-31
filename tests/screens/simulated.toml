@@ -1,0 +1,142 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# A made up player, to see the windows without a server.
+
+[client]
+version = "0.1.0"
+
+[choices]
+language = ["en", "pt"]
+mouse = ["regular", "classic", "smart"]
+loot-button = ["right", "shift-right", "left"]
+loot-color = ["none", "corners", "frames"]
+antialiasing = ["none", "smooth", "retro"]
+
+# What the page with all the components shows and changes.
+[examples]
+page = "action"
+pages = ["action", "entry", "organize", "show"]
+held = true
+checked = false
+choice = "one"
+choices = ["one", "two", "three"]
+text = "Ana da Silva"
+empty = ""
+password = "secret"
+search = "sword"
+amount = 5
+percent = 40
+gold = 27544600
+open = true
+line = "Sword"
+lines = [
+    { name = "Sword", amount = 1 },
+    { name = "Gold Coin", amount = 12500 },
+    { name = "Meat", amount = 8 },
+    { name = "Torch", amount = 3 },
+    { name = "Rope", amount = 1 },
+    { name = "Shovel", amount = 1 },
+]
+
+[site]
+recover = true
+create = true
+
+[login]
+email = "ana@example.com"
+show-email = false
+remember = true
+
+[secret]
+password = ""
+code = ""
+
+[code]
+kind = "email"
+
+[notice]
+title = "sorry"
+about = "unreachable"
+
+[account]
+kind = "premium"
+days = 12
+characters = [
+    { name = "Ana da Silva", level = 1250, vocation = "Elite Knight", world = "Kinetix", rules = "open", reward = "ready", main = true, hidden = false },
+    { name = "Bruno", level = 8, vocation = "None", world = "Kinetix", rules = "optional", reward = "taken", main = false, hidden = false },
+    { name = "Zeca Oculto", level = 40, vocation = "Master Sorcerer", world = "Kinetix", rules = "retro-hardcore", reward = "taken", main = false, hidden = true },
+]
+
+[characters]
+sort = "name"
+descending = false
+show-hidden = false
+
+[options]
+page = "basic"
+advanced = false
+language = "en"
+mouse = "regular"
+loot-button = "right"
+allow-inspect = false
+chase-off = true
+quick-loot = false
+show-bars = true
+show-arcs = true
+loot-color = "frames"
+antialiasing = "smooth"
+fullscreen = false
+volume = 100
+action-bars = [
+    { id = "bottom", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = true }, { number = 3, shown = false }] },
+    { id = "left", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
+    { id = "right", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
+]
+
+[defaults]
+page = "basic"
+advanced = false
+language = "en"
+mouse = "regular"
+loot-button = "right"
+allow-inspect = false
+chase-off = true
+quick-loot = false
+show-bars = true
+show-arcs = true
+loot-color = "frames"
+antialiasing = "smooth"
+fullscreen = false
+volume = 100
+action-bars = [
+    { id = "bottom", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = true }, { number = 3, shown = false }] },
+    { id = "left", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
+    { id = "right", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
+]
+
+[player]
+level = 120
+level-percent = 37
+experience = 27544600
+experience-rate = 150
+hit-points = 1145
+mana = 3515
+soul = 100
+capacity = 2840
+speed = 262
+food = "12:40"
+stamina = "41:20"
+stamina-percent = 98
+offline-training = "11:35"
+offline-percent = 96
+skills = [
+    { id = "magic", level = 78, percent = 41, change = "" },
+    { id = "fist", level = 10, percent = 3, change = "" },
+    { id = "club", level = 11, percent = 20, change = "" },
+    { id = "sword", level = 80, percent = 55, change = "better" },
+    { id = "axe", level = 12, percent = 8, change = "" },
+    { id = "distance", level = 14, percent = 33, change = "" },
+    { id = "shielding", level = 60, percent = 72, change = "worse" },
+    { id = "fishing", level = 18, percent = 12, change = "" },
+]

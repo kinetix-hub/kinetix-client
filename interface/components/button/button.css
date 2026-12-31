@@ -1,0 +1,32 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+button {
+  height: 20px;
+  min-width: 43px;
+  flex-shrink: 0;
+  padding: 0 5px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+
+button > .text {
+  font-size: 8px;
+  line-height: 10px;
+  white-space: nowrap;
+  color: var(--text-button);
+}
+
+/* The colors of the official: buying, going on and what is special. */
+button.green { border-image-source: url(components/button/green.png); }
+button.gold { border-image-source: url(components/button/gold.png); }
+button.blue { border-image-source: url(components/button/blue.png); }
+
+button:active, button:checked { border-image-source: url(components/button/pressed.png); }
+button.green:active, button.green:checked { border-image-source: url(components/button/green-pressed.png); }
+button.gold:active, button.gold:checked { border-image-source: url(components/button/gold-pressed.png); }
+button.blue:active, button.blue:checked { border-image-source: url(components/button/blue-pressed.png); }
+button:active > .text, button:checked > .text { top: 1px; left: 1px; }
+button:disabled > .text { color: var(--text-disabled); }

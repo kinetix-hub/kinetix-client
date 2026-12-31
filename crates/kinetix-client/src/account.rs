@@ -1,0 +1,378 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! From the login to the game, and back: which window is open and what is being waited for.
+
+use std::path::PathBuf;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use kinetix_net::{Account, Answer, Character, CodeKind, Credentials, Ended, Login, SiteError, Target};
+use kinetix_protocol::LoginRequest;
+use kinetix_script::Command;
+use kinetix_ui::Value;
+
+use crate::session::Over;
+use crate::settings::{Kept, Server};
+use crate::stage::Stage;
+
+/// Far more than an account can have; the rest of a wrong answer is left out.
+const MOST_CHARACTERS: usize = 200;
+const DAY: i64 = 24 * 60 * 60;
+
+enum Step {
+    /// Nothing is being waited for: the player is in one of the windows.
+    Outside,
+    Asking(Login),
+    /// The server did not answer yet, or its first picture is not ready.
+    Entering,
+    /// The world is full, and the character tries again at that moment.
+    Waiting(Instant),
+    Playing,
+}
+
+/// What the client has to do because of the account.
+pub enum Request {
+    Enter(Target, LoginRequest),
+    /// The session that was starting is not wanted anymore.
+    GiveUp,
+}
+
+pub struct Entrance {
+    server: Option<Server>,
+    kept: Kept,
+    step: Step,
+    /// Kept only while the site waits for a code.
+    typed: Option<(CodeKind, Credentials)>,
+    account: Option<Account>,
+    /// Who entered last.
+    character: String,
+}
+
+impl Entrance {
+    /// Shows the login.
+    pub fn open(server: anyhow::Result<Server>, folder: Option<PathBuf>, stage: &mut Stage) -> Self {
+        let kept = Kept::open(folder);
+        let email = kept.email();
+        stage.change("login.remember", Value::Bool(email.is_some()));
+        // A remembered email is not shown to who is looking at the screen.
+        stage.change("login.show-email", Value::Bool(false));
+        stage.change("login.email", Value::Text(email.unwrap_or_default()));
+        let has = |name| server.as_ref().is_ok_and(|server| server.pages.contains_key(name));
+        stage.change("site.recover", Value::Bool(has("recover")));
+        stage.change("site.create", Value::Bool(has("create")));
+        stage.mark_outside(true);
+        let mut new =
+            Self { server: None, kept, step: Step::Outside, typed: None, account: None, character: String::new() };
+        new.forget(stage);
+        match server {
+            Ok(server) => new.server = Some(server),
+            Err(error) => {
+                eprintln!("{error:#}");
+                sorry(stage, "no-server-file", "");
+            }
+        }
+        new
+    }
+
+    /// Leaves the account, back to the login.
+    fn forget(&mut self, stage: &mut Stage) {
+        self.account = None;
+        self.typed = None;
+        for (path, value) in [
+            ("secret.password", Value::Text(String::new())),
+            ("secret.code", Value::Text(String::new())),
+            ("account.characters", Value::List(Vec::new())),
+            ("characters.rows", Value::List(Vec::new())),
+            ("characters.chosen", Value::Nil),
+        ] {
+            stage.change(path, value);
+        }
+        stage.close("characters");
+        stage.open_window("login");
+    }
+
+    pub fn character(&self) -> &str {
+        &self.character
+    }
+
+    pub fn is_entering(&self) -> bool {
+        matches!(self.step, Step::Entering)
+    }
+
+    /// When to look again even if nothing happens.
+    pub fn wake_at(&self) -> Option<Instant> {
+        match self.step {
+            // Its notice counts the seconds.
+            Step::Waiting(at) => Some(at.min(Instant::now() + Duration::from_millis(250))),
+            _ => None,
+        }
+    }
+
+    /// Does what a window asked for.
+    pub fn obey(&mut self, command: Command, stage: &mut Stage, wake: impl Fn() + Send + 'static) -> Option<Request> {
+        match (command, &self.step) {
+            (Command::OpenPage(name), _) => {
+                if let Some(page) = self.server.as_ref().and_then(|server| server.pages.get(&name))
+                    && let Err(error) = open::that_detached(page)
+                {
+                    eprintln!("the browser did not open: {error}");
+                }
+            }
+            (Command::Login, Step::Outside) if self.account.is_none() => self.ask(stage, wake),
+            (Command::LogOut, Step::Outside) if self.account.is_some() => self.forget(stage),
+            (Command::Play(name), Step::Outside) => {
+                self.character = name;
+                return self.enter(stage);
+            }
+            (Command::Cancel, _) => return self.cancel(stage),
+            _ => {}
+        }
+        None
+    }
+
+    fn cancel(&mut self, stage: &mut Stage) -> Option<Request> {
+        if matches!(self.step, Step::Playing) {
+            return None;
+        }
+        // What was being waited for ends here, because it is dropped.
+        let was = std::mem::replace(&mut self.step, Step::Outside);
+        if stage.interface.is_open("notice") {
+            stage.close("notice");
+        } else if stage.interface.is_open("code") {
+            stage.close("code");
+        }
+        if !stage.interface.is_open("code") {
+            self.typed = None;
+        }
+        matches!(was, Step::Entering).then_some(Request::GiveUp)
+    }
+
+    fn ask(&mut self, stage: &mut Stage, wake: impl Fn() + Send + 'static) {
+        let Some(server) = &self.server else {
+            return sorry(stage, "no-server-file", "");
+        };
+        let credentials = if let Some((kind, typed)) = &self.typed {
+            let code = stage.text("secret.code").trim().to_owned();
+            if code.is_empty() {
+                return;
+            }
+            Credentials { code: Some((*kind, code)), ..typed.clone() }
+        } else {
+            let (email, password) = (stage.text("login.email").trim().to_owned(), stage.text("secret.password"));
+            if email.is_empty() || password.is_empty() {
+                return;
+            }
+            let remember = stage.is_true("login.remember");
+            if let Err(error) = self.kept.keep_email(remember.then_some(&email)) {
+                eprintln!("the email was not remembered: {error}");
+            }
+            Credentials { email, password, code: None }
+        };
+        stage.change("secret.password", Value::Text(String::new()));
+        stage.change("secret.code", Value::Text(String::new()));
+        match Login::start(server.login.clone(), credentials.clone(), wake) {
+            Ok(login) => {
+                self.step = Step::Asking(login);
+                let kind = self.typed.as_ref().map_or(CodeKind::App, |(kind, _)| *kind);
+                self.typed = Some((kind, credentials));
+                notice(stage, "connecting", "asking", "", true);
+            }
+            Err(error) => {
+                self.typed = None;
+                sorry(stage, "unreachable", &error.to_string());
+            }
+        }
+    }
+
+    /// Looks at what is being waited for.
+    pub fn update(&mut self, stage: &mut Stage) -> Option<Request> {
+        match &self.step {
+            Step::Asking(login) => {
+                let answer = login.next()?;
+                self.step = Step::Outside;
+                stage.close("notice");
+                self.answered(answer, stage);
+                None
+            }
+            Step::Waiting(at) => {
+                let left = at.saturating_duration_since(Instant::now());
+                if left.is_zero() {
+                    self.step = Step::Outside;
+                    return self.enter(stage);
+                }
+                stage.change("notice.seconds", Value::Number(left.as_secs_f64().ceil()));
+                None
+            }
+            _ => None,
+        }
+    }
+
+    fn answered(&mut self, answer: Result<Answer, SiteError>, stage: &mut Stage) {
+        let had_code = self.typed.as_ref().is_some_and(|(_, typed)| typed.code.is_some());
+        match answer {
+            Ok(Answer::Entered(account)) => {
+                self.typed = None;
+                println!("logged in, {} characters", account.characters.len());
+                show(&account, stage);
+                self.account = Some(account);
+                stage.close("code");
+                stage.close("login");
+                stage.open_window("characters");
+                return;
+            }
+            Ok(Answer::NeedsCode { kind, text }) => {
+                if let Some((known, _)) = &mut self.typed {
+                    *known = kind;
+                }
+                let name = match kind {
+                    CodeKind::App => "app",
+                    CodeKind::Email => "email",
+                    CodeKind::Device => "device",
+                };
+                stage.change("code.kind", Value::Text(name.into()));
+                // The first time, the window already says what is needed.
+                stage.change("code.reason", Value::Text(if had_code { text } else { String::new() }));
+                stage.open_window("code");
+                return;
+            }
+            Ok(Answer::Refused(text)) => {
+                println!("the site refused the login");
+                sorry(stage, "", &text);
+            }
+            Err(error) => {
+                eprintln!("login: {error}");
+                let about = match error {
+                    SiteError::BadAddress => "bad-address",
+                    SiteError::Unprotected => "unprotected",
+                    SiteError::Unreachable(_) => "unreachable",
+                    SiteError::Status(_) => "status",
+                    SiteError::BadAnswer => "bad-answer",
+                };
+                sorry(stage, about, "");
+            }
+        }
+        // The window of the code stays, to try again; the password of a login that failed does not.
+        if !stage.interface.is_open("code") {
+            self.typed = None;
+        }
+    }
+
+    fn enter(&mut self, stage: &mut Stage) -> Option<Request> {
+        let (server, account) = (self.server.as_ref()?, self.account.as_ref()?);
+        let character = account.characters.iter().find(|one| one.name == self.character)?;
+        let world = account.worlds.iter().find(|world| world.id == character.world && !world.host.is_empty());
+        let Some(world) = world else {
+            sorry(stage, "no-world", "");
+            return None;
+        };
+        let host = if world.host.contains(':') { format!("[{}]", world.host) } else { world.host.clone() };
+        let address = format!("{host}:{}", world.port);
+        let target = Target { address, world: world.name.clone(), key: server.key.clone() };
+        // ASSUMED(15.40): our server does not look at which files the client has.
+        let session = account.session.clone();
+        let request = LoginRequest { session, character: character.name.clone(), assets: String::new() };
+        self.step = Step::Entering;
+        notice(stage, "connecting", "entering", "", true);
+        Some(Request::Enter(target, request))
+    }
+
+    /// The game is on the screen.
+    pub fn entered(&mut self, stage: &mut Stage) {
+        self.step = Step::Playing;
+        stage.close("notice");
+        stage.close("characters");
+        stage.mark_outside(false);
+    }
+
+    /// The game could not even begin.
+    pub fn failed(&mut self, stage: &mut Stage, about: &str) {
+        self.step = Step::Outside;
+        sorry(stage, about, "");
+    }
+
+    /// The session ended. `asked` when the player wanted to leave.
+    pub fn over(&mut self, stage: &mut Stage, why: &Over, asked: bool) {
+        self.step = Step::Outside;
+        stage.mark_outside(true);
+        stage.close("notice");
+        stage.open_window("characters");
+        if asked {
+            return;
+        }
+        match why {
+            Over::Link(Ended::Wait { text, seconds }) => {
+                self.step = Step::Waiting(Instant::now() + Duration::from_secs((*seconds).max(1).into()));
+                stage.change("notice.seconds", Value::Number((*seconds).max(1).into()));
+                notice(stage, "connecting", "full", text, true);
+            }
+            Over::Link(Ended::Refused(text)) => sorry(stage, "", text),
+            Over::Link(Ended::NoAddress) => sorry(stage, "not-found", ""),
+            Over::Link(Ended::Closed) => sorry(stage, "closed", ""),
+            Over::Link(Ended::Silent | Ended::Network(_)) => sorry(stage, "silent", ""),
+            Over::Link(_) | Over::Unread(_) => sorry(stage, "broken", ""),
+        }
+    }
+}
+
+fn sorry(stage: &mut Stage, about: &str, text: &str) {
+    notice(stage, "sorry", about, text, false);
+}
+
+/// Always over the other windows, so it is opened again when it was already there.
+fn notice(stage: &mut Stage, title: &str, about: &str, text: &str, waiting: bool) {
+    stage.close("notice");
+    stage.change("notice.title", Value::Text(title.into()));
+    stage.change("notice.about", Value::Text(about.into()));
+    stage.change("notice.text", Value::Text(text.trim().into()));
+    stage.change("notice.waiting", Value::Bool(waiting));
+    stage.open_window("notice");
+}
+
+/// Gives the account to the windows, without its session.
+fn show(account: &Account, stage: &mut Stage) {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |now| now.as_secs() as i64);
+    let (kind, days) = premium(account, now);
+    stage.change("account.kind", Value::Text(kind.into()));
+    stage.change("account.days", Value::Number(days as f64));
+    let characters = account.characters.iter().take(MOST_CHARACTERS);
+    stage.change("account.characters", Value::List(characters.map(|one| describe(one, account)).collect()));
+    stage.change("characters.sort", Value::Text("name".into()));
+    stage.change("characters.descending", Value::Bool(false));
+    let main = account.characters.iter().find(|one| one.is_main && !one.is_hidden);
+    stage.change("characters.chosen", main.map_or(Value::Nil, |one| Value::Text(one.name.clone())));
+}
+
+fn premium(account: &Account, now: i64) -> (&'static str, i64) {
+    match account.premium_until.saturating_sub(now) {
+        left if account.is_premium && left > 0 => ("premium", left / DAY + i64::from(left % DAY > 0)),
+        _ if account.is_premium => ("endless", 0),
+        _ => ("free", 0),
+    }
+}
+
+fn describe(one: &Character, account: &Account) -> Value {
+    let world = account.worlds.iter().find(|world| world.id == one.world);
+    let rules = match world.map(|world| world.rules) {
+        Some(0) => "open",
+        Some(1) => "optional",
+        Some(2) => "hardcore",
+        Some(3) => "retro-open",
+        Some(4) => "retro-hardcore",
+        _ => "unknown",
+    };
+    let text = |text: &str| Value::Text(text.to_owned());
+    let fields = [
+        ("name", text(&one.name)),
+        ("level", Value::Number(one.level.into())),
+        ("vocation", text(&one.vocation)),
+        ("world", text(world.map_or("", |world| &world.name))),
+        ("rules", text(rules)),
+        ("reward", text(if one.reward == 0 { "taken" } else { "ready" })),
+        ("main", Value::Bool(one.is_main)),
+        ("hidden", Value::Bool(one.is_hidden)),
+    ];
+    Value::Map(fields.into_iter().map(|(name, value)| (name.to_owned(), value)).collect())
+}
+
+#[cfg(test)]
+mod tests;

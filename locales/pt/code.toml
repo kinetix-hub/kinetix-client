@@ -1,0 +1,7 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Confirmação em duas etapas"
+app = "Digite o código que aparece no autenticador do seu celular."
+email = "Digite o código que foi enviado para o seu e-mail."
+device = "Este computador é novo. Digite o código que foi enviado para o seu e-mail."

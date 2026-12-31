@@ -1,0 +1,24 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Select Character"
+character = "Character"
+status = "Status"
+level = "Level"
+vocation = "Vocation"
+world = "World"
+account = "Account Status:"
+show-hidden = "Show Hidden Characters"
+
+[kind]
+free = "Free Account"
+endless = "Gratis Premium Account"
+premium = { one = "Premium Account ({count} day left)", other = "Premium Account ({count} days left)" }
+
+[rules]
+open = "Open PvP"
+optional = "Optional PvP"
+hardcore = "Hardcore PvP"
+retro-open = "Retro Open PvP"
+retro-hardcore = "Retro Hardcore PvP"
+unknown = "unknown"

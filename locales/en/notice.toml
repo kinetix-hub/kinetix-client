@@ -1,0 +1,22 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+asking = "Your character list is being loaded. Please wait."
+entering = "Connecting to the game world. Please wait."
+full = { one = "Trying to enter again in {seconds} second.", other = "Trying to enter again in {seconds} seconds." }
+no-server-file = "The file assets/server.toml, which says where the server is, could not be used."
+no-files = "The files of the game were not found."
+no-world = "The world of this character was not found."
+bad-address = "The address of the site is not valid."
+unprotected = "The site must use https, so that nobody sees your password on the way."
+unreachable = "The site does not answer. Check your connection and try again."
+status = "The site had a problem. Please try again later."
+bad-answer = "The answer of the site was not understood."
+not-found = "The server was not found. Please try again later."
+closed = "The server closed the connection."
+silent = "The connection to the server was lost."
+broken = "The session ended because of a problem in the conversation with the server."
+
+[title]
+connecting = "Connecting"
+sorry = "Sorry"

@@ -1,0 +1,44 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Every component with its states, to see at once what a change does. The names are the ones of the folders. -->
+<dialog id="components" title="{tr('components.window')}">
+  <tabs value="{examples.page}" items="{examples.pages}" texts="components.page" />
+  <column class="page">
+    <column class="group" if="{examples.page == 'action'}">
+      <frame caption="button"><button-example /></frame>
+      <frame caption="checkbox"><checkbox-example /></frame>
+      <frame caption="radio"><radio-example /></frame>
+      <frame caption="option"><option-example /></frame>
+      <frame caption="link"><link-example /></frame>
+      <frame caption="help"><help-example /></frame>
+      <frame caption="hint"><hint-example /></frame>
+    </column>
+    <column class="group" if="{examples.page == 'entry'}">
+      <frame caption="input"><input-example /></frame>
+      <frame caption="search"><search-example /></frame>
+      <frame caption="stepper"><stepper-example /></frame>
+      <frame caption="select"><select-example /></frame>
+      <frame caption="slider"><slider-example /></frame>
+    </column>
+    <column class="group" if="{examples.page == 'organize'}">
+      <frame caption="tabs"><tabs-example /></frame>
+      <frame caption="folding-frame"><folding-frame-example /></frame>
+      <frame caption="frame"><frame-example /></frame>
+      <frame caption="separator"><separator-example /></frame>
+      <frame caption="side-panel"><side-panel-example /></frame>
+      <frame caption="dialog"><dialog-example /></frame>
+    </column>
+    <column class="group" if="{examples.page == 'show'}">
+      <frame caption="table"><table-example /></frame>
+      <frame caption="text-area"><text-area-example /></frame>
+      <frame caption="balance"><balance-example /></frame>
+      <frame caption="progress-bar"><progress-bar-example /></frame>
+    </column>
+  </column>
+  <separator />
+  <row class="footer">
+    <select value="{options.language}" items="{choices.language}" texts="options.language" />
+    <box class="space" />
+    <button id="close" text="{tr('components.close')}" closes="" />
+  </row>
+</dialog>

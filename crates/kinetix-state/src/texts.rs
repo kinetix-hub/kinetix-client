@@ -1,0 +1,156 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Which color each kind of text has and where it is shown, by the number that comes with it.
+
+/// The colors of texts. How each one looks is written in the interface.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tint {
+    White,
+    Yellow,
+    Green,
+    Red,
+    Orange,
+    /// What the player writes in private, and what others do.
+    Blue,
+    LightBlue,
+    Highlight,
+}
+
+impl Tint {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::White => "white",
+            Self::Yellow => "yellow",
+            Self::Green => "green",
+            Self::Red => "red",
+            Self::Orange => "orange",
+            Self::Blue => "blue",
+            Self::LightBlue => "light-blue",
+            Self::Highlight => "highlight",
+        }
+    }
+}
+
+/// Where a text is shown over the map, one at a time in each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Spot {
+    /// Ends in the middle of the map.
+    Center,
+    /// Begins in the middle, for what the staff says to everyone.
+    Notice,
+    /// At a quarter of the height, for private messages.
+    Private,
+    /// The line at the bottom.
+    Status,
+}
+
+/// What a text of the game looks like.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Look {
+    pub tint: Tint,
+    pub spot: Option<Spot>,
+    /// Whether it is kept in the chat.
+    pub is_kept: bool,
+}
+
+/// The look of a text of the game itself.
+pub fn game_text(mode: u8) -> Look {
+    let (tint, spot, is_kept) = match mode {
+        17 | 30 => (Tint::White, Some(Spot::Status), true),
+        18 | 20 => (Tint::Red, Some(Spot::Center), true),
+        19 | 38 | 44 | 49 | 50 => (Tint::White, Some(Spot::Center), true),
+        21 => (Tint::White, Some(Spot::Status), false),
+        22 | 31 | 32 | 34 | 39 => (Tint::Green, Some(Spot::Center), true),
+        // Of the guild and the party, the log and the amounts, which float over the map by themselves.
+        _ => (Tint::White, None, true),
+    };
+    Look { tint, spot, is_kept }
+}
+
+/// The color of something said.
+pub fn speech(mode: u8) -> Tint {
+    match mode {
+        4 | 10 => Tint::LightBlue,
+        8 => Tint::Highlight,
+        13 | 14 => Tint::Red,
+        36 | 37 | 52 => Tint::Orange,
+        _ => Tint::Yellow,
+    }
+}
+
+/// Barks and what is drunk are heard, but nobody reads them again.
+pub fn is_speech_kept(mode: u8) -> bool {
+    !matches!(mode, 36 | 37 | 52)
+}
+
+/// Milliseconds that a text stays on the screen.
+pub fn time_shown(mode: u8, text: &str) -> u64 {
+    let letters = text.chars().count() as u64;
+    match mode {
+        10 => 4_000 + letters * 4_000 / 256,
+        _ => (letters + 60) * 50,
+    }
+}
+
+/// What an NPC says, without the marks around the words it answers to: `{trade}` is `trade`.
+/// ASSUMED(15.40): the color of those words is not shown yet.
+fn without_marks(text: &str) -> String {
+    text.replace(['{', '}'], "")
+}
+
+/// Something said as it is read: who yells does it in capitals.
+pub fn as_heard(mode: u8, text: &str) -> String {
+    match mode {
+        3 => text.to_uppercase(),
+        10 => without_marks(text),
+        _ => text.to_owned(),
+    }
+}
+
+/// The text without the numbers that name its items: `{3031|gold coin}` is `gold coin`.
+/// ASSUMED(15.40): the color that each item has by its value is not shown yet.
+pub fn without_codes(text: &str) -> String {
+    let mut clean = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, inside)) = rest.split_once('{') {
+        clean.push_str(before);
+        let item = inside.split_once('}').and_then(|(item, after)| Some((item.split_once('|')?, after)));
+        match item {
+            Some(((number, name), after)) if number.bytes().all(|digit| digit.is_ascii_digit()) => {
+                clean.push_str(name);
+                rest = after;
+            }
+            _ => {
+                clean.push('{');
+                rest = inside;
+            }
+        }
+    }
+    clean.push_str(rest);
+    clean
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn items_lose_only_their_numbers() {
+        assert_eq!(
+            without_codes("Loot of a rat: {3031|2 gold coins}, {3607|cheese}."),
+            "Loot of a rat: 2 gold coins, cheese."
+        );
+        for text in ["{", "a {b} c", "{x|y}", "{1|", "}{", ""] {
+            assert_eq!(without_codes(text), text);
+        }
+    }
+
+    #[test]
+    fn what_npcs_say_stays_longer() {
+        assert_eq!(time_shown(1, "0123456789"), 3_500);
+        assert_eq!(time_shown(10, &"x".repeat(64)), 5_000);
+        let heard = [3, 10, 1].map(|mode| as_heard(mode, "a {trade}"));
+        assert_eq!(heard, ["A {TRADE}", "a trade", "a {trade}"]);
+    }
+}

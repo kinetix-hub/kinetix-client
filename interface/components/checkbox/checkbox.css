@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--margin-label);
+}
+
+checkbox > .mark {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background-image: url(components/checkbox/unchecked.png);
+}
+
+checkbox:checked > .mark { background-image: url(components/checkbox/checked.png); }
+checkbox:checked:disabled > .mark { background-image: url(components/checkbox/checked-disabled.png); }
+checkbox:disabled > .text { color: var(--text-disabled); }

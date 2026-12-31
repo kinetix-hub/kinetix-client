@@ -1,0 +1,171 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! The real windows of the chat, without a server.
+
+use kinetix_protocol::Speech;
+use kinetix_script::Command;
+use kinetix_ui::{Key, Keyboard};
+
+use super::*;
+use crate::arguments::Arguments;
+
+const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+
+struct Player {
+    stage: Stage,
+    talk: Talk,
+}
+
+impl Player {
+    fn new(language: &str) -> Self {
+        let given = ["--root", PROJECT, "--language", language].map(str::to_owned);
+        let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
+        stage.set_view(1280, 720, 1.0);
+        let talk = Talk::new(&mut stage);
+        Talk::open(&mut stage);
+        let mut new = Self { stage, talk };
+        new.step();
+        new
+    }
+
+    /// One turn of the window. Returns what was asked about the chat.
+    fn step(&mut self) -> Vec<ChatCommand> {
+        self.stage.update();
+        let asked = std::mem::take(&mut self.stage.requests);
+        self.talk.show(Instant::now(), &mut self.stage);
+        self.stage.update();
+        self.stage.paint(|_, _, _| {});
+        let asked = asked.into_iter().map(|command| match command {
+            Command::Chat(command) => command,
+            other => panic!("{other:?}"),
+        });
+        asked.collect()
+    }
+
+    fn hear(&mut self, message: &Message) {
+        self.talk.hear(message, Instant::now(), &self.stage.interface);
+        self.step();
+    }
+
+    fn key(&mut self, key: Key, shift: bool) -> Vec<ChatCommand> {
+        assert!(self.stage.interface.key(key, shift));
+        self.step()
+    }
+
+    fn click(&mut self, selector: &str) -> Vec<ChatCommand> {
+        self.stage.click(selector).unwrap();
+        self.step()
+    }
+
+    fn keyboard(&self) -> Keyboard {
+        self.stage.interface.keyboard()
+    }
+
+    fn shows(&self, text: &str) -> bool {
+        self.stage.interface.texts().any(|shown| shown == text)
+    }
+}
+
+fn say(text: &str, voice: &str) -> ChatCommand {
+    ChatCommand::Say { text: text.into(), voice: voice.into() }
+}
+
+fn said(mode: u8, channel: Option<u16>, text: &str) -> Message {
+    let speech = Speech { number: 1, who: "Ana".into(), level: 8, mode, at: None, channel, text: text.into() };
+    Message::Speech(speech)
+}
+
+#[test]
+fn what_is_written_is_said_and_remembered() {
+    let mut player = Player::new("en");
+    assert_eq!(player.keyboard(), Keyboard::Shared);
+    player.stage.interface.write("hello");
+    assert_eq!(player.key(Key::Enter, false), [say("hello", "say")]);
+    assert_eq!(player.stage.text("chat-input.text"), "");
+    assert!(player.key(Key::Enter, false).is_empty());
+    // The arrows alone walk.
+    assert!(!player.stage.interface.key(Key::Up, false));
+    player.key(Key::Up, true);
+    assert_eq!(player.stage.text("chat-input.text"), "hello");
+    player.click("#voice");
+    assert_eq!(player.key(Key::Enter, false), [say("hello", "yell")]);
+    assert_eq!(player.key(Key::Tab, false), [ChatCommand::ShowNext]);
+    assert_eq!(player.key(Key::Tab, true), [ChatCommand::ShowPrevious]);
+}
+
+#[test]
+fn the_chat_can_be_turned_off_and_on_for_one_text() {
+    let mut player = Player::new("en");
+    player.click("#mode");
+    assert_eq!(player.keyboard(), Keyboard::Game);
+    player.key(Key::Enter, false);
+    assert!(player.keyboard() == Keyboard::Shared && player.shows("Chat On*"));
+    player.stage.interface.write("x");
+    assert_eq!(player.key(Key::Enter, false), [say("x", "say")]);
+    assert!(player.keyboard() == Keyboard::Game && player.shows("Chat Off"));
+}
+
+#[test]
+fn channels_are_chosen_from_the_list_and_have_tabs() {
+    let mut player = Player::new("pt");
+    assert!(player.shows("Chat Local") && player.stage.interface.area("#close").is_none());
+    assert_eq!(player.click("#new"), [ChatCommand::AskChannels]);
+    player.talk.waits_channels = true;
+    player.hear(&Message::Channels(vec![(3, "World Chat".into()), (7, "Help".into())]));
+    assert!(player.shows("Abrir Canal") && player.keyboard() == Keyboard::Interface);
+    player.key(Key::Down, false);
+    assert_eq!(player.key(Key::Enter, false), [ChatCommand::OpenChannel(7)]);
+    assert_eq!(player.keyboard(), Keyboard::Shared);
+
+    player.hear(&Message::ChannelOpened { channel: 7, name: "Help".into() });
+    player.hear(&said(7, Some(7), "question"));
+    assert!(player.shows("Help"));
+    player.talk.chat.show(&Tab::Channel(7));
+    player.talk.has_changed = true;
+    player.step();
+    let line = player.stage.text("chat.lines.0.text");
+    assert!(line.ends_with(" Ana [8]: question"), "{line}");
+    assert_eq!(player.click("#close"), [ChatCommand::Close("channel-7".into())]);
+    assert!(player.stage.interface.area("#voice").is_none());
+}
+
+#[test]
+fn everything_is_in_its_place_in_every_language() {
+    for language in ["en", "pt"] {
+        let mut player = Player::new(language);
+        player.hear(&Message::Text { mode: 19, channel: None, text: "center".into() });
+        player.hear(&Message::Text { mode: 30, channel: None, text: "status".into() });
+        player.hear(&said(4, None, "psst"));
+        let area = |part: &str| player.stage.interface.area(part).unwrap_or_else(|| panic!("{part}"));
+        let (map, chat) = (area("#map"), area("#chat"));
+        assert!(map.bottom() <= chat.y + 0.5 && chat.bottom() <= 720.0 && chat.height >= 90.0, "{map:?} {chat:?}");
+        for part in [".said", "#text", "#mode", "#voice", "#new"] {
+            let area = area(part);
+            assert!(
+                area.y >= chat.y && area.bottom() <= chat.bottom() && area.right() <= chat.right(),
+                "{part} {area:?}"
+            );
+        }
+        assert!((area(".center").bottom() - map.height / 2.0).abs() < 1.0, "{:?}", area(".center"));
+        assert!((area(".private").bottom() - map.height / 4.0).abs() < 1.0);
+        assert!((area(".status").bottom() - (map.height - 7.0)).abs() < 1.0);
+        let raw = |text: &&str| text.contains("chat.") || text.contains("messages.");
+        assert_eq!(player.stage.interface.texts().find(raw), None, "{language}");
+    }
+}
+
+#[test]
+fn a_long_chat_stays_at_its_end() {
+    let mut player = Player::new("en");
+    for number in 0..1_500 {
+        player.talk.hear(&said(1, None, &format!("line {number}")), Instant::now(), &player.stage.interface);
+        if number % 100 == 0 {
+            player.step();
+        }
+    }
+    player.step();
+    let line = |place: u32| player.stage.text(&format!("chat.lines.{place}.text"));
+    assert!(line(0).ends_with("line 500") && line(999).ends_with("line 1499") && line(1_000).is_empty());
+    assert!(player.stage.list.len() < 3_000, "{}", player.stage.list.len());
+}

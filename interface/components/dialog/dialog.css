@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+dialog {
+  max-width: 100%;
+  max-height: 100%;
+  border-image-source: url(components/dialog/frame.png);
+  border-image-slice: 17 4 4 4;
+}
+
+dialog > .header {
+  height: 17px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-caption);
+}
+
+dialog > .content { flex-shrink: 1; min-height: 0; padding: 12px 16px 16px 16px; }

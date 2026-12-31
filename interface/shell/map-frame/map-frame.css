@@ -1,0 +1,6 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* ASSUMED(15.40): the official files do not say what is beside the map; this is what they have around the chat. */
+#map-frame { background-image: url(foundation/backdrop.png); }
+.edge { position: absolute; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }

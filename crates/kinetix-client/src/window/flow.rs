@@ -1,0 +1,160 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! What the window does with the account and the session.
+
+use std::time::{Duration, Instant};
+
+use kinetix_script::Command;
+use winit::event_loop::ActiveEventLoop;
+
+use super::{App, FRAME, Shown, waker};
+use crate::account::Request;
+use crate::session::Session;
+use crate::split::Split;
+use crate::talk::Talk;
+
+/// How long the server has to let the character go. After that, the end of the session has another reason, such as a
+/// server that closes.
+const FAREWELL: Duration = Duration::from_secs(3);
+/// The game is shown even if something of it is still missing after this.
+const LONGEST_WAIT: Duration = Duration::from_secs(5);
+
+impl App {
+    /// Uses what came from the server.
+    pub(super) fn play(&mut self, events: &ActiveEventLoop) {
+        if self.close_at.is_some_and(|at| at <= Instant::now()) {
+            return events.exit();
+        }
+        let Some((map, Shown::Session(session))) = &mut self.map else {
+            self.session_at = None;
+            return;
+        };
+        if self.session_at.is_none_or(|at| at > Instant::now()) {
+            return;
+        }
+        let (now, interface) = (Instant::now(), &self.stage.interface);
+        let progress = session.update(|message| {
+            if let Some(talk) = &mut self.talk {
+                talk.hear(message, now, interface);
+            }
+        });
+        if let Some(talk) = &mut self.talk {
+            talk.greet(session);
+        }
+        self.session_at = progress.next;
+        if progress.changed {
+            map.land_changed();
+            let soon = self.last_frame + FRAME;
+            self.next_frame = Some(self.next_frame.map_or(soon, |at| at.min(soon)));
+        }
+        if let Some(ended) = progress.ended {
+            let at = session.game.state.map().center().unwrap_or_default();
+            println!("{}", session.pace);
+            println!("the session is over at {at:?}: {ended}");
+            if self.close_at.is_some() {
+                return events.exit();
+            }
+            let asked = self.left_at.is_some_and(|at| at.elapsed() < FAREWELL);
+            if let Some(entrance) = &mut self.entrance {
+                entrance.over(&mut self.stage, &ended, asked);
+                self.forget_session();
+                self.set_title("");
+            } else {
+                self.set_title(&ended.to_string());
+            }
+        }
+    }
+
+    fn set_title(&self, more: &str) {
+        if let Some(open) = &self.open {
+            let title = if more.is_empty() { "Kinetix".to_owned() } else { format!("Kinetix - {more}") };
+            open.main.window.set_title(&title);
+        }
+    }
+
+    /// Closes the connection and gives back the memory of the map.
+    fn forget_session(&mut self) {
+        self.map = None;
+        self.talk = None;
+        Talk::close(&mut self.stage);
+        Split::close(&mut self.stage);
+        self.session_at = None;
+        self.left_at = None;
+        if let Some(open) = &mut self.open {
+            open.second = None;
+        }
+    }
+
+    /// Does what the windows of the account asked for.
+    pub(super) fn attend(&mut self) {
+        let mut requests = std::mem::take(&mut self.stage.requests);
+        if let (Some(talk), Some((_, Shown::Session(session)))) = (&mut self.talk, &mut self.map) {
+            for command in &requests {
+                if let Command::Chat(command) = command {
+                    talk.obey(command.clone(), session);
+                    self.session_at = Some(Instant::now());
+                }
+            }
+        }
+        requests.retain(|command| !matches!(command, Command::Chat(_)));
+        let Some(entrance) = &mut self.entrance else { return };
+        let mut asked = entrance.update(&mut self.stage);
+        for command in requests {
+            asked = entrance.obey(command, &mut self.stage, waker(&self.proxy)).or(asked);
+        }
+        let result = match asked {
+            Some(Request::Enter(target, request)) => {
+                let start = Instant::now();
+                self.arguments.open_game().and_then(|(view, game)| {
+                    println!("files of the game opened in {:.0} ms", start.elapsed().as_secs_f64() * 1000.0);
+                    Ok((view, Session::join(target, request, game, waker(&self.proxy))?))
+                })
+            }
+            Some(Request::GiveUp) => return self.forget_session(),
+            None => return,
+        };
+        match result {
+            Ok((view, session)) => {
+                self.map = Some((view, Shown::Session(Box::new(session))));
+                self.talk = Some(Talk::new(&mut self.stage));
+                self.session_at = Some(Instant::now());
+                self.next_frame = Some(Instant::now());
+            }
+            Err(error) => {
+                eprintln!("{error:#}");
+                entrance.failed(&mut self.stage, "no-files");
+            }
+        }
+    }
+
+    /// Changes the login for the game when there is a whole picture of it.
+    pub(super) fn reveal(&mut self) {
+        let Some(entrance) = self.entrance.as_mut().filter(|entrance| entrance.is_entering()) else { return };
+        let Some((map, Shown::Session(session))) = &self.map else { return };
+        if session.game.state.map().center().is_some() && (map.is_loaded() || session.age() > LONGEST_WAIT) {
+            entrance.entered(&mut self.stage);
+            self.split.open(&mut self.stage);
+            Talk::open(&mut self.stage);
+            let title = entrance.character().to_owned();
+            self.set_title(&title);
+        }
+    }
+
+    /// The server is told first, so that the character does not stay behind.
+    pub(super) fn close(&mut self, events: &ActiveEventLoop) {
+        let left = match &mut self.map {
+            Some((_, Shown::Session(session))) => session.leave(),
+            _ => false,
+        };
+        if !left {
+            return events.exit();
+        }
+        self.session_at = Some(Instant::now());
+        self.close_at = Some(Instant::now() + FAREWELL);
+        if let Some(open) = &mut self.open {
+            open.second = None;
+            open.main.window.set_visible(false);
+        }
+    }
+}

@@ -1,0 +1,22 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+asking = "Carregando a sua lista de personagens. Aguarde."
+entering = "Entrando no mundo do jogo. Aguarde."
+full = { one = "Nova tentativa de entrar em {seconds} segundo.", other = "Nova tentativa de entrar em {seconds} segundos." }
+no-server-file = "Não foi possível usar o arquivo assets/server.toml, que diz onde fica o servidor."
+no-files = "Os arquivos do jogo não foram encontrados."
+no-world = "O mundo deste personagem não foi encontrado."
+bad-address = "O endereço do site não é válido."
+unprotected = "O site precisa usar https, para ninguém ver a sua senha no caminho."
+unreachable = "O site não responde. Confira a sua conexão e tente de novo."
+status = "O site teve um problema. Tente de novo mais tarde."
+bad-answer = "A resposta do site não foi entendida."
+not-found = "O servidor não foi encontrado. Tente de novo mais tarde."
+closed = "O servidor encerrou a conexão."
+silent = "A conexão com o servidor foi perdida."
+broken = "A sessão terminou por um problema na conversa com o servidor."
+
+[title]
+connecting = "Conectando"
+sorry = "Aviso"

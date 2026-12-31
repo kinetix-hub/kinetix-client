@@ -1,0 +1,5 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- <table><table-head>...</table-head><table-rows><table-row for="...">...</table-row></table-rows></table>
+     The window gives each column its width, with the same class in the title and in the cell. -->
+<component name="table"><slot /></component>

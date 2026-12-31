@@ -1,0 +1,84 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Opções"
+advanced = "Mostrar opções avançadas"
+unfinished = "Esta página ainda não existe."
+
+[menu]
+basic = "Opções"
+hotkeys = "Atalhos"
+buttons = "Botões"
+help = "Ajuda"
+
+[language]
+en = "English"
+pt = "Português"
+
+[gameplay]
+title = "Jogabilidade"
+mouse = "Mouse:"
+inspect = "Permitir que todos me inspecionem"
+chase-off = "Parar de perseguir ao mover"
+quick-loot = "Quick loot nos corpos próximos"
+
+[gameplay.mouse-choice]
+regular = "Normais"
+classic = "Clássicos"
+smart = "Esquerdo inteligente"
+
+[gameplay.loot-choice]
+right = "Loot: direito"
+shift-right = "Loot: SHIFT+direito"
+left = "Loot: esquerdo"
+
+[interface]
+title = "Interface"
+hud = "Estilo do HUD:"
+bars = "Mostrar barras"
+arcs = "Arcos"
+bottom = "Barras de baixo:"
+left = "Barras da esquerda:"
+right = "Barras da direita:"
+all = "Todos"
+bar = "Barra {number}"
+loot = "Cor do valor do loot:"
+language = "Idioma:"
+
+[interface.loot-choice]
+none = "Nenhum"
+corners = "Cantos"
+frames = "Molduras"
+
+[graphics]
+title = "Gráficos"
+antialiasing = "Antialiasing:"
+fullscreen = "Tela cheia"
+
+[graphics.antialiasing-choice]
+none = "Nenhum"
+smooth = "Antialiasing"
+retro = "Retrô suave"
+
+[sound]
+title = "Som"
+volume = "Volume geral: {percent} %"
+off = "(desligado)"
+
+[help]
+mouse = """
+Como o mouse é usado no mapa.
+
+Controles normais: o botão esquerdo anda, Shift e clique olha, Ctrl e clique usa ou ataca, o botão direito abre o menu.
+Controles clássicos: o botão esquerdo anda, os dois botões olham, o botão direito usa ou ataca, Ctrl e clique abre o menu.
+Clique inteligente: o botão esquerdo faz o que combina com o que está ali.
+
+A lista ao lado é o botão que recolhe o saque."""
+inspect = "Qualquer jogador vê o seu equipamento, e não só os da sua party."
+chase-off = "Para de seguir a criatura assim que você anda por conta própria."
+quick-loot = "Recolhe de uma vez o saque de todos os corpos em volta."
+hud = "Barras: vida e mana aparecem embaixo do seu nome.\nArcos: aparecem dos lados do personagem."
+action-bars = "As barras de ação que aparecem. Sem nenhuma marcada, nenhuma aparece."
+loot = "Marca com uma cor, pelo valor, o que foi saqueado nas mensagens e nos containers."
+antialiasing = "Nenhum mantém os pixels das imagens. Suavizado deixa tudo liso. Retrô suave fica entre os dois."
+fullscreen = "Usa a tela inteira, sem as bordas da janela."

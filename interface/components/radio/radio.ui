@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of a few: `value` is where the choice is, and `option` what this one means. -->
+<component name="radio" props="text value option" set="{value}" to="{option}" checked="{value == option}">
+  <box class="mark" />
+  <label class="text" text="{text}" />
+</component>

@@ -1,0 +1,174 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! A long text that grows at its end, such as a chat. It is one element however many lines it has, and only the ones in
+//! sight keep their letters.
+
+use std::collections::VecDeque;
+
+use kinetix_render::{Color, Fonts, Point, TextBlock, TextStyle};
+
+use super::Interface;
+use super::paint::Canvas;
+use super::update::text_style;
+use crate::style::{Token, Variables, read_tokens};
+use crate::value::Value;
+
+/// How much the lines of a broken text are moved to the right, in interface pixels.
+const INDENT: f32 = 10.0;
+
+struct Line {
+    number: f64,
+    text: String,
+    /// The one of the element when the line does not say.
+    color: Option<Color>,
+    /// In screen pixels, once it was measured.
+    height: Option<f32>,
+    block: Option<TextBlock>,
+}
+
+#[derive(Default)]
+pub struct Log {
+    pub path: String,
+    lines: VecDeque<Line>,
+    /// What the lines were measured for: their width and look.
+    made_for: Option<(f32, TextStyle)>,
+    /// Of all the lines, in screen pixels.
+    height: f32,
+    /// Of those that went away at the start and were not taken from the scroll yet.
+    gone: f32,
+    /// Something else is shown now, from its end.
+    is_new: bool,
+}
+
+impl Log {
+    /// Follows the list, which only loses lines at its start and gains them at its end, or is another one.
+    fn follow(&mut self, list: &[Value], variables: &Variables) {
+        let first = list.first().map(number);
+        while self.lines.front().is_some_and(|line| Some(line.number) != first) {
+            self.gone += self.lines.pop_front().and_then(|line| line.height).unwrap_or_default();
+        }
+        let same = |(line, value): (&Line, &Value)| line.number == number(value) && line.text == text(value, "text");
+        if self.lines.len() > list.len() || !self.lines.iter().zip(list).all(same) {
+            self.lines.clear();
+        }
+        self.is_new |= self.lines.is_empty();
+        for value in list.iter().skip(self.lines.len()) {
+            let color = read_tokens(&text(value, "color"), variables).ok();
+            let color = color.and_then(|tokens| match *tokens.as_slice() {
+                [Token::Color(color)] => Some(color),
+                _ => None,
+            });
+            self.lines.push_back(Line {
+                number: number(value),
+                text: text(value, "text"),
+                color,
+                height: None,
+                block: None,
+            });
+        }
+    }
+
+    pub fn forget(&mut self) {
+        self.made_for = None;
+    }
+
+    fn measure(&mut self, width: f32, style: &TextStyle, indent: f32, fonts: &mut Fonts) {
+        let is_same = self.made_for.as_ref().is_some_and(|(made, look)| *made == width && look == style);
+        if !is_same {
+            self.lines.iter_mut().for_each(|line| (line.height, line.block) = (None, None));
+            self.made_for = Some((width, style.clone()));
+        }
+        for line in self.lines.iter_mut().filter(|line| line.height.is_none()) {
+            let block = fonts.layout_hanging(&line.text, style, width, indent);
+            line.height = Some(block.height.max(style.line_height));
+            line.block = Some(block);
+        }
+        self.height = self.lines.iter().filter_map(|line| line.height).sum();
+    }
+}
+
+fn part<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
+    match value {
+        Value::Map(parts) => parts.get(name),
+        _ => None,
+    }
+}
+
+fn number(value: &Value) -> f64 {
+    part(value, "number").and_then(Value::number).unwrap_or_default()
+}
+
+fn text(value: &Value, name: &str) -> String {
+    part(value, name).map(ToString::to_string).unwrap_or_default()
+}
+
+impl Interface {
+    /// Reads again the lists that a change can have reached.
+    pub(super) fn follow_logs(&mut self, changed: impl Fn(&str) -> bool) {
+        let store = self.store.clone();
+        let store = store.borrow();
+        let nodes: Vec<_> = self.nodes.alive().collect();
+        for node in nodes {
+            let Some(log) = self.nodes[node].log.as_mut().filter(|log| changed(&log.path)) else { continue };
+            let list = match store.get(&log.path) {
+                Some(Value::List(list)) => list.as_slice(),
+                _ => &[],
+            };
+            log.follow(list, &self.library.sheet.variables);
+            self.logs_changed = true;
+        }
+    }
+
+    /// Measures what is new. Who was reading the end stays there, and who was not keeps seeing the same lines.
+    pub(super) fn place_logs(&mut self, fonts: &mut Fonts) {
+        self.logs_changed = false;
+        let nodes: Vec<_> = self.nodes.alive().filter(|&node| self.nodes[node].log.is_some()).collect();
+        for node in nodes {
+            let (inside, scale) = (self.inside(node), self.scale);
+            let own = &mut self.nodes[node];
+            let style = text_style(&own.style, scale);
+            let Some(log) = &mut own.log else { continue };
+            let width = ((inside.width - own.style.layout.scrollbar_width) * scale).floor();
+            if width < 1.0 {
+                continue;
+            }
+            let was_at_end = own.scroll >= own.scroll_range - 1.0 || std::mem::take(&mut log.is_new);
+            log.measure(width, &style, INDENT * scale, fonts);
+            let gone = std::mem::take(&mut log.gone);
+            own.scroll_range = (log.height / scale - inside.height).max(0.0);
+            own.scroll = if was_at_end { own.scroll_range } else { own.scroll - gone / scale };
+            own.scroll = own.scroll.clamp(0.0, own.scroll_range);
+        }
+    }
+
+    pub(super) fn paint_log(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
+        let (inside, scale) = (self.inside(node), self.scale);
+        let own = &mut self.nodes[node];
+        let (color, outline) = (own.style.text.color, own.style.text.outline);
+        let view = inside.to_pixels(scale);
+        let Some(log) = &mut own.log else { return };
+        let Some((width, style)) = &log.made_for else { return };
+        canvas.list.push_clip(view);
+        // A few lines stay at the bottom, near where the player writes.
+        let free = (view.height - log.height).max(0.0);
+        let mut y = view.y + free - (own.scroll * scale).round();
+        for line in &mut log.lines {
+            let height = line.height.unwrap_or_default();
+            if y + height > view.y && y < view.bottom() {
+                let block = line
+                    .block
+                    .get_or_insert_with(|| canvas.fonts.layout_hanging(&line.text, style, *width, INDENT * scale));
+                let color = line.color.unwrap_or(color).faded(opacity);
+                canvas.list.outlined_text(canvas.fonts, block, Point { x: view.x, y }, color, outline.faded(opacity));
+            } else {
+                line.block = None;
+            }
+            y += height;
+        }
+        canvas.list.pop_clip();
+    }
+}
+
+#[cfg(test)]
+mod tests;

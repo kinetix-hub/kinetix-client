@@ -1,0 +1,52 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+select { width: 150px; height: 20px; }
+
+select > .head {
+  height: 20px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  align-items: center;
+}
+
+select > .head:active, select > .open-true { border-image-source: url(components/button/pressed.png); }
+
+select .text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+select > .head > .text { padding: 0 0 0 2px; }
+select > .head > .arrow {
+  width: 20px;
+  height: 20px;
+  background-image: url(components/select/arrow.png);
+}
+
+select > .head:active > .arrow, select > .open-true > .arrow { background-image: url(components/select/arrow-pressed.png); }
+
+select > .list {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  padding: 1px;
+  border-image-source: url(components/button/pressed.png);
+  border-image-slice: 1;
+}
+
+select .item { height: 17px; align-items: center; padding: 0 5px; }
+select .item > .text { text-align: left; }
+
+/* One is marked at a time: the chosen one, until the pointer enters the list. */
+select .item:checked { background-color: var(--selection); }
+select .item:checked > .text { color: var(--text-highlight); }
+select > .list:hover > .item { background-color: #00000000; }
+select > .list:hover > .item > .text { color: var(--text-dialog); }
+select > .list > .item:hover { background-color: var(--selection); }
+select > .list > .item:hover > .text { color: var(--text-highlight); }

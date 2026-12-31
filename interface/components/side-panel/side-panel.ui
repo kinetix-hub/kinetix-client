@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="side-panel" props="title" local="minimized=false">
+  <row class="header">
+    <box class="icon" />
+    <label class="title" text="{title}" />
+    <row>
+      <box class="minimize" if="{!minimized}" toggle="{minimized}" />
+      <box class="maximize" if="{minimized}" toggle="{minimized}" />
+      <box class="close" closes="" />
+    </row>
+  </row>
+  <column class="content" if="{!minimized}"><slot /></column>
+</component>

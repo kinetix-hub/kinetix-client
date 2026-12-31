@@ -1,0 +1,48 @@
+# Kinetix Client
+
+A game client written in Rust for the Kinetix server, protocol 15.40.
+
+**State:** it logs in through the website, shows the map that the server sends, walks with the keyboard and has a chat with
+channels and private messages. There is no inventory, battle or minimap yet.
+
+## Run
+
+You need [Rust](https://rustup.rs) and a C++ compiler. The version of Rust is chosen by the project.
+
+```
+cargo run --release
+cargo run --release -- --help
+```
+
+The files of the game are read from `assets/things/`, or from the folder given with `--things`, and are not here either.
+
+The images of the interface belong to the original game and are not here. They are read from `assets/images/`; without
+them the windows open without frames. Their folders are the same as those of `interface/`: the images of the button are
+in `assets/images/components/button/`.
+
+## Change the interface
+
+| Folder | What is there |
+|---|---|
+| `interface/foundation/` | colors, sizes and fonts |
+| `interface/components/` | button, checkbox, list and other pieces used by the windows |
+| `interface/windows/` | the windows, by area of the game |
+| `locales/` | texts, one folder for each language |
+
+A window has a `.ui` file (what is in it), a `.css` file (how it looks) and a `.luau` file (what it does). Save any of
+them with the client open and the window changes. A mistake is shown with its file and line, and what was on the screen
+stays.
+
+## Check a change
+
+```
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo deny check
+python tools/check_structure.py
+```
+
+## License
+
+[GPL-3.0-only](LICENSE).

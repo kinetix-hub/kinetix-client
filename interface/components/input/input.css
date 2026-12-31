@@ -1,0 +1,17 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+input {
+  height: 20px;
+  min-width: 0;
+  padding: 2px 1px 2px 4px;
+  border-width: 1px;
+  background-color: var(--field);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+  color: var(--text-field);
+  selection-color: var(--field-selection);
+  prompt-color: var(--text-disabled);
+}
+
+input:disabled { color: var(--text-disabled); prompt-color: var(--text-hint); }

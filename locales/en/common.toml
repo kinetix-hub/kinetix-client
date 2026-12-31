@@ -1,0 +1,13 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+ok = "Ok"
+apply = "Apply"
+cancel = "Cancel"
+reset = "Reset"
+search = "Type to search"
+erase-search = "Clear the search"
+
+[number]
+thousands = ","
+decimal = "."

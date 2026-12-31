@@ -1,0 +1,32 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+basic-page { gap: var(--margin-related); flex-shrink: 0; }
+
+.line, option-choice { flex-direction: row; align-items: center; gap: var(--margin-related); padding: 0 5px 0 0; }
+.name { width: var(--option-label); flex-shrink: 1; }
+.line > help, option-choice > help { margin-left: auto; }
+.hud > checkbox { margin-right: var(--margin-related); }
+
+.action-bars {
+  padding: 5px;
+  gap: var(--margin-related);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.action-bars > .line { flex-wrap: wrap; column-gap: var(--margin-unrelated); row-gap: 0; }
+.action-bars .name { width: 165px; }
+.action-bars > help { position: absolute; top: 5px; right: 5px; }
+
+/* Without "All" the bars are not shown, but each one can still be chosen. */
+.used-false > .text { color: var(--text-disabled); }
+
+.volume {
+  align-items: center;
+  gap: var(--margin-related);
+  min-height: 22px;
+  padding: 0 5px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.volume > slider { margin-left: auto; }

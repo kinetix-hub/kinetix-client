@@ -1,0 +1,14 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+text-area {
+  min-height: 0;
+  padding: 5px 5px;
+  border-width: 1px;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+  background-color: var(--field);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+text-area > .text { flex-shrink: 0; color: var(--text-field); }

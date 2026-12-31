@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<column id="chat" dock="bottom">
+  <row class="bar">
+    <row class="tabs">
+      <box for="tab in chat.tabs" class="{'tab ' + tab.state}">
+        <label class="caption" text="{tr('chat.local')}" if="{tab.kind == 'local'}" />
+        <label class="caption" text="{tr('chat.log')}" if="{tab.kind == 'log'}" />
+        <label class="caption" text="{tab.name}" if="{tab.name}" />
+      </box>
+    </row>
+    <row class="controls">
+      <box id="close" if="{chat.can-close}" />
+      <box id="new" />
+    </row>
+  </row>
+  <column class="body">
+    <column class="paper"><lines class="said" of="{chat.lines}" /></column>
+    <row class="{'entry local-' + chat.is-local}">
+      <box id="voice" if="{chat.is-local}"><box class="{'loud ' + chat-input.voice}" /></box>
+      <input id="text" main="" value="{chat-input.text}" most="255" disabled="{chat-input.mode == 'off'}" />
+      <button id="mode" text="{tr('chat.mode.' + chat-input.mode)}" />
+    </row>
+  </column>
+</column>

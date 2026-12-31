@@ -1,0 +1,12 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+search {
+  flex-direction: row;
+  height: 20px;
+  border-width: 1px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+search > input { flex: 1; height: 18px; padding: 1px 1px 2px 4px; border-image-source: none; border-width: 0; }
+search > icon-button { width: 18px; height: 18px; }

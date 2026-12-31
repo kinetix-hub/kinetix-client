@@ -1,0 +1,18 @@
+[package]
+name = "kinetix-script"
+description = "Luau scripts of windows and addons"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kinetix-ui.workspace = true
+mlua.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

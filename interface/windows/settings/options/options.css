@@ -1,0 +1,85 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+dialog { width: 685px; }
+dialog > .content { gap: var(--margin-unrelated); }
+
+.body { height: 470px; min-height: 0; gap: var(--margin-related); }
+
+.menu {
+  width: 129px;
+  flex-shrink: 0;
+  padding: 7px;
+  gap: var(--margin-unrelated);
+  border-image-source: url(foundation/frames/raised-dark.png);
+  border-image-slice: 2;
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px;
+  border-width: 2px;
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+}
+
+menu-entry {
+  padding: 1px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+
+menu-entry > .face {
+  height: 20px;
+  align-items: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+menu-entry:active > .face, menu-entry:checked > .face { border-image-source: url(components/button/pressed.png); }
+
+menu-entry .text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 8px;
+  line-height: 10px;
+  white-space: nowrap;
+}
+menu-entry:active .text, menu-entry:checked .text { top: 1px; left: 1px; }
+
+/* The longest name would touch its icon. */
+menu-entry .beside-buttons { padding: 0 0 0 9px; }
+
+menu-entry .icon { position: absolute; left: 6px; width: 13px; height: 13px; }
+menu-entry:active .icon, menu-entry:checked .icon { left: 7px; margin-top: 2px; }
+menu-entry .arrow {
+  position: absolute;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  background-image: url(windows/settings/options/menu-arrow.png);
+}
+.icon.basic { background-image: url(windows/settings/options/menu-basic.png); }
+.icon.hotkeys { height: 9px; background-image: url(windows/settings/options/menu-hotkeys.png); }
+.icon.buttons { height: 10px; background-image: url(windows/settings/options/menu-buttons.png); }
+.icon.help { background-image: url(windows/settings/options/menu-help.png); }
+
+/* At the bottom of the page, on the right. */
+#reset { margin-top: auto; align-self: end; }
+
+.footer { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+.footer > .space { flex: 1; }
+.footer > option > checkbox { flex-basis: auto; }
+
+/* On a small screen the menu goes above the options. */
+@container (max-width: 640px) {
+  .body { flex-direction: column; }
+  .menu { width: 100%; flex-direction: row; gap: var(--margin-related); }
+  menu-entry { flex: 1; min-width: 0; }
+  menu-entry .text { padding: 0 0 0 18px; }
+  .action-bars .name { width: 90%; }
+}

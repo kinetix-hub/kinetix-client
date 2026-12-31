@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- `items` is a list of names; the text of each one is in the language file, at `texts` and the name. -->
+<component name="select" props="value items texts" local="open=false" dismiss="{open}">
+  <row class="head open-{open}" toggle="{open}">
+    <label class="text" text="{tr(texts + '.' + value)}" />
+    <box class="arrow" />
+  </row>
+  <column class="list" if="{open}">
+    <row class="item" for="item in items" set="{value}" to="{item}" checked="{item == value}">
+      <label class="text" text="{tr(texts + '.' + item)}" />
+    </row>
+  </column>
+</component>

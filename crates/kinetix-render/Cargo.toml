@@ -1,0 +1,22 @@
+[package]
+name = "kinetix-render"
+description = "Draws rectangles, images and text on the graphics card"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cosmic-text.workspace = true
+dejavu.workspace = true
+png.workspace = true
+pollster.workspace = true
+skrifa.workspace = true
+thiserror.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

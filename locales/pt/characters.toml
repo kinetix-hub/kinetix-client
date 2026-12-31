@@ -1,0 +1,24 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Escolha o Personagem"
+character = "Personagem"
+status = "Estado"
+level = "Nível"
+vocation = "Vocação"
+world = "Mundo"
+account = "Estado da conta:"
+show-hidden = "Mostrar personagens ocultos"
+
+[kind]
+free = "Conta gratuita"
+endless = "Conta premium grátis"
+premium = { one = "Conta premium (resta {count} dia)", other = "Conta premium (restam {count} dias)" }
+
+[rules]
+open = "PvP aberto"
+optional = "PvP opcional"
+hardcore = "PvP hardcore"
+retro-open = "PvP aberto retrô"
+retro-hardcore = "PvP hardcore retrô"
+unknown = "desconhecido"

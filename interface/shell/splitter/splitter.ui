@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Between the map and what is below it. While it is held, it tells how large the map is and who grows. -->
+<row id="splitter" dock="bottom">
+  <box class="bar" pull="{layout.pull}" />
+  <column class="tip" through="" if="{layout.tip.shown}" style="{'left: ' + layout.tip.x + 'px'}">
+    <box class="zoom"><box class="face"><label text="{layout.zoom + '%'}" /></box></box>
+    <box class="gap" through="" />
+    <box class="growth">
+      <box class="face"><box id="grows"><box class="{'icon ' + layout.grows}" /></box></box>
+    </box>
+  </column>
+</row>

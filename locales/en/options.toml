@@ -1,0 +1,84 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Options"
+advanced = "Show Advanced Options"
+unfinished = "This page does not exist yet."
+
+[menu]
+basic = "Options"
+hotkeys = "Hotkeys"
+buttons = "Control Buttons"
+help = "Help"
+
+[language]
+en = "English"
+pt = "Português"
+
+[gameplay]
+title = "Gameplay"
+mouse = "Mouse Preset:"
+inspect = "Allow All to Inspect Me"
+chase-off = "Auto Chase Off"
+quick-loot = "Quick Loot Nearby Corpses"
+
+[gameplay.mouse-choice]
+regular = "Regular Controls"
+classic = "Classic Controls"
+smart = "Left Smart-Click"
+
+[gameplay.loot-choice]
+right = "Loot: Right"
+shift-right = "Loot: SHIFT+Right"
+left = "Loot: Left"
+
+[interface]
+title = "Interface"
+hud = "HUD Style:"
+bars = "Show Bars"
+arcs = "Show Arcs"
+bottom = "Show Bottom Action Bars:"
+left = "Show Left Action Bars:"
+right = "Show Right Action Bars:"
+all = "All"
+bar = "Bar {number}"
+loot = "Colourise Loot Value:"
+language = "Language:"
+
+[interface.loot-choice]
+none = "None"
+corners = "Corners"
+frames = "Frames"
+
+[graphics]
+title = "Graphics"
+antialiasing = "Antialiasing Mode:"
+fullscreen = "Full Screen Mode"
+
+[graphics.antialiasing-choice]
+none = "None"
+smooth = "Antialiasing"
+retro = "Smooth Retro"
+
+[sound]
+title = "Sound"
+volume = "Master Volume: {percent} %"
+off = "(off)"
+
+[help]
+mouse = """
+How the mouse is used on the map.
+
+Regular Controls: left button walks, Shift and a click looks, Ctrl and a click uses or attacks, right button opens the menu.
+Classic Controls: left button walks, both buttons look, right button uses or attacks, Ctrl and a click opens the menu.
+Left Smart-Click: left button does what fits what is there.
+
+The list beside it is the button that loots."""
+inspect = "Every player can see your equipment, and not only the ones of your party."
+chase-off = "Stops following the creature as soon as you walk by yourself."
+quick-loot = "Loots all the corpses around the character at once."
+hud = "Bars: life and mana are shown below your name.\nArcs: they are shown at the sides of your character."
+action-bars = "The action bars that are shown. Without any mark, none is shown."
+loot = "Marks what was looted with a color, by its value, in the messages and in the containers."
+antialiasing = "None keeps the pixels of the images. Antialiasing makes them smooth. Smooth Retro is between the two."
+fullscreen = "Uses the whole screen, without the borders of the window."

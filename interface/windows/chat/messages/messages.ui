@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the game says over the map. Nothing here can be pressed. -->
+<box id="messages" dock="map" through="">
+  <label class="{'message private ' + messages.private.tint}" text="{messages.private.text}" if="{messages.private}" through="" />
+  <label class="{'message center ' + messages.center.tint}" text="{messages.center.text}" if="{messages.center}" through="" />
+  <label class="{'message notice ' + messages.notice.tint}" text="{messages.notice.text}" if="{messages.notice}" through="" />
+  <label class="{'message status ' + messages.status.tint}" text="{messages.status.text}" if="{messages.status}" through="" />
+</box>

@@ -1,0 +1,68 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Lucas Giovanni"]
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-only"
+repository = "https://github.com/kinetix-hub/kinetix-client"
+publish = false
+
+[workspace.dependencies]
+kinetix-actions = { path = "crates/kinetix-actions" }
+kinetix-assets = { path = "crates/kinetix-assets" }
+kinetix-core = { path = "crates/kinetix-core" }
+kinetix-net = { path = "crates/kinetix-net" }
+kinetix-protocol = { path = "crates/kinetix-protocol" }
+kinetix-render = { path = "crates/kinetix-render" }
+kinetix-script = { path = "crates/kinetix-script" }
+kinetix-state = { path = "crates/kinetix-state" }
+kinetix-ui = { path = "crates/kinetix-ui" }
+
+anyhow = "1"
+arboard = { version = "3", default-features = false }
+cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash"] }
+dejavu = "2.37"
+getrandom = "0.4"
+jiff = "0.2"
+lzma-rs = { version = "0.3", features = ["raw_decoder"] }
+memory-stats = "1"
+mlua = { version = "0.12", features = ["luau", "vendored"] }
+notify = "9"
+num-bigint = "0.4"
+open = "5"
+png = "0.18"
+pollster = "1"
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+skrifa = "0.40"
+taffy = "0.17"
+thiserror = "2"
+toml = "1"
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default"] }
+wgpu = { version = "31", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles", "wgsl"] }
+winit = "0.30"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+
+# Dependencies are optimized even in development, so text and layout stay fast.
+[profile.dev.package."*"]
+opt-level = 2

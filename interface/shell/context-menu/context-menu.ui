@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Opened by the client where the pointer is. The entries come from whoever asked for it. -->
+<column id="context-menu" popup="">
+  <column for="entry in menu.entries" class="entry" disabled="{entry.disabled}">
+    <separator if="{entry.separator}" />
+    <row class="face" if="{!entry.separator}">
+      <checkbox if="{entry.checkable}" checked="{entry.checked}" />
+      <label class="text" text="{entry.text}" />
+      <label class="shortcut" text="{entry.shortcut}" />
+    </row>
+  </column>
+</column>

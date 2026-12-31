@@ -1,0 +1,5 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="folding-frame-example">
+  <folding-frame caption="{tr('components.title')}" open="{examples.open}"><label text="{tr('components.normal')}" /></folding-frame>
+</component>

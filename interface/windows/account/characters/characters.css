@@ -1,0 +1,30 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#characters { width: 745px; }
+#characters > .content { gap: var(--margin-unrelated); }
+
+table { height: 340px; flex-shrink: 1; min-height: 80px; }
+table-row { height: 29px; }
+
+#name, .name { flex: 1; min-width: 0; }
+#reward, .reward { width: 55px; flex-shrink: 0; }
+#level, .level { width: 50px; flex-shrink: 0; }
+#vocation, .vocation { width: 115px; flex-shrink: 0; }
+#world, .world { width: 200px; flex-shrink: 0; border-width: 0; }
+.world { flex-direction: column; gap: 0; }
+
+.main { width: 9px; height: 8px; margin-top: 3px; background-image: url(windows/account/characters/main.png); }
+.day, .hidden-one { width: 11px; height: 19px; }
+.day.ready { background-image: url(windows/account/characters/reward-ready.png); }
+.day.taken { background-image: url(windows/account/characters/reward-taken.png); }
+.hidden-one { background-image: url(windows/account/characters/hidden.png); }
+
+.status { gap: var(--margin-related); flex-shrink: 0; }
+.premium { gap: var(--margin-related); align-items: center; }
+.badge { width: 22px; height: 19px; background-repeat: no-repeat; }
+.badge.premium { background-image: url(windows/account/characters/premium.png); }
+.badge.free { background-image: url(windows/account/characters/free.png); }
+
+.buttons { gap: var(--margin-unrelated); align-items: center; flex-shrink: 0; }
+.space { flex: 1; }

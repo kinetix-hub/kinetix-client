@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<side-panel id="skills" title="{tr('skills.title')}" dock="right">
+  <skill-line text="{tr('skills.level')}" value="{number(player.level)}" percent="{player.level-percent}" kind="experience" />
+  <skill-line text="{tr('skills.experience')}" value="{number(player.experience)}" />
+  <skill-line text="{tr('skills.experience-rate')}" value="{player.experience-rate}%" />
+  <separator />
+  <skill-line text="{tr('skills.hit-points')}" value="{number(player.hit-points)}" />
+  <skill-line text="{tr('skills.mana')}" value="{number(player.mana)}" />
+  <skill-line text="{tr('skills.soul')}" value="{number(player.soul)}" />
+  <skill-line text="{tr('skills.capacity')}" value="{number(player.capacity)}" />
+  <skill-line text="{tr('skills.speed')}" value="{number(player.speed)}" />
+  <skill-line text="{tr('skills.food')}" value="{player.food}" />
+  <skill-line text="{tr('skills.stamina')}" value="{player.stamina}" percent="{player.stamina-percent}" />
+  <skill-line text="{tr('skills.offline-training')}" value="{player.offline-training}" percent="{player.offline-percent}" />
+  <separator />
+  <skill-line for="skill in player.skills" text="{tr('skills.' + skill.id)}" value="{number(skill.level)}"
+    percent="{skill.percent}" icon="{skill.id}" change="{skill.change}" />
+</side-panel>

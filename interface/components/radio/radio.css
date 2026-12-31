@@ -1,0 +1,13 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+radio { flex-direction: row; align-items: center; gap: var(--margin-label); }
+radio > .mark {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background-image: url(components/radio/unchecked.png);
+}
+radio:checked > .mark { background-image: url(components/radio/checked.png); }
+radio:checked:disabled > .mark { background-image: url(components/radio/checked-disabled.png); }
+radio:disabled > .text { color: var(--text-disabled); }

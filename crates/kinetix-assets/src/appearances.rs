@@ -1,0 +1,413 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+use kinetix_core::ItemParts;
+
+use crate::wire::{Field, Fields};
+use crate::{AssetError, Catalog};
+
+type Result<T> = std::result::Result<T, &'static str>;
+
+/// What a thing is, for whoever draws it. One bit each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Flags(u32);
+
+impl Flags {
+    pub const GROUND: Self = Self(1);
+    /// Everything that creatures walk over.
+    pub const BELOW_CREATURES: Self = Self(0b1111);
+    /// Borders of the ground.
+    pub const CLIP: Self = Self(1 << 1);
+    pub const BOTTOM: Self = Self(1 << 2);
+    pub const TOP: Self = Self(1 << 3);
+    pub const BLOCKS_SIGHT: Self = Self(1 << 4);
+    pub const HANGS: Self = Self(1 << 5);
+    pub const HOOK_SOUTH: Self = Self(1 << 6);
+    pub const HOOK_EAST: Self = Self(1 << 7);
+    /// Never hides the floors above it.
+    pub const DONT_HIDE: Self = Self(1 << 8);
+    /// Variations are amounts, not positions.
+    pub const COUNTED: Self = Self(1 << 9);
+    /// Variations are colors of liquids.
+    pub const LIQUID: Self = Self(1 << 10);
+    /// Nobody walks over it.
+    pub const BLOCKS_WAY: Self = Self(1 << 11);
+    /// Cannot be moved.
+    pub const FIXED: Self = Self(1 << 12);
+    /// Light goes through it.
+    pub const TRANSLUCENT: Self = Self(1 << 13);
+    /// A ground without holes, which hides the floor below.
+    pub const FULL_GROUND: Self = Self(1 << 14);
+    /// Of an outfit turned to the north, east, south and west: the second addon is drawn before the first.
+    pub const SWAPS_ADDONS: [Self; 4] = [Self(1 << 15), Self(1 << 16), Self(1 << 17), Self(1 << 18)];
+
+    pub const fn has(self, other: Self) -> bool {
+        self.0 & other.0 != 0
+    }
+
+    const fn from_field(number: u32) -> Self {
+        match number {
+            1 => Self::GROUND,
+            2 => Self::CLIP,
+            3 => Self::BOTTOM,
+            4 => Self::TOP,
+            6 => Self::COUNTED,
+            12 | 19 => Self::LIQUID,
+            13 => Self::BLOCKS_WAY,
+            14 => Self::FIXED,
+            15 => Self::BLOCKS_SIGHT,
+            20 => Self::HANGS,
+            24 => Self::DONT_HIDE,
+            25 => Self::TRANSLUCENT,
+            32 => Self::FULL_GROUND,
+            49 => Self(1 << 16),
+            50 => Self(1 << 18),
+            51 => Self(1 << 17),
+            52 => Self(1 << 15),
+            _ => Self(0),
+        }
+    }
+}
+
+/// How a thing is drawn. The lists of sprites of all things are together, in [`Appearances`].
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Appearance {
+    pub flags: Flags,
+    /// What the server says about it, if it is an item.
+    pub parts: ItemParts,
+    /// Pixels to the left and up.
+    pub shift: (u16, u16),
+    /// Pixels that what comes above is raised.
+    pub elevation: u16,
+    /// How slow it is to walk on, if it is a ground.
+    pub slowness: u16,
+    /// Tiles that its light reaches, and the number of the color.
+    pub light: (u8, u8),
+    first_sprite: u32,
+    sprites: u32,
+    first_phase: u32,
+    /// Pictures of the animation; one when it does not move.
+    pub phases: u16,
+    /// Variations by position, or directions and addons for creatures.
+    pub width: u8,
+    pub height: u8,
+    pub depth: u8,
+    pub layers: u8,
+}
+
+/// Which variation of a thing is wanted. Larger numbers start again from the first.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Look {
+    pub x: u32,
+    pub y: u32,
+    pub z: u32,
+    pub phase: u32,
+    /// Of an outfit, 1 is the mask that says where each color goes. A layer that does not exist has no sprite.
+    pub layer: u32,
+}
+
+/// What every object and creature looks like.
+#[derive(Debug, Default)]
+pub struct Appearances {
+    objects: Vec<Appearance>,
+    outfits: Vec<Appearance>,
+    /// The same creatures while they walk.
+    walkers: Vec<Appearance>,
+    sprites: Vec<u32>,
+    /// Moment, in milliseconds from the start of the animation, when each phase ends.
+    phase_ends: Vec<u32>,
+}
+
+impl Appearances {
+    pub fn open(catalog: &Catalog) -> std::result::Result<Self, AssetError> {
+        let path = catalog.appearances();
+        let failed = |reason: String| AssetError::File { path: path.clone(), reason };
+        let bytes = std::fs::read(&path).map_err(|error| failed(error.to_string()))?;
+        Self::read(&bytes).map_err(|reason| failed(reason.into()))
+    }
+
+    pub fn read(bytes: &[u8]) -> Result<Self> {
+        let mut all = Self::default();
+        let mut fields = Fields::new(bytes);
+        while let Some((number, field)) = fields.next()? {
+            if !matches!(number, 1 | 2) {
+                continue;
+            }
+            let (id, still, walking) = all.appearance(field.message()?)?;
+            let list = if number == 1 { &mut all.objects } else { &mut all.outfits };
+            put(list, id, still);
+            if number == 2 && walking.sprites > 0 {
+                put(&mut all.walkers, id, walking);
+            }
+        }
+        all.objects.shrink_to_fit();
+        all.outfits.shrink_to_fit();
+        all.walkers.shrink_to_fit();
+        all.sprites.shrink_to_fit();
+        all.phase_ends.shrink_to_fit();
+        Ok(all)
+    }
+
+    /// `None` when the files have no such object.
+    pub fn object(&self, id: u16) -> Option<&Appearance> {
+        self.objects.get(usize::from(id)).filter(|object| object.sprites > 0)
+    }
+
+    pub fn outfit(&self, id: u16) -> Option<&Appearance> {
+        self.outfits.get(usize::from(id)).filter(|outfit| outfit.sprites > 0)
+    }
+
+    /// The creature while it walks. `None` when it only slides.
+    pub fn walker(&self, id: u16) -> Option<&Appearance> {
+        self.walkers.get(usize::from(id)).filter(|walker| walker.sprites > 0)
+    }
+
+    pub fn objects(&self) -> impl Iterator<Item = &Appearance> {
+        self.objects.iter().filter(|object| object.sprites > 0)
+    }
+
+    pub fn sprite(&self, of: &Appearance, look: Look) -> Option<u32> {
+        let [width, height, depth, layers] = [of.width, of.height, of.depth, of.layers].map(u32::from);
+        let index = look.phase % u32::from(of.phases);
+        let index = index * depth + look.z % depth;
+        let index = index * height + look.y % height;
+        let index = (index * width + look.x % width) * layers + look.layer;
+        let id = *self.sprites.get((of.first_sprite + index) as usize)?;
+        (look.layer < layers && index < of.sprites && id > 0).then_some(id)
+    }
+
+    /// The phase of the animation at a moment and how many milliseconds it still lasts. `None` when it does not move.
+    pub fn phase(&self, of: &Appearance, milliseconds: u64) -> Option<(u32, u32)> {
+        if of.phases < 2 {
+            return None;
+        }
+        let start = of.first_phase as usize;
+        let ends = self.phase_ends.get(start..start + usize::from(of.phases))?;
+        let now = (milliseconds % u64::from(*ends.last()?)) as u32;
+        let phase = ends.partition_point(|&end| end <= now);
+        Some((phase as u32, ends.get(phase)? - now))
+    }
+
+    fn appearance(&mut self, mut fields: Fields<'_>) -> Result<(u16, Appearance, Appearance)> {
+        let mut id = None;
+        let mut appearance = Appearance::default();
+        let mut walking = Appearance::default();
+        while let Some((number, field)) = fields.next()? {
+            match number {
+                1 => id = Some(field.small()?),
+                2 => {
+                    let mut group = field.message()?;
+                    let mut kind = STILL;
+                    while let Some((number, field)) = group.next()? {
+                        match number {
+                            1 => kind = field.number()?,
+                            3 if kind == WALKING && walking.sprites == 0 => {
+                                self.sprites_of(&mut walking, field.message()?)?;
+                            }
+                            3 if appearance.sprites == 0 => self.sprites_of(&mut appearance, field.message()?)?,
+                            _ => {}
+                        }
+                    }
+                }
+                3 => flags(&mut appearance, field.message()?)?,
+                _ => {}
+            }
+        }
+        // Some creatures are always walking, and some files have only that.
+        if appearance.sprites == 0 {
+            let (flags, parts, shift, elevation) =
+                (appearance.flags, appearance.parts, appearance.shift, appearance.elevation);
+            appearance = Appearance { flags, parts, shift, elevation, ..walking };
+        }
+        walking.shift = appearance.shift;
+        Ok((id.ok_or("something has no number")?, appearance, walking))
+    }
+
+    fn sprites_of(&mut self, appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
+        let first_sprite = self.sprites.len();
+        let first_phase = self.phase_ends.len();
+        let mut pattern = [1_u8; 4];
+        while let Some((number, field)) = fields.next()? {
+            match number {
+                1..=4 => {
+                    if let Some(size) = pattern.get_mut(number as usize - 1) {
+                        *size = field.small::<u8>()?.max(1);
+                    }
+                }
+                5 => field.numbers(&mut self.sprites)?,
+                6 => self.animation(field.message()?)?,
+                _ => {}
+            }
+        }
+        let size = |from: usize, to: usize| u32::try_from(to - from).map_err(|_| "too many sprites");
+        [appearance.width, appearance.height, appearance.depth, appearance.layers] = pattern;
+        appearance.first_sprite = size(0, first_sprite)?;
+        appearance.sprites = size(first_sprite, self.sprites.len())?;
+        appearance.first_phase = size(0, first_phase)?;
+        appearance.phases =
+            u16::try_from(self.phase_ends.len() - first_phase).map_err(|_| "an animation is too long")?.max(1);
+        Ok(())
+    }
+
+    fn animation(&mut self, mut fields: Fields<'_>) -> Result<()> {
+        let mut end = 0_u32;
+        while let Some((number, field)) = fields.next()? {
+            if number != 6 {
+                continue;
+            }
+            let mut limits = [0_u32; 2];
+            let mut phase = field.message()?;
+            while let Some((number, field)) = phase.next()? {
+                match number {
+                    1 => limits[0] = field.number()?,
+                    2 => limits[1] = field.number()?,
+                    _ => {}
+                }
+            }
+            // ASSUMED(15.40): the client draws a time between the two; until things have their own clock, the middle.
+            let time = (limits[0] / 2 + limits[1] / 2).max(1);
+            end = end.checked_add(time).ok_or("an animation is too long")?;
+            self.phase_ends.push(end);
+        }
+        Ok(())
+    }
+}
+
+/// Groups of sprites of a creature. Objects have only the first.
+const STILL: u32 = 0;
+const WALKING: u32 = 1;
+
+fn put(list: &mut Vec<Appearance>, id: u16, appearance: Appearance) {
+    if list.len() <= usize::from(id) {
+        list.resize(usize::from(id) + 1, Appearance::default());
+    }
+    if let Some(place) = list.get_mut(usize::from(id)) {
+        *place = appearance;
+    }
+}
+
+fn parts(number: u32) -> ItemParts {
+    match number {
+        5 => ItemParts::CONTAINER,
+        6 | 12 | 19 => ItemParts::AMOUNT,
+        46 => ItemParts::PODIUM,
+        53 => ItemParts::CHARGES,
+        54..=56 => ItemParts::TIME,
+        57 => ItemParts::PACKED,
+        _ => ItemParts::default(),
+    }
+}
+
+fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
+    let pair = |field: Field<'_>| -> Result<(u16, u16)> {
+        let mut fields = field.message()?;
+        let mut pair = (0, 0);
+        while let Some((number, field)) = fields.next()? {
+            match number {
+                1 => pair.0 = field.small()?,
+                2 => pair.1 = field.small()?,
+                _ => {}
+            }
+        }
+        Ok(pair)
+    };
+    while let Some((number, field)) = fields.next()? {
+        let flag = match number {
+            1 => {
+                appearance.slowness = pair(field)?.0;
+                Flags::GROUND
+            }
+            21 => match pair(field)?.0 {
+                1 => Flags::HOOK_SOUTH,
+                2 => Flags::HOOK_EAST,
+                _ => Flags::default(),
+            },
+            23 => {
+                let (level, color) = pair(field)?;
+                appearance.light = (level.min(255) as u8, color.min(255) as u8);
+                continue;
+            }
+            26 => {
+                appearance.shift = pair(field)?;
+                continue;
+            }
+            27 => {
+                appearance.elevation = pair(field)?.0;
+                continue;
+            }
+            48 => {
+                if pair(field)?.0 > 0 {
+                    appearance.parts = appearance.parts.with(ItemParts::TIER);
+                }
+                continue;
+            }
+            _ if field.is_true() => {
+                appearance.parts = appearance.parts.with(parts(number));
+                Flags::from_field(number)
+            }
+            _ => continue,
+        };
+        appearance.flags.0 |= flag.0;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn field(number: u8, inside: &[u8]) -> Vec<u8> {
+        [&[number << 3 | 2, inside.len() as u8], inside].concat()
+    }
+
+    /// Object 100: ground raised 8 pixels, two variations across, two phases of 100 and 300 ms.
+    fn file() -> Vec<u8> {
+        let phases = [field(6, &[8, 100, 16, 100]), field(6, &[8, 0xac, 2, 16, 0xac, 2])].concat();
+        let sprites = [vec![8, 2, 16, 1], field(6, &phases), vec![40, 11, 40, 12], field(5, &[13, 14])].concat();
+        let flags = [
+            field(1, &[8, 0x96, 1]),
+            vec![0x78, 1],
+            vec![0xda, 1, 2, 8, 8],
+            vec![40, 1, 0x82, 3, 2, 8, 1],
+            vec![0xba, 1, 5, 8, 6, 16, 0xce, 1],
+        ]
+        .concat();
+        field(1, &[vec![8, 100], field(2, &field(3, &sprites)), field(3, &flags)].concat())
+    }
+
+    #[test]
+    fn variations_phases_and_flags_are_read() {
+        let all = Appearances::read(&file()).unwrap();
+        let object = all.object(100).unwrap();
+        assert!(
+            object.flags.has(Flags::GROUND) && object.flags.has(Flags::BLOCKS_SIGHT) && !object.flags.has(Flags::TOP)
+        );
+        assert_eq!((object.elevation, object.slowness, object.light), (8, 150, (6, 206)));
+        assert_eq!(all.sprite(object, Look { layer: 1, ..Look::default() }), None);
+        assert_eq!(object.parts, ItemParts::CONTAINER.with(ItemParts::TIER));
+        let sprite = |x, phase| all.sprite(object, Look { x, phase, ..Look::default() }).unwrap();
+        assert_eq!([sprite(0, 0), sprite(1, 0), sprite(0, 1), sprite(3, 1)], [11, 12, 13, 14]);
+        assert_eq!(
+            [0, 99, 100, 399, 400].map(|at| all.phase(object, at).unwrap()),
+            [(0, 100), (0, 1), (1, 300), (1, 1), (0, 100)]
+        );
+        assert!(all.object(99).is_none() && all.object(101).is_none() && all.outfit(100).is_none());
+    }
+
+    #[test]
+    fn a_file_cut_or_changed_anywhere_never_stops_the_client() {
+        let good = file();
+        for at in 0..good.len() {
+            let _ = Appearances::read(&good[..at]);
+            for byte in 0..=255 {
+                let mut bad = good.clone();
+                bad[at] = byte;
+                let Ok(all) = Appearances::read(&bad) else { continue };
+                for object in all.objects() {
+                    all.phase(object, 12345);
+                    all.sprite(object, Look { x: 7, y: 7, z: 7, phase: 7, layer: 1 });
+                }
+            }
+        }
+    }
+}

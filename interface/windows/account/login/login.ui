@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="login" modal="" title="{tr('login.title')}">
+  <row class="line">
+    <label class="name" text="{tr('login.email')}" />
+    <row class="email">
+      <input id="email" value="{login.email}" secret="{!login.show-email}" most="49" />
+      <box id="show-email" toggle="{login.show-email}" checked="{login.show-email}"><box class="eye" /></box>
+    </row>
+  </row>
+  <row class="line">
+    <label class="name" text="{tr('login.password')}" />
+    <input id="password" value="{secret.password}" secret="true" most="29" />
+  </row>
+  <column class="related">
+    <checkbox text="{tr('login.remember')}" value="{login.remember}" />
+    <link id="recover" text="{tr('login.recover')}" if="{site.recover}" />
+  </column>
+  <separator />
+  <row class="buttons">
+    <button id="create" text="{tr('login.create')}" if="{site.create}" />
+    <box class="space" />
+    <button id="enter" text="{tr('login.enter')}" />
+  </row>
+</dialog>

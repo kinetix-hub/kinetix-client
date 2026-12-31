@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+progress-bar {
+  height: 5px;
+  border-width: 1px;
+  border-color: var(--bar-empty);
+}
+
+progress-bar > .fill { height: 100%; background-color: var(--bar-skill); }

@@ -1,0 +1,28 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+window = "Components"
+close = "Close"
+title = "Title"
+amount = "Amount"
+normal = "Normal"
+pressed = "Pressed"
+checked = "Marked"
+disabled = "Off"
+checked-disabled = "Marked and off"
+held = "Stays pressed"
+hint = "Rest the pointer here"
+hint-text = "This explains what is under the pointer."
+prompt = "Write here"
+long = "A text that is too long for the place it has. When it is cut, resting the pointer on it shows the whole of it; and when it is in an area that scrolls, it goes on for as many lines as it needs, until there is nothing more to say about it."
+
+[page]
+action = "Action"
+entry = "Entry"
+organize = "Organize"
+show = "Show"
+
+[choice]
+one = "One"
+two = "Two"
+three = "Three"

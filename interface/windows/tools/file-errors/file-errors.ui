@@ -1,0 +1,5 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<side-panel id="file-errors" title="{tr('file-errors.title')}">
+  <label for="error in file-errors" text="{error}" />
+</side-panel>

@@ -1,0 +1,23 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+balance {
+  flex-direction: row;
+  height: 20px;
+  width: 104px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: end;
+  padding: 0 2px;
+  border-width: 1px;
+  background-image: url(components/balance/background.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+balance > .amount { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+balance > .amount.short-true { color: var(--text-short); }
+balance > .coin { width: 12px; height: 12px; flex-shrink: 0; }
+balance > .coin.gold { width: 9px; height: 9px; background-image: url(components/balance/gold.png); }
+balance > .coin.bank { background-image: url(components/balance/bank.png); }
+balance > .coin.tibia-coin { background-image: url(components/balance/tibia-coin.png); }
+balance > .coin.transferable { background-image: url(components/balance/transferable.png); }

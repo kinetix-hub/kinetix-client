@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- `value` goes from 0 to 100. -->
+<component name="slider" props="value">
+  <box class="less" step="{value}" to="-1" repeats="" />
+  <box class="track" drag="{value}" grip="12">
+    <box class="room"><box class="handle" style="left: {value}%" /></box>
+  </box>
+  <box class="more" step="{value}" to="1" repeats="" />
+</component>

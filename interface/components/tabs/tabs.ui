@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One button for each page. `items` is a list of names; the text of each one is in the language file, at `texts` and
+     the name. The window can give each one an icon: `tabs .icon.<name>`. -->
+<component name="tabs" props="value items texts">
+  <row class="tab" for="tab in items" set="{value}" to="{tab}" checked="{tab == value}">
+    <box class="icon {tab}" />
+    <label class="text" text="{tr(texts + '.' + tab)}" />
+  </row>
+</component>

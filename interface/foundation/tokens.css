@@ -1,0 +1,72 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Colors and sizes of the official TibiaStyle.qml. Windows and components use these names, never the values. */
+:root {
+  --text-dialog: #c0c0c0;
+  --text-caption: #909090;
+  --text-button: #c0c0c0;
+  --text-highlight: #f4f4f4;
+  --text-disabled: #707070;
+  --text-field: #c0c0c0;
+  --text-hint: #3f3f3f;
+  --text-short: #d33c3c;
+  --text-menu: #f7f7f7;
+  --text-better: #44ad25;
+  --text-worse: #ff9854;
+
+  --text-field-channel: #9f9ffe;
+
+  /* What is said, in the chat and over the map. */
+  --speech-white: #f0f0f0;
+  --speech-yellow: #f0f000;
+  --speech-green: #00f000;
+  --speech-red: #f86060;
+  --speech-orange: #ff6600;
+  --speech-blue: #a0a0ff;
+  --speech-light-blue: #60f8f8;
+  --speech-highlight: #f0b400;
+  --speech-outline: #000000;
+
+  --tab-idle: #7f7f7f;
+  --tab-current: #f0f0f0;
+  --tab-news: #f86060;
+
+  --bar-empty: #000000;
+  --bar-experience: #c00000;
+  --bar-skill: #00c000;
+  --selection: #80808055;
+
+  --field: #363636;
+  --field-selection: #808080;
+  --table: #404040;
+  --table-header: #363636;
+  --table-row: #484848;
+  --table-row-other: #414141;
+  --table-selection: #585858;
+  --table-line: #282828;
+
+  --hint: #c0c0c0;
+  --hint-border: #000000;
+  --hint-width: 450px;
+  --menu-selection: #808080;
+
+  --margin-tight: 2px;
+  --margin-label: 4px;
+  --margin-related: 5px;
+  --margin-unrelated: 10px;
+  --margin-content: 15px;
+
+  --button-wide: 86px;
+  --button-wider: 108px;
+
+  --font: Verdana, "DejaVu Sans";
+  --option-label: 150px;
+  --chat-height: 200px;
+  --splitter: 7px;
+
+  /* Track, handle, up, down, and the two buttons while pressed. */
+  --scrollbar: url(foundation/scrollbar/track.png) url(foundation/scrollbar/handle.png)
+    url(foundation/scrollbar/up.png) url(foundation/scrollbar/down.png)
+    url(foundation/scrollbar/up-pressed.png) url(foundation/scrollbar/down-pressed.png);
+}

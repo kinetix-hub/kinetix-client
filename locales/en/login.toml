@@ -1,0 +1,10 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Journey Onwards"
+email = "Email:"
+password = "Password:"
+remember = "Remember Email"
+recover = "Forgot password and/or email"
+create = "Create Account"
+enter = "Login"

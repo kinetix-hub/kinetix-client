@@ -1,0 +1,10 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Siga sua Jornada"
+email = "E-mail:"
+password = "Senha:"
+remember = "Lembrar e-mail"
+recover = "Esqueci a senha ou o e-mail"
+create = "Criar conta"
+enter = "Entrar"

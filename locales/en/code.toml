@@ -1,0 +1,7 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Two-Factor Authentication"
+app = "Enter the code shown by the authenticator of your phone."
+email = "Enter the code that was sent to your email address."
+device = "This computer is new. Enter the code that was sent to your email address."

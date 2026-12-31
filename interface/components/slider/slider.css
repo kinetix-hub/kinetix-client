@@ -1,0 +1,15 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+slider { flex-direction: row; width: 175px; height: 12px; }
+
+slider > .less, slider > .more, slider .handle { width: 12px; height: 12px; flex-shrink: 0; }
+slider > .less { background-image: url(components/slider/less.png); }
+slider > .less:active { background-image: url(components/slider/less-pressed.png); }
+slider > .more { background-image: url(components/slider/more.png); }
+slider > .more:active { background-image: url(components/slider/more-pressed.png); }
+
+slider > .track { flex: 1; flex-direction: row; background-image: url(components/slider/track.png); }
+/* How far the left side of the handle can go. */
+slider .room { flex: 1; margin-right: 12px; }
+slider .handle { position: absolute; border-image-source: url(components/slider/handle.png); border-image-slice: 0 6; }

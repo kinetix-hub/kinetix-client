@@ -1,0 +1,383 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+use std::rc::Rc;
+
+use kinetix_render::{Fonts, Point, Rect, Size, TextStyle};
+use taffy::{AvailableSpace, Display, FlexDirection, Overflow, Position, compute_leaf_layout};
+
+use super::Interface;
+use super::node::{Nodes, Pin, Target, TextBox};
+use crate::style::{State, Style, declaration};
+use crate::value::overlap;
+
+/// Width of the bar of an element that scrolls.
+pub(super) const SCROLLBAR: f32 = 12.0;
+/// Placing can change what the styles ask (`@container`) or need a scroll bar, and then is done again.
+const MOST_PASSES: usize = 3;
+
+impl Interface {
+    /// Brings the screen up to date with the data. Returns whether there is something new to draw.
+    pub fn update(&mut self, fonts: &mut Fonts) -> bool {
+        let changes = self.store.borrow_mut().take_changes();
+        if !changes.is_empty() {
+            let changed = |path: &str| changes.iter().any(|change| overlap(change, path));
+            self.refill(changed);
+            self.follow_logs(changed);
+            let mut outdated = Vec::new();
+            for node in self.nodes.alive() {
+                let mut seen = false;
+                for binding in &self.nodes[node].bindings {
+                    binding.value.paths(&mut |path| seen |= changed(path));
+                }
+                if seen {
+                    outdated.push(node);
+                }
+            }
+            outdated.into_iter().for_each(|node| self.refresh(node));
+        }
+        let repaint = std::mem::take(&mut self.repaint);
+        if !self.restyle {
+            let new_lines = self.logs_changed;
+            if new_lines {
+                self.place_logs(fonts);
+            }
+            return repaint || new_lines;
+        }
+        for _ in 0..MOST_PASSES {
+            self.restyle = false;
+            self.apply_styles();
+            self.place(fonts);
+            self.scroll_to_revealed();
+            if !self.restyle {
+                break;
+            }
+        }
+        self.restyle = false;
+        self.place_logs(fonts);
+        self.rest();
+        true
+    }
+
+    /// Scrolls only as much as needed to see the element that was asked for.
+    fn scroll_to_revealed(&mut self) {
+        let Some(node) = self.reveal.take() else { return };
+        let above = self.nodes.above(node).skip(1).find(|&node| self.nodes[node].scroll_range > 0.0);
+        let Some(list) = above else { return };
+        let (own, view) = (self.nodes[node].rect, self.nodes[list].rect);
+        let by = (own.bottom() - view.bottom()).max(0.0) + (own.y - view.y).min(0.0);
+        if by != 0.0 {
+            self.scroll(list, by);
+        }
+    }
+
+    pub(super) fn refresh_all(&mut self) {
+        let nodes: Vec<_> = self.nodes.alive().collect();
+        nodes.into_iter().for_each(|node| self.refresh(node));
+        self.restyle = true;
+    }
+
+    /// Works out again what the expressions of an element say.
+    pub(super) fn refresh(&mut self, node: usize) {
+        let store = self.store.clone();
+        let store = store.borrow();
+        let bindings = std::mem::take(&mut self.nodes[node].bindings);
+        for binding in &bindings {
+            let value = binding.value.evaluate(&store, &self.locale);
+            match binding.target {
+                Target::Text => {
+                    let text = value.to_string();
+                    if let Some(own) = self.nodes[node].text.as_mut().filter(|own| own.text != text) {
+                        *own = TextBox { text, ..TextBox::default() };
+                        let _ = self.placer.mark_dirty(self.nodes[node].place);
+                        self.restyle = true;
+                    }
+                }
+                Target::Class => {
+                    let classes: Vec<_> = value.to_string().split_whitespace().map(str::to_owned).collect();
+                    self.restyle |= self.nodes[node].bound_classes != classes;
+                    self.nodes[node].bound_classes = classes;
+                }
+                Target::Shown => {
+                    self.restyle |= self.nodes[node].hidden == value.is_true();
+                    self.nodes[node].hidden = !value.is_true();
+                }
+                Target::Disabled => self.set_state(node, State::DISABLED, value.is_true()),
+                Target::Hint => self.nodes[node].hint = value.to_string(),
+                Target::Prompt => {
+                    if let Some(field) = &mut self.nodes[node].field {
+                        field.prompt = (value.to_string(), None);
+                    }
+                    self.repaint = true;
+                }
+                Target::Value | Target::Secret => {
+                    if let Some(field) = &mut self.nodes[node].field {
+                        if binding.target == Target::Secret {
+                            field.secret = value.is_true();
+                        } else {
+                            field.value = value.to_string();
+                        }
+                    }
+                    self.show_field(node);
+                }
+                Target::Reveal => {
+                    let is_new = value.is_true() && !self.nodes[node].revealed;
+                    self.nodes[node].revealed = value.is_true();
+                    if is_new {
+                        self.reveal = Some(node);
+                        self.restyle = true;
+                    }
+                }
+                Target::Checked => self.set_state(node, State::CHECKED, value.is_true()),
+                Target::Style => {
+                    let read = value.to_string();
+                    let lines = read.split(';').filter(|line| !line.trim().is_empty()).map(|line| {
+                        let (name, value) =
+                            line.split_once(':').ok_or_else(|| format!("'{line}' is not 'name: value'"))?;
+                        declaration(name.trim(), value.trim(), &self.library.sheet.variables)
+                    });
+                    match lines.collect() {
+                        Ok(setters) => self.nodes[node].inline = setters,
+                        // Without data yet, as when files are being checked, the value has nothing to be read.
+                        Err(_) if binding.value.lacks_data(&store) => {}
+                        Err(reason) => self.report(format!("style of '{}': {reason}", self.nodes[node].tag)),
+                    }
+                    self.restyle = true;
+                }
+            }
+        }
+        self.nodes[node].bindings = bindings;
+    }
+
+    pub(super) fn set_state(&mut self, node: usize, state: State, on: bool) {
+        if self.nodes[node].state.has(state) != on {
+            self.nodes[node].state.set(state, on);
+            self.restyle = true;
+        }
+    }
+
+    /// Parents before children, as children inherit how the text looks.
+    fn apply_styles(&mut self) {
+        let library = self.library.clone();
+        let mut pending = vec![self.root];
+        while let Some(node) = pending.pop() {
+            let own = &self.nodes[node];
+            let inherited = own.parent.map_or_else(Default::default, |parent| self.nodes[parent].style.text.clone());
+            let mut style = Style::inheriting(&inherited);
+            let row = own.tag == "row";
+            style.layout.flex_direction = if row { FlexDirection::Row } else { FlexDirection::Column };
+            // So that `position: absolute` is always measured from the element it is written in.
+            style.layout.position = Position::Relative;
+            let width = match self.nodes[own.window_node].rect.width {
+                0.0 => f32::INFINITY,
+                width => width,
+            };
+            let words =
+                [&own.tag, &own.id].into_iter().chain(&own.classes).chain(&own.bound_classes).map(String::as_str);
+            library.sheet.apply(self.nodes.element(node), words, &own.window, width, &mut style);
+            own.inline.iter().for_each(|setter| setter(&mut style));
+            if own.hidden {
+                style.layout.display = Display::None;
+            }
+            if node == self.root {
+                style.layout.size = taffy::Size::from_lengths(self.view.width, self.view.height);
+            }
+            if style.layout.overflow.y == Overflow::Scroll && (own.scroll_range > 0.0 || style.always_scrolls) {
+                style.layout.scrollbar_width = SCROLLBAR;
+            }
+            let own = &mut self.nodes[node];
+            if own.style.text != style.text || own.style.ellipsis != style.ellipsis {
+                let same_shape = same_shape(&own.style, &style);
+                if let Some(text) = own.text.as_mut().filter(|_| !same_shape) {
+                    text.forget();
+                    let _ = self.placer.mark_dirty(own.place);
+                }
+            }
+            if own.style.layout != style.layout {
+                let _ = self.placer.set_style(own.place, style.layout.clone());
+            }
+            own.style = style;
+            pending.extend(&own.children);
+        }
+    }
+
+    fn place(&mut self, fonts: &mut Fonts) {
+        let (nodes, scale) = (&mut self.nodes, self.scale);
+        let space = taffy::Size {
+            width: AvailableSpace::Definite(self.view.width),
+            height: AvailableSpace::Definite(self.view.height),
+        };
+        let place = nodes[self.root].place;
+        let placed = self.placer.compute_layout_with_measure(place, space, |inputs, _, node, style| {
+            compute_leaf_layout(
+                inputs,
+                style,
+                |_, _| 0.0,
+                |known, available| {
+                    let Some(&mut node) = node else {
+                        return taffy::Size::ZERO;
+                    };
+                    let limit = known.width.map_or(available.width, AvailableSpace::Definite);
+                    let size = measure(nodes, node, limit, scale, fonts);
+                    taffy::Size {
+                        width: known.width.unwrap_or(size.width),
+                        height: known.height.unwrap_or(size.height),
+                    }
+                },
+            )
+        });
+        if let Err(error) = placed {
+            self.report(format!("could not place the interface: {error}"));
+            return;
+        }
+        self.overlays.clear();
+        let view = Rect::new(0.0, 0.0, self.view.width, self.view.height);
+        self.position(self.root, Point::default(), view);
+        // The ones with the same number stay in the order of the files.
+        let nodes = &self.nodes;
+        self.overlays.sort_by_key(|&node| nodes[node].style.z_index);
+    }
+
+    fn position(&mut self, node: usize, origin: Point, clip: Rect) {
+        let Ok(layout) = self.placer.layout(self.nodes[node].place).copied() else {
+            return;
+        };
+        let view = self.view;
+        let is_window = self.nodes[node].window_node == node && self.nodes[node].parent.is_some();
+        let own = &mut self.nodes[node];
+        let old_width = own.rect.width;
+        let mut rect = Rect::new(
+            origin.x + layout.location.x,
+            origin.y + layout.location.y,
+            layout.size.width,
+            layout.size.height,
+        );
+        if let Some(Pin { at, above }) = own.pin {
+            let y = if above { at.y - rect.height } else { at.y };
+            rect.x = at.x.min(view.width - rect.width).max(0.0);
+            rect.y = y.min(view.height - rect.height).max(0.0);
+        }
+        if own.offset != Point::default() {
+            // A window always stays whole on the screen, also after the screen gets smaller.
+            let x = (rect.x + own.offset.x).min(view.width - rect.width).max(0.0);
+            let y = (rect.y + own.offset.y).min(view.height - rect.height).max(0.0);
+            own.offset = Point { x: x - rect.x, y: y - rect.y };
+            (rect.x, rect.y) = (x, y);
+        }
+        let mut clip = clip;
+        if own.style.z_index > 0 && !own.hidden {
+            clip = Rect::new(0.0, 0.0, view.width, view.height);
+            rect.y = rect.y.min(view.height - rect.height).max(0.0);
+            self.overlays.push(node);
+        }
+        let own = &mut self.nodes[node];
+        own.rect = rect;
+        own.clip = clip;
+        if own.style.layout.overflow.y != Overflow::Visible {
+            clip = clip.intersect(&Rect::new(
+                rect.x + layout.border.left,
+                rect.y + layout.border.top,
+                rect.width - layout.border.left - layout.border.right - own.style.layout.scrollbar_width,
+                rect.height - layout.border.top - layout.border.bottom,
+            ));
+        }
+        let children = own.children.clone();
+        if own.style.layout.overflow.y == Overflow::Scroll && self.nodes[node].log.is_none() {
+            let bottom = children
+                .iter()
+                .filter_map(|&child| self.placer.layout(self.nodes[child].place).ok())
+                .map(|child| child.location.y + child.size.height + child.margin.bottom)
+                .fold(0.0, f32::max);
+            let range = bottom + layout.padding.bottom + layout.border.bottom - rect.height;
+            let own = &mut self.nodes[node];
+            let range = if range > 0.5 { range } else { 0.0 };
+            self.restyle |= (own.scroll_range > 0.0) != (range > 0.0);
+            own.scroll_range = range;
+            own.scroll = own.scroll.clamp(0.0, range);
+        }
+        if is_window && old_width != rect.width && self.library.sheet.has_containers() {
+            self.restyle = true;
+        }
+        let origin = Point { x: rect.x, y: rect.y - self.nodes[node].scroll };
+        for child in children {
+            if !self.nodes[child].hidden {
+                self.position(child, origin, clip);
+            }
+        }
+    }
+
+    /// How far each element was scrolled, by its order in the window.
+    pub(super) fn scrolls(&self) -> Vec<(Rc<str>, usize, f32)> {
+        let found = self.windows().into_iter().flat_map(|(name, window)| {
+            let inside = self.nodes.alive().filter(move |&node| self.nodes[node].window_node == window).enumerate();
+            inside.map(move |(order, node)| (name.clone(), order, self.nodes[node].scroll))
+        });
+        found.filter(|(_, _, scroll)| *scroll > 0.0).collect()
+    }
+
+    pub(super) fn restore_scrolls(&mut self, scrolls: &[(Rc<str>, usize, f32)]) {
+        for (name, order, scroll) in scrolls {
+            let Some((_, window)) = self.windows().into_iter().find(|(known, _)| known == name) else {
+                continue;
+            };
+            let node = self.nodes.alive().filter(|&node| self.nodes[node].window_node == window).nth(*order);
+            if let Some(node) = node {
+                self.nodes[node].scroll = *scroll;
+            }
+        }
+    }
+}
+
+/// Whether the letters stay the same: the color can change without measuring again.
+fn same_shape(old: &Style, new: &Style) -> bool {
+    let mut look = old.text.clone();
+    look.color = new.text.color;
+    look.outline = new.text.outline;
+    look == new.text && old.ellipsis == new.ellipsis
+}
+
+pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
+    TextStyle {
+        families: style.text.families.clone(),
+        size: style.text.size * scale,
+        line_height: (style.text.line_height * scale).round(),
+        weight: style.text.weight,
+        wrap: style.text.wrap,
+        ellipsis: style.ellipsis,
+    }
+}
+
+/// Size of a text in interface pixels, when it has at most this width.
+fn measure(nodes: &mut Nodes, node: usize, limit: AvailableSpace, scale: f32, fonts: &mut Fonts) -> Size {
+    let own = &mut nodes[node];
+    let style = text_style(&own.style, scale);
+    if own.field.is_some() {
+        // What is typed never makes a field larger.
+        return Size { width: 0.0, height: own.style.text.line_height };
+    }
+    let Some(text) = &mut own.text else {
+        return Size::default();
+    };
+    let natural = *text.natural.get_or_insert_with(|| {
+        let block = fonts.layout(&text.text, &style, None);
+        Size { width: block.width / scale, height: block.height / scale }
+    });
+    let width = match limit {
+        AvailableSpace::MaxContent => return natural,
+        AvailableSpace::Definite(width) => width,
+        AvailableSpace::MinContent if style.ellipsis => 0.0,
+        AvailableSpace::MinContent if !style.wrap => return natural,
+        AvailableSpace::MinContent => {
+            let words = text.text.split_whitespace();
+            words.map(|word| fonts.layout(word, &style, None).width / scale).fold(0.0, f32::max)
+        }
+    };
+    if width >= natural.width {
+        return natural;
+    }
+    if style.ellipsis || !style.wrap {
+        return Size { width, height: natural.height };
+    }
+    let block = fonts.layout(&text.text, &style, Some((width * scale).ceil()));
+    Size { width: block.width / scale, height: block.height / scale }
+}

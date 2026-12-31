@@ -1,0 +1,23 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Habilidades"
+level = "Nível"
+experience = "XP"
+experience-rate = "Taxa de XP"
+hit-points = "Pontos de Vida"
+mana = "Mana"
+soul = "Pontos de Alma"
+capacity = "Capacidade"
+speed = "Velocidade"
+food = "Comida"
+stamina = "Vigor"
+offline-training = "Treino Offline"
+magic = "Magia"
+fist = "Punho"
+club = "Porrete"
+sword = "Espada"
+axe = "Machado"
+distance = "Distância"
+shielding = "Defesa"
+fishing = "Pesca"

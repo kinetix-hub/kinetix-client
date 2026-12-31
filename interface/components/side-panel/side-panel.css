@@ -1,0 +1,36 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+side-panel {
+  width: 176px;
+  flex-shrink: 1;
+  min-height: 19px;
+  border-image-source: url(components/side-panel/frame.png);
+  border-image-slice: 15 4 4 4;
+}
+
+side-panel > .header { height: 15px; flex-shrink: 0; align-items: center; gap: var(--margin-label); padding: 0 3px 0 4px; }
+side-panel > .header > .icon { width: 12px; height: 12px; }
+side-panel > .header > .title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+side-panel .minimize, side-panel .maximize, side-panel .close { width: 12px; height: 12px; }
+side-panel .minimize { background-image: url(components/side-panel/minimize.png); }
+side-panel .minimize:active { background-image: url(components/side-panel/minimize-pressed.png); }
+side-panel .maximize { background-image: url(components/side-panel/maximize.png); }
+side-panel .maximize:active { background-image: url(components/side-panel/maximize-pressed.png); }
+side-panel .close { background-image: url(components/side-panel/close.png); }
+side-panel .close:active { background-image: url(components/side-panel/close-pressed.png); }
+
+side-panel > .content {
+  min-height: 0;
+  margin: 0 4px 4px 4px;
+  padding: 8px 5px 10px 5px;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+}

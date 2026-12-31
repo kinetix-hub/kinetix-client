@@ -1,0 +1,28 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+window = "Componentes"
+close = "Fechar"
+title = "Título"
+amount = "Quantidade"
+normal = "Normal"
+pressed = "Apertado"
+checked = "Marcado"
+disabled = "Desligado"
+checked-disabled = "Marcado e desligado"
+held = "Fica apertado"
+hint = "Pare o mouse aqui"
+hint-text = "Isto explica o que está embaixo do mouse."
+prompt = "Escreva aqui"
+long = "Um texto comprido demais para o lugar que tem. Quando ele é cortado, parar o mouse em cima mostra o texto inteiro; e quando está numa área que rola, ele segue por quantas linhas precisar, até não haver mais nada para dizer sobre ele."
+
+[page]
+action = "Ação"
+entry = "Entrada"
+organize = "Organizar"
+show = "Mostrar"
+
+[choice]
+one = "Um"
+two = "Dois"
+three = "Três"

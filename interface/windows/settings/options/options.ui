@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="options" title="{tr('options.title')}">
+  <row class="body">
+    <column class="menu">
+      <menu-entry text="{tr('options.menu.basic')}" page="basic" icon="basic" />
+      <menu-entry text="{tr('options.menu.hotkeys')}" page="hotkeys" icon="hotkeys" />
+      <menu-entry text="{tr('options.menu.buttons')}" page="buttons" icon="buttons" />
+      <menu-entry text="{tr('options.menu.help')}" page="help" icon="help" />
+    </column>
+    <column class="page">
+      <basic-page if="{options.page == 'basic'}" />
+      <label if="{!(options.page == 'basic')}" text="{tr('options.unfinished')}" />
+      <button id="reset" text="{tr('common.reset')}" />
+    </column>
+  </row>
+  <separator />
+  <row class="footer">
+    <option id="advanced" text="{tr('options.advanced')}" value="{options.advanced}" disabled="{true}" />
+    <box class="space" />
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="apply" text="{tr('common.apply')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

@@ -1,0 +1,43 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="characters" modal="" title="{tr('characters.title')}">
+  <table>
+    <table-head>
+      <table-title id="name" text="{tr('characters.character')}" order="{characters.arrows.name}" />
+      <table-title id="reward" text="{tr('characters.status')}" order="{characters.arrows.reward}" />
+      <table-title id="level" text="{tr('characters.level')}" order="{characters.arrows.level}" />
+      <table-title id="vocation" text="{tr('characters.vocation')}" order="{characters.arrows.vocation}" />
+      <table-title id="world" text="{tr('characters.world')}" order="{characters.arrows.world}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in characters.rows" checked="{characters.chosen == one.name}"
+        reveal="{characters.chosen == one.name}">
+        <table-cell class="name" text="{one.name}"><box class="main" if="{one.main}" /></table-cell>
+        <table-cell class="reward">
+          <box class="{'day ' + one.reward}" />
+          <box class="hidden-one" if="{one.hidden}" />
+        </table-cell>
+        <table-cell class="level" text="{number(one.level)}" />
+        <table-cell class="vocation" text="{one.vocation}" />
+        <table-cell class="world">
+          <label text="{one.world}" />
+          <label text="{'(' + tr('characters.rules.' + one.rules) + ')'}" />
+        </table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+  <column class="status">
+    <label text="{tr('characters.account')}" />
+    <row class="premium">
+      <box class="{'badge ' + account.kind}" />
+      <label text="{tr('characters.kind.' + account.kind, count: account.days)}" />
+    </row>
+  </column>
+  <separator />
+  <row class="buttons">
+    <checkbox text="{tr('characters.show-hidden')}" value="{characters.show-hidden}" />
+    <box class="space" />
+    <button id="ok" text="{tr('common.ok')}" disabled="{!characters.chosen}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

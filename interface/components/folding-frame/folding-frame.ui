@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A frame that shows what it has only when it is open. `open` is where that is kept. -->
+<component name="folding-frame" props="caption open">
+  <row class="caption" toggle="{open}">
+    <label class="text" text="{caption}" />
+    <box class="fold" checked="{open}" />
+  </row>
+  <column class="content" if="{open}"><slot /></column>
+</component>

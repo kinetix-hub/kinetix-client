@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="open-channel" modal="" title="{tr('open-channel.title')}">
+  <label text="{tr('open-channel.choose')}" />
+  <column class="channels">
+    <label for="channel in open-channel.list" class="channel" text="{channel.name}"
+      checked="{open-channel.chosen == channel.number}" reveal="{open-channel.chosen == channel.number}" />
+  </column>
+  <label text="{tr('open-channel.private')}" />
+  <input id="name" value="{open-channel.name}" most="29" />
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('open-channel.open')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

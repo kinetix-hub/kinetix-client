@@ -1,0 +1,36 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+table {
+  min-height: 0;
+  padding: 1px;
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+
+/* The titles end where the bar of the rows begins. */
+table-head { flex-direction: row; height: 16px; flex-shrink: 0; margin-right: 12px; background-color: var(--table-header); }
+table-rows { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+
+table-row { flex-direction: row; min-height: 16px; flex-shrink: 0; background-color: var(--table-row); }
+table-row:even { background-color: var(--table-row-other); }
+table-row:checked { background-color: var(--table-selection); color: var(--text-highlight); }
+
+table-title, table-cell {
+  flex-direction: row;
+  padding: 1px 5px 0 2px;
+  border-width: 0 1px 0 0;
+  border-color: var(--table-line);
+}
+table-cell { gap: var(--margin-related); }
+table-title > .text, table-cell > .text { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+table-title > .order {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  background-image: url(components/table/descending.png);
+}
+table-title > .order.up { background-image: url(components/table/ascending.png); }

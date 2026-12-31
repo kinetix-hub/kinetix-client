@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="table-example">
+  <table>
+    <table-head><table-title class="first" text="{tr('components.title')}" order="down" /><table-title class="second" text="{tr('components.amount')}" /></table-head>
+    <table-rows>
+      <table-row for="line in examples.lines" set="{examples.line}" to="{line.name}" checked="{examples.line == line.name}">
+        <table-cell class="first" text="{line.name}" /><table-cell class="second" text="{number(line.amount)}" />
+      </table-row>
+    </table-rows>
+  </table>
+</component>

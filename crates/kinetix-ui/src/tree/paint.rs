@@ -1,0 +1,262 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+use std::sync::Arc;
+
+use kinetix_render::{Color, DrawList, Fonts, ImageId, ImageQuad, Images, Point, Rect};
+
+use super::Interface;
+use super::update::{SCROLLBAR, text_style};
+
+/// What drawing needs, all in screen pixels.
+pub struct Canvas<'a> {
+    pub list: &'a mut DrawList,
+    pub images: &'a mut Images,
+    pub fonts: &'a mut Fonts,
+}
+
+/// The two ends of the handle, which are never repeated.
+const HANDLE_END: f32 = 6.0;
+/// Two buttons and the shortest handle, as in the official `TibiaScrollBar.qml`.
+const SHORTEST_BAR: f32 = 2.0 * SCROLLBAR + 14.0;
+
+impl Interface {
+    pub fn paint(&mut self, list: &mut DrawList, images: &mut Images, fonts: &mut Fonts) {
+        self.behind = false;
+        let mut canvas = Canvas { list, images, fonts };
+        self.paint_node(&mut canvas, self.root, 1.0);
+        for overlay in self.overlays.clone() {
+            self.paint_node(&mut canvas, overlay, 1.0);
+        }
+    }
+
+    /// What the world covers. It comes first; then the world, and then the rest.
+    pub fn paint_behind(&mut self, list: &mut DrawList, images: &mut Images, fonts: &mut Fonts) {
+        self.behind = true;
+        let mut canvas = Canvas { list, images, fonts };
+        let nodes: Vec<_> = self.nodes.alive().filter(|&node| self.nodes[node].behind).collect();
+        for node in nodes {
+            // Its area is not shown before a character enters.
+            if !self.nodes[node].rect.is_empty() {
+                self.paint_node(&mut canvas, node, 1.0);
+            }
+        }
+    }
+
+    fn paint_node(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
+        let own = &self.nodes[node];
+        let opacity = opacity * own.style.opacity;
+        if own.hidden || opacity <= 0.0 || (own.behind && !self.behind) {
+            return;
+        }
+        canvas.list.push_clip(own.clip.to_pixels(self.scale));
+        let target = own.rect.to_pixels(self.scale);
+        if !target.is_empty() {
+            self.paint_box(canvas, node, target, opacity);
+            self.paint_text(canvas, node, opacity);
+        }
+        canvas.list.pop_clip();
+        for child in self.nodes[node].children.clone() {
+            if self.nodes[child].style.z_index <= 0 {
+                self.paint_node(canvas, child, opacity);
+            }
+        }
+        if self.nodes[node].scroll_range > 0.0 || self.nodes[node].style.always_scrolls {
+            canvas.list.push_clip(self.nodes[node].clip.to_pixels(self.scale));
+            self.paint_scrollbar(canvas, node, opacity);
+            canvas.list.pop_clip();
+        }
+    }
+
+    /// The image, or nothing when it cannot be read; the reason is kept for whoever is editing the files.
+    fn image(&mut self, canvas: &mut Canvas<'_>, name: &Arc<str>) -> Option<(ImageId, f32, f32)> {
+        if self.missing.contains(name) {
+            return None;
+        }
+        match canvas.images.load(name) {
+            Ok(id) => {
+                let (width, height) = canvas.images.size(id);
+                Some((id, width as f32, height as f32))
+            }
+            Err(error) => {
+                self.missing.insert(name.clone());
+                self.report(error.to_string());
+                None
+            }
+        }
+    }
+
+    fn paint_box(&mut self, canvas: &mut Canvas<'_>, node: usize, target: Rect, opacity: f32) {
+        let style = self.nodes[node].style.clone();
+        let tint = Color::WHITE.faded(opacity);
+        canvas.list.solid(target, style.background.faded(opacity));
+        if let Some((image, width, height)) = style.background_image.as_ref().and_then(|name| self.image(canvas, name))
+        {
+            let (x, y) = style.background_position;
+            let mut quad = ImageQuad {
+                image,
+                source: Rect::new(0.0, 0.0, width, height),
+                target,
+                scale: self.scale,
+                shift: Point { x: -x, y: -y },
+                tint,
+            };
+            if !style.background_repeat {
+                // The image starts at the position, which is negative to show a later part of it.
+                quad.shift = Point::default();
+                quad.source = Rect::new((-x).max(0.0), (-y).max(0.0), width - (-x).max(0.0), height - (-y).max(0.0));
+                let whole = Rect::new(
+                    target.x + (x.max(0.0) * self.scale).round(),
+                    target.y + (y.max(0.0) * self.scale).round(),
+                    (quad.source.width * self.scale).round(),
+                    (quad.source.height * self.scale).round(),
+                );
+                quad.target = whole.intersect(&target);
+            }
+            canvas.list.image(canvas.images, quad);
+        }
+        if let Some((image, width, height)) = style.border_image.as_ref().and_then(|name| self.image(canvas, name)) {
+            paint_frame(canvas, image, (width, height), style.border_slice, target, self.scale, tint);
+        }
+        if style.border_color.alpha > 0
+            && let Ok(layout) = self.placer.layout(self.nodes[node].place)
+        {
+            let side = |width: f32| (width * self.scale).round();
+            let (top, right) = (side(layout.border.top), side(layout.border.right));
+            let (bottom, left) = (side(layout.border.bottom), side(layout.border.left));
+            let color = style.border_color.faded(opacity);
+            let middle = target.height - top - bottom;
+            canvas.list.solid(Rect::new(target.x, target.y, target.width, top), color);
+            canvas.list.solid(Rect::new(target.x, target.bottom() - bottom, target.width, bottom), color);
+            canvas.list.solid(Rect::new(target.x, target.y + top, left, middle), color);
+            canvas.list.solid(Rect::new(target.right() - right, target.y + top, right, middle), color);
+        }
+    }
+
+    fn paint_text(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
+        if self.nodes[node].field.is_some() {
+            return self.paint_field(canvas, node, opacity);
+        }
+        if self.nodes[node].log.is_some() {
+            return self.paint_log(canvas, node, opacity);
+        }
+        let scale = self.scale;
+        let Ok(layout) = self.placer.layout(self.nodes[node].place).copied() else {
+            return;
+        };
+        let own = &mut self.nodes[node];
+        let Some(text) = &mut own.text else { return };
+        if text.text.is_empty() {
+            return;
+        }
+        let left = layout.border.left + layout.padding.left;
+        let inside = own.rect.width - left - layout.border.right - layout.padding.right;
+        // Half a pixel less than needed comes from rounding, and must not break the line.
+        let fits = text.natural.is_some_and(|natural| natural.width * scale <= inside * scale + 0.5);
+        let limit = (!fits).then(|| (inside * scale).ceil());
+        if text.block.is_none() || text.limit != limit {
+            let block = canvas.fonts.layout(&text.text, &text_style(&own.style, scale), limit);
+            text.block = Some(block.aligned(own.style.text.align));
+            text.limit = limit;
+        }
+        if let Some(block) = &text.block {
+            let free = (inside * scale - block.width).max(0.0);
+            let at = Point {
+                x: (own.rect.x + left) * scale + free * own.style.text.align,
+                y: (own.rect.y + layout.border.top + layout.padding.top) * scale,
+            };
+            let (color, outline) = (own.style.text.color.faded(opacity), own.style.text.outline.faded(opacity));
+            canvas.list.outlined_text(canvas.fonts, block, at, color, outline);
+        }
+    }
+
+    fn paint_scrollbar(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
+        let Some(names) = self.nodes[node].style.scrollbar.clone() else {
+            return;
+        };
+        let bar = self.scrollbar(node);
+        let track = Rect::new(bar.x, bar.y + SCROLLBAR, bar.width, bar.height - 2.0 * SCROLLBAR);
+        let up = Rect { height: SCROLLBAR, ..bar };
+        let down = Rect { y: bar.bottom() - SCROLLBAR, ..up };
+        let handle = self.scrollbar_handle(node);
+        let [track_name, handle_name, up_name, down_name, up_pressed, down_pressed] = &names;
+        let up_name = if self.presses(node, up) { up_pressed } else { up_name };
+        let down_name = if self.presses(node, down) { down_pressed } else { down_name };
+        let tint = Color::WHITE.faded(opacity);
+        for (name, place) in [(track_name, track), (up_name, up), (down_name, down)] {
+            let Some((image, width, height)) = self.image(canvas, name) else {
+                continue;
+            };
+            let quad = ImageQuad {
+                image,
+                source: Rect::new(0.0, 0.0, width, height),
+                target: place.to_pixels(self.scale),
+                scale: self.scale,
+                shift: Point::default(),
+                tint,
+            };
+            canvas.list.image(canvas.images, quad);
+        }
+        if let Some((image, width, height)) = self.image(canvas, handle_name) {
+            let ends = [HANDLE_END, 0.0, HANDLE_END, 0.0];
+            paint_frame(canvas, image, (width, height), ends, handle.to_pixels(self.scale), self.scale, tint);
+        }
+    }
+
+    pub(super) fn scrollbar(&self, node: usize) -> Rect {
+        let rect = self.nodes[node].rect;
+        let border = self.placer.layout(self.nodes[node].place).map(|layout| layout.border).unwrap_or_default();
+        Rect::new(
+            rect.right() - border.right - SCROLLBAR,
+            rect.y + border.top,
+            SCROLLBAR,
+            rect.height - border.top - border.bottom,
+        )
+    }
+
+    pub(super) fn scrollbar_handle(&self, node: usize) -> Rect {
+        let bar = self.scrollbar(node);
+        let own = &self.nodes[node];
+        let track = (bar.height - 2.0 * SCROLLBAR).max(0.0);
+        let seen = bar.height / (bar.height + own.scroll_range).max(1.0);
+        let length = (track * seen.max(SHORTEST_BAR / bar.height.max(1.0))).floor().min(track);
+        let share = if own.scroll_range > 0.0 { own.scroll / own.scroll_range } else { 0.0 };
+        Rect::new(bar.x, bar.y + SCROLLBAR + ((track - length) * share).round(), SCROLLBAR, length)
+    }
+}
+
+/// Corners as they are; sides and middle repeated.
+fn paint_frame(
+    canvas: &mut Canvas<'_>,
+    image: ImageId,
+    (width, height): (f32, f32),
+    [top, right, bottom, left]: [f32; 4],
+    target: Rect,
+    scale: f32,
+    tint: Color,
+) {
+    let pixels = |size: f32| (size * scale).round();
+    let columns = [
+        (0.0, left, target.x, pixels(left)),
+        (left, width - left - right, target.x + pixels(left), target.width - pixels(left) - pixels(right)),
+        (width - right, right, target.right() - pixels(right), pixels(right)),
+    ];
+    let rows = [
+        (0.0, top, target.y, pixels(top)),
+        (top, height - top - bottom, target.y + pixels(top), target.height - pixels(top) - pixels(bottom)),
+        (height - bottom, bottom, target.bottom() - pixels(bottom), pixels(bottom)),
+    ];
+    for (source_y, source_height, y, height) in rows {
+        for (source_x, source_width, x, width) in columns {
+            let quad = ImageQuad {
+                image,
+                source: Rect::new(source_x, source_y, source_width, source_height),
+                target: Rect::new(x, y, width, height),
+                scale,
+                shift: Point::default(),
+                tint,
+            };
+            canvas.list.image(canvas.images, quad);
+        }
+    }
+}

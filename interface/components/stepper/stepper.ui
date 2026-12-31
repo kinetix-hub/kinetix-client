@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A number that is typed or changed by its buttons, from `least` to `most`: least="{1}" most="{100}". -->
+<component name="stepper" props="value least most">
+  <icon-button icon="least" set="{value}" to="{least}" disabled="{value == least}" />
+  <icon-button icon="less" step="{value}" to="-1" limits="{least} {most}" repeats="" disabled="{value == least}" />
+  <input class="number" value="{value}" limits="{least} {most}" />
+  <icon-button icon="more" step="{value}" to="1" limits="{least} {most}" repeats="" disabled="{value == most}" />
+  <icon-button icon="most" set="{value}" to="{most}" disabled="{value == most}" />
+</component>

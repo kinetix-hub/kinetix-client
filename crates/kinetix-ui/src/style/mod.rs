@@ -1,0 +1,109 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! The part of CSS the interface understands. What is not here gives an error with file and line.
+
+mod property;
+mod selector;
+mod sheet;
+mod token;
+
+use std::sync::Arc;
+
+use kinetix_render::Color;
+
+pub use property::{Setter, declaration};
+pub use selector::{Matched, Selector, State};
+pub use sheet::Sheet;
+pub use token::{Token, Variables, read as read_tokens};
+
+/// How an element looks and is placed, after every rule was applied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Style {
+    pub layout: taffy::Style,
+    pub text: TextLook,
+    pub background: Color,
+    pub background_image: Option<Arc<str>>,
+    pub background_position: (f32, f32),
+    pub background_repeat: bool,
+    pub border_color: Color,
+    /// Image whose corners stay whole while sides and middle repeat.
+    pub border_image: Option<Arc<str>>,
+    /// Size of its corners: top, right, bottom, left.
+    pub border_slice: [f32; 4],
+    pub opacity: f32,
+    pub z_index: i32,
+    /// Track, handle, up button and down button.
+    pub scrollbar: Option<[Arc<str>; 6]>,
+    pub ellipsis: bool,
+    /// Behind the letters that are chosen in a field.
+    pub selection: Color,
+    /// What an empty field shows.
+    pub prompt: Color,
+    /// The bar of a list is there even when everything fits.
+    pub always_scrolls: bool,
+    pub cursor: Cursor,
+}
+
+/// How the pointer of the mouse looks over an element.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Cursor {
+    #[default]
+    Arrow,
+    /// What is there can be pulled up and down.
+    ResizeVertical,
+}
+
+/// What the elements inside inherit.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextLook {
+    pub color: Color,
+    /// Around the letters.
+    pub outline: Color,
+    pub families: Arc<[String]>,
+    pub size: f32,
+    pub weight: u16,
+    pub line_height: f32,
+    /// 0 for left, 0.5 for center, 1 for right.
+    pub align: f32,
+    pub wrap: bool,
+}
+
+impl Default for TextLook {
+    fn default() -> Self {
+        Self {
+            color: Color::WHITE,
+            outline: Color::TRANSPARENT,
+            families: Arc::new([]),
+            size: 11.0,
+            weight: 400,
+            line_height: 14.0,
+            align: 0.0,
+            wrap: true,
+        }
+    }
+}
+
+impl Style {
+    pub fn inheriting(text: &TextLook) -> Self {
+        Self {
+            layout: taffy::Style::default(),
+            text: text.clone(),
+            background: Color::TRANSPARENT,
+            background_image: None,
+            background_position: (0.0, 0.0),
+            background_repeat: true,
+            border_color: Color::TRANSPARENT,
+            border_image: None,
+            border_slice: [0.0; 4],
+            opacity: 1.0,
+            z_index: 0,
+            scrollbar: None,
+            ellipsis: false,
+            selection: Color::TRANSPARENT,
+            prompt: Color::TRANSPARENT,
+            always_scrolls: false,
+            cursor: Cursor::Arrow,
+        }
+    }
+}
