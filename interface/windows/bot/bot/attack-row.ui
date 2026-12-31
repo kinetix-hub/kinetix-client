@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A spell or a rune that the bot attacks with: `of` says what it is, and `own` is where the player changes it. The
+     `first` one cannot go before another. -->
+<component name="attack-row" props="name of own first">
+  <checkbox text="" value="{own.on}" />
+  <box class="slot" set="{bot-choice.row}" to="{name}" hint="{tr('bot.choose')}">
+    <spell-icon icon="{of.icon}" through="" if="{of.icon}" />
+    <item class="thing" of="{of.thing}" through="" if="{of.thing}" />
+  </box>
+  <column class="about">
+    <label class="name" text="{of.name}" if="{of.name}" />
+    <label class="name" text="{tr('bot.rows.' + name)}" if="{!of.name}" />
+    <label class="more" text="{of.about}" if="{of.about}" />
+    <label class="more" text="{tr('bot.empty')}" if="{!(of.name + of.obstacle)}" />
+    <bot-obstacle of="{of}" />
+  </column>
+  <label class="below" text="{tr('bot.combat.monsters')}" if="{of.many}" />
+  <stepper value="{own.monsters}" least="{1}" most="{30}" if="{of.many}" />
+  <label class="below" text="{tr('bot.combat.mana')}" />
+  <stepper value="{own.mana}" least="{0}" most="{99}" />
+  <label text="%" />
+  <icon-button icon="up" set="{bot-choice.raised}" to="{name}" disabled="{first}" hint="{tr('bot.combat.raise')}" />
+</component>

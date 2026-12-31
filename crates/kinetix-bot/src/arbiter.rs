@@ -5,11 +5,19 @@
 
 use kinetix_assets::Spell;
 
+use crate::combat::{Combat, Rest, is_attack};
 use crate::healing::Healing;
 use crate::view::View;
 
 /// How long the answer of the server may take. A potion that was drunk also makes the next one wait this long.
 const ANSWER: u64 = 1_000;
+/// A monster that the server gives back sooner than this cannot be attacked.
+const GIVEN_BACK: u64 = 1_500;
+/// How long what did not work is left alone, and after how many times in a row for a spell.
+const REST: u64 = 5_000;
+const REFUSALS: u32 = 3;
+/// More than the screen has of monsters that cannot be reached.
+const MOST_RESTING: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Doing {
@@ -17,9 +25,31 @@ pub enum Doing {
         spell: u16,
         /// What is said, with the name of who gets it.
         words: String,
+        /// Turned to who is attacked, or cast on it.
+        at_target: bool,
     },
     /// Uses it on the own character.
-    Drink { potion: u16 },
+    Drink {
+        potion: u16,
+    },
+    /// Uses a rune on who is attacked.
+    Throw {
+        spell: u16,
+        rune: u16,
+        creature: u32,
+    },
+    Attack {
+        creature: u32,
+    },
+}
+
+/// What is done only once at a time. The server lets the kinds go together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Help,
+    Hit,
+    Use,
+    Target,
 }
 
 impl Doing {
@@ -29,39 +59,49 @@ impl Doing {
             Some(name) => format!("{} \"{}\"", spell.words, name.replace('"', "")),
             None => spell.words.clone(),
         };
-        Self::Cast { spell: spell.id, words }
+        Self::Cast { spell: spell.id, words, at_target: false }
     }
 
-    fn is_cast(&self) -> bool {
-        matches!(self, Self::Cast { .. })
+    fn kinds(&self, view: &View<'_>) -> &'static [Kind] {
+        match self {
+            Self::Cast { spell, .. } if view.game.spell(*spell).is_some_and(is_attack) => &[Kind::Hit],
+            Self::Cast { .. } => &[Kind::Help],
+            Self::Drink { .. } => &[Kind::Use],
+            // A rune is used as a potion is, and hits as a spell does.
+            Self::Throw { .. } => &[Kind::Use, Kind::Hit],
+            Self::Attack { .. } => &[Kind::Target],
+        }
     }
-}
-
-/// Something that was asked for, until the server makes it wait.
-#[derive(Debug, Clone, Copy)]
-struct Asked {
-    spell: Option<u16>,
-    at: u64,
 }
 
 #[derive(Debug, Default)]
 pub struct Bot {
-    cast: Option<Asked>,
-    drunk: Option<Asked>,
+    /// What was asked for, until the server makes it wait. One of each kind.
+    asked: Vec<(Doing, u64)>,
+    /// The attack that went last.
+    last: Option<u16>,
+    /// The last monster that was chosen.
+    chosen: Option<(u32, u64)>,
+    refused: Vec<(u16, u32)>,
+    resting: Vec<(Rest, u64)>,
 }
 
 impl Bot {
-    /// What to do now: at most one spell and one potion, the most urgent first.
-    pub fn decide(&mut self, healing: &Healing, view: &View<'_>, now: u64) -> Vec<Doing> {
+    /// What to do now: at most one of each kind, the most urgent first.
+    pub fn decide(&mut self, healing: &Healing, combat: &Combat, view: &View<'_>, now: u64) -> Vec<Doing> {
         // Without life there is nobody to help.
         if view.life.0 == 0 || view.life.1 == 0 {
             return Vec::new();
         }
         self.hear(view, now);
-        let mut done: Vec<Doing> = Vec::new();
-        for doing in healing.suggest(view) {
-            let is_waiting = if doing.is_cast() { self.cast.is_some() } else { self.drunk.is_some() };
-            if !is_waiting && !done.iter().any(|other| other.is_cast() == doing.is_cast()) {
+        let rests = |rest: Rest| self.resting.iter().any(|(other, _)| *other == rest);
+        let wanted = [healing.suggest(view), combat.suggest(view, self.last, &rests)].concat();
+        let mut taken: Vec<Kind> = self.asked.iter().flat_map(|(doing, _)| doing.kinds(view)).copied().collect();
+        let mut done = Vec::new();
+        for doing in wanted {
+            let kinds = doing.kinds(view);
+            if !kinds.iter().any(|kind| taken.contains(kind)) {
+                taken.extend(kinds);
                 done.push(doing);
             }
         }
@@ -70,25 +110,69 @@ impl Bot {
 
     /// It really left. What could not leave is decided again.
     pub fn did(&mut self, doing: &Doing, now: u64) {
-        match doing {
-            Doing::Cast { spell, .. } => self.cast = Some(Asked { spell: Some(*spell), at: now }),
-            Doing::Drink { .. } => self.drunk = Some(Asked { spell: None, at: now }),
+        if let Doing::Attack { creature } = doing {
+            self.chosen = Some((*creature, now));
         }
+        self.asked.push((doing.clone(), now));
     }
 
     /// The server answered when it says that something waits.
     fn hear(&mut self, view: &View<'_>, now: u64) {
-        let is_late = |asked: &Asked| now >= asked.at + ANSWER;
-        let is_cast = |asked: &Asked| {
-            let spell = asked.spell.and_then(|spell| view.game.spell(spell));
-            spell.is_none_or(|spell| !view.game.is_ready(spell))
-        };
-        self.cast = self.cast.filter(|asked| !is_late(asked) && !is_cast(asked));
-        self.drunk = self.drunk.filter(|asked| !is_late(asked) && view.game.can_use());
+        self.resting.retain(|(_, until)| now < *until);
+        let waits = |spell: u16| view.game.spell(spell).is_none_or(|spell| !view.game.is_ready(spell));
+        for (doing, at) in std::mem::take(&mut self.asked) {
+            let is_done = match &doing {
+                Doing::Cast { spell, .. } => waits(*spell),
+                Doing::Drink { .. } => !view.game.can_use(),
+                Doing::Throw { spell, .. } => {
+                    view.game.spell(*spell).is_none_or(|spell| !view.game.is_rune_ready(spell))
+                }
+                // Who is attacked is known as soon as it is asked for.
+                Doing::Attack { .. } => true,
+            };
+            let is_late = now >= at + ANSWER;
+            if let Doing::Cast { spell, .. } | Doing::Throw { spell, .. } = &doing
+                && (is_done || is_late)
+                && view.game.spell(*spell).is_some_and(is_attack)
+            {
+                self.answered(*spell, is_done, now);
+            }
+            if !is_done && !is_late {
+                self.asked.push((doing, at));
+            }
+        }
+        let target = view.field.as_ref().and_then(|field| field.target).map(|target| target.id);
+        if let Some((monster, at)) = self.chosen
+            && target != Some(monster)
+        {
+            if now < at + GIVEN_BACK {
+                self.rest(Rest::Monster(monster), now);
+            }
+            self.chosen = None;
+        }
+    }
+
+    fn answered(&mut self, spell: u16, is_done: bool, now: u64) {
+        let before = self.refused.iter().find(|(other, _)| *other == spell).map_or(0, |(_, count)| *count);
+        self.refused.retain(|(other, _)| *other != spell);
+        if is_done {
+            self.last = Some(spell);
+        } else if before + 1 >= REFUSALS {
+            self.rest(Rest::Spell(spell), now);
+        } else {
+            self.refused.push((spell, before + 1));
+        }
+    }
+
+    fn rest(&mut self, what: Rest, now: u64) {
+        if self.resting.len() < MOST_RESTING {
+            self.resting.push((what, now + REST));
+        }
     }
 
     /// When to decide again even if nothing else happens.
     pub fn wake_at(&self) -> Option<u64> {
-        self.cast.into_iter().chain(self.drunk).map(|asked| asked.at + ANSWER).min()
+        let answers = self.asked.iter().map(|(_, at)| at + ANSWER);
+        answers.chain(self.resting.iter().map(|(_, until)| *until)).min()
     }
 }

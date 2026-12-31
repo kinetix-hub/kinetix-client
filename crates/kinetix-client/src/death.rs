@@ -104,7 +104,7 @@ mod tests {
                 let texts = stage.interface.texts().collect::<Vec<_>>().join(" ");
                 assert!(!texts.contains("death."), "{texts}");
                 assert!(word.is_none_or(|word| texts.contains(word)), "{texts}");
-                assert_eq!(stage.interface.problems().next(), None);
+                assert_eq!(stage.problem(), None);
             }
         }
     }

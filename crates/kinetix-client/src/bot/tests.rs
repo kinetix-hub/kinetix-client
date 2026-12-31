@@ -1,16 +1,18 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use kinetix_bot::{PotionRow, SpellRow, Watched, When};
+use kinetix_bot::{Healing, PotionRow, SpellRow, Watched, When};
 use kinetix_core::Position;
 use kinetix_protocol::{Carried, Greeting, Message, Player, Standing};
+
+mod combat;
 
 use super::*;
 use crate::arguments::Arguments;
 use crate::settings::Kept;
-use crate::spell_list::open_spells;
 
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+const SPELLS: &str = include_str!("../../../../tests/samples/spells.json");
 const OWN: u32 = 1;
 const POTION: u16 = 266;
 const LIGHT_HEALING: u16 = 1;
@@ -20,7 +22,9 @@ struct Playing {
     stage: Stage,
     state: State,
     files: Appearances,
+    fight: Fight,
     waits: Waits,
+    by_hand: Vec<Order>,
     layouts: Layouts,
     runner: Runner,
     now: Instant,
@@ -37,9 +41,11 @@ impl Playing {
             stage,
             state: State::default(),
             files: Appearances::read(&[]).unwrap(),
+            fight: Fight::default(),
             waits: Waits::default(),
+            by_hand: Vec::new(),
             layouts,
-            runner: Runner::new(open_spells(PROJECT.as_ref())),
+            runner: Runner::new(Spells::read(SPELLS).unwrap().into()),
             now: Instant::now(),
         };
         new.hear(Message::Greeting(Greeting {
@@ -76,12 +82,14 @@ impl Playing {
     /// What it asks for, all of it accepted.
     fn step(&mut self) -> Vec<Order> {
         self.stage.update();
-        let game = (&self.state, &self.files, &self.waits);
-        let wanted = self.runner.update(self.now, game, &mut self.stage, &self.layouts);
+        let by_hand = std::mem::take(&mut self.by_hand);
+        let Self { stage, state, files, fight, waits, layouts, runner, now, .. } = self;
+        let game = Seen { state, files, fight, waits, by_hand: &by_hand };
+        let wanted = runner.update(*now, game, stage, layouts);
         wanted.iter().for_each(|(doing, _)| self.runner.did(doing, self.now, &self.files));
         self.stage.update();
         self.stage.paint(|_| {});
-        assert_eq!(self.stage.interface.problems().next(), None);
+        assert_eq!(self.stage.problem(), None);
         wanted.into_iter().map(|(_, order)| order).collect()
     }
 
@@ -205,14 +213,14 @@ fn what_was_chosen_is_kept_but_it_begins_off() {
     let mut playing = Playing::new(kept(), "en");
     playing.agree();
     for (name, value) in [("shield.on", true.into()), ("shield.below", 45.0.into()), ("friend.who", "names".into())] {
-        playing.stage.change(&format!("{CHOICES}.{name}"), value);
+        playing.stage.change(&format!("{PLACES}.{name}"), value);
     }
     playing.stage.change("layout.bot.friend.names", " Ana ,,Bruno".into());
     playing.step();
-    let healing = playing.runner.healing.clone();
+    let chosen = playing.runner.choices.clone();
     let mut again = Playing::new(kept(), "pt");
     std::fs::remove_dir_all(&folder).unwrap();
-    assert_eq!(again.runner.healing, healing);
+    assert_eq!(again.runner.choices, chosen);
     assert_eq!(again.stage.text("layout.bot.friend.names"), "Ana, Bruno");
     assert!(!again.stage.is_true(ON) && again.runner.has_agreed);
     // Not in a protection zone.
@@ -226,16 +234,16 @@ fn what_was_chosen_is_kept_but_it_begins_off() {
 
 #[test]
 fn a_bad_file_is_as_the_beginning() {
-    let read = |text: &str| choices::open(Some(toml::from_str(text).unwrap()));
-    assert_eq!(read("format = 2\n[heal-1]\non = true"), choices::first());
+    let read = |text: &str| Choices::open(Some(toml::from_str(text).unwrap()));
+    assert_eq!(read("format = 2\n[heal-1]\non = true"), Choices::first());
     let odd = "format = 1\nheal-2 = 3\n[heal-1]\non = 5\nbelow = 900\nchoice = -4\n[potion-1]\nwatches = 'x'\n\
                [support]\nwhen = 'monsters'\nmonsters = 'many'\n[shield]\non = true\nbelow = nan";
-    let odd = read(odd);
+    let odd = read(odd).healing;
     assert_eq!(odd.spells[0], SpellRow { limit: kinetix_bot::Limit { is_on: false, below: 99 }, spell: None });
-    assert_eq!(odd.spells[1..], choices::first().spells[1..]);
+    assert_eq!(odd.spells[1..], Choices::first().healing.spells[1..]);
     assert!(matches!(odd.potions[0], PotionRow { potion: None, watches: Watched::Life, .. }));
     assert_eq!((odd.support.when, odd.shield.below, odd.shield.is_on), (When::Monsters(2), 30, true));
     // What is kept is read as it was.
-    let healing = Healing { haste: (true, true), ..odd };
-    assert_eq!(choices::open(Some(choices::kept(&healing, true))), healing);
+    let choices = Choices { healing: Healing { haste: (true, true), ..odd }, ..Choices::first() };
+    assert_eq!(Choices::open(Some(choices.kept(true))), choices);
 }

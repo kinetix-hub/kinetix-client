@@ -1135,6 +1135,7 @@ name = "kinetix-bot"
 version = "0.1.0"
 dependencies = [
  "kinetix-assets",
+ "kinetix-core",
 ]
 
 [[package]]

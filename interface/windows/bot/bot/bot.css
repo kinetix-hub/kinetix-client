@@ -13,12 +13,13 @@
 .page { flex-direction: row; gap: var(--margin-unrelated); }
 .side { flex: 5; min-width: 0; gap: var(--margin-unrelated); }
 .page > .side.wide { flex: 6; }
+.page > .side.narrow { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 300px; }
 .side frame { flex: 1; }
 .side frame > .content { gap: var(--margin-related); }
 .side frame > .content > help { position: absolute; right: 2px; top: -14px; }
 
-bot-row { flex-direction: row; height: 36px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
-bot-row > .slot {
+bot-row, attack-row { flex-direction: row; height: 36px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+bot-row > .slot, attack-row > .slot {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
@@ -26,13 +27,15 @@ bot-row > .slot {
   border-image-source: url(components/item-slot/frame.png);
   border-image-slice: 1;
 }
-bot-row > .slot:hover { background-color: var(--selection); }
-bot-row > .slot > .thing { width: 32px; height: 32px; }
-bot-row > .about { flex: 1; min-width: 0; }
-bot-row .name, bot-row .more { white-space: nowrap; text-overflow: ellipsis; }
-bot-row .name { color: var(--text-highlight); }
+bot-row > .slot:hover, attack-row > .slot:hover { background-color: var(--selection); }
+bot-row > .slot > .thing, attack-row > .slot > .thing { width: 32px; height: 32px; }
+bot-row > .about, attack-row > .about { flex: 1; min-width: 0; }
+.about > .name, .about > .more { white-space: nowrap; text-overflow: ellipsis; }
+.about > .name { color: var(--text-highlight); }
 bot-row > select { width: 76px; }
-bot-row > .below { white-space: nowrap; }
+bot-row > .limit { align-items: center; gap: var(--margin-related); }
+attack-row > .below { white-space: nowrap; }
+attack-row > stepper > .number { width: 32px; }
 .line > select { width: 210px; }
 .line { align-items: center; min-height: 20px; gap: var(--margin-unrelated); }
 #names { flex: 1; min-width: 0; }

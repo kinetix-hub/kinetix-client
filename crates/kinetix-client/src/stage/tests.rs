@@ -9,6 +9,15 @@ use super::*;
 
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
+impl Stage {
+    /// What is wrong in the interface. The images are of the game and not of the repository, so where there are none
+    /// they are not asked for.
+    pub fn problem(&self) -> Option<&str> {
+        let has_images = Path::new(PROJECT).join("assets/images").is_dir();
+        self.interface.problems().find(|problem| has_images || !problem.starts_with("cannot read the image"))
+    }
+}
+
 fn open(root: &Path, language: &str, (width, height): (u32, u32), scale: f32) -> Stage {
     let root = root.to_string_lossy();
     let given = ["--root", &root, "--language", language, "--open", "skills", "--open", "options"].map(str::to_owned);
@@ -156,7 +165,7 @@ fn every_page_of_the_options_is_whole() {
             stage.paint(|_| {});
             assert_eq!(stage.text("options.page"), page);
             assert_eq!(stage.interface.texts().find(|text| text.contains("options.")), None, "{language} {page}");
-            assert_eq!(stage.interface.problems().next(), None, "{language} {page}");
+            assert_eq!(stage.problem(), None, "{language} {page}");
         }
         // Without the advanced ones there is only the first page.
         stage.change("options.page", "effects".into());

@@ -6,14 +6,17 @@
 //! same queue as what the player does.
 
 mod arbiter;
+mod areas;
+mod combat;
 mod healing;
 mod potions;
 mod view;
 
 pub use arbiter::{Bot, Doing};
+pub use combat::{AttackRow, Combat, Prefers, hits_many, is_attack, is_stance};
 pub use healing::{Friends, Healing, Limit, PotionRow, SpellRow, Support, Use, Watched, When, fits};
 pub use potions::{POTIONS, Potion, potion};
-pub use view::{Friend, Game, Obstacle, View};
+pub use view::{Field, Friend, Game, Monster, Obstacle, Target, View};
 
 #[cfg(test)]
 mod tests;

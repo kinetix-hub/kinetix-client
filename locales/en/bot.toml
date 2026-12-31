@@ -12,6 +12,7 @@ level = "Level {level}"
 nothing = "Nothing"
 nothing-fits = "Your vocation has nothing for this."
 below = "Below"
+target = "Attacking: {name}"
 at-least = "At least"
 
 [states]
@@ -32,14 +33,26 @@ friend = "Friend's healing"
 shield = "Magic shield"
 support = "Support spell"
 haste = "Haste"
+attack-1 = "Attack 1"
+attack-2 = "Attack 2"
+attack-3 = "Attack 3"
+attack-4 = "Attack 4"
+attack-5 = "Attack 5"
+attack-6 = "Attack 6"
+stance = "Stance or aura"
+
+[pages]
+healing = "Healing"
+combat = "Combat"
 
 [obstacles]
 nothing-chosen = "Nothing was chosen."
 wrong-kind = "This does not work here."
-other-vocation = "Your vocation cannot use it."
-low-level = "Your level is too low."
-needs-premium = "It needs a premium account."
-not-learnt = "You did not learn it yet."
+other-vocation = "For another vocation."
+low-level = "Level too low."
+low-magic = "Magic level too low."
+needs-premium = "Needs premium."
+not-learnt = "Not learnt yet."
 no-mana = "Not enough mana."
 none-left = "You have none left."
 no-names = "Write at least one name."
@@ -56,6 +69,29 @@ names = "Only these names"
 [lists.when]
 life = "Little health is left"
 monsters = "Monsters are near"
+
+[lists.prefers]
+nearest = "The nearest"
+weakest = "With the least health"
+strongest = "With the most health"
+crowded = "With the most monsters around"
+
+[combat]
+attacks = "Attacks"
+attacks-help = "The first one that can be used goes first; the arrow moves one up. A spell or a rune that hits an area waits for that many monsters inside it. The mana is what you want to have left: below it, the attack is not used. Runes share their wait with the potions, and the potions go first."
+monsters = "Monsters"
+mana = "Mana"
+raise = "Use it before the one above."
+target = "Target"
+targets = "Choose who is attacked"
+prefers = "Prefer:"
+target-help = "A monster is chosen only when you attack nobody, and stays until it is gone. You can always choose another one. Nobody is chosen while you follow someone."
+ways = "How to Attack"
+spares = "Never hit other players"
+turns = "Use the attacks in turns"
+ways-help = "The members of your party do not count as other players. After you attack with a spell or a rune, the bot leaves the attacks to you for a few seconds."
+stance = "Keep Active"
+stance-help = "The stance or the aura is cast again when it is off. If it was already on when you entered the game, the bot turns it off once and then on again, because the server does not tell."
 
 [healing]
 spells = "Healing Spells"
@@ -75,7 +111,7 @@ haste-safe = "Also in a protection zone"
 
 [terms]
 title = "Before You Use the Bot"
-does = "The bot acts by itself: it casts spells and uses potions of your character while it is on. What you do always goes first, and one key turns all of it off."
+does = "The bot acts by itself: it attacks, casts spells and uses potions and runes of your character while it is on. What you do always goes first, and one key turns all of it off."
 rules = "Each server has its own rules. On some of them playing with a bot is forbidden and can cost you the character or the account. The bot does not hide itself: ask the server whether it is allowed."
 risk = "You are responsible for what your character does while the bot plays."
 agree = "I read this and want to use the bot with this character"

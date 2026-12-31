@@ -7,27 +7,35 @@
 
 mod choices;
 mod chooser;
+mod hands;
 mod shown;
 mod sight;
+mod stances;
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use kinetix_assets::{Appearances, Spells};
-use kinetix_bot::{Bot, Doing, Healing};
-use kinetix_protocol::{Aim, Order, Spot, Target};
+use kinetix_bot::{Bot, Doing};
+use kinetix_protocol::{Aim, Message, Order, Spot, Target};
 use kinetix_state::State;
 use kinetix_ui::Value;
 
+use self::choices::Choices;
 use self::chooser::Chooser;
+use self::hands::ByHand;
 use self::sight::Sight;
+use self::stances::Stances;
 use crate::action_bars::Waits;
+use crate::fight::Fight;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 
 const DATA: &str = "bot";
 /// What the player turns and writes in the windows.
-const CHOICES: &str = "layout.bot";
+const PLACES: &str = "layout.bot";
+/// Which part of it is seen.
+const PAGE: &str = "layout.bot.page";
 const ON: &str = "layout.bot.on";
 /// Where it is kept. Only of this character: another one has other spells.
 const PART: &str = "bot";
@@ -39,6 +47,15 @@ const ANSWER: &str = "bot-terms.answer";
 /// Wherever the character has it.
 const ANYWHERE: Spot = Spot::Worn(0);
 
+/// What it looks at. `by_hand` is what the player asked for since the last time.
+pub struct Seen<'a> {
+    pub state: &'a State,
+    pub files: &'a Appearances,
+    pub fight: &'a Fight,
+    pub waits: &'a Waits,
+    pub by_hand: &'a [Order],
+}
+
 pub struct Runner {
     spells: Rc<Spells>,
     bot: Bot,
@@ -46,8 +63,10 @@ pub struct Runner {
     is_on: bool,
     /// The player read what it is to play with a bot.
     has_agreed: bool,
-    healing: Healing,
+    choices: Choices,
     chooser: Chooser,
+    hands: ByHand,
+    stances: Stances,
     /// The choices as they were last read.
     read: Value,
     shown: Value,
@@ -66,8 +85,10 @@ impl Runner {
             start: Instant::now(),
             is_on: false,
             has_agreed: false,
-            healing: choices::first(),
+            choices: Choices::first(),
             chooser: Chooser::default(),
+            hands: ByHand::default(),
+            stances: Stances::default(),
             read: Value::Nil,
             shown: Value::Nil,
             last: None,
@@ -79,12 +100,13 @@ impl Runner {
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
         let kept = layouts.read_own(PART);
         self.has_agreed = choices::has_agreed(kept.as_ref());
-        self.healing = choices::open(kept);
+        self.choices = Choices::open(kept);
         self.is_on = false;
         self.chooser = Chooser::default();
         [DATA, TERMS, chooser::WINDOW].iter().for_each(|data| stage.change(data, Value::Nil));
-        stage.change(CHOICES, choices::value(&self.healing));
-        self.read = stage.value(CHOICES);
+        stage.change(PLACES, self.choices.value());
+        stage.change(PAGE, "healing".into());
+        self.read = stage.value(PLACES);
         self.shown = Value::Nil;
     }
 
@@ -92,7 +114,7 @@ impl Runner {
     pub fn close(&mut self, stage: &mut Stage) {
         [WINDOW, STATUS, TERMS, chooser::WINDOW].iter().for_each(|window| stage.close(window));
         stage.change(DATA, Value::Nil);
-        stage.change(CHOICES, Value::Nil);
+        stage.change(PLACES, Value::Nil);
         *self = Self::new(std::mem::take(&mut self.spells));
     }
 
@@ -113,6 +135,10 @@ impl Runner {
         was_on
     }
 
+    pub fn hear(&mut self, message: &Message) {
+        self.stances.hear(message, &self.spells);
+    }
+
     fn milliseconds(&self, now: Instant) -> u64 {
         now.saturating_duration_since(self.start).as_millis() as u64
     }
@@ -121,16 +147,18 @@ impl Runner {
     pub fn update(
         &mut self,
         now: Instant,
-        (state, files, waits): (&State, &Appearances, &Waits),
+        seen: Seen<'_>,
         stage: &mut Stage,
         layouts: &Layouts,
     ) -> Vec<(Doing, Order)> {
         if self.read == Value::Nil {
             return Vec::new();
         }
-        let spells = self.spells.clone();
-        let sight = Sight { state, spells: &spells, waits, now };
-        self.chooser.update(&sight, files, stage);
+        let (spells, stances, milliseconds) = (self.spells.clone(), self.stances.clone(), self.milliseconds(now));
+        let Seen { state, files, fight, waits, by_hand } = seen;
+        self.hands.follow(by_hand, state.map().center(), &spells, now);
+        let sight = Sight { state, files, spells: &spells, waits, fight, stances: &stances, now };
+        self.chooser.update(&sight, stage);
         self.follow(stage, layouts);
         if self.is_on && !stage.interface.is_open(STATUS) {
             stage.open_window(STATUS);
@@ -140,25 +168,37 @@ impl Runner {
         if !self.is_on && !is_seen {
             return Vec::new();
         }
-        let friends = sight.friends(&self.healing);
-        let view = sight.view(&friends, &self.healing);
+        let Choices { healing, combat } = &self.choices;
+        let crowd = sight.crowd(healing, combat);
+        let view = sight.view(&crowd, &self.hands);
         if is_seen {
-            let shown = shown::data(&self.healing, &view, files, &stage.interface);
+            let shown = shown::data(&self.choices, &view, files, &stage.interface);
             if shown != self.shown {
-                stage.change(&format!("{DATA}.healing"), shown.clone());
+                stage.change(&format!("{DATA}.details"), shown.clone());
                 self.shown = shown;
             }
             self.tell_state(stage);
+            let target = fight.attacked().and_then(|id| state.creatures().get(id)).map(|target| target.name.clone());
+            let (path, target) = (format!("{DATA}.target"), target.map_or(Value::Nil, Value::from));
+            if stage.value(&path) != target {
+                stage.change(&path, target);
+            }
         }
         if !self.is_on {
             return Vec::new();
         }
-        let wanted = self.bot.decide(&self.healing, &view, self.milliseconds(now));
-        self.next = sight.next();
+        let wanted = self.bot.decide(healing, combat, &view, milliseconds);
+        self.next = sight.next().into_iter().chain(self.hands.next()).min();
         let own = state.greeting().map(|greeting| greeting.player);
         let order = |doing: Doing| {
             let order = match &doing {
-                Doing::Cast { words, .. } => Order::Cast { words: words.clone(), aim: Aim::Ahead },
+                Doing::Cast { words, at_target, .. } => {
+                    Order::Cast { words: words.clone(), aim: if *at_target { Aim::Target } else { Aim::Ahead } }
+                }
+                Doing::Throw { rune, creature, .. } => {
+                    Order::UseOn { what: Target { spot: ANYWHERE, id: *rune }, creature: *creature }
+                }
+                Doing::Attack { creature } => Order::Attack { creature: *creature, count: 0 },
                 Doing::Drink { potion } => {
                     Order::UseOn { what: Target { spot: ANYWHERE, id: *potion }, creature: own? }
                 }
@@ -171,10 +211,12 @@ impl Runner {
     /// What was asked for will leave.
     pub fn did(&mut self, doing: &Doing, now: Instant, files: &Appearances) {
         self.bot.did(doing, self.milliseconds(now));
-        self.last = Some(match doing {
-            Doing::Cast { words, .. } => words.clone(),
-            Doing::Drink { potion } => shown::name_of(*potion, files),
-        });
+        self.last = match doing {
+            Doing::Cast { words, .. } => Some(words.clone()),
+            Doing::Drink { potion: thing } | Doing::Throw { rune: thing, .. } => Some(shown::name_of(*thing, files)),
+            // It is said as who is attacked.
+            Doing::Attack { .. } => return,
+        };
     }
 
     /// When something can be done again, or the server is late.
@@ -200,21 +242,21 @@ impl Runner {
             println!("the bot is {}", if wants { "on" } else { "off" });
             (self.is_on, self.stopped) = (wants, None);
         }
-        let read = stage.value(CHOICES);
+        let read = stage.value(PLACES);
         if read != self.read {
-            let healing = choices::read(&read);
-            has_changed |= healing != self.healing;
-            self.healing = healing;
+            let choices = Choices::read(&read);
+            has_changed |= choices != self.choices;
+            self.choices = choices;
             self.read = read;
         }
         if has_changed {
-            layouts.keep_own(PART, Some(choices::kept(&self.healing, self.has_agreed)));
+            layouts.keep_own(PART, Some(self.choices.kept(self.has_agreed)));
         }
     }
 
     fn tell_state(&self, stage: &mut Stage) {
         let state = match (self.is_on, self.stopped) {
-            (true, _) if !self.healing.is_on() => "idle",
+            (true, _) if !self.choices.is_on() => "idle",
             (true, _) => "on",
             (false, Some(reason)) => reason,
             (false, None) => "off",

@@ -1,15 +1,17 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The window that lists the spells or the potions that a row can have.
+//! The window that lists the spells, the potions or the runes that a row can have, and the order of the attacks.
 
-use kinetix_assets::Appearances;
-use kinetix_bot::{POTIONS as ALL, Use, fits, potion};
+use kinetix_assets::Vocation;
+use kinetix_bot::{POTIONS as ALL, Use, View, fits, is_attack, is_stance, potion};
 use kinetix_ui::Value;
 
-use super::choices::{FRIEND, POTIONS, SUPPORT};
-use super::sight::Sight;
-use super::{CHOICES, shown};
+use super::choices::combat::{ATTACKS, STANCE};
+use super::choices::healing::{FRIEND, POTIONS, SUPPORT};
+use super::hands::ByHand;
+use super::sight::{Crowd, Sight};
+use super::{PLACES, shown};
 use crate::stage::Stage;
 
 pub const WINDOW: &str = "bot-choice";
@@ -21,14 +23,15 @@ pub struct Chooser {
 }
 
 impl Chooser {
-    pub fn update(&mut self, sight: &Sight<'_>, files: &Appearances, stage: &mut Stage) {
+    pub fn update(&mut self, sight: &Sight<'_>, stage: &mut Stage) {
+        raise(stage);
         let wanted = stage.text(&format!("{WINDOW}.row"));
         if wanted.is_empty() {
             return;
         }
         if self.row.as_ref() != Some(&wanted) {
-            let list = list(&wanted, sight, files, stage);
-            stage.change(&format!("{WINDOW}.chosen"), stage.value(&format!("{CHOICES}.{wanted}.choice")));
+            let list = list(&wanted, sight, stage);
+            stage.change(&format!("{WINDOW}.chosen"), stage.value(&format!("{PLACES}.{wanted}.choice")));
             stage.change(&format!("{WINDOW}.entries"), if list.is_empty() { Value::Nil } else { Value::List(list) });
             stage.open_window(WINDOW);
             self.row = Some(wanted);
@@ -46,8 +49,24 @@ impl Chooser {
     }
 }
 
+/// An attack changes places with the one before it.
+fn raise(stage: &mut Stage) {
+    let path = format!("{WINDOW}.raised");
+    let raised = stage.text(&path);
+    if raised.is_empty() {
+        return;
+    }
+    stage.change(&path, Value::Nil);
+    for (before, own) in ATTACKS.iter().zip(ATTACKS.iter().skip(1)).filter(|(_, own)| **own == raised) {
+        let [before, own] = [before, own].map(|row| format!("{PLACES}.{row}"));
+        let (up, down) = (stage.value(&own), stage.value(&before));
+        stage.change(&before, up);
+        stage.change(&own, down);
+    }
+}
+
 fn choose(row: &str, picked: u16, stage: &mut Stage) {
-    stage.change(&format!("{CHOICES}.{row}.choice"), u32::from(picked).into());
+    stage.change(&format!("{PLACES}.{row}.choice"), u32::from(picked).into());
     // One that only gives the other would never do what the row asks.
     let watches = match potion(picked).map(|potion| (potion.gives_life, potion.gives_mana)) {
         Some((true, false)) => "life",
@@ -55,35 +74,43 @@ fn choose(row: &str, picked: u16, stage: &mut Stage) {
         _ => return,
     };
     if POTIONS.contains(&row) {
-        stage.change(&format!("{CHOICES}.{row}.watches"), watches.into());
+        stage.change(&format!("{PLACES}.{row}.watches"), watches.into());
     }
 }
 
 /// Only what this vocation can ever have, by level.
-fn list(row: &str, sight: &Sight<'_>, files: &Appearances, stage: &Stage) -> Vec<Value> {
-    let view = sight.view(&[], &super::choices::first());
+fn list(row: &str, sight: &Sight<'_>, stage: &Stage) -> Vec<Value> {
+    let crowd = Crowd::default();
+    let view: View<'_> = sight.view(&crowd, &ByHand::default());
     let level = |level: u32| ("level", level.into());
     let id = |id: u16| ("id", u32::from(id).into());
-    let is_own = |vocations: &[_]| vocations.is_empty() || view.vocation.is_some_and(|own| vocations.contains(&own));
+    let is_own =
+        |vocations: &[Vocation]| vocations.is_empty() || view.vocation.is_some_and(|own| vocations.contains(&own));
     if POTIONS.contains(&row) {
         let potions = ALL.iter().filter(|potion| is_own(potion.vocations));
         return potions
             .map(|potion| {
-                let about = shown::potion(potion.id, &view, files, &stage.interface);
+                let about = shown::thing(potion.id, &view, sight.files, &stage.interface);
                 Value::map([about, vec![id(potion.id), level(potion.level.into())]].concat())
             })
             .collect();
     }
-    let wanted = match row {
-        FRIEND => Use::Friend,
-        SUPPORT => Use::Support,
-        _ => Use::Own,
+    let mut spells: Vec<_> = sight.spells.iter().collect();
+    spells.retain(|spell| {
+        let does = match row {
+            FRIEND => fits(spell, Use::Friend),
+            SUPPORT => fits(spell, Use::Support),
+            STANCE => is_stance(spell),
+            row if ATTACKS.contains(&row) => is_attack(spell),
+            _ => fits(spell, Use::Own),
+        };
+        does && is_own(spell.rune.as_ref().map_or(&spell.vocations, |rune| &rune.vocations))
+    });
+    // The spells first, and then the runes.
+    spells.sort_by_key(|spell| (spell.rune.is_some(), spell.level));
+    let entry = |spell| {
+        let about = shown::attack(spell, &view, sight.files, &stage.interface);
+        Value::map([about, vec![id(spell.id), level(spell.level)]].concat())
     };
-    let mut spells: Vec<_> =
-        sight.spells.iter().filter(|spell| fits(spell, wanted) && is_own(&spell.vocations)).collect();
-    spells.sort_by_key(|spell| spell.level);
-    spells
-        .into_iter()
-        .map(|spell| Value::map([shown::spell(spell), vec![id(spell.id), level(spell.level)]].concat()))
-        .collect()
+    spells.into_iter().map(entry).collect()
 }

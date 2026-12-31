@@ -4,10 +4,13 @@
 use std::collections::BTreeMap;
 
 use kinetix_assets::{Spell, Spells, Vocation};
+use kinetix_core::{Direction, Position};
 
 use super::*;
 
-const SPELLS: &str = include_str!("../../../assets/spells.json");
+mod combat;
+
+const SPELLS: &str = include_str!("../../../tests/samples/spells.json");
 const LIFE_POTION: u16 = 266;
 const MANA_POTION: u16 = 268;
 
@@ -15,6 +18,7 @@ struct Fake {
     spells: Spells,
     unknown: Vec<&'static str>,
     waiting: Vec<u16>,
+    kept: Vec<u16>,
     is_drinking: bool,
     things: BTreeMap<u16, u32>,
 }
@@ -23,7 +27,7 @@ impl Fake {
     fn new() -> Self {
         let things = [(LIFE_POTION, 3), (MANA_POTION, 3)].into();
         let spells = Spells::read(SPELLS).unwrap();
-        Self { spells, unknown: Vec::new(), waiting: Vec::new(), is_drinking: false, things }
+        Self { spells, unknown: Vec::new(), waiting: Vec::new(), kept: Vec::new(), is_drinking: false, things }
     }
 
     fn id(&self, words: &str) -> u16 {
@@ -56,6 +60,14 @@ impl Game for Fake {
         !self.waiting.contains(&spell.id)
     }
 
+    fn is_rune_ready(&self, spell: &Spell) -> bool {
+        !self.waiting.contains(&spell.id) && self.can_use()
+    }
+
+    fn is_kept(&self, spell: &Spell) -> bool {
+        self.kept.contains(&spell.id)
+    }
+
     fn can_use(&self) -> bool {
         !self.is_drinking
     }
@@ -85,12 +97,13 @@ fn view<'a>(game: &'a Fake, life: u32, friends: &'a [Friend]) -> View<'a> {
         mana: (900, 1000),
         shield: (0, 0),
         level: 100,
+        magic: 50,
         vocation: Some(Vocation::Druid),
         has_premium: true,
         is_safe: false,
         is_hasted: false,
         is_strengthened: false,
-        monsters: 0,
+        field: None,
         friends,
         game,
     }
@@ -104,12 +117,14 @@ fn words(doing: &[Doing]) -> Vec<String> {
     let of = |doing: &Doing| match doing {
         Doing::Cast { words, .. } => words.clone(),
         Doing::Drink { potion } => potion.to_string(),
+        Doing::Throw { rune, creature, .. } => format!("{rune} on {creature}"),
+        Doing::Attack { creature } => format!("attack {creature}"),
     };
     doing.iter().map(of).collect()
 }
 
 fn decide(healing: &Healing, view: &View<'_>) -> Vec<String> {
-    words(&Bot::default().decide(healing, view, 0))
+    words(&Bot::default().decide(healing, &combat::nothing(), view, 0))
 }
 
 #[test]
@@ -153,18 +168,18 @@ fn it_waits_for_the_answer_of_the_server() {
     let spells = vec![game.row("exura", 90)];
     let healing = Healing { spells, potions: vec![drink(LIFE_POTION, Watched::Life, 90)], ..nothing() };
     let mut bot = Bot::default();
-    let asked = bot.decide(&healing, &view(&game, 100, &[]), 0);
+    let asked = bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 0);
     // What did not leave is wanted again.
-    assert_eq!(bot.decide(&healing, &view(&game, 100, &[]), 10), asked);
+    assert_eq!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 10), asked);
     asked.iter().for_each(|doing| bot.did(doing, 10));
-    assert!(bot.decide(&healing, &view(&game, 100, &[]), 20).is_empty());
+    assert!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 20).is_empty());
     assert_eq!(bot.wake_at(), Some(1_010));
     // The spell was cast and can be cast again; nothing was said of the potion.
     game.waiting.push(game.id("exura"));
-    assert!(bot.decide(&healing, &view(&game, 100, &[]), 100).is_empty());
+    assert!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 100).is_empty());
     game.waiting.clear();
-    assert_eq!(words(&bot.decide(&healing, &view(&game, 100, &[]), 900)), ["exura"]);
-    assert_eq!(words(&bot.decide(&healing, &view(&game, 100, &[]), 1_010)), ["exura", "266"]);
+    assert_eq!(words(&bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 900)), ["exura"]);
+    assert_eq!(words(&bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 1_010)), ["exura", "266"]);
 }
 
 #[test]
@@ -206,8 +221,10 @@ fn the_shield_the_haste_and_the_support_are_cast_when_they_are_missing() {
 
     let support = Support { row: game.row("utura mas sio", 50), when: When::Monsters(2) };
     let support = Healing { support, ..nothing() };
-    assert!(decide(&support, &View { monsters: 1, ..view(&game, 100, &[]) }).is_empty());
-    let hunting = View { monsters: 2, ..view(&game, 1000, &[]) };
+    let near = [combat::monster(1, 3, 0), combat::monster(2, 0, -3), combat::monster(3, 4, 0)];
+    let field = |monsters| Some(combat::field(monsters, None));
+    assert!(decide(&support, &View { field: field(&near[1..]), ..view(&game, 100, &[]) }).is_empty());
+    let hunting = View { field: field(&near), ..view(&game, 1000, &[]) };
     assert_eq!(decide(&support, &hunting), ["utura mas sio"]);
     assert!(decide(&support, &View { is_strengthened: true, ..hunting }).is_empty());
 }
@@ -219,7 +236,7 @@ fn only_what_does_what_is_asked_can_be_chosen() {
     let (own, friend, support): (Vec<_>, Vec<_>, Vec<_>) =
         (of(Use::Own).collect(), of(Use::Friend).collect(), of(Use::Support).collect());
     assert!(own.contains(&"exura gran mas res") && !own.iter().any(|words| words.starts_with("exana")));
-    assert_eq!(friend.len(), 3, "{friend:?}");
+    assert_eq!(friend, ["exura sio"]);
     for words in ["utura", "utani hur", "exeta res", "utamo tempo san"] {
         assert!(support.contains(&words), "{words}");
     }

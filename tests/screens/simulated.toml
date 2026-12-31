@@ -610,12 +610,13 @@ text = "400000"
 [bot]
 state = "on"
 last = "exura gran"
+target = "Demon"
 
-[bot.healing]
+[bot.details]
 problems = ["Potion 2: You have none left."]
-lists = { watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
+lists = { pages = ["healing", "combat"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
 
-[bot.healing.rows]
+[bot.details.rows]
 heal-1 = { icon = 5, name = "Light Healing", about = "exura" }
 heal-2 = { icon = 6, name = "Intense Healing", obstacle = "no-mana" }
 heal-3 = {}
@@ -626,9 +627,17 @@ friend = {}
 shield = { obstacle = "in-protection" }
 support = {}
 haste = {}
+attack-1 = { icon = 49, name = "Eternal Winter", about = "exevo gran mas frigo", many = true }
+attack-2 = { thing = { id = 3161, amount = 1 }, name = "Avalanche rune", about = "You carry 140", many = true }
+attack-3 = { icon = 45, name = "Strong Ice Wave", obstacle = "not-learnt", many = true }
+attack-4 = { icon = 31, name = "Ice Strike", about = "exori frigo" }
+attack-5 = {}
+attack-6 = {}
+stance = {}
 
 [layout.bot]
 on = true
+page = "healing"
 heal-1 = { on = true, below = 80, choice = 1 }
 heal-2 = { on = true, below = 60, choice = 2 }
 heal-3 = { on = false, below = 40, choice = 0 }
@@ -639,6 +648,14 @@ friend = { on = false, below = 60, choice = 0, who = "names", names = "Ana, Brun
 shield = { on = true, below = 30 }
 support = { on = false, below = 50, choice = 0, when = "monsters", monsters = 2 }
 haste = { on = true, safe = false }
+attack-1 = { on = true, choice = 118, mana = 40, monsters = 5 }
+attack-2 = { on = true, choice = 115, mana = 0, monsters = 3 }
+attack-3 = { on = true, choice = 45, mana = 20, monsters = 2 }
+attack-4 = { on = true, choice = 112, mana = 0, monsters = 1 }
+attack-5 = { on = false, choice = 0, mana = 0, monsters = 1 }
+attack-6 = { on = false, choice = 0, mana = 0, monsters = 1 }
+combat = { turns = false, spares = true, targets = true, prefers = "nearest" }
+stance = { on = false, below = 1, choice = 0 }
 
 [bot-choice]
 row = "heal-1"

@@ -22,6 +22,8 @@ use crate::game::{Game, Own};
 /// The session comes from here and not from an option, because other programs can see the options.
 const SESSION: &str = "KINETIX_SESSION";
 const BETWEEN_STEPS: Duration = Duration::from_millis(700);
+/// The bot looks many times in a second.
+const MOST_BY_HAND: usize = 16;
 /// Packages used at once, so that the window answers even when a lot comes.
 const MOST_AT_ONCE: usize = 64;
 
@@ -58,6 +60,8 @@ pub struct Session {
     /// Steps asked for by an option.
     steps: VecDeque<Way>,
     next_step: Instant,
+    /// What the player did and the bot does too, until it looks.
+    by_hand: Vec<Order>,
     /// When to leave, if it was asked for.
     leave_at: Option<Instant>,
     pub packages: u32,
@@ -163,6 +167,7 @@ impl Session {
             start,
             steps: VecDeque::new(),
             next_step: start + 2 * BETWEEN_STEPS,
+            by_hand: Vec::new(),
             leave_at: None,
             packages: 0,
             bytes: 0,
@@ -222,7 +227,15 @@ impl Session {
 
     /// Asks the server for something. False when it cannot be asked now.
     pub fn ask(&mut self, order: Order) -> bool {
+        let is_of_bot = matches!(order, Order::Cast { .. } | Order::UseOn { .. } | Order::UseWith(..) | Order::Path(_));
+        if is_of_bot && self.by_hand.len() < MOST_BY_HAND {
+            self.by_hand.push(order.clone());
+        }
         self.ask_as(Asker::Player, order)
+    }
+
+    pub fn take_by_hand(&mut self) -> Vec<Order> {
+        std::mem::take(&mut self.by_hand)
     }
 
     /// The bot asks for something: the player goes before it, and it has less room.

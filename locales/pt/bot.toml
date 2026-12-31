@@ -12,6 +12,7 @@ level = "Nível {level}"
 nothing = "Nada"
 nothing-fits = "Sua vocação não tem nada para isto."
 below = "Abaixo de"
+target = "Atacando: {name}"
 at-least = "Pelo menos"
 
 [states]
@@ -32,14 +33,26 @@ friend = "Cura do amigo"
 shield = "Escudo mágico"
 support = "Magia de apoio"
 haste = "Velocidade"
+attack-1 = "Ataque 1"
+attack-2 = "Ataque 2"
+attack-3 = "Ataque 3"
+attack-4 = "Ataque 4"
+attack-5 = "Ataque 5"
+attack-6 = "Ataque 6"
+stance = "Postura ou aura"
+
+[pages]
+healing = "Cura"
+combat = "Combate"
 
 [obstacles]
 nothing-chosen = "Nada foi escolhido."
 wrong-kind = "Isto não serve aqui."
-other-vocation = "Sua vocação não pode usar."
-low-level = "Seu nível é baixo demais."
-needs-premium = "Precisa de conta premium."
-not-learnt = "Você ainda não aprendeu."
+other-vocation = "É de outra vocação."
+low-level = "Nível baixo demais."
+low-magic = "Nível de magia baixo."
+needs-premium = "Precisa de premium."
+not-learnt = "Ainda não aprendida."
 no-mana = "Falta mana."
 none-left = "Acabou."
 no-names = "Escreva pelo menos um nome."
@@ -56,6 +69,29 @@ names = "Só estes nomes"
 [lists.when]
 life = "Restar pouca vida"
 monsters = "Houver monstros perto"
+
+[lists.prefers]
+nearest = "O mais perto"
+weakest = "Com menos vida"
+strongest = "Com mais vida"
+crowded = "Com mais monstros em volta"
+
+[combat]
+attacks = "Ataques"
+attacks-help = "O primeiro que puder ser usado vai primeiro; a seta sobe um. Uma magia ou runa de área espera ter essa quantidade de monstros dentro dela. A mana é quanto você quer que sobre: abaixo disso o ataque não é usado. As runas dividem a espera com as poções, e as poções vão primeiro."
+monsters = "Monstros"
+mana = "Mana"
+raise = "Usar antes do de cima."
+target = "Alvo"
+targets = "Escolher quem é atacado"
+prefers = "Preferir:"
+target-help = "Um monstro só é escolhido quando você não ataca ninguém, e fica até sumir. Você sempre pode escolher outro. Ninguém é escolhido enquanto você segue alguém."
+ways = "Como atacar"
+spares = "Nunca acertar outros jogadores"
+turns = "Revezar os ataques"
+ways-help = "Os membros do seu grupo não contam como outros jogadores. Depois que você ataca com magia ou runa, o bot deixa os ataques com você por alguns segundos."
+stance = "Manter ligada"
+stance-help = "A postura ou a aura é usada de novo quando está desligada. Se já estava ligada quando você entrou, o bot a desliga uma vez e liga de novo, porque o servidor não avisa."
 
 [healing]
 spells = "Magias de cura"
@@ -75,7 +111,7 @@ haste-safe = "Também em área protegida"
 
 [terms]
 title = "Antes de usar o bot"
-does = "O bot age sozinho: enquanto está ligado, usa magias e poções do seu personagem. O que você faz vem sempre primeiro, e uma tecla desliga tudo."
+does = "O bot age sozinho: enquanto está ligado, ataca e usa magias, poções e runas do seu personagem. O que você faz vem sempre primeiro, e uma tecla desliga tudo."
 rules = "Cada servidor tem as suas regras. Em alguns, jogar com bot é proibido e pode custar o personagem ou a conta. O bot não se esconde: pergunte ao servidor se é permitido."
 risk = "Você é responsável pelo que o seu personagem faz enquanto o bot joga."
 agree = "Li e quero usar o bot com este personagem"

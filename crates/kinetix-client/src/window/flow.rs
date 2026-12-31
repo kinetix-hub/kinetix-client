@@ -11,6 +11,7 @@ use winit::event_loop::ActiveEventLoop;
 
 use super::{App, Shown, waker};
 use crate::account::Request;
+use crate::bot::Seen;
 use crate::containers::order_of;
 use crate::party;
 use crate::session::Session;
@@ -48,6 +49,7 @@ impl App {
             self.death.hear(message);
             self.pvp.hear(message);
             self.analysers.hear(message, now);
+            self.bot.hear(message);
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -97,7 +99,14 @@ impl App {
     pub(super) fn run_bot(&mut self) {
         let Some((_, Shown::Session(session))) = &mut self.map else { return };
         let (now, waits) = (Instant::now(), self.action_bars.waits());
-        let game = (&session.game.state, &*session.game.appearances, waits);
+        let by_hand = session.take_by_hand();
+        let game = Seen {
+            state: &session.game.state,
+            files: &session.game.appearances,
+            fight: &session.game.fight,
+            waits,
+            by_hand: &by_hand,
+        };
         for (doing, order) in self.bot.update(now, game, &mut self.stage, &self.layouts) {
             if session.ask_by_itself(order) {
                 self.bot.did(&doing, now, &session.game.appearances);

@@ -29,7 +29,7 @@ USES = {
     "kinetix-explored": {"kinetix-assets", "kinetix-core"},
     "kinetix-state": {"kinetix-core", "kinetix-protocol"},
     "kinetix-actions": {"kinetix-core", "kinetix-protocol"},
-    "kinetix-bot": {"kinetix-assets"},
+    "kinetix-bot": {"kinetix-assets", "kinetix-core"},
     "kinetix-net": {"kinetix-protocol"},
     "kinetix-render": set(),
     "kinetix-ui": {"kinetix-render"},

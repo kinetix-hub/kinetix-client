@@ -11,6 +11,7 @@ publish.workspace = true
 
 [dependencies]
 kinetix-assets.workspace = true
+kinetix-core.workspace = true
 
 [lints]
 workspace = true

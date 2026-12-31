@@ -67,6 +67,9 @@ pub enum Vocation {
 pub struct Rune {
     pub id: u16,
     pub group: SpellGroup,
+    /// The magic level that who uses it needs, and who can. Empty for anyone.
+    pub magic: u32,
+    pub vocations: Vec<Vocation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,6 +148,10 @@ struct Entry {
 struct RuneEntry {
     rune_type: u16,
     spell_group_primary: SpellGroup,
+    #[serde(default)]
+    use_magic_level: u32,
+    #[serde(default)]
+    allowed_vocations: Vec<Vocation>,
     damagetype: Option<String>,
 }
 
@@ -190,7 +197,12 @@ impl From<Entry> for Spell {
             group: entry.spell_group_primary,
             second_group: entry.spell_group_secondary,
             icon: entry.icon_index,
-            rune: rune.map(|rune| Rune { id: rune.rune_type, group: rune.spell_group_primary }),
+            rune: rune.map(|rune| Rune {
+                id: rune.rune_type,
+                group: rune.spell_group_primary,
+                magic: rune.use_magic_level,
+                vocations: rune.allowed_vocations,
+            }),
             level: entry.minimum_caster_level,
             mana: entry.cast_cost_mana,
             soul: entry.cast_cost_soul_points,

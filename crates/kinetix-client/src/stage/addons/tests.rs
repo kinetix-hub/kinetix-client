@@ -308,7 +308,7 @@ fn every_example_works_in_every_language() {
             assert_eq!(shown(&stage, &id, "state"), "on", "{}", shown(&stage, &id, "detail"));
             let raw = |text: &&str| text.starts_with(&format!("{id}.")) || text.contains("addons.");
             assert_eq!(stage.interface.texts().find(raw), None, "{language}");
-            assert_eq!(stage.interface.problems().next(), None);
+            assert_eq!(stage.problem(), None);
         }
     }
 }

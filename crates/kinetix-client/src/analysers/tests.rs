@@ -72,7 +72,7 @@ impl Hunting {
         self.analysers.update(self.now, &self.state, &self.files, &mut self.stage, &self.layouts);
         self.stage.update();
         self.stage.paint(|_| {});
-        assert_eq!(self.stage.interface.problems().next(), None);
+        assert_eq!(self.stage.problem(), None);
         (orders, told)
     }
 

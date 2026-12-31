@@ -38,7 +38,7 @@ impl Seen {
         self.pvp.update(&self.state, &mut self.stage);
         self.stage.update();
         self.stage.paint(|_| {});
-        assert_eq!(self.stage.interface.problems().next(), None);
+        assert_eq!(self.stage.problem(), None);
     }
 
     fn texts(&self) -> String {

@@ -1,0 +1,39 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="combat-page" class="page">
+  <column class="side">
+    <frame caption="{tr('bot.combat.attacks')}">
+      <attack-row name="attack-1" of="{bot.details.rows.attack-1}" own="{layout.bot.attack-1}" first="{true}" />
+      <separator />
+      <attack-row name="attack-2" of="{bot.details.rows.attack-2}" own="{layout.bot.attack-2}" />
+      <separator />
+      <attack-row name="attack-3" of="{bot.details.rows.attack-3}" own="{layout.bot.attack-3}" />
+      <separator />
+      <attack-row name="attack-4" of="{bot.details.rows.attack-4}" own="{layout.bot.attack-4}" />
+      <separator />
+      <attack-row name="attack-5" of="{bot.details.rows.attack-5}" own="{layout.bot.attack-5}" />
+      <separator />
+      <attack-row name="attack-6" of="{bot.details.rows.attack-6}" own="{layout.bot.attack-6}" />
+      <help text="{tr('bot.combat.attacks-help')}" />
+    </frame>
+  </column>
+  <column class="side narrow">
+    <frame caption="{tr('bot.combat.target')}">
+      <checkbox text="{tr('bot.combat.targets')}" value="{layout.bot.combat.targets}" />
+      <row class="line">
+        <label text="{tr('bot.combat.prefers')}" />
+        <select value="{layout.bot.combat.prefers}" items="{bot.details.lists.prefers}" texts="bot.lists.prefers" />
+      </row>
+      <help text="{tr('bot.combat.target-help')}" />
+    </frame>
+    <frame caption="{tr('bot.combat.ways')}">
+      <checkbox text="{tr('bot.combat.spares')}" value="{layout.bot.combat.spares}" />
+      <checkbox text="{tr('bot.combat.turns')}" value="{layout.bot.combat.turns}" />
+      <help text="{tr('bot.combat.ways-help')}" />
+    </frame>
+    <frame caption="{tr('bot.combat.stance')}">
+      <bot-row name="stance" of="{bot.details.rows.stance}" own="{layout.bot.stance}" slot="{true}" bare="{true}" />
+      <help text="{tr('bot.combat.stance-help')}" />
+    </frame>
+  </column>
+</component>

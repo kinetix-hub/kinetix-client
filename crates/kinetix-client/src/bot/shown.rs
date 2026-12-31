@@ -4,14 +4,20 @@
 //! What the windows say of each thing that the bot can do: which spell or potion it is, and why it is not done.
 
 use kinetix_assets::{Appearances, Spell};
-use kinetix_bot::{Healing, Obstacle, Use, View};
+use kinetix_bot::{Obstacle, Use, View, hits_many};
 use kinetix_ui::{Interface, Value};
 
-use super::choices::{FRIEND, POTIONS, SPELLS, SUPPORT};
+use super::choices::Choices;
+use super::choices::combat::{ATTACKS, PREFERS, STANCE};
+use super::choices::healing::{FRIEND, POTIONS, SPELLS, SUPPORT};
 
 /// What the lists of the window have, by the names of their texts.
-const LISTS: [(&str, [&str; 2]); 3] =
-    [("watches", ["life", "mana"]), ("who", ["party", "names"]), ("when", ["life", "monsters"])];
+const LISTS: [(&str, &[&str]); 4] = [
+    ("pages", &["healing", "combat"]),
+    ("watches", &["life", "mana"]),
+    ("who", &["party", "names"]),
+    ("when", &["life", "monsters"]),
+];
 
 /// The name of a thing, which the files have in small letters.
 pub fn name_of(thing: u16, files: &Appearances) -> String {
@@ -25,27 +31,45 @@ pub fn spell(spell: &Spell) -> Vec<(&'static str, Value)> {
 }
 
 /// With how many the character has.
-pub fn potion(id: u16, view: &View<'_>, files: &Appearances, interface: &Interface) -> Vec<(&'static str, Value)> {
+pub fn thing(id: u16, view: &View<'_>, files: &Appearances, interface: &Interface) -> Vec<(&'static str, Value)> {
     let amount = view.game.amount(id);
     let about = interface.translate("bot.carried", &[("count", amount.into())]);
     let thing = Value::map([("id", u32::from(id).into()), ("amount", 1_u32.into())]);
     vec![("thing", thing), ("name", name_of(id, files).into()), ("about", about.into())]
 }
 
-pub fn data(healing: &Healing, view: &View<'_>, files: &Appearances, interface: &Interface) -> Value {
+/// A spell, or the rune that it makes.
+pub fn attack(of: &Spell, view: &View<'_>, files: &Appearances, interface: &Interface) -> Vec<(&'static str, Value)> {
+    let mut row = of.rune.as_ref().map_or_else(|| spell(of), |rune| thing(rune.id, view, files, interface));
+    row.push(("many", hits_many(of).into()));
+    row
+}
+
+pub fn data(
+    Choices { healing, combat }: &Choices,
+    view: &View<'_>,
+    files: &Appearances,
+    interface: &Interface,
+) -> Value {
     let of_spell = |id: Option<u16>| id.and_then(|id| view.game.spell(id)).map(spell).unwrap_or_default();
     let mut rows = Vec::new();
     for (name, row) in SPELLS.into_iter().zip(&healing.spells) {
         rows.push((name, of_spell(row.spell), row.obstacle(Use::Own, view)));
     }
     for (name, row) in POTIONS.into_iter().zip(&healing.potions) {
-        let about = row.potion.map(|id| potion(id, view, files, interface)).unwrap_or_default();
+        let about = row.potion.map(|id| thing(id, view, files, interface)).unwrap_or_default();
         rows.push((name, about, row.obstacle(view)));
     }
     rows.push((FRIEND, of_spell(healing.friends.row.spell), healing.friends_obstacle(view)));
     rows.push(("shield", Vec::new(), healing.shield_obstacle(view)));
     rows.push((SUPPORT, of_spell(healing.support.row.spell), healing.support_obstacle(view)));
     rows.push(("haste", Vec::new(), healing.haste_obstacle(view)));
+    for (name, row) in ATTACKS.into_iter().zip(&combat.rows) {
+        let of = row.spell.and_then(|id| view.game.spell(id));
+        let about = of.map(|of| attack(of, view, files, interface)).unwrap_or_default();
+        rows.push((name, about, row.obstacle(view)));
+    }
+    rows.push((STANCE, of_spell(combat.stance.spell), combat.stance_obstacle(view)));
     let problems = rows.iter().filter_map(|(name, _, obstacle)| {
         // What goes away by itself would come and go all the time.
         let obstacle = obstacle.filter(|obstacle| !obstacle.is_passing())?;
@@ -64,6 +88,8 @@ pub fn data(healing: &Healing, view: &View<'_>, files: &Appearances, interface: 
         (name, Value::map(row))
     };
     let rows = Value::map(rows.into_iter().map(row));
-    let lists = LISTS.map(|(name, items)| (name, Value::List(items.map(Value::from).to_vec())));
+    let list = |items: Vec<&str>| Value::List(items.into_iter().map(Value::from).collect());
+    let mut lists: Vec<_> = LISTS.into_iter().map(|(name, items)| (name, list(items.to_vec()))).collect();
+    lists.push(("prefers", list(PREFERS.map(|(name, _)| name).to_vec())));
     Value::map([("rows", rows), ("lists", Value::map(lists)), ("problems", problems)])
 }

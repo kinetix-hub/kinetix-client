@@ -120,7 +120,7 @@ pub fn fits(spell: &Spell, wanted: Use) -> bool {
 }
 
 /// Why this character cannot cast it now, besides having to wait.
-fn obstacle_of(spell: &Spell, view: &View<'_>) -> Option<Obstacle> {
+pub(crate) fn obstacle_of(spell: &Spell, view: &View<'_>) -> Option<Obstacle> {
     let is_of_vocation = spell.vocations.is_empty() || view.vocation.is_some_and(|own| spell.vocations.contains(&own));
     if !is_of_vocation {
         Some(Obstacle::OtherVocation)
@@ -277,7 +277,7 @@ impl Healing {
         let row = &self.support.row;
         let is_time = match self.support.when {
             When::LifeBelow => is_below(view.life, row.limit.below),
-            When::Monsters(least) => view.monsters >= least.max(1),
+            When::Monsters(least) => view.monsters_near() >= least.max(1) as usize,
         };
         if !row.limit.is_on || !is_time || view.is_safe {
             return None;

@@ -3,18 +3,18 @@
 <component name="healing-page" class="page">
   <column class="side">
     <frame caption="{tr('bot.healing.spells')}">
-      <bot-row name="heal-1" of="{bot.healing.rows.heal-1}" own="{layout.bot.heal-1}" slot="{true}" />
+      <bot-row name="heal-1" of="{bot.details.rows.heal-1}" own="{layout.bot.heal-1}" slot="{true}" />
       <separator />
-      <bot-row name="heal-2" of="{bot.healing.rows.heal-2}" own="{layout.bot.heal-2}" slot="{true}" />
+      <bot-row name="heal-2" of="{bot.details.rows.heal-2}" own="{layout.bot.heal-2}" slot="{true}" />
       <separator />
-      <bot-row name="heal-3" of="{bot.healing.rows.heal-3}" own="{layout.bot.heal-3}" slot="{true}" />
+      <bot-row name="heal-3" of="{bot.details.rows.heal-3}" own="{layout.bot.heal-3}" slot="{true}" />
       <help text="{tr('bot.healing.spells-help')}" />
     </frame>
     <frame caption="{tr('bot.healing.friend')}">
-      <bot-row name="friend" of="{bot.healing.rows.friend}" own="{layout.bot.friend}" slot="{true}" />
+      <bot-row name="friend" of="{bot.details.rows.friend}" own="{layout.bot.friend}" slot="{true}" />
       <row class="line">
         <label text="{tr('bot.healing.who')}" />
-        <select value="{layout.bot.friend.who}" items="{bot.healing.lists.who}" texts="bot.lists.who" />
+        <select value="{layout.bot.friend.who}" items="{bot.details.lists.who}" texts="bot.lists.who" />
       </row>
       <row class="line" if="{layout.bot.friend.who == 'names'}">
         <label text="{tr('bot.healing.names')}" />
@@ -25,27 +25,27 @@
   </column>
   <column class="side wide">
     <frame caption="{tr('bot.healing.potions')}">
-      <bot-row name="potion-1" of="{bot.healing.rows.potion-1}" own="{layout.bot.potion-1}" slot="{true}" watches="{true}" />
+      <bot-row name="potion-1" of="{bot.details.rows.potion-1}" own="{layout.bot.potion-1}" slot="{true}" watches="{true}" />
       <separator />
-      <bot-row name="potion-2" of="{bot.healing.rows.potion-2}" own="{layout.bot.potion-2}" slot="{true}" watches="{true}" />
+      <bot-row name="potion-2" of="{bot.details.rows.potion-2}" own="{layout.bot.potion-2}" slot="{true}" watches="{true}" />
       <separator />
-      <bot-row name="potion-3" of="{bot.healing.rows.potion-3}" own="{layout.bot.potion-3}" slot="{true}" watches="{true}" />
+      <bot-row name="potion-3" of="{bot.details.rows.potion-3}" own="{layout.bot.potion-3}" slot="{true}" watches="{true}" />
       <help text="{tr('bot.healing.potions-help')}" />
     </frame>
     <frame caption="{tr('bot.healing.support')}">
-      <bot-row name="shield" of="{bot.healing.rows.shield}" own="{layout.bot.shield}" />
+      <bot-row name="shield" of="{bot.details.rows.shield}" own="{layout.bot.shield}" />
       <separator />
-      <bot-row name="support" of="{bot.healing.rows.support}" own="{layout.bot.support}" slot="{true}"
+      <bot-row name="support" of="{bot.details.rows.support}" own="{layout.bot.support}" slot="{true}"
         amounts="{layout.bot.support.when == 'monsters'}" />
       <row class="line">
         <label text="{tr('bot.healing.when')}" />
-        <select value="{layout.bot.support.when}" items="{bot.healing.lists.when}" texts="bot.lists.when" />
+        <select value="{layout.bot.support.when}" items="{bot.details.lists.when}" texts="bot.lists.when" />
       </row>
       <separator />
       <row class="line">
         <checkbox text="{tr('bot.healing.haste')}" value="{layout.bot.haste.on}" />
         <checkbox text="{tr('bot.healing.haste-safe')}" value="{layout.bot.haste.safe}" />
-        <bot-obstacle of="{bot.healing.rows.haste}" />
+        <bot-obstacle of="{bot.details.rows.haste}" />
       </row>
       <help text="{tr('bot.healing.support-help')}" />
     </frame>
