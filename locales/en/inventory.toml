@@ -7,6 +7,7 @@ capacity = "Cap:"
 capacity-hint = "Capacity: The amount of weight you are able to carry."
 minimize = "Minimise inventory"
 maximize = "Maximise inventory"
+blessings = "You are protected by the following blessings:\n{names}"
 stop = "Stop"
 stop-hint = "Stop current action (Esc)"
 

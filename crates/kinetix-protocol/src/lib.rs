@@ -17,9 +17,10 @@ pub use bytes::{Input, Output, ReadError};
 pub use frame::{BodyError, Receiving, Sending, body_size, open_first, seal_login};
 pub use login::{Challenge, Greeting, LoginError, LoginRequest, Reply};
 pub use message::{
-    Boost, Carried, Container, Creature, Echo, Effect, Icon, Inside, Item, ItemTypes, Kind, LootPlace, LootPlaces,
-    Message, MessageError, MessageProblem, Messages, Monk, News, Outfit, Passive, PassiveState, Place, Player, Podium,
-    Rates, Reader, Skill, Skills, Speech, SpellChange, SpellPart, Standing, Tactics, Thing, Tile, Toll, Trail,
+    Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Boost, Carried, Chances, Container, Creature, Echo,
+    Effect, Icon, Inside, Item, ItemTypes, Kind, LootPlace, LootPlaces, Message, MessageError, MessageProblem,
+    Messages, Monk, News, Outfit, Passive, PassiveState, Place, Player, Podium, Rates, Reader, Skill, Skills, Speech,
+    SpellChange, SpellPart, Standing, Tactics, Thing, Tile, Toll, Trail, Unjust, Unjustified,
 };
 pub use order::{Aim, CREATURE, LootSide, MOST_IN_LOOT_LIST, Order, Spot, Target, Voice};
 pub use recording::{Recorded, Recorder, Recording};

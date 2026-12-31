@@ -1,0 +1,13 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Unjustified Points"
+open = "Open: {number}"
+open-hint = "Open PvP situations."
+skull = "This is your current skull."
+no-skull = "You currently have no red or black skull."
+days = { one = "{count} day", other = "{count} days" }
+days-hint = "Remaining skull time."
+day = { one = "UPs gained in 24h. {count} full kill left.", other = "UPs gained in 24h. {count} full kills left." }
+week = { one = "UPs gained in 7 days. {count} full kill left.", other = "UPs gained in 7 days. {count} full kills left." }
+month = { one = "UPs gained in 30 days. {count} full kill left.", other = "UPs gained in 30 days. {count} full kills left." }

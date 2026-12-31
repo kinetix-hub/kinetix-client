@@ -78,6 +78,8 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `battle` | the lists of creatures, by number, as `battle.0`, and `battle.254` for the one of the party: `title`, `primary`, `party`, `filters` and `creatures`, each with `number`, `name`, `look`, `life` from 0 to 100, `mana` for the players in the party, `step`, which is `far` when what is left is not known, `frames`, `marks` and `state`: `near`, `away` or `pointed` | `read.player` |
 | `fight` | how the character fights: `attacked` and `followed`, the `number` of a creature or `nil`; `chases`; `secure`; `mode`: `dove`, `white-hand`, `yellow-hand` or `red-fist`; `has-expert`, whether the world lets it choose the mode | `read.player` |
 | `minimap` | the small map: `floor`, from 0, the highest, to 15; `marks`, those that are seen, each with `text`, `icon`, `new`, and `x` and `y` in its picture; `crosshair`, where the character is in it, with `x`, `y` and `dark`; `time`, how far the image of the day goes to the left | `read.player` |
+| `pvp` | what fights between players cost: `open`, the fights that did not end; `skull`, `red`, `black` or `nil`, the `days` that it stays, and `next`, the one that comes; `times`, for a day, a week and a month, each with `name`, `filled` in pixels, `color` and `left`, the kills until the next skull; `blessed`: `grey`, `gold` or `green`; `blessings`, a text with their names, or `nil`; `adventurer`, whether it has the blessing of who begins | `read.player` |
+| `blessings` | what the server told about them when it was asked: `all`, each with `name`, `icon`, `charges` and `from-store`; `premium`, `status` and `promotion`; `costs`, what a death takes, each with `kind`, `first` and `second`; `past`, each with `at`, `text` and `kind`: `gain` or `loss` | `read.player` |
 | `containers` | those that are open, by number, as `containers.0`: `name`, `items` with the same as in `inventory`, `page`, `pages` and `filters` | `read.player` |
 | `chat.tabs` | the open channels: `id`, `kind`, `name` and `state` | `read.chat` |
 | `chat.shown` | the `id` of the channel in front | `read.chat` |
@@ -131,6 +133,7 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.leave_party()` | leaves it |
 | `game.share_experience(shares)` | whether the members share the experience, by the leader |
 | `game.join_fight(number)` | takes the side of a player in a fight against others |
+| `game.show_blessings()` | asks for the window about the blessings |
 | `game.chase(chases)` | whether it goes after who it attacks |
 | `game.fight_safely(safely)` | whether it only reaches the players that the mode allows |
 | `game.fight_as(mode)` | one of the modes of `fight.mode` |

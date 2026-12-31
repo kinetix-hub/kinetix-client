@@ -29,6 +29,7 @@ mod overhead;
 mod panels;
 mod party;
 mod pictures;
+mod pvp;
 mod session;
 mod settings;
 mod sound;

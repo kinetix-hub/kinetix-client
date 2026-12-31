@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kinetix_core::{Direction, Position};
 use kinetix_protocol::{
-    Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing, Thing as Told,
-    Tile,
+    Blessed, Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing,
+    Thing as Told, Tile, Unjust,
 };
 
 use crate::map::creature_of;
@@ -62,6 +62,9 @@ pub struct State {
     /// How many of each type and tier.
     carried: BTreeMap<(u16, u8), u32>,
     loot_places: LootPlaces,
+    unjust: Unjust,
+    open_fights: u8,
+    blessed: Blessed,
     world_light: (u8, u8),
     world_time: (u8, u8),
     has_ended: bool,
@@ -105,6 +108,20 @@ impl State {
     /// Where the player chose that each kind of loot goes.
     pub fn loot_places(&self) -> &LootPlaces {
         &self.loot_places
+    }
+
+    /// The kills that were not justified.
+    pub fn unjust(&self) -> &Unjust {
+        &self.unjust
+    }
+
+    /// Fights with other players that are still open.
+    pub fn open_fights(&self) -> u8 {
+        self.open_fights
+    }
+
+    pub fn blessed(&self) -> Blessed {
+        self.blessed
     }
 
     pub fn containers(&self) -> &Containers {
@@ -210,6 +227,9 @@ impl State {
                 self.carried = carried.iter().map(|one| ((one.id, one.tier), one.amount)).collect();
             }
             Message::LootPlaces(places) => self.loot_places.clone_from(places),
+            Message::Unjust(unjust) => self.unjust = *unjust,
+            Message::OpenFights(count) => self.open_fights = *count,
+            Message::Blessed(blessed) => self.blessed = *blessed,
             Message::Ended(_) => self.has_ended = true,
             Message::InWorld
             | Message::Effects(_)
@@ -233,6 +253,7 @@ impl State {
             | Message::GroupWaits { .. }
             | Message::UseWaits(_)
             | Message::Died { .. }
+            | Message::Blessings(_)
             | Message::Later(_) => {}
         }
         Ok(())

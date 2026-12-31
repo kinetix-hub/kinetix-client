@@ -161,6 +161,7 @@ impl Voices {
                     weight: 700,
                     wrap: true,
                     ellipsis: false,
+                    marks: false,
                 };
                 let block = fonts.layout(&lines.join("\n"), &style, Some((WIDEST * scale).min(place.width)));
                 said.block = Some((block.aligned(0.5), scale));

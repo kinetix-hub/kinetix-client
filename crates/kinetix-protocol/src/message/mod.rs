@@ -12,6 +12,7 @@ mod magic;
 mod map;
 mod news;
 mod player;
+mod pvp;
 mod things;
 mod windows;
 
@@ -29,6 +30,7 @@ pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use news::{Effect, News, Speech, Trail};
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
+pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 
 /// The files of the game, as far as messages need them.
@@ -234,6 +236,11 @@ pub enum Message {
     },
     /// Said when the character enters, and after each change of a container.
     LootPlaces(LootPlaces),
+    Unjust(Unjust),
+    /// Fights with other players that are still open.
+    OpenFights(u8),
+    Blessed(Blessed),
+    Blessings(Box<Blessings>),
     /// The character left the world.
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
@@ -311,6 +318,10 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x0A | 0x0F => Message::InWorld,
             0x2E => input.spells()?,
             0x5E => input.passive()?,
+            0x9B => input.blessings()?,
+            0x9C => input.blessed()?,
+            0xB7 => input.unjust()?,
+            0xB8 => Message::OpenFights(input.u8()?),
             0xC0 => input.loot_places()?,
             0x60 => input.spell_changes()?,
             0x17 => Message::Greeting(Greeting::read(input)?),

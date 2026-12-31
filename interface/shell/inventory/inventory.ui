@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- What the character wears, over the first bar at the right. It can be made small, as in the official client. -->
-<column id="inventory" dock="pane">
+<column id="inventory" class="{'adventurer-' + pvp.adventurer}" dock="pane">
   <row class="top">
     <box class="body" if="{!layout.inventory.minimized}">
       <row class="places">
@@ -26,6 +26,7 @@
         </column>
       </row>
       <box class="size fold" toggle="{layout.inventory.minimized}" hint="{tr('inventory.minimize')}" />
+      <box class="blessings {pvp.blessed}" hint="{pvp.blessings}" />
     </box>
     <box class="body small" if="{layout.inventory.minimized}">
       <box class="size unfold" toggle="{layout.inventory.minimized}" hint="{tr('inventory.maximize')}" />
@@ -40,8 +41,9 @@
     <combat-controls class="small" small="{true}" if="{layout.inventory.minimized}" />
   </row>
   <row class="state">
-    <condition-bar if="{!layout.status-bar.compact}" conditions="{player.conditions}" />
-    <condition-bar if="{layout.status-bar.compact}" conditions="{inventory.none}" />
+    <box class="blessings {pvp.blessed}" hint="{pvp.blessings}" if="{layout.inventory.minimized}" />
+    <condition-bar class="{'beside-' + layout.inventory.minimized}" if="{!layout.status-bar.compact}" conditions="{player.conditions}" />
+    <condition-bar class="{'beside-' + layout.inventory.minimized}" if="{layout.status-bar.compact}" conditions="{inventory.none}" />
     <button id="stop" text="{tr('inventory.stop')}" hint="{tr('inventory.stop-hint')}" />
   </row>
 </column>

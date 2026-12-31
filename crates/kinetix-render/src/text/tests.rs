@@ -11,6 +11,7 @@ fn style(family: &str, size: f32, weight: u16) -> TextStyle {
         weight,
         wrap: false,
         ellipsis: false,
+        marks: false,
     }
 }
 
@@ -128,4 +129,18 @@ fn a_broken_font_draws_nothing() {
             let _ = fitting.widening(&font[..length], 0, letter);
         }
     }
+}
+
+#[test]
+fn what_is_between_marks_is_known_and_the_marks_take_no_room() {
+    let mut fonts = Fonts::load(&[]);
+    let plain = style("Verdana", 11.0, 400);
+    let marked = TextStyle { marks: true, ..plain.clone() };
+    let block = fonts.layout("You lose *30%* less", &marked, None);
+    let which: String = block.glyphs.iter().map(|glyph| if glyph.is_marked { '#' } else { '.' }).collect();
+    assert_eq!(which, ".........###.....");
+    assert_eq!(block.width, fonts.layout("You lose 30% less", &plain, None).width);
+    // One without an end goes on until there is no more text.
+    assert_eq!(fonts.layout("a*b", &marked, None).glyphs.iter().filter(|glyph| glyph.is_marked).count(), 1);
+    assert!(fonts.layout("a*b*", &plain, None).glyphs.iter().all(|glyph| !glyph.is_marked));
 }

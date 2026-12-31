@@ -1,0 +1,43 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# O que está entre dois * fica de outra cor.
+
+title = "Bênçãos"
+record = "Registro de bênçãos"
+charges-hint = "Você tem esta bênção {all} vezes. {bought} delas vieram da loja."
+status = "Promoção e conta premium"
+has-both = "Com a sua promoção e a conta premium, você perde *{saved}%* menos experiência."
+lacks-promotion = "Com uma promoção, você perderia *{saved}%* menos experiência."
+lacks-premium = "Com uma conta premium, você perderia *{saved}%* menos experiência."
+lacks-both = "Com uma promoção e uma conta premium, você perderia *{saved}%* menos experiência."
+death = "Efeito na penalidade de morte"
+past = "Histórico"
+date = "Data"
+event = "Evento"
+back = "Voltar"
+close = "Fechar"
+
+[names]
+adventurer = "Adventurer's Blessing"
+twist-of-fate = "Twist of Fate"
+wisdom-of-solitude = "Wisdom of Solitude"
+spark-of-the-phoenix = "Spark of the Phoenix"
+fire-of-the-suns = "Fire of the Suns"
+spiritual-shielding = "Spiritual Shielding"
+embrace-of-tibia = "Embrace of Tibia"
+heart-of-the-mountain = "Heart of the Mountain"
+blood-of-the-mountain = "Blood of the Mountain"
+
+[costs]
+players = "Se morrer em PvP, você perde *{first}%* menos experiência e pontos de habilidade."
+players-range = "Se morrer em PvP, você perde de *{first}%* a *{second}%* menos experiência e pontos de habilidade, conforme a luta tenha sido justa ou não."
+monsters = "Se morrer em PvE, você perde *{first}%* menos experiência e pontos de habilidade."
+container = "A chance de perder o recipiente que você usa ao morrer é de *{first}%*."
+container-each = "A chance de perder o recipiente que você usa é de *{first}%* se morrer em PvP e de *{second}%* se morrer em PvE."
+items = "A chance de perder itens ao morrer é de *{first}%*."
+items-each = "A chance de perder itens é de *{first}%* se morrer em PvP e de *{second}%* se morrer em PvE."
+adventurer = "Você tem a Adventurer's Blessing: se morrer em PvP, não perde itens, experiência nem pontos de habilidade. Ela acaba de vez quando você ataca outro personagem primeiro ou chega ao nível 21."
+amulet = "O seu Amulet of Loss protege você: nenhum item é perdido ao morrer."
+amulet-off = "Com caveira vermelha ou preta, você perde todos os itens ao morrer, mesmo com um Amulet of Loss."
+skull = "Com caveira vermelha ou preta, você perde todos os itens ao morrer."

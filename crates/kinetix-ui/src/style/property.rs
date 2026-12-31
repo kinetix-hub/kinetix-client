@@ -70,6 +70,7 @@ pub const NAMES: &[&str] = &[
     "scrollbar-sounds",
     "selection-color",
     "text-align",
+    "text-mark",
     "text-outline",
     "text-overflow",
     "top",
@@ -338,6 +339,7 @@ fn track(token: &Token) -> Result<GridTemplateComponent<String>, String> {
 fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
     match name {
         "color" => color(tokens).and_then(|color| set(move |style| style.text.color = color)),
+        "text-mark" => color(tokens).and_then(|color| set(move |style| style.text.mark = color)),
         "text-outline" => color(tokens).and_then(|color| set(move |style| style.text.outline = color)),
         "background-color" => color(tokens).and_then(|color| set(move |style| style.background = color)),
         "selection-color" => color(tokens).and_then(|color| set(move |style| style.selection = color)),

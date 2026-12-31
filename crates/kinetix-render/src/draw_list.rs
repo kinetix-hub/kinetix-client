@@ -84,6 +84,11 @@ impl DrawList {
     }
 
     pub fn text(&mut self, fonts: &mut Fonts, block: &TextBlock, at: Point, color: Color) {
+        self.marked_text(fonts, block, at, color, color);
+    }
+
+    /// A text whose marked parts have a color of their own.
+    pub fn marked_text(&mut self, fonts: &mut Fonts, block: &TextBlock, at: Point, color: Color, marked: Color) {
         for glyph in &block.glyphs {
             let Some(slot) = fonts.glyph(glyph.key) else {
                 continue;
@@ -95,6 +100,7 @@ impl DrawList {
                 height: slot.height as f32,
             };
             let source = Rect { x: slot.x as f32, y: slot.y as f32, width: target.width, height: target.height };
+            let color = if glyph.is_marked { marked } else { color };
             self.push(target, source, Point::default(), color, LETTER, 1.0);
         }
     }

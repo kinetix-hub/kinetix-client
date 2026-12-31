@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How close the next skull is, by the kills that were not justified in a day, a week and a month. -->
+<side-panel id="unjust-points" title="{tr('unjust-points.title')}" dock="right">
+  <row class="all">
+    <column class="now">
+      <label class="open" text="{tr('unjust-points.open', number: pvp.open)}" hint="{tr('unjust-points.open-hint')}" />
+      <box class="dent current" hint="{tr('unjust-points.skull')}" if="{pvp.skull}"><box class="skull {pvp.skull}" through="" /></box>
+      <box class="dent current" hint="{tr('unjust-points.no-skull')}" if="{!pvp.skull}" />
+      <label class="days" text="{tr('unjust-points.days', count: pvp.days)}" hint="{tr('unjust-points.days-hint')}" if="{pvp.days}" />
+    </column>
+    <column class="times">
+      <row class="time" for="time in pvp.times" hint="{tr('unjust-points.' + time.name, count: time.left)}">
+        <box class="bar" through=""><box class="fill {time.color}" style="width: {time.filled}px" /></box>
+        <box class="dent" through=""><box class="skull {pvp.next}" /></box>
+      </row>
+    </column>
+  </row>
+</side-panel>

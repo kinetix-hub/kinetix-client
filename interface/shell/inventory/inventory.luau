@@ -31,3 +31,5 @@ state.watch("layout.fight.expert", function()
         game.fight_as("dove")
     end
 end)
+
+inventory:on("click", ".blessings", game.show_blessings)

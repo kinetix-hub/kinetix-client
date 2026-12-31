@@ -1,0 +1,43 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What is between two * is in another color.
+
+title = "Blessings"
+record = "Record of Blessings"
+charges-hint = "You have this blessing {all} times. {bought} of them came from the Store."
+status = "Promotion and Premium Status"
+has-both = "With your promotion and your Premium account, you lose *{saved}%* less experience."
+lacks-promotion = "With a promotion, you would lose *{saved}%* less experience."
+lacks-premium = "With a Premium account, you would lose *{saved}%* less experience."
+lacks-both = "With a promotion and a Premium account, you would lose *{saved}%* less experience."
+death = "Effect on Death Penalty"
+past = "History"
+date = "Date"
+event = "Event"
+back = "Back"
+close = "Close"
+
+[names]
+adventurer = "Adventurer's Blessing"
+twist-of-fate = "Twist of Fate"
+wisdom-of-solitude = "Wisdom of Solitude"
+spark-of-the-phoenix = "Spark of the Phoenix"
+fire-of-the-suns = "Fire of the Suns"
+spiritual-shielding = "Spiritual Shielding"
+embrace-of-tibia = "Embrace of Tibia"
+heart-of-the-mountain = "Heart of the Mountain"
+blood-of-the-mountain = "Blood of the Mountain"
+
+[costs]
+players = "If you die in PvP, you lose *{first}%* less experience and skill points."
+players-range = "If you die in PvP, you lose from *{first}%* to *{second}%* less experience and skill points, as the fight was fair or not."
+monsters = "If you die in PvE, you lose *{first}%* less experience and skill points."
+container = "The chance to lose the container that you wear when you die is *{first}%*."
+container-each = "The chance to lose the container that you wear is *{first}%* if you die in PvP and *{second}%* if you die in PvE."
+items = "The chance to lose items when you die is *{first}%*."
+items-each = "The chance to lose items is *{first}%* if you die in PvP and *{second}%* if you die in PvE."
+adventurer = "You have the Adventurer's Blessing: if you die in PvP, you lose no items, experience or skill points. It ends for good when you are the first to attack another character, or when you reach level 21."
+amulet = "Your Amulet of Loss protects you: you lose no items when you die."
+amulet-off = "With a red or black skull, you lose all items when you die, even with an Amulet of Loss."
+skull = "With a red or black skull, you lose all items when you die."

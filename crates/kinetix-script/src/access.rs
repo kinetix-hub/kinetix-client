@@ -46,7 +46,9 @@ impl Permission {
     /// The parts of the data it opens.
     pub fn reads(self) -> &'static [&'static str] {
         match self {
-            Self::ReadPlayer => &["player", "inventory", "containers", "battle", "fight", "minimap"],
+            Self::ReadPlayer => {
+                &["player", "inventory", "containers", "battle", "fight", "minimap", "pvp", "blessings"]
+            }
             Self::ReadChat => &["chat", "messages"],
             Self::ActChat | Self::ActPlayer => &[],
         }

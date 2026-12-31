@@ -229,6 +229,8 @@ pub enum Order {
     ShareExperience(bool),
     /// Takes the side of this one in a fight between players.
     JoinFight(u32),
+    /// Asks for everything about the blessings.
+    AskBlessings,
     /// Turns something, such as a chair.
     Rotate(Target),
     /// Packs a piece of furniture, or takes it out of its pack.
@@ -351,6 +353,7 @@ impl Order {
             Self::LeaveParty => code(0xA7),
             Self::ShareExperience(shares) => code(0xA8).u8((*shares).into()),
             Self::JoinFight(player) => code(0x8E).u32(*player),
+            Self::AskBlessings => code(0xCF),
             Self::Rotate(what) => what.write(code(0x85)),
             Self::Pack(what) => what.write(code(0x8B)),
             Self::Stop => code(0xBE),
@@ -375,11 +378,12 @@ mod tests {
             Order::StopWalking,
             Order::Turn(Direction::West),
             Order::AskChannels,
+            Order::AskBlessings,
             Order::Leave,
             Order::Stop,
             Order::ComeBack,
         ];
-        assert_eq!(others.map(|order| order.write()), [[0x69], [0x72], [0x97], [0x14], [0xBE], [0x0F]]);
+        assert_eq!(others.map(|order| order.write()), [[0x69], [0x72], [0x97], [0xCF], [0x14], [0xBE], [0x0F]]);
     }
 
     #[test]

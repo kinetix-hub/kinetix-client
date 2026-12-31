@@ -20,6 +20,7 @@ use crate::battle::Other;
 use crate::hands::Held;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
+use crate::pvp;
 use crate::session::Session;
 use crate::talk::Channel;
 use crate::typing::edit;
@@ -181,6 +182,7 @@ impl App {
             Deed::ToggleParty => self.battle.toggle_party(&mut self.stage),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
+            Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),
             Deed::LootNearby => self.ask(vec![Order::LootNearby]),
             Deed::ManageLoot => self.toggle_window("manage-containers"),
             Deed::OpenOptions => self.toggle_window("options"),

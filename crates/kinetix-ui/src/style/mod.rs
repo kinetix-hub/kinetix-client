@@ -72,6 +72,8 @@ pub struct TextLook {
     pub color: Color,
     /// Around the letters.
     pub outline: Color,
+    /// Of what is between two `*`, which are only seen without it.
+    pub mark: Color,
     pub families: Arc<[String]>,
     pub size: f32,
     pub weight: u16,
@@ -86,6 +88,7 @@ impl Default for TextLook {
         Self {
             color: Color::WHITE,
             outline: Color::TRANSPARENT,
+            mark: Color::TRANSPARENT,
             families: Arc::new([]),
             size: 11.0,
             weight: 400,

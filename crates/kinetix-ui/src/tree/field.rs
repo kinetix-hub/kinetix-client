@@ -393,7 +393,7 @@ impl Interface {
         let inside = self.inside(node).to_pixels(self.scale);
         let (is_focused, scale) = (self.focus == Some(node), self.scale);
         let own = &mut self.nodes[node];
-        let style = TextStyle { wrap: false, ellipsis: false, ..text_style(&own.style, scale) };
+        let style = TextStyle { wrap: false, ellipsis: false, marks: false, ..text_style(&own.style, scale) };
         let (Some(field), Some(text)) = (&mut own.field, &mut own.text) else { return };
         field.measure(text, &style, canvas.fonts);
         let caret = Rect { width: scale.round().max(1.0), ..inside };

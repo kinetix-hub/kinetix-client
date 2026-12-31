@@ -50,7 +50,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x96 => &[Bytes(4), Item, Bytes(2), Text, Text, Bytes(1), Text],
         0x97 => &[Bytes(5), Text],
         0x98 => &[Bytes(5)],
-        0x9B => &[Few(&[Bytes(4)]), Bytes(9), Few(&[Bytes(5), Text])],
         0x9D => &[Bytes(4)],
         0x9E => &[Few(&[Bytes(1)])],
         0xAE => &[Text],

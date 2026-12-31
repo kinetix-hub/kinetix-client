@@ -24,11 +24,9 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x75 => input.event()?,
             0x5A => input.calendar()?,
             0x86 => input.forge_prices()?,
-            0x9C => input.skip(3)?,
             0xA8 => input.skip(7)?,
             0xAF => input.skip(16)?,
-            0xB7 => input.skip(7)?,
-            0x1A | 0xB8 | 0xDE => input.skip(1)?,
+            0x1A | 0xDE => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
             // A warning of the game.

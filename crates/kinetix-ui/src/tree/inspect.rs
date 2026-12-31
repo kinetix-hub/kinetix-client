@@ -21,8 +21,17 @@ const CHOOSING: &str = "inspector.choosing";
 const WANTED: &str = "inspector.wanted";
 const ELEMENT: &str = "inspector.element";
 /// What a text takes from the element around it.
-const INHERITED: [&str; 8] =
-    ["color", "text-outline", "font-family", "font-size", "line-height", "font-weight", "text-align", "white-space"];
+const INHERITED: [&str; 9] = [
+    "color",
+    "text-outline",
+    "text-mark",
+    "font-family",
+    "font-size",
+    "line-height",
+    "font-weight",
+    "text-align",
+    "white-space",
+];
 const MOST_LETTERS: usize = 80;
 const MOST_INSIDE: usize = 30;
 const EDGE: f32 = 1.0;

@@ -410,3 +410,33 @@ fn a_death_says_what_it_takes() {
     assert_eq!(died(&[0x28, 2, 0]), expected(Toll::Free, false));
     assert!(died(&[0x28, 3, 0]).is_err() && died(&[0x28, 0, 70]).is_err());
 }
+
+#[test]
+fn what_a_fight_between_players_costs_is_read() {
+    let times = [(100, 0), (50, 2), (0, 3)].map(|(progress, left)| Unjustified { progress, left });
+    let unjust = Output::default().u8(0xB7).bytes(&[100, 0, 50, 2, 0, 3, 12]);
+    assert_eq!(one(unjust), Message::Unjust(Unjust { times, skull_days: 12 }));
+    assert_eq!(one(Output::default().u8(0xB8).u8(4)), Message::OpenFights(4));
+    let blessed = |level| Output::default().u8(0x9C).u16(0x102).u8(level);
+    assert_eq!(one(blessed(2)), Message::Blessed(Blessed { marks: 0x102, level: BlessedLevel::Gold }));
+    assert!(read(&mut Reader::default(), &blessed(4).done()).is_err());
+
+    let all = Output::default().u8(0x9B).u8(2).u16(2).u8(3).u8(1).u16(256).u8(0).u8(0);
+    // Everything is lost against players, and a tenth of a small chance against monsters.
+    let numbers = all.u8(1).bytes(&[30, 48, 70, 40, 255, 7]).u8(1).u8(0);
+    let Message::Blessings(read) = one(numbers.u8(1).u32(9).u8(5).text("Lost")) else { panic!() };
+    let blessing = |id, charges, from_store| Blessing { id, charges, from_store };
+    let expected = Blessings {
+        all: vec![blessing(2, 3, 1), blessing(256, 0, 0)],
+        is_promoted: true,
+        promotion: 30,
+        saved_from_players: (48, 70),
+        saved_from_monsters: 40,
+        against_players: Chances { container: 100.0, items: 100.0 },
+        against_monsters: Chances { container: 7.0, items: 0.7 },
+        has_skull: true,
+        has_amulet: false,
+        past: vec![BlessingEvent { at: 9, is_gain: false, text: "Lost".into() }],
+    };
+    assert_eq!(*read, expected);
+}

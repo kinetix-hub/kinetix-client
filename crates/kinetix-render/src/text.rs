@@ -33,12 +33,15 @@ pub struct TextStyle {
     pub wrap: bool,
     /// Ends with "..." what does not fit in the width.
     pub ellipsis: bool,
+    /// What is between two `*` is marked, and the `*` are not seen.
+    pub marks: bool,
 }
 
 pub(crate) struct PlacedGlyph {
     pub key: CacheKey,
     pub x: i32,
     pub y: i32,
+    pub is_marked: bool,
 }
 
 /// A text ready to be drawn, in screen pixels.
@@ -120,7 +123,13 @@ impl Fonts {
         }
         let family = self.installed(&style.families);
         let attributes = Attrs::new().family(Family::Name(&family)).weight(Weight(style.weight));
-        buffer.set_text(text, &attributes, Shaping::Advanced, None);
+        if style.marks {
+            let parts = text.split('*').enumerate();
+            let parts = parts.map(|(place, part)| (part, attributes.clone().metadata(place % 2)));
+            buffer.set_rich_text(parts, &attributes, Shaping::Advanced, None);
+        } else {
+            buffer.set_text(text, &attributes, Shaping::Advanced, None);
+        }
 
         // Lines are broken by the widths written in the font, and the letters fitted to the pixels can be wider. What
         // passed the limit is broken again with less room.
@@ -189,7 +198,12 @@ impl Fonts {
                     wide = wide.max(glyph.x + moved + own + widening);
                 }
                 moved += widening;
-                block.glyphs.push(PlacedGlyph { key: placed.cache_key, x: placed.x, y: placed.y });
+                block.glyphs.push(PlacedGlyph {
+                    key: placed.cache_key,
+                    x: placed.x,
+                    y: placed.y,
+                    is_marked: glyph.metadata == 1,
+                });
             }
             block.width = block.width.max(wide);
             block.lines.push((block.glyphs.len(), wide));

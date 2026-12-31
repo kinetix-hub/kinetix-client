@@ -182,7 +182,12 @@ impl Interface {
                 y: (own.rect.y + layout.border.top + layout.padding.top) * scale,
             };
             let (color, outline) = (own.style.text.color.faded(opacity), own.style.text.outline.faded(opacity));
-            canvas.list.outlined_text(canvas.fonts, block, at, color, outline);
+            if own.style.text.mark.alpha > 0 {
+                let mark = own.style.text.mark.faded(opacity);
+                canvas.list.marked_text(canvas.fonts, block, at, color, mark);
+            } else {
+                canvas.list.outlined_text(canvas.fonts, block, at, color, outline);
+            }
         }
     }
 

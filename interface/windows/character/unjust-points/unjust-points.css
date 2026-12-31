@@ -1,0 +1,31 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official unjustifiedpointswidget.qml. It is always as high as what it shows. */
+#unjust-points { height: 74px; max-height: 74px; }
+side-panel > .content { padding: 3px; }
+side-panel > .header > .icon { background-image: url(windows/character/unjust-points/icon.png); }
+.all { justify-content: space-between; }
+.now { flex: 1; min-width: 0; gap: 2px; }
+.now > label { white-space: nowrap; }
+.current { align-self: center; }
+.times { gap: 2px; }
+.time { align-items: center; gap: 2px; }
+
+.dent {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background-image: url(windows/character/unjust-points/dent.png);
+}
+.skull { width: 11px; height: 11px; }
+.skull.red { background-image: var(--skull-4); }
+.skull.black { background-image: var(--skull-5); }
+
+.bar { width: 71px; height: 5px; background-image: url(windows/character/unjust-points/bar.png); }
+.fill { position: absolute; left: 1px; top: 1px; height: 3px; }
+.fill.green { background-image: url(windows/character/unjust-points/green.png); }
+.fill.yellow { background-image: url(windows/character/unjust-points/yellow.png); }
+.fill.red { background-image: url(windows/character/unjust-points/red.png); }

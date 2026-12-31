@@ -42,6 +42,7 @@ use crate::options::Options;
 use crate::overhead::Overhead;
 use crate::panels::Panels;
 use crate::pictures::ItemPictures;
+use crate::pvp::Pvp;
 use crate::session::Session;
 use crate::settings::Kept;
 use crate::sound::Sound;
@@ -148,6 +149,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         loot: Loot::default(),
         sound,
         death: Death::default(),
+        pvp: Pvp::default(),
         walking: BTreeMap::new(),
         options,
         followed: Followed::default(),
@@ -269,6 +271,7 @@ struct App {
     loot: Loot,
     sound: Sound,
     death: Death,
+    pvp: Pvp,
     /// Keys that walk while they are held, chosen by the player.
     walking: BTreeMap<KeyCode, Way>,
     options: Options,
@@ -494,6 +497,7 @@ impl ApplicationHandler<Signal> for App {
             let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
+            self.pvp.update(&game.state, &mut self.stage);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
             self.ask(orders.into_iter().chain(looting).collect());

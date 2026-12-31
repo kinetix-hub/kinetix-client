@@ -1,0 +1,13 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Mortes injustas"
+open = "Abertas: {number}"
+open-hint = "Lutas de PvP em aberto."
+skull = "Esta é a sua caveira atual."
+no-skull = "Você não tem caveira vermelha nem preta."
+days = { one = "{count} dia", other = "{count} dias" }
+days-hint = "Tempo que falta de caveira."
+day = { one = "Pontos em 24 horas. Falta {count} morte inteira.", other = "Pontos em 24 horas. Faltam {count} mortes inteiras." }
+week = { one = "Pontos em 7 dias. Falta {count} morte inteira.", other = "Pontos em 7 dias. Faltam {count} mortes inteiras." }
+month = { one = "Pontos em 30 dias. Falta {count} morte inteira.", other = "Pontos em 30 dias. Faltam {count} mortes inteiras." }

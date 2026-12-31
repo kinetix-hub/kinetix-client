@@ -296,6 +296,7 @@ impl Overhead {
                 weight: 700,
                 wrap: false,
                 ellipsis: false,
+                marks: false,
             };
             Written { block: over.fonts.layout(text, &style, None), frame }
         });

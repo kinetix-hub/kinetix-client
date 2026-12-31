@@ -49,6 +49,8 @@ pub enum GameCommand {
     ShareExperience(bool),
     /// Takes the side of this one in a fight between players.
     JoinFight(u32),
+    /// Asks for the window about the blessings.
+    AskBlessings,
     /// Whether it goes after who it attacks.
     Chase(bool),
     /// Whether it only reaches the players that its way of fighting allows.
@@ -244,6 +246,8 @@ pub fn add_functions(
     }
     let run = act.clone();
     game.set("leave_party", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LeaveParty))?)?;
+    let run = act.clone();
+    game.set("show_blessings", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::AskBlessings))?)?;
     let run = act.clone();
     let share = move |_: &Lua, shares: bool| run(GameCommand::ShareExperience(shares));
     game.set("share_experience", lua.create_function(share)?)?;

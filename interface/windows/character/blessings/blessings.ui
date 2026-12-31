@@ -1,0 +1,59 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The blessings that the character has, what a death takes with them, and how they came and went. -->
+<dialog id="blessings" title="{tr('blessings.title')}">
+  <column class="pages">
+    <column class="now {'behind-' + blessings.shows-past}" disabled="{blessings.shows-past}">
+      <frame caption="{tr('blessings.record')}">
+        <row class="record">
+          <column class="blessing" for="one in blessings.all">
+            <box class="place" hint="{tr('blessings.names.' + one.name)}">
+              <box class="picture" cell="{one.icon}" through="" />
+              <box class="dim" through="" if="{one.missing}" />
+            </box>
+            <box class="charges" hint="{tr('blessings.charges-hint', all: one.charges, bought: one.from-store)}" if="{!one.missing}">
+              <label text="{one.charges} ({one.from-store})" through="" />
+            </box>
+            <box class="store" if="{one.missing}" />
+          </column>
+        </row>
+      </frame>
+      <frame caption="{tr('blessings.status')}">
+        <row class="status">
+          <label class="text told" text="{tr('blessings.' + blessings.status, saved: blessings.promotion)}" />
+          <box class="premium">
+            <button if="{blessings.premium}" checked="{true}" disabled="{true}" />
+            <button class="blue" if="{!blessings.premium}" disabled="{true}" />
+            <box class="mark {'has-' + blessings.premium}" through="" />
+          </box>
+        </row>
+      </frame>
+      <frame caption="{tr('blessings.death')}">
+        <column class="costs">
+          <row class="cost" for="cost in blessings.costs">
+            <label class="point" text="•" />
+            <label class="text told" text="{tr('blessings.costs.' + cost.kind, first: cost.first, second: cost.second)}" />
+          </row>
+        </column>
+      </frame>
+    </column>
+    <frame class="past" caption="{tr('blessings.past')}" if="{blessings.shows-past}">
+      <table>
+        <table-head>
+          <table-title class="at" text="{tr('blessings.date')}" /><table-title class="event" text="{tr('blessings.event')}" />
+        </table-head>
+        <table-rows>
+          <table-row for="event in blessings.past">
+            <table-cell class="at" text="{event.at}" /><table-cell class="event {event.kind}" text="{server(event.text)}" />
+          </table-row>
+        </table-rows>
+      </table>
+    </frame>
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="past" toggle="{blessings.shows-past}" text="{tr('blessings.past')}" if="{!blessings.shows-past}" />
+    <button id="now" toggle="{blessings.shows-past}" text="{tr('blessings.back')}" if="{blessings.shows-past}" />
+    <button id="close" closes="" text="{tr('blessings.close')}" />
+  </row>
+</dialog>

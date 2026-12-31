@@ -51,6 +51,8 @@ pub enum Deed {
     ToggleParty,
     ToggleSkills,
     ToggleSpellList,
+    /// The official client only has it in its bar of buttons, which is not here yet.
+    ToggleUnjust,
     LootNearby,
     ManageLoot,
     OpenOptions,
@@ -72,7 +74,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 69] = [
+const ALL: [(Deed, &str, When, &[&str]); 70] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -134,6 +136,7 @@ const ALL: [(Deed, &str, When, &[&str]); 69] = [
     (Deed::ToggleParty, "party-list", Always, &[]),
     (Deed::ToggleSkills, "skills", Always, &["Alt+S"]),
     (Deed::ToggleSpellList, "spell-list", Always, &["Alt+L"]),
+    (Deed::ToggleUnjust, "unjust-points", Always, &[]),
     (Deed::LootNearby, "loot-nearby", Always, &["Alt+Q"]),
     (Deed::ManageLoot, "manage-containers", Always, &[]),
     (Deed::OpenOptions, "options", Always, &["Ctrl+Shift+O"]),

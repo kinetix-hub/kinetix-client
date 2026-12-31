@@ -4,7 +4,15 @@
 use super::*;
 
 fn style() -> TextStyle {
-    TextStyle { families: [].into(), size: 11.0, line_height: 13.0, weight: 400, wrap: true, ellipsis: false }
+    TextStyle {
+        families: [].into(),
+        size: 11.0,
+        line_height: 13.0,
+        weight: 400,
+        wrap: true,
+        ellipsis: false,
+        marks: false,
+    }
 }
 
 fn list(lines: &[(u32, &str)]) -> Vec<Value> {

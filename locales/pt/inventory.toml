@@ -7,6 +7,7 @@ capacity = "Cap:"
 capacity-hint = "Capacidade: quanto peso você consegue carregar."
 minimize = "Diminuir o inventário"
 maximize = "Aumentar o inventário"
+blessings = "Você está protegido pelas seguintes bênçãos:\n{names}"
 stop = "Parar"
 stop-hint = "Parar o que está fazendo (Esc)"
 

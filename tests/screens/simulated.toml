@@ -453,3 +453,44 @@ icons = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 [sound]
 ready = true
 devices = ["", "Speakers", "Headset"]
+
+[pvp]
+open = 2
+skull = "red"
+next = "black"
+days = 12
+times = [
+    { name = "day", filled = 55, color = "red", left = 1 },
+    { name = "week", filled = 40, color = "yellow", left = 2 },
+    { name = "month", filled = 14, color = "green", left = 6 },
+]
+blessed = "gold"
+blessings = "You are protected by the following blessings:\nTwist of Fate\nEmbrace of Tibia"
+adventurer = false
+
+[blessings]
+premium = true
+status = "has-both"
+promotion = 30
+shows-past = false
+all = [
+    { name = "twist-of-fate", icon = 8, charges = 1, from-store = 0, missing = false },
+    { name = "wisdom-of-solitude", icon = 3, charges = 2, from-store = 1, missing = false },
+    { name = "spark-of-the-phoenix", icon = 5, charges = 1, from-store = 0, missing = false },
+    { name = "fire-of-the-suns", icon = 2, charges = 1, from-store = 0, missing = false },
+    { name = "spiritual-shielding", icon = 4, charges = 0, from-store = 0, missing = true },
+    { name = "embrace-of-tibia", icon = 1, charges = 5, from-store = 5, missing = false },
+    { name = "heart-of-the-mountain", icon = 6, charges = 0, from-store = 0, missing = true },
+    { name = "blood-of-the-mountain", icon = 7, charges = 1, from-store = 0, missing = false },
+]
+costs = [
+    { kind = "players-range", first = 48, second = 70 },
+    { kind = "monsters", first = 48 },
+    { kind = "container-each", first = 7, second = 45 },
+    { kind = "items-each", first = 0.7, second = 4.5 },
+    { kind = "amulet" },
+]
+past = [
+    { at = "2026-12-31, 14:05:09", text = "Twist of Fate received", kind = "gain" },
+    { at = "2026-12-30, 21:44:51", text = "Heart of the Mountain lost", kind = "loss" },
+]

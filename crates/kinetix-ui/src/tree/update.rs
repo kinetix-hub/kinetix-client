@@ -393,7 +393,15 @@ fn same_shape(old: &Style, new: &Style) -> bool {
     let mut look = old.text.clone();
     look.color = new.text.color;
     look.outline = new.text.outline;
+    // Having one hides the marks, which take room.
+    if has_marks(old) == has_marks(new) {
+        look.mark = new.text.mark;
+    }
     look == new.text && old.ellipsis == new.ellipsis
+}
+
+fn has_marks(style: &Style) -> bool {
+    style.text.mark.alpha > 0
 }
 
 pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
@@ -404,6 +412,7 @@ pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
         weight: style.text.weight,
         wrap: style.text.wrap,
         ellipsis: style.ellipsis,
+        marks: has_marks(style),
     }
 }
 

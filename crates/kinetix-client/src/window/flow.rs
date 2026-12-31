@@ -5,6 +5,7 @@
 
 use std::time::{Duration, Instant};
 
+use kinetix_protocol::Order;
 use kinetix_script::{Command, GameCommand};
 use winit::event_loop::ActiveEventLoop;
 
@@ -45,6 +46,7 @@ impl App {
             self.minimap.hear(message, now);
             self.sound.hear(message, self.talk.as_ref());
             self.death.hear(message);
+            self.pvp.hear(message);
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -106,6 +108,7 @@ impl App {
         self.minimap.close(&mut self.stage);
         self.action_bars.close(&mut self.stage);
         self.spell_list.close(&mut self.stage);
+        self.pvp.close(&mut self.stage);
         self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
@@ -139,6 +142,7 @@ impl App {
                     }
                 }
                 Command::Game(GameCommand::Stop) => self.stop(),
+                Command::Game(GameCommand::AskBlessings) => self.ask(vec![Order::AskBlessings]),
                 Command::Game(GameCommand::ChooseAmount(agrees)) => self.hands.choose_amount(*agrees, &mut self.stage),
                 Command::Game(GameCommand::Assign(answer)) => self.answer_window(*answer),
                 Command::Game(GameCommand::ChooseObject) => {
