@@ -1,0 +1,137 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+menu = "Click here to choose what this window shows."
+no-data = "No data"
+part = "{amount} ({percent}%)"
+session = "Session:"
+raw-gain = "Raw XP Gain:"
+gain = "XP Gain:"
+raw-for-an-hour = "Raw XP/h:"
+for-an-hour = "XP/h:"
+show-raw = "Show Raw XP"
+loot-value = "Loot:"
+supplies-value = "Supplies:"
+balance = "Balance:"
+damage = "Damage:"
+damage-for-an-hour = "Damage/h:"
+healing = "Healing:"
+healing-for-an-hour = "Healing/h:"
+gold-value = "Gold Value:"
+per-hour = "Per Hour:"
+target = "Target:"
+total = "Total:"
+kinds = "Damage Types"
+thing = "{name} (Value: {value}gp, Sum: {sum}gp)"
+reset = "Reset Data"
+show-recent = "Show Recent Values"
+show-session = "Show Session Values"
+
+[graph]
+minutes = "Minutes"
+
+[gauge]
+hint = "Current: {current}\nTarget: {target}"
+
+[selector]
+title = "Analytics Selector"
+
+[hunt]
+title = "Hunt Analyser"
+killed = "Killed Monsters:"
+looted = "Looted Items:"
+entry = "{count}x {name}"
+none = "None"
+start = "Start New Session"
+save-text = "Save to File"
+save-json = "Export to Json"
+saved = "The data of the hunt was saved in '{file}'."
+not-saved = "The data of the hunt could not be saved."
+
+[loot]
+title = "Loot Analyser"
+graph = "Loot Per Hour"
+set-target = "Set Loot Per Hour Target"
+show-gauge = "Loot Per Hour Gauge"
+show-graph = "Loot Per Hour Graph"
+
+[supplies]
+title = "Supply Analyser"
+graph = "Supply Per Hour"
+set-target = "Set Supply Per Hour Target"
+show-gauge = "Supply Per Hour Gauge"
+show-graph = "Supply Per Hour Graph"
+
+[impact]
+title = "Impact Analyser"
+damage = "Damage"
+healing = "Healing"
+damage-rate = "DPS"
+healing-rate = "HPS"
+most-damage = "Max-DPS"
+most-healing = "Max-HPS"
+target-damage = "Target-DPS"
+target-healing = "Target-HPS"
+record = "All-Time High"
+forget = "Reset All-Time High"
+show-damage-gauge = "DPS Gauge"
+show-healing-gauge = "HPS Gauge"
+show-damage-graph = "DPS Graph"
+show-healing-graph = "HPS Graph"
+show-kinds = "Damage Types"
+set-damage-target = "Set DPS Target"
+set-healing-target = "Set HPS Target"
+
+[received]
+title = "Input Analyser"
+caption = "Received Damage"
+graph = "DPS"
+whose = "Damage Sources"
+whole = "Absolute: {amount}"
+share = "{percent}%"
+other = "(other)"
+show-graph = "Show Damage Graph"
+show-kinds = "Show Damage Types"
+show-sources = "Show Damage Sources"
+
+[experience]
+title = "XP Analyser"
+next = "Next Level:"
+graph = "XP Per Hour"
+hint = "XP gain: {gained}\nCurrent XP per hour: {rate}\nTarget: {target}\n{missing} XP until the next level, {percent}% to go."
+set-target = "Set XP Per Hour Target"
+show-gauge = "XP Per Hour Gauge"
+show-graph = "XP Per Hour Graph"
+
+[party]
+title = "Party Hunt Analyser"
+prices = "Loot Type:"
+of-leader = "Leader"
+of-market = "Market"
+others = "(others)"
+others-hint = "The sum of the members that do not fit in the list."
+sums = "Loot: {loot}\nSupplies: {supplies}\nBalance: {balance}"
+reset = "Reset Data of Current Party Session"
+reset-last = "Reset Data of Last Party Session"
+use-leader = "Use Leader Configured Values"
+use-market = "Use Market Value"
+
+[targets.experience.target]
+title = "Set XP Per Hour Target"
+text = "How much experience do you want for an hour?"
+
+[targets.loot.target]
+title = "Set Loot Target"
+text = "How much gold do you want to loot for an hour?"
+
+[targets.supplies.target]
+title = "Set Supply Target"
+text = "How much gold do you want to spend for an hour, at most?"
+
+[targets.impact.damage-target]
+title = "Set DPS Target"
+text = "How much damage do you want to do for a second?"
+
+[targets.impact.healing-target]
+title = "Set HPS Target"
+text = "How much do you want to heal for a second?"

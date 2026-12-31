@@ -1,0 +1,45 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How hard the character hits, and how much it heals. -->
+<side-panel id="impact-analyser" title="{tr('analysers.impact.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <column class="part">
+    <label class="caption" text="{tr('analysers.impact.damage')}" />
+    <value-row text="{tr('analysers.total')}" value="{number(analysers.damage.total)}" />
+    <value-row text="{tr('analysers.impact.damage-rate')}" value="{number(analysers.damage.for-a-second)}" if="{!analysers.damage.gauge}" />
+    <value-row text="{tr('analysers.impact.most-damage')}" value="{number(analysers.damage.most)}" />
+    <value-row text="{tr('analysers.impact.record')}" value="{number(analysers.damage.record)}" />
+    <column class="part" if="{analysers.damage.gauge}">
+      <separator />
+      <value-row text="{tr('analysers.impact.target-damage')}" value="{number(analysers.damage.gauge.target)}" />
+      <gauge of="{analysers.damage.gauge}" />
+      <value-row text="{tr('analysers.impact.damage-rate')}" value="{number(analysers.damage.for-a-second)}" />
+    </column>
+    <column class="part" if="{analysers.graphs.damage}">
+      <separator />
+      <graph of="{analysers.graphs.damage}" title="{tr('analysers.impact.damage-rate')}" />
+    </column>
+  </column>
+  <column class="part" if="{layout.analysers.impact.kinds}">
+    <separator />
+    <label class="caption" text="{tr('analysers.kinds')}" />
+    <damage-kinds of="{analysers.damage.kinds}" />
+  </column>
+  <separator />
+  <column class="part">
+    <label class="caption" text="{tr('analysers.impact.healing')}" />
+    <value-row text="{tr('analysers.total')}" value="{number(analysers.healing.total)}" />
+    <value-row text="{tr('analysers.impact.healing-rate')}" value="{number(analysers.healing.for-a-second)}" if="{!analysers.healing.gauge}" />
+    <value-row text="{tr('analysers.impact.most-healing')}" value="{number(analysers.healing.most)}" />
+    <value-row text="{tr('analysers.impact.record')}" value="{number(analysers.healing.record)}" />
+    <column class="part" if="{analysers.healing.gauge}">
+      <separator />
+      <value-row text="{tr('analysers.impact.target-healing')}" value="{number(analysers.healing.gauge.target)}" />
+      <gauge of="{analysers.healing.gauge}" />
+      <value-row text="{tr('analysers.impact.healing-rate')}" value="{number(analysers.healing.for-a-second)}" />
+    </column>
+    <column class="part" if="{analysers.graphs.healing}">
+      <separator />
+      <graph of="{analysers.graphs.healing}" title="{tr('analysers.impact.healing-rate')}" />
+    </column>
+  </column>
+</side-panel>

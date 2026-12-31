@@ -5,6 +5,7 @@
 //! be known: after one that is not, there is no way to find where the next begins.
 
 mod container;
+mod hunt;
 mod later;
 mod layout;
 mod loot;
@@ -26,6 +27,7 @@ use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
 pub use container::{Container, Inside};
+pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use news::{Effect, News, Speech, Trail};
@@ -241,6 +243,15 @@ pub enum Message {
     OpenFights(u8),
     Blessed(Blessed),
     Blessings(Box<Blessings>),
+    Hunted(Hunted),
+    /// Won or lost, before and after everything that changes it.
+    Experience {
+        raw: i64,
+        total: i64,
+    },
+    PartyHunt(Box<PartyHunt>),
+    /// What was sold in the market, on average. Said when the character enters.
+    MarketPrices(Vec<MarketPrice>),
     /// The character left the world.
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
@@ -324,6 +335,13 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xB8 => Message::OpenFights(input.u8()?),
             0xC0 => input.loot_places()?,
             0x60 => input.spell_changes()?,
+            0x2B => input.party_hunt()?,
+            0xAF => input.experience()?,
+            0xCC => self.hit()?,
+            0xCD => self.market_prices()?,
+            0xCE => Message::Hunted(Hunted::Used(input.u16()?)),
+            0xCF => self.looted()?,
+            0xD1 => self.killed()?,
             0x17 => Message::Greeting(Greeting::read(input)?),
             0x18 => Message::Ended(input.u8()?),
             0x28 => {

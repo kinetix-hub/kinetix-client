@@ -15,6 +15,7 @@ mod inspect;
 mod log;
 mod node;
 mod paint;
+mod plot;
 mod sounds;
 mod thing;
 mod update;

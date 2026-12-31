@@ -1,0 +1,137 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+menu = "Clique para escolher o que esta janela mostra."
+no-data = "Sem dados"
+part = "{amount} ({percent}%)"
+session = "Sessão:"
+raw-gain = "XP bruta:"
+gain = "XP ganha:"
+raw-for-an-hour = "XP bruta/h:"
+for-an-hour = "XP/h:"
+show-raw = "Mostrar a XP bruta"
+loot-value = "Loot:"
+supplies-value = "Gastos:"
+balance = "Saldo:"
+damage = "Dano:"
+damage-for-an-hour = "Dano/h:"
+healing = "Cura:"
+healing-for-an-hour = "Cura/h:"
+gold-value = "Valor:"
+per-hour = "Por hora:"
+target = "Meta:"
+total = "Total:"
+kinds = "Tipos de dano"
+thing = "{name} (Valor: {value} gp, Soma: {sum} gp)"
+reset = "Zerar os dados"
+show-recent = "Mostrar os valores recentes"
+show-session = "Mostrar os valores da sessão"
+
+[graph]
+minutes = "Minutos"
+
+[gauge]
+hint = "Agora: {current}\nMeta: {target}"
+
+[selector]
+title = "Analisadores"
+
+[hunt]
+title = "Caçada"
+killed = "Monstros mortos:"
+looted = "Itens encontrados:"
+entry = "{count}x {name}"
+none = "Nenhum"
+start = "Começar outra sessão"
+save-text = "Salvar em arquivo"
+save-json = "Exportar em JSON"
+saved = "Os dados da caçada foram salvos em '{file}'."
+not-saved = "Não foi possível salvar os dados da caçada."
+
+[loot]
+title = "Análise do loot"
+graph = "Loot por hora"
+set-target = "Definir a meta de loot por hora"
+show-gauge = "Medidor do loot por hora"
+show-graph = "Gráfico do loot por hora"
+
+[supplies]
+title = "Análise dos gastos"
+graph = "Gastos por hora"
+set-target = "Definir a meta de gastos por hora"
+show-gauge = "Medidor dos gastos por hora"
+show-graph = "Gráfico dos gastos por hora"
+
+[impact]
+title = "Análise de dano"
+damage = "Dano"
+healing = "Cura"
+damage-rate = "DPS"
+healing-rate = "HPS"
+most-damage = "DPS máximo"
+most-healing = "HPS máximo"
+target-damage = "Meta de DPS"
+target-healing = "Meta de HPS"
+record = "Recorde"
+forget = "Zerar o recorde"
+show-damage-gauge = "Medidor do DPS"
+show-healing-gauge = "Medidor do HPS"
+show-damage-graph = "Gráfico do DPS"
+show-healing-graph = "Gráfico do HPS"
+show-kinds = "Tipos de dano"
+set-damage-target = "Definir a meta de DPS"
+set-healing-target = "Definir a meta de HPS"
+
+[received]
+title = "Dano recebido"
+caption = "Dano recebido"
+graph = "DPS"
+whose = "Quem causou"
+whole = "Total: {amount}"
+share = "{percent}%"
+other = "(outros)"
+show-graph = "Mostrar o gráfico do dano"
+show-kinds = "Mostrar os tipos de dano"
+show-sources = "Mostrar quem causou o dano"
+
+[experience]
+title = "Análise da XP"
+next = "Próximo nível:"
+graph = "XP por hora"
+hint = "XP ganha: {gained}\nXP por hora agora: {rate}\nMeta: {target}\nFaltam {missing} de XP para o próximo nível, {percent}%."
+set-target = "Definir a meta de XP por hora"
+show-gauge = "Medidor da XP por hora"
+show-graph = "Gráfico da XP por hora"
+
+[party]
+title = "Caça em grupo"
+prices = "Preços:"
+of-leader = "Do líder"
+of-market = "Do mercado"
+others = "(outros)"
+others-hint = "A soma dos membros que não cabem na lista."
+sums = "Loot: {loot}\nGastos: {supplies}\nSaldo: {balance}"
+reset = "Zerar os dados da sessão atual do grupo"
+reset-last = "Zerar os dados da última sessão do grupo"
+use-leader = "Usar os preços do líder"
+use-market = "Usar os preços do mercado"
+
+[targets.experience.target]
+title = "Meta de XP por hora"
+text = "Quanto de experiência você quer ganhar por hora?"
+
+[targets.loot.target]
+title = "Meta de loot"
+text = "Quanto de ouro você quer encontrar por hora?"
+
+[targets.supplies.target]
+title = "Meta de gastos"
+text = "Quanto de ouro você quer gastar por hora, no máximo?"
+
+[targets.impact.damage-target]
+title = "Meta de DPS"
+text = "Quanto de dano você quer causar por segundo?"
+
+[targets.impact.healing-target]
+title = "Meta de HPS"
+text = "Quanto você quer curar por segundo?"

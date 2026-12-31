@@ -229,6 +229,8 @@ pub struct Node {
     pub thing: Option<String>,
     /// Of a `picture`: which one of those that the client draws.
     pub drawn: Option<String>,
+    /// Only for a `plot`: where in the data are its numbers, from 0 to 1.
+    pub plot: Option<String>,
     /// Only for a window: nothing else answers while it is in front.
     pub modal: bool,
     /// Only for a window: opens where the pointer is, and closes with a press anywhere else.
@@ -291,6 +293,7 @@ impl Node {
             log: None,
             thing: None,
             drawn: None,
+            plot: None,
             modal: false,
             popup: false,
             pin: None,

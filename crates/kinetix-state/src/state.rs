@@ -254,6 +254,10 @@ impl State {
             | Message::UseWaits(_)
             | Message::Died { .. }
             | Message::Blessings(_)
+            | Message::Hunted(_)
+            | Message::Experience { .. }
+            | Message::PartyHunt(_)
+            | Message::MarketPrices(_)
             | Message::Later(_) => {}
         }
         Ok(())

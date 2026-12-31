@@ -405,7 +405,15 @@ fn paint(over: &mut Over<'_>, mark: &Mark, x: f32, y: f32, scale: f32) {
     let (width, height) = over.images.size(mark.image);
     let source = Rect::new(0.0, 0.0, width as f32, height as f32);
     let target = Rect::new(x, y, mark.width, mark.height);
-    let quad = ImageQuad { image: mark.image, source, target, scale, shift: Point::default(), tint: Color::WHITE };
+    let quad = ImageQuad {
+        image: mark.image,
+        source,
+        target,
+        scale,
+        shift: Point::default(),
+        is_stretched: false,
+        tint: Color::WHITE,
+    };
     over.list.image(over.images, quad);
 }
 

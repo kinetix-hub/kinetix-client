@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Everything that a hunt gave and cost, since it began. -->
+<side-panel id="hunt-analyser" title="{tr('analysers.hunt.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <value-row text="{tr('analysers.session')}" value="{analysers.hunt.time}" />
+  <value-row text="{tr('analysers.raw-gain')}" value="{number(analysers.hunt.raw)}" if="{layout.analysers.hunt.raw}" />
+  <value-row text="{tr('analysers.gain')}" value="{number(analysers.hunt.gained)}" />
+  <value-row text="{tr('analysers.raw-for-an-hour')}" value="{number(analysers.hunt.raw-for-an-hour)}" if="{layout.analysers.hunt.raw}" />
+  <value-row text="{tr('analysers.for-an-hour')}" value="{number(analysers.hunt.for-an-hour)}" />
+  <value-row text="{tr('analysers.loot-value')}" value="{number(analysers.hunt.loot)}" coin="{true}" />
+  <value-row text="{tr('analysers.supplies-value')}" value="{number(analysers.hunt.supplies)}" coin="{true}" />
+  <value-row text="{tr('analysers.balance')}" value="{number(analysers.hunt.balance)}" coin="{true}" sign="{analysers.hunt.sign}" />
+  <value-row text="{tr('analysers.damage')}" value="{number(analysers.hunt.damage)}" />
+  <value-row text="{tr('analysers.damage-for-an-hour')}" value="{number(analysers.hunt.damage-for-an-hour)}" />
+  <value-row text="{tr('analysers.healing')}" value="{number(analysers.hunt.healing)}" />
+  <value-row text="{tr('analysers.healing-for-an-hour')}" value="{number(analysers.hunt.healing-for-an-hour)}" />
+  <label class="list" text="{tr('analysers.hunt.killed')}" />
+  <label class="entry" for="kind in analysers.hunt.killed" text="{tr('analysers.hunt.entry', count: kind.count, name: kind.name)}" />
+  <label class="entry" text="{tr('analysers.hunt.none')}" if="{!analysers.hunt.killed}" />
+  <label class="list" text="{tr('analysers.hunt.looted')}" />
+  <label class="entry" for="kind in analysers.hunt.looted" text="{tr('analysers.hunt.entry', count: kind.count, name: kind.name)}" />
+  <label class="entry" text="{tr('analysers.hunt.none')}" if="{!analysers.hunt.looted}" />
+</side-panel>

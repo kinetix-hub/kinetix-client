@@ -92,9 +92,16 @@ impl Interface {
                 self.nodes[node].drawn = Some(name);
                 return Ok(());
             }
+            "of" if self.nodes[node].tag == "plot" => {
+                let Expression::Path(path) = &value else {
+                    return Err("needs the path of a list of numbers between braces".into());
+                };
+                self.nodes[node].plot = Some(path.clone());
+                Target::Thing
+            }
             "of" => {
                 let Some(log) = &mut self.nodes[node].log else {
-                    return Err("only 'lines', 'item' and 'picture' have it".into());
+                    return Err("only 'lines', 'item', 'picture' and 'plot' have it".into());
                 };
                 let Expression::Path(path) = value else {
                     return Err("needs the path of a list between braces".into());

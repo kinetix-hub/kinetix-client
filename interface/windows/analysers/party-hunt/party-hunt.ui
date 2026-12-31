@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What each member gave to the hunt of the party. The server adds it up. -->
+<side-panel id="party-hunt" title="{tr('analysers.party.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <value-row text="{tr('analysers.session')}" value="{analysers.party.time}" />
+  <value-row text="{tr('analysers.party.prices')}" value="{tr('analysers.party.of-leader')}" if="{analysers.party.by-leader}" />
+  <value-row text="{tr('analysers.party.prices')}" value="{tr('analysers.party.of-market')}" if="{!analysers.party.by-leader}" />
+  <value-row text="{tr('analysers.loot-value')}" value="{number(analysers.party.loot)}" coin="{true}" />
+  <value-row text="{tr('analysers.supplies-value')}" value="{number(analysers.party.supplies)}" coin="{true}" />
+  <value-row text="{tr('analysers.balance')}" value="{number(analysers.party.balance)}" coin="{true}" sign="{analysers.party.sign}" />
+  <separator class="wide" />
+  <column class="hunter" for="hunter in analysers.party.hunters">
+    <row class="who" hint="{tr('analysers.party.others-hint')}" if="{hunter.are-others}"><label class="name" text="{hunter.name}" through="" /></row>
+    <row class="who" if="{!hunter.are-others}">
+      <box class="crown" if="{hunter.leads}" />
+      <label class="name {hunter.class}" text="{hunter.name}" />
+    </row>
+    <row class="sum" hint="{tr('analysers.party.sums', loot: hunter.loot, supplies: hunter.supplies, balance: hunter.balance)}">
+      <box class="icon balance" through="" />
+      <value-row value="{number(hunter.balance)}" coin="{true}" sign="{hunter.sign}" through="" />
+    </row>
+    <row class="sum" hint="{tr('analysers.damage')}"><box class="icon damage" through="" /><value-row value="{number(hunter.damage)}" through="" /></row>
+    <row class="sum" hint="{tr('analysers.healing')}"><box class="icon healing" through="" /><value-row value="{number(hunter.healing)}" through="" /></row>
+  </column>
+</side-panel>

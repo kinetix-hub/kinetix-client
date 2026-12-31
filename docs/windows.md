@@ -25,6 +25,7 @@ mistake, shown with its file and line.
 | `lines` | a long text that grows at its end, such as a chat; cheap with thousands of lines |
 | `item` | a thing of the game, as what the character wears |
 | `picture` | something that the client draws while the game goes on, as the small map |
+| `plot` | a line that goes through numbers, for a graph |
 | `slot` | in a component, the place of what the window puts inside it |
 
 Every other element is a [component](components.md). What is not a `row` puts its content one below the other.
@@ -89,7 +90,7 @@ They change the data without a script. The script is told of it with the event `
 | `folds` | folds a side panel, and unfolds it |
 | `cell` | which square of the `background-image` is seen, counted from 0. The image has lines of squares with the size of the element. Without a number, none is |
 
-### `input`, `lines`, `item` and `picture`
+### `input`, `lines`, `item`, `picture` and `plot`
 
 | Attribute | What it does |
 |---|---|
@@ -99,7 +100,7 @@ They change the data without a script. The script is told of it with the event `
 | `secret` | of `input`: shows dots |
 | `most` | of `input`: the most letters |
 | `main` | of `input`: has the keyboard when no other field has it. Not for addons |
-| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`. Of `picture`: `minimap` |
+| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`. Of `picture`: `minimap`. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
 
 With `limits="1 100"` an `input` only takes numbers.
 

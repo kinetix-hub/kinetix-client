@@ -28,6 +28,9 @@ elements = [
     "physical", "fire", "earth", "energy", "ice", "holy",
     "death", "healing", "drowning", "life-drain", "mana-drain",
 ]
+graph = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "96.0k", place = "above" }, { text = "48.0k", place = "above" }, { text = "0", place = "lowest" }], columns = ["-60", "-45", "-30", "-15", "0"] }
+gauge = { at = 70, current = 140, target = 100 }
+kinds = [{ element = "physical", amount = 12400, percent = "62.0" }, { element = "fire", amount = 7600, percent = "38.0" }]
 open = true
 line = "Sword"
 lines = [
@@ -78,6 +81,12 @@ hidden = {}
 
 [layout.spell-list]
 turned = {}
+
+[layout.analysers]
+hunt = { raw = true }
+experience = { raw = true, gauge = true, graph = true }
+impact = { damage-gauge = true, healing-gauge = true, damage-graph = true, healing-graph = true, kinds = true }
+received = { graph = true, kinds = true, sources = true }
 
 [player]
 level = 120
@@ -494,3 +503,106 @@ past = [
     { at = "2026-12-31, 14:05:09", text = "Twist of Fate received", kind = "gain" },
     { at = "2026-12-30, 21:44:51", text = "Heart of the Mountain lost", kind = "loss" },
 ]
+
+[analysers]
+buttons = [
+    { name = "hunt", window = "hunt-analyser", color = "blue", is-open = true },
+    { name = "loot", window = "loot-analyser", color = "", is-open = true },
+    { name = "supplies", window = "supply-analyser", color = "", is-open = false },
+    { name = "impact", window = "impact-analyser", color = "", is-open = false },
+    { name = "received", window = "input-analyser", color = "", is-open = false },
+    { name = "experience", window = "xp-analyser", color = "", is-open = false },
+    { name = "party", window = "party-hunt", color = "", is-open = false },
+]
+
+[analysers.hunt]
+time = "01:24h"
+raw = 412000
+gained = 618000
+raw-for-an-hour = 294000
+for-an-hour = 441000
+loot = 84210
+supplies = 96300
+balance = -12090
+sign = "loss"
+damage = 512340
+damage-for-an-hour = 365957
+healing = 98120
+healing-for-an-hour = 70085
+killed = [{ name = "dragon", count = 41 }, { name = "dragon lord", count = 6 }]
+looted = [{ name = "dragon ham", count = 22 }, { name = "gold coin", count = 4210 }]
+
+[analysers.loot]
+total = 84210
+for-an-hour = 60150
+items = [{ name = "gold coin", price = 1, sum = 4210, slot = { id = 3031, amount = 100, count = "4210" } }, { name = "sword", price = 25, sum = 75, slot = { id = 3264, amount = 3, count = "3" } }, { name = "dragon ham", price = 0, sum = 0, slot = { id = 3583, amount = 22, count = "22" } }, { name = "platinum coin", price = 100, sum = 12000, slot = { id = 3035, amount = 100, count = "120" } }, { name = "crystal coin", price = 10000, sum = 10000, slot = { id = 3043, amount = 1, count = "1" } }]
+gauge = { at = 60, current = 60150, target = 50000 }
+
+[analysers.supplies]
+total = 96300
+for-an-hour = 68780
+items = [{ name = "mana potion", price = 56, sum = 17360, slot = { id = 268, amount = 100, count = "310" } }]
+gauge = { at = 60, current = 68780, target = 60000 }
+
+[analysers.damage]
+total = 182340
+for-a-second = 212
+most = 341
+record = 1893
+kinds = [{ element = "physical", amount = 113000, percent = "62.0" }, { element = "fire", amount = 69340, percent = "38.0" }]
+gauge = { at = 87, current = 212, target = 122 }
+
+[analysers.healing]
+total = 182340
+for-a-second = 212
+most = 341
+record = 1893
+gauge = { at = 87, current = 212, target = 122 }
+
+[analysers.received]
+total = 41200
+most = 612
+kinds = [{ element = "physical", amount = 113000, percent = "62.0" }, { element = "fire", amount = 69340, percent = "38.0" }]
+sources = [
+    { name = "dragon", amount = 30100, percent = "73.1", kinds = [{ element = "physical", amount = 113000, percent = "62.0" }, { element = "fire", amount = 69340, percent = "38.0" }] },
+    { name = "dragon lord", amount = 11100, percent = "26.9", kinds = [{ element = "physical", amount = 113000, percent = "62.0" }, { element = "fire", amount = 69340, percent = "38.0" }] },
+]
+
+[analysers.experience]
+raw = 412000
+gained = 618000
+raw-for-an-hour = 294000
+for-an-hour = 441000
+missing = 88000
+next-level = "00:12h"
+progress = 71
+to-go = 29
+target = 400000
+gauge = { at = 60, current = 441000, target = 400000 }
+
+[analysers.party]
+time = "00:41h"
+is-current = true
+is-leader = true
+by-leader = false
+loot = 51000
+supplies = 22400
+balance = 28600
+sign = "gain"
+hunters = [
+    { name = "Ana da Silva", class = "leader", leads = true, are-others = false, loot = 41000, supplies = 10200, balance = 30800, sign = "gain", damage = 98120, healing = 12000 },
+    { name = "Bruno", class = "member", leads = false, are-others = false, loot = 10000, supplies = 9100, balance = 900, sign = "gain", damage = 40100, healing = 71200 },
+    { name = "Zeca Oculto", class = "gone", leads = false, are-others = false, loot = 0, supplies = 3100, balance = -3100, sign = "loss", damage = 3100, healing = 0 },
+]
+
+[analysers.graphs]
+loot = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "96.0k", place = "above" }, { text = "48.0k", place = "above" }, { text = "0", place = "lowest" }], columns = ["-60", "-45", "-30", "-15", "0"] }
+supplies = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "96.0k", place = "above" }, { text = "48.0k", place = "above" }, { text = "0", place = "lowest" }], columns = ["-60", "-45", "-30", "-15", "0"] }
+damage = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "360", place = "above" }, { text = "240", place = "above" }, { text = "120", place = "above" }, { text = "0", place = "lowest" }], columns = ["-4", "-3", "-2", "-1", "0"] }
+healing = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "360", place = "above" }, { text = "240", place = "above" }, { text = "120", place = "above" }, { text = "0", place = "lowest" }], columns = ["-4", "-3", "-2", "-1", "0"] }
+received = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "360", place = "above" }, { text = "240", place = "above" }, { text = "120", place = "above" }, { text = "0", place = "lowest" }], columns = ["-4", "-3", "-2", "-1", "0"] }
+experience = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.702, 0.666, 0.637, 0.62, 0.618, 0.628, 0.644, 0.658, 0.662, 0.648, 0.612, 0.553, 0.473, 0.38, 0.283, 0.193, 0.121, 0.075, 0.057, 0.068, 0.104, 0.157, 0.217, 0.275, 0.323, 0.356, 0.372, 0.376, 0.373, 0.371, 0.378, 0.401, 0.443, 0.504, 0.58, 0.663, 0.744, 0.81, 0.854, 0.87, 0.855, 0.812, 0.746, 0.668, 0.587, 0.513, 0.454, 0.414, 0.393, 0.386, 0.388, 0.39, 0.385], rows = [{ text = "96.0k", place = "above" }, { text = "48.0k", place = "above" }, { text = "0", place = "lowest" }], columns = ["-60", "-45", "-30", "-15", "0"] }
+
+[analyser-target]
+name = "experience.target"
+text = "400000"

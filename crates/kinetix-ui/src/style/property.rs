@@ -24,6 +24,7 @@ pub const NAMES: &[&str] = &[
     "background-position",
     "background-repeat",
     "border-color",
+    "border-image-repeat",
     "border-image-slice",
     "border-image-source",
     "border-width",
@@ -76,6 +77,7 @@ pub const NAMES: &[&str] = &[
     "top",
     "white-space",
     "width",
+    "writing-mode",
     "z-index",
 ];
 
@@ -353,6 +355,10 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
             let image = image(single(tokens)?)?;
             set(move |style| style.border_image.clone_from(&image))
         }
+        "border-image-repeat" => {
+            let is_stretched = choice(tokens, &[("repeat", false), ("stretch", true)])?;
+            set(move |style| style.border_stretch = is_stretched)
+        }
         "border-image-slice" => {
             let sizes =
                 tokens.iter().map(|token| number(std::slice::from_ref(token))).collect::<Result<Vec<_>, _>>()?;
@@ -424,6 +430,10 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
         "white-space" => {
             let wrap = choice(tokens, &[("normal", true), ("nowrap", false)])?;
             set(move |style| style.text.wrap = wrap)
+        }
+        "writing-mode" => {
+            let is_turned = choice(tokens, &[("horizontal-tb", false), ("sideways-lr", true)])?;
+            set(move |style| style.text.is_turned = is_turned)
         }
         "text-overflow" => {
             let ellipsis = choice(tokens, &[("clip", false), ("ellipsis", true)])?;

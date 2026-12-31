@@ -34,6 +34,10 @@
       <frame caption="text-area"><text-area-example /></frame>
       <frame caption="balance"><balance-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
+      <frame caption="value-row"><value-row-example /></frame>
+      <frame caption="gauge"><gauge-example /></frame>
+      <frame caption="graph"><graph-example /></frame>
+      <frame caption="damage-kinds"><damage-kinds-example /></frame>
       <frame caption="spell-icon"><spell-icon-example /></frame>
       <frame caption="passive-icon"><passive-icon-example /></frame>
       <frame caption="map-mark-icon"><map-mark-icon-example /></frame>

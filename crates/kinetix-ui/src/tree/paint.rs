@@ -59,6 +59,7 @@ impl Interface {
         if !target.is_empty() {
             self.paint_box(canvas, node, target, opacity);
             self.paint_thing(canvas, node, opacity);
+            self.paint_plot(canvas, node, target, opacity);
             self.paint_text(canvas, node, opacity);
         }
         canvas.list.pop_clip();
@@ -110,6 +111,7 @@ impl Interface {
                 target,
                 scale: self.scale,
                 shift: Point { x: -x, y: -y },
+                is_stretched: false,
                 tint,
             };
             if !style.background_repeat || cell.0.is_some() {
@@ -132,7 +134,15 @@ impl Interface {
             canvas.list.image(canvas.images, quad);
         }
         if let Some((image, width, height)) = style.border_image.as_ref().and_then(|name| self.image(canvas, name)) {
-            paint_frame(canvas, image, (width, height), style.border_slice, target, self.scale, tint);
+            paint_frame(
+                canvas,
+                image,
+                (width, height),
+                (style.border_slice, style.border_stretch),
+                target,
+                self.scale,
+                tint,
+            );
         }
         if style.border_color.alpha > 0
             && let Ok(layout) = self.placer.layout(self.nodes[node].place)
@@ -166,6 +176,16 @@ impl Interface {
             return;
         }
         let left = layout.border.left + layout.padding.left;
+        if own.style.text.is_turned {
+            let block =
+                text.block.get_or_insert_with(|| canvas.fonts.layout(&text.text, &text_style(&own.style, scale), None));
+            let at = Point {
+                x: (own.rect.x + left) * scale,
+                y: (own.rect.y + layout.border.top + layout.padding.top) * scale,
+            };
+            canvas.list.turned_text(canvas.fonts, block, at, own.style.text.color.faded(opacity));
+            return;
+        }
         let inside = own.rect.width - left - layout.border.right - layout.padding.right;
         // Half a pixel less than needed comes from rounding, and must not break the line.
         let fits = text.natural.is_some_and(|natural| natural.width * scale <= inside * scale + 0.5);
@@ -214,13 +234,14 @@ impl Interface {
                 target: place.to_pixels(self.scale),
                 scale: self.scale,
                 shift: Point::default(),
+                is_stretched: false,
                 tint,
             };
             canvas.list.image(canvas.images, quad);
         }
         if let Some((image, width, height)) = self.image(canvas, handle_name) {
             let ends = [HANDLE_END, 0.0, HANDLE_END, 0.0];
-            paint_frame(canvas, image, (width, height), ends, handle.to_pixels(self.scale), self.scale, tint);
+            paint_frame(canvas, image, (width, height), (ends, false), handle.to_pixels(self.scale), self.scale, tint);
         }
     }
 
@@ -257,7 +278,7 @@ fn paint_frame(
     canvas: &mut Canvas<'_>,
     image: ImageId,
     (width, height): (f32, f32),
-    [top, right, bottom, left]: [f32; 4],
+    ([top, right, bottom, left], is_stretched): ([f32; 4], bool),
     target: Rect,
     scale: f32,
     tint: Color,
@@ -281,6 +302,7 @@ fn paint_frame(
                 target: Rect::new(x, y, width, height),
                 scale,
                 shift: Point::default(),
+                is_stretched,
                 tint,
             };
             canvas.list.image(canvas.images, quad);

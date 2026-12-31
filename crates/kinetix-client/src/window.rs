@@ -25,6 +25,7 @@ use winit::window::{Window, WindowId};
 
 use crate::account::Entrance;
 use crate::action_bars::ActionBars;
+use crate::analysers::Analysers;
 use crate::arguments::Arguments;
 use crate::battle::Battle;
 use crate::character::Character;
@@ -150,6 +151,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         sound,
         death: Death::default(),
         pvp: Pvp::default(),
+        analysers: Analysers::default(),
         walking: BTreeMap::new(),
         options,
         followed: Followed::default(),
@@ -272,6 +274,7 @@ struct App {
     sound: Sound,
     death: Death,
     pvp: Pvp,
+    analysers: Analysers,
     /// Keys that walk while they are held, chosen by the player.
     walking: BTreeMap<KeyCode, Way>,
     options: Options,
@@ -498,6 +501,7 @@ impl ApplicationHandler<Signal> for App {
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
+            self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
             self.ask(orders.into_iter().chain(looting).collect());
@@ -550,6 +554,7 @@ impl ApplicationHandler<Signal> for App {
             self.battle.wake_at(),
             self.minimap.wake_at(),
             self.action_bars.wake_at(),
+            self.analysers.wake_at(),
             self.stage.pictures.as_ref().and_then(ItemPictures::wake_at),
             self.options.wake_at(),
             self.split.wake_at(),

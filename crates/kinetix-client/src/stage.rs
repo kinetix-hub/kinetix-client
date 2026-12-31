@@ -41,6 +41,8 @@ const WRITABLE: &[&str] = &[
     "battle-name",
     "assign",
     "spell-list",
+    "analyser-target",
+    "analyser-source",
     "blessings",
     "loot",
     "clear-loot-list",

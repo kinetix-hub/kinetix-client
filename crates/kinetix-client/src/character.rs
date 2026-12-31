@@ -39,7 +39,7 @@ const CAN_HIDE: [&str; 14] = [
 /// In the order in which the server tells them, after the magic.
 const SKILLS: [&str; 7] = ["fist", "club", "sword", "axe", "distance", "shielding", "fishing"];
 /// By the number that the server gives them.
-const ELEMENTS: [&str; 11] =
+pub const ELEMENTS: [&str; 11] =
     ["physical", "fire", "earth", "energy", "ice", "holy", "death", "healing", "drowning", "life-drain", "mana-drain"];
 /// In minutes. Over the first there is more experience, for premium accounts; under the second there is less.
 const RESTED: u16 = 39 * 60;

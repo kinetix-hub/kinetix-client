@@ -13,8 +13,19 @@ use crate::settings::{Kept, file_named};
 use crate::stage::Stage;
 
 /// What a layout is made of, by the name of each part in the files.
-const PARTS: [&str; 10] =
-    ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", "spell-list", LOOT, ACTIONS];
+const PARTS: [&str; 11] = [
+    "layout",
+    "panels",
+    "skills",
+    "status-bar",
+    "inventory",
+    "containers",
+    "battle",
+    "spell-list",
+    "analysers",
+    LOOT,
+    ACTIONS,
+];
 /// Which bars are seen, and which preset says what their buttons do. It is only copied when the player asks for it,
 /// because each vocation begins with its own.
 const ACTIONS: &str = "actions";
@@ -103,6 +114,17 @@ impl Layouts {
 
     pub fn read(&self, part: &str) -> Option<Kind> {
         self.own.as_ref().filter(|_| !self.same).or(self.last.as_ref())?.read(part)
+    }
+
+    /// What this character reached, which no other one gets even when all of them have the same layout.
+    pub fn read_own(&self, part: &str) -> Option<Kind> {
+        self.own.as_ref()?.read(part)
+    }
+
+    pub fn keep_own(&self, part: &str, value: Option<Kind>) {
+        if let Some(own) = &self.own {
+            keep(own, part, value);
+        }
     }
 
     pub fn keep(&self, part: &str, value: Option<Kind>) {

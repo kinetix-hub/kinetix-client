@@ -1,0 +1,22 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What was found, and what it is worth. -->
+<side-panel id="loot-analyser" title="{tr('analysers.loot.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <value-row text="{tr('analysers.gold-value')}" value="{number(analysers.loot.total)}" coin="{true}" />
+  <value-row text="{tr('analysers.per-hour')}" value="{number(analysers.loot.for-an-hour)}" coin="{true}" />
+  <separator />
+  <row class="things">
+    <box class="cell" for="thing in analysers.loot.items" hint="{tr('analysers.thing', name: thing.name, value: thing.price, sum: thing.sum)}">
+      <item-slot of="{thing.slot}" through="" />
+    </box>
+  </row>
+  <column class="part" if="{analysers.loot.gauge}">
+    <separator />
+    <value-row text="{tr('analysers.target')}" value="{number(analysers.loot.gauge.target)}" coin="{true}" />
+    <gauge of="{analysers.loot.gauge}" />
+  </column>
+  <column class="part" if="{analysers.graphs.loot}">
+    <separator />
+    <graph of="{analysers.graphs.loot}" title="{tr('analysers.loot.graph')}" />
+  </column>
+</side-panel>

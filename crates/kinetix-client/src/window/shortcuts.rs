@@ -183,6 +183,7 @@ impl App {
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),
+            Deed::ToggleAnalyser(window) => self.toggle_window(window),
             Deed::LootNearby => self.ask(vec![Order::LootNearby]),
             Deed::ManageLoot => self.toggle_window("manage-containers"),
             Deed::OpenOptions => self.toggle_window("options"),

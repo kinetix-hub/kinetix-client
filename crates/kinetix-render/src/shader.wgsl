@@ -14,7 +14,7 @@ struct Quad {
     @location(0) place: vec4<f32>,
     @location(1) source: vec4<f32>,
     @location(2) clip: vec4<f32>,
-    // Pixels skipped at the top left, kind, and screen pixels per image pixel.
+    // Pixels skipped at the top left, or the size of a stretched image; kind; and screen pixels per image pixel.
     @location(3) shape: vec4<f32>,
     @location(4) color: vec4<f32>,
 }
@@ -63,6 +63,18 @@ fn image_color(source: vec4<f32>, at: vec2<f32>, scale: f32) -> vec4<f32> {
     return mix(top, bottom, mixing.y);
 }
 
+// Mixed with its neighbours, without going over the edges.
+fn stretched_color(source: vec4<f32>, at: vec2<f32>) -> vec4<f32> {
+    let last = source.zw - 1.0;
+    let inside = clamp(at - 0.5, vec2<f32>(0.0), last);
+    let base = floor(inside);
+    let next = min(base + 1.0, last);
+    let mixing = inside - base;
+    let top = mix(image_pixel(source, base), image_pixel(source, vec2<f32>(next.x, base.y)), mixing.x);
+    let bottom = mix(image_pixel(source, vec2<f32>(base.x, next.y)), image_pixel(source, next), mixing.x);
+    return mix(top, bottom, mixing.y);
+}
+
 @fragment
 fn fragment(pixel: Pixel) -> @location(0) vec4<f32> {
     let position = pixel.position.xy;
@@ -77,5 +89,13 @@ fn fragment(pixel: Pixel) -> @location(0) vec4<f32> {
     if kind < 1.5 {
         return image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w) * tint;
     }
-    return tint * textureLoad(letters, vec2<i32>(pixel.source.xy + floor(pixel.inside)), 0).r;
+    if kind > 3.5 {
+        return stretched_color(pixel.source, pixel.inside / pixel.shape.xy * pixel.source.zw) * tint;
+    }
+    var letter = floor(pixel.inside);
+    if kind > 2.5 {
+        // Read from below to above: the left side of the letter is at the bottom.
+        letter = vec2<f32>(pixel.source.z - 1.0 - letter.y, letter.x);
+    }
+    return tint * textureLoad(letters, vec2<i32>(pixel.source.xy + letter), 0).r;
 }

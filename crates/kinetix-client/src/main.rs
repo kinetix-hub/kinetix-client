@@ -6,6 +6,7 @@
 mod account;
 mod action_bars;
 mod addons;
+mod analysers;
 mod arguments;
 mod battle;
 mod character;

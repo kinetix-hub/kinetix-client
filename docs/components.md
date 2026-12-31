@@ -24,6 +24,10 @@ beside it.
 | `link` | a text to press | `text` |
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
+| `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
+| `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
+| `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
+| `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
 | `balance` | an amount of money | `amount`, `coin`, `short` |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |

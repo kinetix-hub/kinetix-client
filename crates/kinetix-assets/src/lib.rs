@@ -11,6 +11,7 @@ mod loader;
 mod sheet;
 mod sounds;
 mod spells;
+mod trade;
 pub mod wire;
 
 pub use appearances::{Appearance, Appearances, FirstAction, Flags, Look};
@@ -20,3 +21,4 @@ pub use loader::{Loaded, SpriteLoader};
 pub use sheet::Sprite;
 pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};
 pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells, Vocation};
+pub use trade::Trade;

@@ -11,8 +11,12 @@ pub(crate) const INSTANCE_BYTES: usize = 17 * 4;
 const SOLID: f32 = 0.0;
 const IMAGE: f32 = 1.0;
 const LETTER: f32 = 2.0;
+/// A letter that is read from below to above.
+const TURNED: f32 = 3.0;
+/// An image that is made as large as its target.
+const STRETCHED: f32 = 4.0;
 
-/// Part of an image, repeated to fill the target.
+/// Part of an image, which fills the target.
 #[derive(Debug, Clone, Copy)]
 pub struct ImageQuad {
     pub image: ImageId,
@@ -24,6 +28,8 @@ pub struct ImageQuad {
     pub scale: f32,
     /// Image pixels skipped at the top left.
     pub shift: Point,
+    /// It is made as large as the target instead of repeated. The scale and the shift do not count then.
+    pub is_stretched: bool,
     pub tint: Color,
 }
 
@@ -78,7 +84,13 @@ impl DrawList {
         let mut source = quad.source;
         source.x += region.x as f32;
         source.y += region.y as f32;
-        if !source.is_empty() {
+        if source.is_empty() {
+            return;
+        }
+        if quad.is_stretched {
+            let size = Point { x: quad.target.width, y: quad.target.height };
+            self.push(quad.target, source, size, quad.tint, STRETCHED, 1.0);
+        } else {
             self.push(quad.target, source, quad.shift, quad.tint, IMAGE, quad.scale);
         }
     }
@@ -102,6 +114,26 @@ impl DrawList {
             let source = Rect { x: slot.x as f32, y: slot.y as f32, width: target.width, height: target.height };
             let color = if glyph.is_marked { marked } else { color };
             self.push(target, source, Point::default(), color, LETTER, 1.0);
+        }
+    }
+
+    /// A text of one line that is read from below to above, in a place as wide as the line is high.
+    pub fn turned_text(&mut self, fonts: &mut Fonts, block: &TextBlock, at: Point, color: Color) {
+        let length = block.width.round() as i32;
+        for glyph in &block.glyphs {
+            let Some(slot) = fonts.glyph(glyph.key) else {
+                continue;
+            };
+            let (width, height) = (slot.width as f32, slot.height as f32);
+            let along = glyph.x + slot.left + slot.width as i32;
+            let target = Rect {
+                x: at.x.round() + (glyph.y - slot.top) as f32,
+                y: at.y.round() + (length - along) as f32,
+                width: height,
+                height: width,
+            };
+            let source = Rect { x: slot.x as f32, y: slot.y as f32, width, height };
+            self.push(target, source, Point::default(), color, TURNED, 1.0);
         }
     }
 

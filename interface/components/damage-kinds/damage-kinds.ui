@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How much of each kind there was in a damage. `of` is a list with `element`, `amount` and `percent`. -->
+<component name="damage-kinds" props="of">
+  <row class="kind" for="kind in of" hint="{tr('elements.' + kind.element)}">
+    <element-icon element="{kind.element}" through="" />
+    <label class="amount" text="{tr('analysers.part', amount: kind.amount, percent: kind.percent)}" through="" />
+  </row>
+  <label class="none" text="{tr('analysers.no-data')}" if="{!of}" />
+</component>

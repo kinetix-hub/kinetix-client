@@ -1,0 +1,27 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official graph, whose texts are in the middle of the lines that they tell. */
+graph { height: 100px; flex-shrink: 0; }
+graph > .upper { flex: 1; min-height: 0; }
+graph .rows { width: 14px; margin-top: 12px; justify-content: space-between; align-items: center; }
+graph .rows > .mark { height: 0; justify-content: center; writing-mode: sideways-lr; }
+/* Between the one above it and the texts below. */
+graph .rows > .lowest { justify-content: end; }
+graph .lowest > label { top: 3px; }
+graph .columns { height: 13px; margin: 0 9px 0 14px; justify-content: space-between; }
+graph .columns > .mark { flex-direction: row; width: 0; justify-content: center; }
+graph .mark > label { flex-shrink: 0; white-space: nowrap; }
+
+graph .area {
+  flex: 1;
+  min-width: 0;
+  margin: 12px 9px 0 0;
+  background-image: url(foundation/background-dark.png);
+}
+graph .lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; justify-content: space-between; }
+graph .across { height: 1px; background-color: #000000; }
+graph .upright { width: 1px; background-color: #000000; }
+graph plot { position: absolute; left: 1px; top: 3px; right: 1px; bottom: 1px; color: #ce1f16; }
+graph .title { position: absolute; left: 2px; top: 0; height: 100%; text-align: center; writing-mode: sideways-lr; }
+graph .time { position: absolute; left: 0; bottom: 2px; width: 100%; text-align: center; }

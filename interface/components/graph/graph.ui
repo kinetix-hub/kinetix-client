@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A line of what there was in the last minutes. `of` has `points`, from 0 to 1 and from the oldest; `rows`, each with
+     the `text` beside a horizontal line, from the highest, and its `place`, `lowest` for the last one; and `columns`, the ones below the vertical lines. -->
+<component name="graph" props="of title">
+  <row class="upper">
+    <column class="rows"><box class="mark {row.place}" for="row in of.rows"><label text="{row.text}" /></box></column>
+    <box class="area">
+      <column class="lines"><box class="across" for="row in of.rows" /></column>
+      <row class="lines"><box class="upright" for="column in of.columns" /></row>
+      <plot of="{of.points}" />
+      <label class="title" text="{title}" />
+      <label class="time" text="{tr('analysers.graph.minutes')}" />
+    </box>
+  </row>
+  <row class="columns"><box class="mark" for="column in of.columns"><label text="{column}" /></box></row>
+</component>

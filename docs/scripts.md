@@ -80,6 +80,7 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `minimap` | the small map: `floor`, from 0, the highest, to 15; `marks`, those that are seen, each with `text`, `icon`, `new`, and `x` and `y` in its picture; `crosshair`, where the character is in it, with `x`, `y` and `dark`; `time`, how far the image of the day goes to the left | `read.player` |
 | `pvp` | what fights between players cost: `open`, the fights that did not end; `skull`, `red`, `black` or `nil`, the `days` that it stays, and `next`, the one that comes; `times`, for a day, a week and a month, each with `name`, `filled` in pixels, `color` and `left`, the kills until the next skull; `blessed`: `grey`, `gold` or `green`; `blessings`, a text with their names, or `nil`; `adventurer`, whether it has the blessing of who begins | `read.player` |
 | `blessings` | what the server told about them when it was asked: `all`, each with `name`, `icon`, `charges` and `from-store`; `premium`, `status` and `promotion`; `costs`, what a death takes, each with `kind`, `first` and `second`; `past`, each with `at`, `text` and `kind`: `gain` or `loss` | `read.player` |
+| `analysers` | what a hunt adds up. `hunt`: `time`, `raw`, `gained`, `loot`, `supplies`, `balance`, `damage`, `healing`, some with `...-for-an-hour`, and `killed` and `looted`, each with `name` and `count`; `loot` and `supplies`: `total`, `for-an-hour` and `items`; `damage` and `healing`: `total`, `for-a-second`, `most`, `record` and `kinds`; `received`: `total`, `most`, `kinds` and `sources`; `experience`: `gained`, `for-an-hour`, `missing` and `next-level`; `party`: `time`, `loot`, `supplies`, `balance` and `hunters`. An empty list is `nil` | `read.player` |
 | `containers` | those that are open, by number, as `containers.0`: `name`, `items` with the same as in `inventory`, `page`, `pages` and `filters` | `read.player` |
 | `chat.tabs` | the open channels: `id`, `kind`, `name` and `state` | `read.chat` |
 | `chat.shown` | the `id` of the channel in front | `read.chat` |
@@ -145,6 +146,10 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.zoom_map(steps)` | shows it twice as large at each step, or half with `-1` |
 | `game.show_floor(floor)` | shows another floor on it |
 | `game.loot_nearby()` | loots the corpses around the character |
+| `game.reset_analyser(name)` | forgets what one of them added up: `"hunt"`, `"loot"`, `"supplies"`, `"impact"`, `"received"` or `"experience"` |
+| `game.forget_records()` | forgets the greatest hit and the greatest healing of the character |
+| `game.reset_party_hunt()` | begins the hunt of the party again, by the leader, or forgets the last one of a party that the character left |
+| `game.price_by_leader(by_leader)` | whether the prices of the leader count in the hunt of the party, and not the ones of the market |
 | `game.distribute_container(number, nested)` | sends what is inside to the containers that the player chose for each kind of thing |
 
 ## The rest

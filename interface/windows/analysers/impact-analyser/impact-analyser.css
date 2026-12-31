@@ -1,0 +1,9 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#impact-analyser { min-height: 112px; height: 527px; }
+side-panel > .content { padding: 5px 3px; gap: var(--margin-tight); }
+side-panel > .header > .icon { background-image: url(windows/analysers/impact-analyser/icon.png); }
+side-panel > .content { gap: var(--margin-unrelated); }
+.part { gap: var(--margin-related); flex-shrink: 0; }
+.caption { color: var(--text-highlight); }

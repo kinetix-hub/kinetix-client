@@ -410,8 +410,8 @@ pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
         size: style.text.size * scale,
         line_height: (style.text.line_height * scale).round(),
         weight: style.text.weight,
-        wrap: style.text.wrap,
-        ellipsis: style.ellipsis,
+        wrap: style.text.wrap && !style.text.is_turned,
+        ellipsis: style.ellipsis && !style.text.is_turned,
         marks: has_marks(style),
     }
 }
@@ -427,10 +427,15 @@ fn measure(nodes: &mut Nodes, node: usize, limit: AvailableSpace, scale: f32, fo
     let Some(text) = &mut own.text else {
         return Size::default();
     };
+    let is_turned = own.style.text.is_turned;
     let natural = *text.natural.get_or_insert_with(|| {
         let block = fonts.layout(&text.text, &style, None);
-        Size { width: block.width / scale, height: block.height / scale }
+        let size = Size { width: block.width / scale, height: block.height / scale };
+        if is_turned { Size { width: size.height, height: size.width } } else { size }
     });
+    if is_turned {
+        return natural;
+    }
     let width = match limit {
         AvailableSpace::MaxContent => return natural,
         AvailableSpace::Definite(width) => width,

@@ -91,6 +91,7 @@ impl Interface {
             target: target.to_pixels(self.scale),
             scale: self.scale * zoom,
             shift: Point::default(),
+            is_stretched: false,
             tint: Color::WHITE.faded(opacity),
         };
         canvas.list.image(canvas.images, quad);

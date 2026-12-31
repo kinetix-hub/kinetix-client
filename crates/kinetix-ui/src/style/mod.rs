@@ -31,6 +31,8 @@ pub struct Style {
     pub border_image: Option<Arc<str>>,
     /// Size of its corners: top, right, bottom, left.
     pub border_slice: [f32; 4],
+    /// Its middle is made as large as the element instead of repeated.
+    pub border_stretch: bool,
     pub opacity: f32,
     pub z_index: i32,
     /// Track, handle, up button and down button.
@@ -81,6 +83,8 @@ pub struct TextLook {
     /// 0 for left, 0.5 for center, 1 for right.
     pub align: f32,
     pub wrap: bool,
+    /// Read from below to above, in one line.
+    pub is_turned: bool,
 }
 
 impl Default for TextLook {
@@ -95,6 +99,7 @@ impl Default for TextLook {
             line_height: 14.0,
             align: 0.0,
             wrap: true,
+            is_turned: false,
         }
     }
 }
@@ -111,6 +116,7 @@ impl Style {
             border_color: Color::TRANSPARENT,
             border_image: None,
             border_slice: [0.0; 4],
+            border_stretch: false,
             opacity: 1.0,
             z_index: 0,
             scrollbar: None,

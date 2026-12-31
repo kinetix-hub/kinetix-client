@@ -13,7 +13,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
     Some(match code {
         // Who hears what is said to a creature of the game.
         0x1C => &[Kind(&[(&[0], &[Few(&[Bytes(4)]), Few(&[Bytes(1), Text])])])],
-        0x2B => PARTY_HUNT,
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
@@ -79,7 +78,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
                 (&[1], &[Text, Bytes(28), Many(&[Bytes(4), Text, Bytes(9)])]),
             ]),
         ],
-        0xCF => &[Item, Text],
         // The bestiary: classes, creatures of one and charms. A creature alone is in `beast`.
         0xD5 => &[Many(&[Text, Bytes(4)])],
         0xD6 => &[Text, Many(&[Bytes(3), If(&[Bytes(2)]), Bytes(2)]), Bytes(2)],
@@ -117,8 +115,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         _ => return None,
     })
 }
-
-const PARTY_HUNT: &[Part] = &[Bytes(9), Few(&[Bytes(37)]), If(&[Few(&[Bytes(4), Text])])];
 
 /// Levels, vocations, places and when it starts, and then what it is for.
 const TEAM: Part = Bytes(13);

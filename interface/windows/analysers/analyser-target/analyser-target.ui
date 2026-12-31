@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the player wants to reach in one of the analysers. -->
+<dialog id="analyser-target" modal="" title="{tr('analysers.targets.' + analyser-target.name + '.title')}">
+  <label class="text" text="{tr('analysers.targets.' + analyser-target.name + '.text')}" />
+  <input id="number" value="{analyser-target.text}" most="10" />
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

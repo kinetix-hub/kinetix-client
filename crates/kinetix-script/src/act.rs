@@ -78,6 +78,75 @@ pub enum GameCommand {
     LootNearby,
     /// What was pressed in the window that says where the loot goes.
     Loot(LootStep),
+    Analyser(AnalyserStep),
+}
+
+/// What was asked of the analysers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AnalyserStep {
+    Reset(Analyser),
+    /// The greatest hit and the greatest healing that the character ever did.
+    ForgetRecords,
+    /// Writes the hunt to a file.
+    SaveHunt {
+        as_json: bool,
+    },
+    ResetParty,
+    /// Whether the prices of the leader count in the hunt of the party, and not the ones of the market.
+    PriceByLeader(bool),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Analyser {
+    Hunt,
+    Loot,
+    Supplies,
+    /// The damage and the healing that the character does.
+    Impact,
+    Received,
+    Experience,
+}
+
+const ANALYSERS: [(&str, Analyser); 6] = [
+    ("hunt", Analyser::Hunt),
+    ("loot", Analyser::Loot),
+    ("supplies", Analyser::Supplies),
+    ("impact", Analyser::Impact),
+    ("received", Analyser::Received),
+    ("experience", Analyser::Experience),
+];
+
+/// What belongs to the analysers. The files of a hunt are only for the windows of the client.
+fn add_analysers(
+    lua: &Lua,
+    game: &mlua::Table,
+    act: &(impl Fn(GameCommand) -> mlua::Result<()> + Clone + 'static),
+    is_client: bool,
+) -> mlua::Result<()> {
+    let run = act.clone();
+    let reset = move |_: &Lua, name: String| {
+        let known = ANALYSERS.iter().find(|(known, _)| *known == name);
+        let (_, analyser) = known.ok_or_else(|| {
+            let names: Vec<_> = ANALYSERS.iter().map(|(name, _)| *name).collect();
+            mlua::Error::runtime(format!("the analysers are {}", names.join(", ")))
+        })?;
+        run(GameCommand::Analyser(AnalyserStep::Reset(*analyser)))
+    };
+    game.set("reset_analyser", lua.create_function(reset)?)?;
+    let plain = [("forget_records", AnalyserStep::ForgetRecords), ("reset_party_hunt", AnalyserStep::ResetParty)];
+    for (name, step) in plain {
+        let run = act.clone();
+        game.set(name, lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::Analyser(step)))?)?;
+    }
+    let run = act.clone();
+    let price = move |_: &Lua, by_leader: bool| run(GameCommand::Analyser(AnalyserStep::PriceByLeader(by_leader)));
+    game.set("price_by_leader", lua.create_function(price)?)?;
+    if is_client {
+        let run = act.clone();
+        let save = move |_: &Lua, as_json: bool| run(GameCommand::Analyser(AnalyserStep::SaveHunt { as_json }));
+        game.set("save_hunt", lua.create_function(save)?)?;
+    }
+    Ok(())
 }
 
 /// The kinds are told by their numbers. A container is for what is looted or, with `obtains`, for what is taken from
@@ -271,6 +340,7 @@ pub fn add_functions(
     game.set("show_floor", lua.create_function(move |_, floor: u8| run(GameCommand::ShowFloor(floor)))?)?;
     let run = act.clone();
     game.set("loot_nearby", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LootNearby))?)?;
+    add_analysers(lua, &game, &act, matches!(access, Access::Client(_)))?;
     let distribute = move |_: &Lua, (window, nested): (u8, Option<bool>)| {
         act(GameCommand::Distribute { window, nested: nested.unwrap_or_default() })
     };

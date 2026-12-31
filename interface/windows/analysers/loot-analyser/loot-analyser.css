@@ -1,0 +1,9 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#loot-analyser { min-height: 57px; height: 160px; }
+side-panel > .content { padding: 5px 3px; gap: var(--margin-tight); }
+side-panel > .header > .icon { background-image: url(windows/analysers/loot-analyser/icon.png); }
+.things { flex-wrap: wrap; }
+.cell { width: 38px; height: 34px; align-items: center; justify-content: center; }
+.part { gap: var(--margin-tight); flex-shrink: 0; }

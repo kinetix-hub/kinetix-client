@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How far something is from what the player wants, which is in the middle. `of` has `at`, from 0 to 100, `current` and
+     `target`. With `less` it is good to be below it. -->
+<component name="gauge" props="of less" hint="{tr('analysers.gauge.hint', current: of.current, target: of.target)}">
+  <box class="bar less-{less}" through="">
+    <box class="middle" />
+    <box class="slide"><box class="place" style="left: {of.at}%"><box class="arrow" /></box></box>
+  </box>
+</component>

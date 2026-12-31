@@ -5,7 +5,7 @@
 
 use kinetix_protocol::{Kind, Order};
 use kinetix_script::GameCommand;
-use kinetix_state::State;
+use kinetix_state::{Creature, State};
 
 /// The marks of the party. The ones between them are of its members, and tell whether experience is shared.
 mod shield {
@@ -18,6 +18,11 @@ mod shield {
 /// The bit of the conditions of who is in a fight.
 const FIGHTING: u64 = 1 << 7;
 
+/// The even marks are of the leaders.
+pub fn leads(creature: &Creature) -> bool {
+    creature.is_in_party() && creature.shield.is_multiple_of(2)
+}
+
 /// The entries of the menu for this one and what each of them asks for.
 pub fn choices(state: &State, id: u32) -> Vec<(&'static str, Order)> {
     let own_id = state.greeting().map(|greeting| greeting.player);
@@ -26,8 +31,7 @@ pub fn choices(state: &State, id: u32) -> Vec<(&'static str, Order)> {
     if !matches!(other.kind, Kind::Player(_)) {
         return Vec::new();
     }
-    // The even marks are of the leaders.
-    let leads = own.shield == shield::HOST || own.is_in_party() && own.shield % 2 == 0;
+    let leads = own.shield == shield::HOST || leads(own);
     let mut choices = Vec::new();
     if own_id == Some(id) {
         let is_fighting = state.conditions().marks & FIGHTING != 0;

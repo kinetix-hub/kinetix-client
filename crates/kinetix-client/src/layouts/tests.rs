@@ -166,6 +166,7 @@ fn nothing_of_the_game_is_over_a_dialog() {
     player.stage.click(list).unwrap();
     player.step();
     assert!(player.stage.interface.area("#options select > .list").is_some());
+    std::fs::remove_dir_all(&folder).unwrap();
 }
 
 #[test]

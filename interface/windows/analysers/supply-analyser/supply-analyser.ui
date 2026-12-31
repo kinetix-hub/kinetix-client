@@ -1,0 +1,22 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What was used up, and what it costs. -->
+<side-panel id="supply-analyser" title="{tr('analysers.supplies.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <value-row text="{tr('analysers.gold-value')}" value="{number(analysers.supplies.total)}" coin="{true}" />
+  <value-row text="{tr('analysers.per-hour')}" value="{number(analysers.supplies.for-an-hour)}" coin="{true}" />
+  <separator />
+  <row class="things">
+    <box class="cell" for="thing in analysers.supplies.items" hint="{tr('analysers.thing', name: thing.name, value: thing.price, sum: thing.sum)}">
+      <item-slot of="{thing.slot}" through="" />
+    </box>
+  </row>
+  <column class="part" if="{analysers.supplies.gauge}">
+    <separator />
+    <value-row text="{tr('analysers.target')}" value="{number(analysers.supplies.gauge.target)}" coin="{true}" />
+    <gauge of="{analysers.supplies.gauge}" less="{true}" />
+  </column>
+  <column class="part" if="{analysers.graphs.supplies}">
+    <separator />
+    <graph of="{analysers.graphs.supplies}" title="{tr('analysers.supplies.graph')}" />
+  </column>
+</side-panel>

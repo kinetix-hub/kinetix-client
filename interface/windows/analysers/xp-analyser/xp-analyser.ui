@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The experience of now, and how long the next level takes. -->
+<side-panel id="xp-analyser" title="{tr('analysers.experience.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <column class="part" hint="{tr('analysers.experience.hint', gained: analysers.experience.gained, rate: analysers.experience.for-an-hour, target: analysers.experience.target, missing: analysers.experience.missing, percent: analysers.experience.to-go)}">
+    <value-row text="{tr('analysers.raw-gain')}" value="{number(analysers.experience.raw)}" if="{layout.analysers.experience.raw}" through="" />
+    <value-row text="{tr('analysers.gain')}" value="{number(analysers.experience.gained)}" through="" />
+    <value-row text="{tr('analysers.raw-for-an-hour')}" value="{number(analysers.experience.raw-for-an-hour)}" if="{layout.analysers.experience.raw}" through="" />
+    <value-row text="{tr('analysers.for-an-hour')}" value="{number(analysers.experience.for-an-hour)}" through="" />
+    <value-row text="{tr('analysers.experience.next')}" value="{analysers.experience.next-level}" through="" />
+    <progress-bar percent="{analysers.experience.progress}" through="" />
+  </column>
+  <column class="part" if="{analysers.experience.gauge}">
+    <separator />
+    <gauge of="{analysers.experience.gauge}" />
+  </column>
+  <column class="part" if="{analysers.graphs.experience}">
+    <separator />
+    <graph of="{analysers.graphs.experience}" title="{tr('analysers.experience.graph')}" />
+  </column>
+</side-panel>

@@ -92,6 +92,7 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `font-weight` | `normal`, `bold` or a number |
 | `text-align` | `left`, `center` or `right` |
 | `white-space` | `normal` or `nowrap` |
+| `writing-mode` | `horizontal-tb`, or `sideways-lr` for a line that is read from below to above |
 | `text-overflow` | `clip` or `ellipsis`; a text that was cut is shown whole when the pointer rests on it |
 
 ## Look
@@ -104,6 +105,7 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `background-repeat` | `repeat` or `no-repeat` |
 | `border-image-source` | the image of a frame, or `none` |
 | `border-image-slice` | one to four numbers: how much of the image is its edge |
+| `border-image-repeat` | `repeat`, or `stretch` for a middle that is made as large as the element |
 | `opacity` | from 0 to 1 |
 | `cursor` | `default` or `ns-resize` |
 | `scrollbar-images` | `var(--scrollbar)`, or six images: track, handle, up, down, and the two buttons while pressed |

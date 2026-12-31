@@ -19,7 +19,8 @@ use crate::markup::Element;
 use crate::style::{State, declaration};
 use crate::value::{Store, Value};
 
-pub(super) const PLAIN_TAGS: [&str; 9] = ["box", "row", "column", "label", "input", "lines", "item", "picture", "slot"];
+pub(super) const PLAIN_TAGS: [&str; 10] =
+    ["box", "row", "column", "label", "input", "lines", "item", "picture", "plot", "slot"];
 /// Where a window can open.
 pub(super) const DOCKS: [&str; 7] = ["left", "top", "map", "bottom", "right", "pane", "center"];
 /// Components inside components; one that contains itself would never end.

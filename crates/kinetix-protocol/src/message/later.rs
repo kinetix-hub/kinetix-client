@@ -25,7 +25,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x5A => input.calendar()?,
             0x86 => input.forge_prices()?,
             0xA8 => input.skip(7)?,
-            0xAF => input.skip(16)?,
             0x1A | 0xDE => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
@@ -62,7 +61,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                     }
                 }
             }
-            0xCD => self.market_prices()?,
             // Friends.
             0xD2 => {
                 input.skip(4)?;
@@ -89,23 +87,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                     }
                 }
             }
-            // What the hunt analyser counts: the monster that died, supplies, and damage or healing.
-            0xD1 => {
-                input.quarry()?;
-                for _ in 0..input.u8()? {
-                    self.item()?;
-                }
-            }
-            0xCE => input.skip(2)?,
-            0xCC => match input.u8()? {
-                0 => input.skip(4)?,
-                1 => input.skip(9)?,
-                2 => {
-                    input.skip(5)?;
-                    input.text()?;
-                }
-                value => return Err(MessageProblem::Value { what: "the kind of a hit", value: value.into() }),
-            },
             // Something for scripts, which only our server sends.
             0x32 => {
                 input.skip(1)?;
@@ -199,10 +180,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             "Search" => &[Part::Bytes(1)],
             _ => &[],
         })
-    }
-
-    fn market_prices(&mut self) -> Result<()> {
-        self.pass(&[Part::Many(&[Part::Ware, Part::Bytes(8)])])
     }
 }
 

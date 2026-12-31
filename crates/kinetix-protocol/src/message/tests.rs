@@ -280,7 +280,6 @@ fn messages_nobody_uses_yet_are_read_to_the_end() {
     let all = [
         wardrobe,
         prey.u32(0).u8(0),
-        start(0xCD).u16(2).u16(100).u32(1).u32(0).u16(102).u8(1).u32(1).u32(0),
         start(0xD0).u8(0).u16(1).u16(2).text("Quest").text("Mission").text("Do it"),
         start(0x75).u8(9).u16(128).text("Citizen").u8(0),
         start(0xDD).u8(7).u8(1).u16(5).u8(2).bytes(&[0; 8]),

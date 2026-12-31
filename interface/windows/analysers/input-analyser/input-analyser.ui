@@ -1,0 +1,31 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The damage that the character takes, of which kind and by whom. -->
+<side-panel id="input-analyser" title="{tr('analysers.received.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+  <column class="part">
+    <label class="caption" text="{tr('analysers.received.caption')}" />
+    <value-row text="{tr('analysers.total')}" value="{number(analysers.received.total)}" />
+    <value-row text="{tr('analysers.impact.most-damage')}" value="{number(analysers.received.most)}" />
+  </column>
+  <column class="part" if="{analysers.graphs.received}">
+    <separator />
+    <graph of="{analysers.graphs.received}" title="{tr('analysers.received.graph')}" />
+  </column>
+  <column class="part" if="{layout.analysers.received.kinds}">
+    <separator />
+    <label class="caption" text="{tr('analysers.kinds')}" />
+    <damage-kinds of="{analysers.received.kinds}" />
+  </column>
+  <column class="part" if="{layout.analysers.received.sources}">
+    <separator />
+    <label class="caption" text="{tr('analysers.received.whose')}" />
+    <column class="source" for="source in analysers.received.sources">
+      <row class="who" hint="{tr('analysers.received.whole', amount: source.amount)}">
+        <label class="name" text="{source.name}" />
+        <label text="{tr('analysers.received.share', percent: source.percent)}" />
+      </row>
+      <damage-kinds of="{source.kinds}" if="{analyser-source == source.name}" />
+    </column>
+    <label text="{tr('analysers.no-data')}" if="{!analysers.received.sources}" />
+  </column>
+</side-panel>

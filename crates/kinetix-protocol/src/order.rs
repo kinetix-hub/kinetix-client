@@ -229,6 +229,12 @@ pub enum Order {
     ShareExperience(bool),
     /// Takes the side of this one in a fight between players.
     JoinFight(u32),
+    /// Begins the hunt of the party again.
+    ResetPartyHunt,
+    /// Whether the prices of the leader count in the hunt of the party, and not the ones of the market.
+    PriceByLeader(bool),
+    /// What things are worth to the leader of a party.
+    TellPrices(Vec<(u16, u64)>),
     /// Asks for everything about the blessings.
     AskBlessings,
     /// Turns something, such as a chair.
@@ -247,6 +253,9 @@ const MOST_STEPS: usize = 127;
 
 /// More things than a list of loot can have.
 pub const MOST_IN_LOOT_LIST: usize = 2000;
+
+/// More prices would not fit in the longest message that the server takes, which is of eight kilobytes.
+pub const MOST_PRICES: usize = 800;
 
 /// The steps of a path have other numbers: from the east, against the clock.
 fn step(way: Way) -> u8 {
@@ -353,6 +362,13 @@ impl Order {
             Self::LeaveParty => code(0xA7),
             Self::ShareExperience(shares) => code(0xA8).u8((*shares).into()),
             Self::JoinFight(player) => code(0x8E).u32(*player),
+            Self::ResetPartyHunt => code(0x2B).u8(0),
+            Self::PriceByLeader(is_by_leader) => code(0x2B).u8(1).u8((*is_by_leader).into()),
+            Self::TellPrices(prices) => {
+                let prices = prices.get(..MOST_PRICES).unwrap_or(prices);
+                let out = code(0x2B).u8(2).u16(prices.len() as u16);
+                prices.iter().fold(out, |out, (item, price)| out.u16(*item).bytes(&price.to_le_bytes()))
+            }
             Self::AskBlessings => code(0xCF),
             Self::Rotate(what) => what.write(code(0x85)),
             Self::Pack(what) => what.write(code(0x8B)),
@@ -408,6 +424,18 @@ mod tests {
         ] {
             assert_eq!(order.write(), message, "{order:?}");
         }
+    }
+
+    #[test]
+    fn the_hunt_of_a_party_is_told() {
+        for (order, message) in [
+            (Order::ResetPartyHunt, &[0x2B, 0][..]),
+            (Order::PriceByLeader(true), &[0x2B, 1, 1]),
+            (Order::TellPrices(vec![(9, 300)]), &[0x2B, 2, 1, 0, 9, 0, 0x2C, 1, 0, 0, 0, 0, 0, 0]),
+        ] {
+            assert_eq!(order.write(), message, "{order:?}");
+        }
+        assert_eq!(Order::TellPrices(vec![(9, 300); 9000]).write().len(), 4 + MOST_PRICES * 10);
     }
 
     #[test]

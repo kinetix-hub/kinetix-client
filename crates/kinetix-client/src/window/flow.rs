@@ -47,6 +47,7 @@ impl App {
             self.sound.hear(message, self.talk.as_ref());
             self.death.hear(message);
             self.pvp.hear(message);
+            self.analysers.hear(message, now);
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -109,6 +110,7 @@ impl App {
         self.action_bars.close(&mut self.stage);
         self.spell_list.close(&mut self.stage);
         self.pvp.close(&mut self.stage);
+        self.analysers.close(&mut self.stage);
         self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
@@ -151,6 +153,13 @@ impl App {
                 Command::Game(GameCommand::Hotkeys(step)) => self.change_hotkeys(*step),
                 Command::Game(GameCommand::Loot(step)) => {
                     self.loot.obey(*step, &mut self.hands, &mut self.stage, &self.layouts);
+                }
+                Command::Game(GameCommand::Analyser(step)) => {
+                    let Some((_, Shown::Session(session))) = &self.map else { continue };
+                    let (state, files) = (&session.game.state, &session.game.appearances);
+                    let (orders, told) = self.analysers.obey(*step, state, files, &self.stage, &self.layouts);
+                    self.ask(orders);
+                    self.refuse(told.as_deref());
                 }
                 Command::Game(GameCommand::ClearBar(bar)) => self.action_bars.clear(*bar, &self.layouts),
                 Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
@@ -233,6 +242,7 @@ impl App {
         self.battle.open(&mut self.stage, &self.layouts);
         self.containers.open(&mut self.stage, &self.layouts);
         self.loot.open(&mut self.stage, &self.layouts);
+        self.analysers.open(&mut self.stage, &self.layouts);
     }
 
     /// The server is told first, so that the character does not stay behind.
