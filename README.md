@@ -2,9 +2,9 @@
 
 A game client written in Rust for the Kinetix server, protocol 15.40.
 
-**State:** it logs in through the website, shows the map that the server sends, walks with the keyboard and has a chat with
-channels and private messages. What the character wears is shown, and things are looked at, used and carried with the mouse. There are no
-open bags, battle or minimap yet.
+**State:** it logs in through the website, shows the map that the server sends, and one walks with the keyboard or by
+clicking. There is a chat with channels and private messages, inventory, open bags, battle list, action bars with hotkeys and
+a minimap. Most of the options do nothing yet, and there is no sound.
 
 ## Run
 
