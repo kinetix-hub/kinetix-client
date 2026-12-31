@@ -1,0 +1,42 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#bot { width: 970px; }
+#bot > .content { gap: var(--margin-unrelated); }
+.top { align-items: center; gap: var(--margin-content); }
+.state { color: var(--text-highlight); }
+.state.on { color: var(--text-better); }
+.state.idle, .state.died, .state.lost { color: var(--text-worse); }
+.last { flex: 1; min-width: 0; text-align: right; white-space: nowrap; text-overflow: ellipsis; }
+.answers { justify-content: end; }
+
+.page { flex-direction: row; gap: var(--margin-unrelated); }
+.side { flex: 5; min-width: 0; gap: var(--margin-unrelated); }
+.page > .side.wide { flex: 6; }
+.side frame { flex: 1; }
+.side frame > .content { gap: var(--margin-related); }
+.side frame > .content > help { position: absolute; right: 2px; top: -14px; }
+
+bot-row { flex-direction: row; height: 36px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+bot-row > .slot {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-image-source: url(components/item-slot/frame.png);
+  border-image-slice: 1;
+}
+bot-row > .slot:hover { background-color: var(--selection); }
+bot-row > .slot > .thing { width: 32px; height: 32px; }
+bot-row > .about { flex: 1; min-width: 0; }
+bot-row .name, bot-row .more { white-space: nowrap; text-overflow: ellipsis; }
+bot-row .name { color: var(--text-highlight); }
+bot-row > select { width: 76px; }
+bot-row > .below { white-space: nowrap; }
+.line > select { width: 210px; }
+.line { align-items: center; min-height: 20px; gap: var(--margin-unrelated); }
+#names { flex: 1; min-width: 0; }
+
+bot-obstacle { flex-direction: row; align-items: center; gap: var(--margin-label); min-width: 0; }
+bot-obstacle > .warning { width: 12px; height: 12px; flex-shrink: 0; background-image: url(windows/bot/bot/warning.png); }
+bot-obstacle > .why { flex: 1; min-width: 0; color: var(--text-worse); white-space: nowrap; text-overflow: ellipsis; }

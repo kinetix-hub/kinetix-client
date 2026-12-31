@@ -1,0 +1,95 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! What the bot sees of the game when it decides.
+
+use kinetix_assets::{Spell, Vocation};
+
+/// Someone who may be healed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Friend {
+    pub name: String,
+    /// In a hundred.
+    pub life: u8,
+    pub is_in_party: bool,
+}
+
+/// What is asked only when it is needed.
+pub trait Game {
+    fn spell(&self, id: u16) -> Option<&Spell>;
+    fn spell_of(&self, words: &str) -> Option<&Spell>;
+    fn knows(&self, spell: &Spell) -> bool;
+    /// How much mana it takes from this character.
+    fn mana_of(&self, spell: &Spell) -> i64;
+    /// Nothing of it nor of its groups waits.
+    fn is_ready(&self, spell: &Spell) -> bool;
+    /// Another thing can be used.
+    fn can_use(&self) -> bool;
+    /// How many of a thing the character carries.
+    fn amount(&self, thing: u16) -> u32;
+}
+
+pub struct View<'a> {
+    /// What there is and the most that there can be.
+    pub life: (u32, u32),
+    pub mana: (u32, u32),
+    /// Of the magic shield. Nothing when it is not on.
+    pub shield: (u32, u32),
+    pub level: u16,
+    pub vocation: Option<Vocation>,
+    pub has_premium: bool,
+    /// In a protection zone.
+    pub is_safe: bool,
+    pub is_hasted: bool,
+    /// Under one of the spells that help a whole party.
+    pub is_strengthened: bool,
+    /// How many are near enough to hit.
+    pub monsters: u32,
+    /// The others that are seen.
+    pub friends: &'a [Friend],
+    pub game: &'a dyn Game,
+}
+
+/// Whether what is left is less than this part of the whole.
+pub(crate) fn is_below((now, most): (u32, u32), percent: u8) -> bool {
+    u64::from(now) * 100 < u64::from(most) * u64::from(percent)
+}
+
+/// Why something that is on cannot be done.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Obstacle {
+    NothingChosen,
+    /// Not one that does what is asked here.
+    WrongKind,
+    OtherVocation,
+    LowLevel,
+    NeedsPremium,
+    NotLearnt,
+    NoMana,
+    NoneLeft,
+    NoNames,
+    InProtection,
+}
+
+impl Obstacle {
+    /// The name of its text.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::NothingChosen => "nothing-chosen",
+            Self::WrongKind => "wrong-kind",
+            Self::OtherVocation => "other-vocation",
+            Self::LowLevel => "low-level",
+            Self::NeedsPremium => "needs-premium",
+            Self::NotLearnt => "not-learnt",
+            Self::NoMana => "no-mana",
+            Self::NoneLeft => "none-left",
+            Self::NoNames => "no-names",
+            Self::InProtection => "in-protection",
+        }
+    }
+
+    /// Goes away by itself during a hunt, so it is no mistake of the player.
+    pub fn is_passing(self) -> bool {
+        matches!(self, Self::NoMana | Self::InProtection)
+    }
+}

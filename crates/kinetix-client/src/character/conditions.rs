@@ -58,6 +58,12 @@ const SKULLS: [&str; 6] = ["skull-yellow", "skull-green", "skull-white", "skull-
 /// The mark of who is on the same side of a war.
 const ALLY: u8 = 1;
 
+/// Whether the character is under one of them, by its name.
+pub fn is_under(state: &State, name: &str) -> bool {
+    let bit = MARKS.iter().find(|(known, _)| *known == name).map(|(_, bit)| *bit);
+    bit.and_then(|bit| state.conditions().marks.checked_shr(bit)).is_some_and(|marks| marks & 1 == 1)
+}
+
 pub fn names(state: &State) -> Vec<&'static str> {
     let conditions = state.conditions();
     let has = |bit: u32| conditions.marks.checked_shr(bit).is_some_and(|marks| marks & 1 == 1);

@@ -222,8 +222,17 @@ impl Session {
 
     /// Asks the server for something. False when it cannot be asked now.
     pub fn ask(&mut self, order: Order) -> bool {
+        self.ask_as(Asker::Player, order)
+    }
+
+    /// The bot asks for something: the player goes before it, and it has less room.
+    pub fn ask_by_itself(&mut self, order: Order) -> bool {
+        self.ask_as(Asker::Program, order)
+    }
+
+    fn ask_as(&mut self, asker: Asker, order: Order) -> bool {
         let order = self.game.fight.numbered(order);
-        let is_asked = self.is_on() && self.actions.ask(Asker::Player, order.clone(), self.game.now());
+        let is_asked = self.is_on() && self.actions.ask(asker, order.clone(), self.game.now());
         if is_asked {
             self.game.fight.asked(&order);
         }

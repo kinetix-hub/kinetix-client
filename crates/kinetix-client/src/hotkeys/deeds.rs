@@ -55,6 +55,9 @@ pub enum Deed {
     ToggleUnjust,
     /// By the name of its window.
     ToggleAnalyser(&'static str),
+    /// These two are not in the official client. The first one also turns off all that it does at once.
+    ToggleBot,
+    OpenBot,
     LootNearby,
     ManageLoot,
     OpenOptions,
@@ -76,7 +79,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 78] = [
+const ALL: [(Deed, &str, When, &[&str]); 80] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -147,6 +150,8 @@ const ALL: [(Deed, &str, When, &[&str]); 78] = [
     (Deed::ToggleAnalyser("input-analyser"), "input-analyser", Always, &[]),
     (Deed::ToggleAnalyser("xp-analyser"), "xp-analyser", Always, &[]),
     (Deed::ToggleAnalyser("party-hunt"), "party-hunt", Always, &[]),
+    (Deed::ToggleBot, "bot-on", Always, &["Pause"]),
+    (Deed::OpenBot, "bot", Always, &["Ctrl+Shift+B"]),
     (Deed::LootNearby, "loot-nearby", Always, &["Alt+Q"]),
     (Deed::ManageLoot, "manage-containers", Always, &[]),
     (Deed::OpenOptions, "options", Always, &["Ctrl+Shift+O"]),

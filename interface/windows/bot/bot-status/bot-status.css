@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#bot-status { min-height: 60px; height: 112px; }
+side-panel > .content { padding: 5px; gap: var(--margin-label); }
+side-panel > .header > .icon { background-image: url(windows/bot/bot-status/icon.png); }
+.turn { align-items: center; justify-content: space-between; }
+.state { color: var(--text-highlight); }
+.state.on { color: var(--text-better); }
+.state.idle, .state.died, .state.lost, .problem { color: var(--text-worse); }

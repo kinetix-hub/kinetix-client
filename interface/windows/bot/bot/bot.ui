@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the bot does. Each part of it will have its page; there is only the healing yet. -->
+<dialog id="bot" title="{tr('bot.title')}">
+  <row class="top">
+    <checkbox class="turn" text="{tr('bot.on')}" value="{layout.bot.on}" />
+    <label class="state {bot.state}" text="{tr('bot.states.' + bot.state)}" />
+    <label class="last" text="{tr('bot.last', what: bot.last)}" if="{bot.last}" />
+  </row>
+  <healing-page />
+  <separator />
+  <row class="answers"><button text="{tr('common.close')}" closes="" /></row>
+</dialog>

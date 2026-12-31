@@ -15,6 +15,7 @@ publish = false
 kinetix-actions = { path = "crates/kinetix-actions" }
 kinetix-assets = { path = "crates/kinetix-assets" }
 kinetix-audio = { path = "crates/kinetix-audio" }
+kinetix-bot = { path = "crates/kinetix-bot" }
 kinetix-core = { path = "crates/kinetix-core" }
 kinetix-explored = { path = "crates/kinetix-explored" }
 kinetix-net = { path = "crates/kinetix-net" }

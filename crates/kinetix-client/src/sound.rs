@@ -23,6 +23,8 @@ const DATA: &str = "sound";
 const MASTER: &str = "options.sound.master";
 /// When the volume was already zero and nobody knows how it was.
 const LOUDEST: f64 = 100.0;
+/// The one of a private message without a tab. The official client has no bot, so the choice is ours.
+const WARNING: u32 = 2783;
 /// What came from the server and waits for the place of the character. Nobody hears so many.
 const MOST_WAITING: usize = 64;
 
@@ -122,6 +124,13 @@ impl Sound {
         if self.around != around {
             audio.set_nearby(around.clone());
             self.around = around;
+        }
+    }
+
+    /// The bot stopped by itself.
+    pub fn warn(&self) {
+        if let Some((audio, _)) = &self.playing {
+            audio.play([Heard::here(WARNING)]);
         }
     }
 

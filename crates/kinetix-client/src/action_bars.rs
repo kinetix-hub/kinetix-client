@@ -44,7 +44,7 @@ use presets::Presets;
 use show::Seen;
 use view::Scene;
 pub use view::{GROUPS, can_cast};
-use waits::Waits;
+pub use waits::Waits;
 use windows::{Draft, KeyPlace};
 
 const PART: &str = "actions";
@@ -185,6 +185,11 @@ impl ActionBars {
             _ => return,
         }
         self.is_stale = true;
+    }
+
+    /// What still waits to be done again.
+    pub fn waits(&self) -> &Waits {
+        &self.waits
     }
 
     pub fn wake_at(&self) -> Option<Instant> {

@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The spells or the potions that something of the bot can use. -->
+<dialog id="bot-choice" modal="" title="{tr('bot.rows.' + bot-choice.row)}">
+  <column class="entries" if="{bot-choice.entries}">
+    <row class="entry" for="entry in bot-choice.entries" set="{bot-choice.picked}" to="{entry.id}"
+      checked="{entry.id == bot-choice.chosen}" reveal="{entry.id == bot-choice.chosen}">
+      <spell-icon icon="{entry.icon}" through="" if="{entry.icon}" />
+      <item class="thing" of="{entry.thing}" through="" if="{entry.thing}" />
+      <column class="about" through="">
+        <label class="name" text="{entry.name}" through="" />
+        <label class="more" text="{entry.about}" through="" />
+      </column>
+      <label class="level" text="{tr('bot.level', level: entry.level)}" through="" if="{!(entry.level == 0)}" />
+    </row>
+  </column>
+  <label text="{tr('bot.nothing-fits')}" if="{!bot-choice.entries}" />
+  <separator />
+  <row class="answers">
+    <button text="{tr('bot.nothing')}" set="{bot-choice.picked}" to="{0}" disabled="{bot-choice.chosen == 0}" />
+    <button text="{tr('common.cancel')}" closes="" />
+  </row>
+</dialog>

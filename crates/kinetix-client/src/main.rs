@@ -9,6 +9,7 @@ mod addons;
 mod analysers;
 mod arguments;
 mod battle;
+mod bot;
 mod character;
 mod containers;
 mod death;

@@ -1131,6 +1131,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "kinetix-bot"
+version = "0.1.0"
+dependencies = [
+ "kinetix-assets",
+]
+
+[[package]]
 name = "kinetix-client"
 version = "0.1.0"
 dependencies = [
@@ -1140,6 +1147,7 @@ dependencies = [
  "kinetix-actions",
  "kinetix-assets",
  "kinetix-audio",
+ "kinetix-bot",
  "kinetix-core",
  "kinetix-explored",
  "kinetix-net",

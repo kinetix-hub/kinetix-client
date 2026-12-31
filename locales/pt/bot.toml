@@ -1,0 +1,82 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Bot"
+on = "Ligado"
+open = "Ajustes"
+last = "Último: {what}"
+choose = "Clique para escolher o que é usado."
+empty = "Nada escolhido"
+carried = "Você tem {count}"
+level = "Nível {level}"
+nothing = "Nada"
+nothing-fits = "Sua vocação não tem nada para isto."
+below = "Abaixo de"
+at-least = "Pelo menos"
+
+[states]
+off = "O bot está desligado."
+on = "O bot está jogando."
+idle = "Nada está ligado nos ajustes."
+died = "Parou: seu personagem morreu."
+lost = "Parou: a conexão caiu."
+
+[rows]
+heal-1 = "Magia 1"
+heal-2 = "Magia 2"
+heal-3 = "Magia 3"
+potion-1 = "Poção 1"
+potion-2 = "Poção 2"
+potion-3 = "Poção 3"
+friend = "Cura do amigo"
+shield = "Escudo mágico"
+support = "Magia de apoio"
+haste = "Velocidade"
+
+[obstacles]
+nothing-chosen = "Nada foi escolhido."
+wrong-kind = "Isto não serve aqui."
+other-vocation = "Sua vocação não pode usar."
+low-level = "Seu nível é baixo demais."
+needs-premium = "Precisa de conta premium."
+not-learnt = "Você ainda não aprendeu."
+no-mana = "Falta mana."
+none-left = "Acabou."
+no-names = "Escreva pelo menos um nome."
+in-protection = "Não em área protegida."
+
+[lists.watches]
+life = "Vida"
+mana = "Mana"
+
+[lists.who]
+party = "Os membros do meu grupo"
+names = "Só estes nomes"
+
+[lists.when]
+life = "Restar pouca vida"
+monsters = "Houver monstros perto"
+
+[healing]
+spells = "Magias de cura"
+spells-help = "A magia é usada quando a sua vida está abaixo do limite. Entre os limites atingidos, o menor vai primeiro. Uma magia em espera, ou sem mana para ela, dá a vez para a próxima."
+potions = "Poções"
+potions-help = "A poção é usada quando a sua vida ou mana está abaixo do limite. A vida vem antes da mana, e o menor limite vai primeiro. Só uma poção é usada por vez."
+friend = "Curar amigo"
+friend-help = "Cura quem tem menos vida na tela. A sua própria cura vem sempre primeiro."
+who = "Quem:"
+names = "Nomes:"
+names-prompt = "Ana, Bruno"
+support = "Proteção e apoio"
+support-help = "O escudo mágico é usado de novo quando resta pouco dele. A magia de apoio é usada quando a sua vida está abaixo do limite, ou quando há monstros suficientes a até 3 quadrados de você. Nenhum dos dois é usado em área protegida."
+when = "Quando:"
+haste = "Sempre com velocidade"
+haste-safe = "Também em área protegida"
+
+[terms]
+title = "Antes de usar o bot"
+does = "O bot age sozinho: enquanto está ligado, usa magias e poções do seu personagem. O que você faz vem sempre primeiro, e uma tecla desliga tudo."
+rules = "Cada servidor tem as suas regras. Em alguns, jogar com bot é proibido e pode custar o personagem ou a conta. O bot não se esconde: pergunte ao servidor se é permitido."
+risk = "Você é responsável pelo que o seu personagem faz enquanto o bot joga."
+agree = "Li e quero usar o bot com este personagem"
+go-on = "Ligar"

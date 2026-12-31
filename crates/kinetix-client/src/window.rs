@@ -28,6 +28,7 @@ use crate::action_bars::ActionBars;
 use crate::analysers::Analysers;
 use crate::arguments::Arguments;
 use crate::battle::Battle;
+use crate::bot::Runner;
 use crate::character::Character;
 use crate::containers::Containers;
 use crate::death::Death;
@@ -124,7 +125,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
     }
     let spells = open_spells(&arguments.root);
     let spell_list = SpellList::new(spells.clone());
-    let action_bars = ActionBars::new(spells);
+    let action_bars = ActionBars::new(spells.clone());
     let sound = Sound::open(&arguments.sounds(), arguments.tell_sounds, waker(&events.create_proxy()));
     let start = Instant::now();
     let proxy = events.create_proxy();
@@ -152,6 +153,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         death: Death::default(),
         pvp: Pvp::default(),
         analysers: Analysers::default(),
+        bot: Runner::new(spells),
         walking: BTreeMap::new(),
         options,
         followed: Followed::default(),
@@ -275,6 +277,7 @@ struct App {
     death: Death,
     pvp: Pvp,
     analysers: Analysers,
+    bot: Runner,
     /// Keys that walk while they are held, chosen by the player.
     walking: BTreeMap<KeyCode, Way>,
     options: Options,
@@ -506,6 +509,7 @@ impl ApplicationHandler<Signal> for App {
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
             self.ask(orders.into_iter().chain(looting).collect());
             self.refuse(refusal.or(full));
+            self.run_bot();
         }
         self.split.update(Instant::now(), &mut self.stage, &self.layouts);
         self.panels.update(Instant::now(), &mut self.stage, &self.layouts);
@@ -555,6 +559,7 @@ impl ApplicationHandler<Signal> for App {
             self.minimap.wake_at(),
             self.action_bars.wake_at(),
             self.analysers.wake_at(),
+            self.bot.wake_at(),
             self.stage.pictures.as_ref().and_then(ItemPictures::wake_at),
             self.options.wake_at(),
             self.split.wake_at(),

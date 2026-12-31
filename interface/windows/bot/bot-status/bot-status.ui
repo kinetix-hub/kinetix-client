@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Whether the bot is on, what it did last and what keeps it from doing more. It is there while it is on. -->
+<side-panel id="bot-status" title="{tr('bot.title')}" dock="right">
+  <row class="turn">
+    <checkbox text="{tr('bot.on')}" value="{layout.bot.on}" />
+    <button id="open" text="{tr('bot.open')}" />
+  </row>
+  <label class="state {bot.state}" text="{tr('bot.states.' + bot.state)}" />
+  <label class="last" text="{tr('bot.last', what: bot.last)}" if="{bot.last}" />
+  <label class="problem" for="problem in bot.healing.problems" text="{problem}" />
+</side-panel>

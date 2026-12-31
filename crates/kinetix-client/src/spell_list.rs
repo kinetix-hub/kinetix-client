@@ -46,6 +46,12 @@ pub fn open_spells(root: &Path) -> Rc<Spells> {
     Rc::new(spells.inspect_err(|error| eprintln!("the spells are not known: {error}")).unwrap_or_default())
 }
 
+/// The one of the character, whether it was promoted or not. Who just began may have none.
+pub fn vocation_of(state: &State) -> Option<Vocation> {
+    let own = usize::from(state.standing().vocation % 10).checked_sub(1)?;
+    VOCATIONS.get(own).map(|(own, _)| *own)
+}
+
 /// The spell whose picture is at this part of the data.
 pub fn spell_at(path: &str, stage: &Stage) -> Option<u16> {
     path.strip_prefix(DATA)?.strip_prefix(".rows.")?;
@@ -177,8 +183,7 @@ fn is_seen(spell: &Spell, given: &Given, state: &State) -> bool {
         }
         if is_turned(OWN) {
             // Who has none yet sees all of them.
-            let own = usize::from(state.standing().vocation % 10).checked_sub(1).and_then(|own| VOCATIONS.get(own));
-            return own.is_none_or(|(own, _)| spell.vocations.contains(own));
+            return vocation_of(state).is_none_or(|own| spell.vocations.contains(&own));
         }
         VOCATIONS.iter().any(|(vocation, name)| spell.vocations.contains(vocation) && !is_turned(name))
     };

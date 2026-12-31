@@ -1,0 +1,82 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Bot"
+on = "Turned on"
+open = "Settings"
+last = "Last: {what}"
+choose = "Click to choose what is used."
+empty = "Nothing chosen"
+carried = "You carry {count}"
+level = "Level {level}"
+nothing = "Nothing"
+nothing-fits = "Your vocation has nothing for this."
+below = "Below"
+at-least = "At least"
+
+[states]
+off = "The bot is off."
+on = "The bot is playing."
+idle = "Nothing is turned on in the settings."
+died = "Stopped: your character died."
+lost = "Stopped: the connection was lost."
+
+[rows]
+heal-1 = "Spell 1"
+heal-2 = "Spell 2"
+heal-3 = "Spell 3"
+potion-1 = "Potion 1"
+potion-2 = "Potion 2"
+potion-3 = "Potion 3"
+friend = "Friend's healing"
+shield = "Magic shield"
+support = "Support spell"
+haste = "Haste"
+
+[obstacles]
+nothing-chosen = "Nothing was chosen."
+wrong-kind = "This does not work here."
+other-vocation = "Your vocation cannot use it."
+low-level = "Your level is too low."
+needs-premium = "It needs a premium account."
+not-learnt = "You did not learn it yet."
+no-mana = "Not enough mana."
+none-left = "You have none left."
+no-names = "Write at least one name."
+in-protection = "Not in a protection zone."
+
+[lists.watches]
+life = "Health"
+mana = "Mana"
+
+[lists.who]
+party = "The members of my party"
+names = "Only these names"
+
+[lists.when]
+life = "Little health is left"
+monsters = "Monsters are near"
+
+[healing]
+spells = "Healing Spells"
+spells-help = "The spell is cast when your health is below the limit. Of the limits that were reached, the lowest one goes first. A spell that has to wait, or that you have no mana for, gives its turn to the next one."
+potions = "Potions"
+potions-help = "The potion is used when your health or your mana is below the limit. Health goes before mana, and the lowest limit goes first. Only one potion is used at a time."
+friend = "Heal Friend"
+friend-help = "Heals the one with the least health on the screen. Your own healing always goes first."
+who = "Who:"
+names = "Names:"
+names-prompt = "Ana, Bruno"
+support = "Protection and Support"
+support-help = "The magic shield is cast again when little of it is left. The support spell is cast when your health is below the limit, or when there are enough monsters up to 3 squares from you. Neither is cast in a protection zone."
+when = "When:"
+haste = "Always hasted"
+haste-safe = "Also in a protection zone"
+
+[terms]
+title = "Before You Use the Bot"
+does = "The bot acts by itself: it casts spells and uses potions of your character while it is on. What you do always goes first, and one key turns all of it off."
+rules = "Each server has its own rules. On some of them playing with a bot is forbidden and can cost you the character or the account. The bot does not hide itself: ask the server whether it is allowed."
+risk = "You are responsible for what your character does while the bot plays."
+agree = "I read this and want to use the bot with this character"
+go-on = "Turn on"

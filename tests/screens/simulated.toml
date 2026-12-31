@@ -606,3 +606,44 @@ experience = { points = [0.45, 0.55, 0.64, 0.71, 0.754, 0.771, 0.763, 0.738, 0.7
 [analyser-target]
 name = "experience.target"
 text = "400000"
+
+[bot]
+state = "on"
+last = "exura gran"
+
+[bot.healing]
+problems = ["Potion 2: You have none left."]
+lists = { watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
+
+[bot.healing.rows]
+heal-1 = { icon = 5, name = "Light Healing", about = "exura" }
+heal-2 = { icon = 6, name = "Intense Healing", obstacle = "no-mana" }
+heal-3 = {}
+potion-1 = { thing = { id = 266, amount = 1 }, name = "Health potion", about = "You carry 40" }
+potion-2 = { thing = { id = 236, amount = 1 }, name = "Strong health potion", obstacle = "none-left" }
+potion-3 = { thing = { id = 268, amount = 1 }, name = "Mana potion", about = "You carry 120" }
+friend = {}
+shield = { obstacle = "in-protection" }
+support = {}
+haste = {}
+
+[layout.bot]
+on = true
+heal-1 = { on = true, below = 80, choice = 1 }
+heal-2 = { on = true, below = 60, choice = 2 }
+heal-3 = { on = false, below = 40, choice = 0 }
+potion-1 = { on = true, below = 60, choice = 266, watches = "life" }
+potion-2 = { on = true, below = 40, choice = 236, watches = "life" }
+potion-3 = { on = true, below = 50, choice = 268, watches = "mana" }
+friend = { on = false, below = 60, choice = 0, who = "names", names = "Ana, Bruno" }
+shield = { on = true, below = 30 }
+support = { on = false, below = 50, choice = 0, when = "monsters", monsters = 2 }
+haste = { on = true, safe = false }
+
+[bot-choice]
+row = "heal-1"
+chosen = 1
+entries = [
+    { id = 1, icon = 5, name = "Light Healing", about = "exura", level = 8 },
+    { id = 2, icon = 6, name = "Intense Healing", about = "exura gran", level = 20 },
+]

@@ -131,6 +131,12 @@ impl Waits {
         self.passives.get(&id).map_or((false, None), |rest| (rest.is_there, rest.wait(now)))
     }
 
+    /// When the next one is over.
+    pub fn next_end(&self, now: Instant) -> Option<Instant> {
+        let all = self.spells.values().chain(self.groups.values()).chain(&self.uses);
+        all.map(|wait| wait.until).filter(|until| *until > now).min()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.count() == 0
     }

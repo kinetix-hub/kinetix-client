@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the player has to know before a character uses the bot for the first time. -->
+<dialog id="bot-terms" modal="" title="{tr('bot.terms.title')}">
+  <label text="{tr('bot.terms.does')}" />
+  <label text="{tr('bot.terms.rules')}" />
+  <label text="{tr('bot.terms.risk')}" />
+  <checkbox text="{tr('bot.terms.agree')}" value="{bot-terms.agrees}" />
+  <separator />
+  <row class="answers">
+    <button id="go-on" text="{tr('bot.terms.go-on')}" set="{bot-terms.answer}" to="{true}" disabled="{!bot-terms.agrees}" />
+    <button text="{tr('common.cancel')}" closes="" />
+  </row>
+</dialog>

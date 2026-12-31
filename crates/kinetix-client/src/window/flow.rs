@@ -63,6 +63,10 @@ impl App {
         if self.death.show(&mut self.stage) {
             println!("the character died");
             self.hands.let_go(&mut self.stage);
+            // The player may be looking at something else.
+            if self.bot.stop("died", &mut self.stage) {
+                self.sound.warn();
+            }
         }
         if let Some(ended) = progress.ended {
             let at = session.game.state.map().center().unwrap_or_default();
@@ -72,6 +76,9 @@ impl App {
                 return events.exit();
             }
             let asked = self.left_at.is_some_and(|at| at.elapsed() < FAREWELL);
+            if self.bot.stop("lost", &mut self.stage) && !asked {
+                self.sound.warn();
+            }
             let comes_back = self.death.close(&mut self.stage) && asked;
             if let Some(entrance) = &mut self.entrance {
                 entrance.over(&mut self.stage, &ended, asked);
@@ -82,6 +89,19 @@ impl App {
                 self.set_title("");
             } else {
                 self.set_title(&ended.to_string());
+            }
+        }
+    }
+
+    /// Asks for what the bot wants now, after everything that the player asked for.
+    pub(super) fn run_bot(&mut self) {
+        let Some((_, Shown::Session(session))) = &mut self.map else { return };
+        let (now, waits) = (Instant::now(), self.action_bars.waits());
+        let game = (&session.game.state, &*session.game.appearances, waits);
+        for (doing, order) in self.bot.update(now, game, &mut self.stage, &self.layouts) {
+            if session.ask_by_itself(order) {
+                self.bot.did(&doing, now, &session.game.appearances);
+                self.session_at = Some(now);
             }
         }
     }
@@ -111,6 +131,7 @@ impl App {
         self.spell_list.close(&mut self.stage);
         self.pvp.close(&mut self.stage);
         self.analysers.close(&mut self.stage);
+        self.bot.close(&mut self.stage);
         self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
@@ -243,6 +264,7 @@ impl App {
         self.containers.open(&mut self.stage, &self.layouts);
         self.loot.open(&mut self.stage, &self.layouts);
         self.analysers.open(&mut self.stage, &self.layouts);
+        self.bot.open(&mut self.stage, &self.layouts);
     }
 
     /// The server is told first, so that the character does not stay behind.

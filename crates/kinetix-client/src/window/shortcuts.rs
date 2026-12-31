@@ -17,6 +17,7 @@ use super::mouse::held;
 use super::{App, Shown};
 use crate::action_bars::Heard;
 use crate::battle::Other;
+use crate::bot::{self, Runner};
 use crate::hands::Held;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
@@ -184,6 +185,8 @@ impl App {
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),
             Deed::ToggleAnalyser(window) => self.toggle_window(window),
+            Deed::ToggleBot => Runner::toggle(&mut self.stage),
+            Deed::OpenBot => self.toggle_window(bot::WINDOW),
             Deed::LootNearby => self.ask(vec![Order::LootNearby]),
             Deed::ManageLoot => self.toggle_window("manage-containers"),
             Deed::OpenOptions => self.toggle_window("options"),

@@ -33,7 +33,7 @@ impl Value {
     }
 
     /// One with parts, each with its name.
-    pub fn map<const COUNT: usize>(parts: [(&str, Self); COUNT]) -> Self {
+    pub fn map<'a>(parts: impl IntoIterator<Item = (&'a str, Self)>) -> Self {
         Self::Map(parts.into_iter().map(|(name, value)| (name.to_owned(), value)).collect())
     }
 

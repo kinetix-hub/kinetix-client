@@ -44,6 +44,8 @@ const WRITABLE: &[&str] = &[
     "analyser-target",
     "analyser-source",
     "blessings",
+    "bot-choice",
+    "bot-terms",
     "loot",
     "clear-loot-list",
     "hotkeys",

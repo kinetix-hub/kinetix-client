@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Why something that is on is not done. -->
+<component name="bot-obstacle" props="of" if="{of.obstacle}">
+  <box class="warning" />
+  <label class="why" text="{tr('bot.obstacles.' + of.obstacle)}" />
+</component>

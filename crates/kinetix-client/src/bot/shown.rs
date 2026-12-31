@@ -1,0 +1,69 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! What the windows say of each thing that the bot can do: which spell or potion it is, and why it is not done.
+
+use kinetix_assets::{Appearances, Spell};
+use kinetix_bot::{Healing, Obstacle, Use, View};
+use kinetix_ui::{Interface, Value};
+
+use super::choices::{FRIEND, POTIONS, SPELLS, SUPPORT};
+
+/// What the lists of the window have, by the names of their texts.
+const LISTS: [(&str, [&str; 2]); 3] =
+    [("watches", ["life", "mana"]), ("who", ["party", "names"]), ("when", ["life", "monsters"])];
+
+/// The name of a thing, which the files have in small letters.
+pub fn name_of(thing: u16, files: &Appearances) -> String {
+    let mut letters = files.name(thing).chars();
+    letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()
+}
+
+pub fn spell(spell: &Spell) -> Vec<(&'static str, Value)> {
+    let icon = spell.icon.map_or(Value::Nil, |icon| u32::from(icon).into());
+    vec![("icon", icon), ("name", spell.name.as_str().into()), ("about", spell.words.as_str().into())]
+}
+
+/// With how many the character has.
+pub fn potion(id: u16, view: &View<'_>, files: &Appearances, interface: &Interface) -> Vec<(&'static str, Value)> {
+    let amount = view.game.amount(id);
+    let about = interface.translate("bot.carried", &[("count", amount.into())]);
+    let thing = Value::map([("id", u32::from(id).into()), ("amount", 1_u32.into())]);
+    vec![("thing", thing), ("name", name_of(id, files).into()), ("about", about.into())]
+}
+
+pub fn data(healing: &Healing, view: &View<'_>, files: &Appearances, interface: &Interface) -> Value {
+    let of_spell = |id: Option<u16>| id.and_then(|id| view.game.spell(id)).map(spell).unwrap_or_default();
+    let mut rows = Vec::new();
+    for (name, row) in SPELLS.into_iter().zip(&healing.spells) {
+        rows.push((name, of_spell(row.spell), row.obstacle(Use::Own, view)));
+    }
+    for (name, row) in POTIONS.into_iter().zip(&healing.potions) {
+        let about = row.potion.map(|id| potion(id, view, files, interface)).unwrap_or_default();
+        rows.push((name, about, row.obstacle(view)));
+    }
+    rows.push((FRIEND, of_spell(healing.friends.row.spell), healing.friends_obstacle(view)));
+    rows.push(("shield", Vec::new(), healing.shield_obstacle(view)));
+    rows.push((SUPPORT, of_spell(healing.support.row.spell), healing.support_obstacle(view)));
+    rows.push(("haste", Vec::new(), healing.haste_obstacle(view)));
+    let problems = rows.iter().filter_map(|(name, _, obstacle)| {
+        // What goes away by itself would come and go all the time.
+        let obstacle = obstacle.filter(|obstacle| !obstacle.is_passing())?;
+        let name = interface.translate(&format!("bot.rows.{name}"), &[]);
+        let why = interface.translate(&format!("bot.obstacles.{}", obstacle.name()), &[]);
+        Some(Value::from(format!("{name}: {why}")))
+    });
+    let problems: Vec<_> = problems.collect();
+    let problems = if problems.is_empty() { Value::Nil } else { Value::List(problems) };
+    let row = |(name, mut row, obstacle): (&'static str, Vec<(&'static str, Value)>, Option<Obstacle>)| {
+        // Its line is the one of what it is about.
+        if obstacle.is_some() {
+            row.retain(|(name, _)| *name != "about");
+        }
+        row.push(("obstacle", obstacle.map_or(Value::Nil, |obstacle| obstacle.name().into())));
+        (name, Value::map(row))
+    };
+    let rows = Value::map(rows.into_iter().map(row));
+    let lists = LISTS.map(|(name, items)| (name, Value::List(items.map(Value::from).to_vec())));
+    Value::map([("rows", rows), ("lists", Value::map(lists)), ("problems", problems)])
+}

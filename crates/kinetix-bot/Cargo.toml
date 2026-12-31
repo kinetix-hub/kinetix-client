@@ -1,0 +1,16 @@
+[package]
+name = "kinetix-bot"
+description = "What the character does by itself: decides from what is seen of the game, without screen, network or clock"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kinetix-assets.workspace = true
+
+[lints]
+workspace = true
