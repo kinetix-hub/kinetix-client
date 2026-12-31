@@ -1,0 +1,46 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Every page there is. The others of a group are seen while one of them, or the first, is chosen. -->
+<component name="advanced-menu" class="groups">
+  <column class="group">
+    <menu-entry text="{tr('options.menu.controls')}" page="controls" icon="controls" opens="{true}" />
+    <column if="{options.group == 'controls'}">
+      <menu-entry text="{tr('options.menu.general-hotkeys')}" page="hotkeys" />
+      <menu-entry text="{tr('options.menu.button-hotkeys')}" page="button-hotkeys" />
+      <menu-entry text="{tr('options.menu.custom-hotkeys')}" page="custom-hotkeys" />
+    </column>
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.interface')}" page="interface" icon="interface" opens="{true}" />
+    <column if="{options.group == 'interface'}">
+      <menu-entry text="{tr('options.menu.hud')}" page="hud" />
+      <menu-entry text="{tr('options.menu.log')}" page="log" />
+      <menu-entry text="{tr('options.menu.over-map')}" page="over-map" />
+      <menu-entry text="{tr('options.menu.action-bars')}" page="action-bars" />
+      <menu-entry text="{tr('options.menu.buttons')}" page="buttons" />
+    </column>
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.graphics')}" page="graphics" icon="graphics" opens="{true}" />
+    <column if="{options.group == 'graphics'}">
+      <menu-entry text="{tr('options.menu.effects')}" page="effects" />
+    </column>
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.sound')}" page="sound" icon="sound" opens="{true}" />
+    <column if="{options.group == 'sound'}">
+      <menu-entry text="{tr('options.menu.battle-sounds')}" page="battle-sounds" />
+      <menu-entry text="{tr('options.menu.ui-sounds')}" page="ui-sounds" />
+    </column>
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.other')}" page="other" icon="other" opens="{true}" />
+    <column if="{options.group == 'other'}">
+      <menu-entry text="{tr('options.menu.gameplay')}" page="gameplay" />
+      <menu-entry text="{tr('options.menu.help')}" page="help" />
+    </column>
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.addons')}" page="addons" icon="addons" />
+  </column>
+</component>

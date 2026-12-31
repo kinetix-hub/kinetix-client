@@ -3,8 +3,9 @@
 A game client written in Rust for the Kinetix server, protocol 15.40.
 
 **State:** it logs in through the website, shows the map that the server sends, and one walks with the keyboard or by
-clicking. There is a chat with channels and private messages, inventory, open bags, battle list, action bars with hotkeys and
-a minimap. Most of the options do nothing yet, and there is no sound.
+clicking. There is a chat with channels and private messages, inventory, open bags, battle list, action bars and a
+minimap. Every key can be chosen, in presets with two keys for each action, and the options are kept. Music,
+places, spells and the chat are heard, each as loud as the player wants.
 
 ## Run
 
@@ -15,7 +16,8 @@ cargo run --release
 cargo run --release -- --help
 ```
 
-The files of the game are read from `assets/things/`, or from the folder given with `--things`, and are not here either.
+The files of the game are read from `assets/things/`, or from the folder given with `--things`, and its
+sounds from `assets/sounds/`, or the one given with `--sounds`. They are not here either, and without the sounds the client is only silent.
 
 The images of the interface belong to the original game and are not here. They are read from `assets/images/`; without
 them the windows open without frames. Their folders are the same as those of `interface/`: the images of the button are

@@ -14,6 +14,7 @@ mod fight;
 mod game;
 mod hands;
 mod headless;
+mod hotkeys;
 mod inventory;
 mod keys;
 mod language;
@@ -21,11 +22,13 @@ mod layouts;
 mod map;
 mod measure;
 mod minimap;
+mod options;
 mod overhead;
 mod panels;
 mod pictures;
 mod session;
 mod settings;
+mod sound;
 mod split;
 mod stage;
 mod talk;
@@ -49,6 +52,7 @@ use inventory::Inventory;
 use layouts::Layouts;
 use map::{Land, Scene};
 use minimap::Minimap;
+use options::Options;
 use overhead::Overhead;
 use session::Session;
 use settings::Kept;
@@ -83,7 +87,9 @@ const LONGEST_LOADING: Duration = Duration::from_secs(5);
 /// Saves a picture of the window. From a recording, it is of its last moment.
 fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
     let mut stage = Stage::open(arguments)?;
-    stage.open_addons(arguments.data.clone().map(|folder| Kept::open(Some(folder))));
+    let kept = arguments.data.clone().map(|folder| Kept::open(Some(folder)));
+    stage.open_addons(kept.clone());
+    Options::open(kept, &mut stage);
     let (mut gpu, _) = Gpu::new(arguments.backends, arguments.card.as_deref(), None)?;
     let (width, height) = arguments.size;
     stage.set_view(width, height, arguments.scale);
@@ -104,12 +110,14 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
     if scene.is_some() || arguments.replay.is_some() {
         let (mut view, game) = arguments.open_game()?;
         view.look_at(arguments.look.0, arguments.look.1);
+        view.follow(&stage.choices);
         stage.pictures = Some(view.pictures()?);
         let empty = Scene::default();
         let land: &dyn Land = match (&scene, &arguments.replay) {
             (None, Some(recording)) => {
                 let mut session = Session::replay(recording, game)?;
                 let mut talked = Talk::new(&mut stage);
+                talked.follow(stage.choices.log, stage.choices.over_map);
                 let layouts = Layouts::default();
                 Split::default().open(&mut stage, &layouts);
                 let mut action_bars = ActionBars::new(&arguments.root);
@@ -173,9 +181,10 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
         }
         std::thread::sleep(Duration::from_millis(5));
     }
+    let choices = stage.choices.clone();
     stage.paint(|mut over| {
         if let (Some(game), Some(view)) = (&played, &map) {
-            Overhead::default().paint(&mut over, &view.spots, place, &game.state, Instant::now());
+            Overhead::new(choices.marks).paint(&mut over, &view.spots, place, &game.state, Instant::now());
         }
         if let (Some(talk), Some(view)) = (&mut talk, &map) {
             talk.paint(&mut over, view, place);

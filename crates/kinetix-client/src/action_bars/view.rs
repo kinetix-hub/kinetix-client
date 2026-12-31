@@ -12,6 +12,8 @@ use kinetix_ui::{Interface, Value};
 
 use super::board::{Action, Board, Button, How, PARTS, Side, Slot, Toward};
 use super::waits::{Wait, Waits};
+use crate::hotkeys::{Combo, Does};
+use crate::options::Buttons;
 
 /// Places of the body that something can be in.
 const WORN: std::ops::RangeInclusive<u8> = 1..=10;
@@ -24,6 +26,7 @@ pub struct Scene<'a> {
     pub board: &'a Board,
     pub waits: &'a Waits,
     pub is_chat_on: bool,
+    pub wanted: Buttons,
     pub now: Instant,
     pub interface: &'a Interface,
 }
@@ -84,34 +87,49 @@ impl Scene<'_> {
         }
     }
 
+    /// What an action does, in a few words.
+    pub fn describe(&self, action: &Action) -> String {
+        match action {
+            Action::Use { id: _, tier, how } => {
+                let name = self.tr("hint.object", &[]);
+                let name = match tier {
+                    0 => name,
+                    _ => self.tr("hint.tier", &[("name", name.into()), ("tier", u32::from(*tier).into())]),
+                };
+                self.tr(&format!("hint.use.{}", how.name()), &[("name", name.into())])
+            }
+            Action::Say { text, .. } => match self.spell(action) {
+                Some((spell, _)) => self.tr("hint.cast", &[("name", spell.name.as_str().into())]),
+                None => self.tr("hint.say", &[("text", text.as_str().into())]),
+            },
+        }
+    }
+
+    /// The keys that press a button now.
+    fn keys(&self, slot: Slot) -> impl Iterator<Item = Combo> {
+        self.board.keys.of(Does::Press(slot), self.is_chat_on).into_iter().flatten()
+    }
+
     fn hint(&self, slot: Slot, action: Option<&Action>) -> String {
         let mut lines = Vec::new();
         let mut add = |label: &str, value: String| {
             lines.push(self.tr("hint.line", &[("label", self.tr(label, &[]).into()), ("value", value.into())]));
         };
         match action {
-            Some(Action::Use { id, tier, how }) => {
-                let name = self.tr("hint.object", &[]);
-                let name = match tier {
-                    0 => name,
-                    _ => self.tr("hint.tier", &[("name", name.into()), ("tier", u32::from(*tier).into())]),
-                };
-                add("hint.action", self.tr(&format!("hint.use.{}", how.name()), &[("name", name.into())]));
+            Some(action @ Action::Use { id, .. }) => {
+                add("hint.action", self.describe(action));
                 add("hint.amount", self.state.carried(*id, None).to_string());
             }
             Some(action @ Action::Say { text, is_sent, .. }) => {
-                match self.spell(action) {
-                    Some((spell, _)) => {
-                        add("hint.action", self.tr("hint.cast", &[("name", spell.name.as_str().into())]));
-                        add("hint.formula", text.clone());
-                    }
-                    None => add("hint.action", self.tr("hint.say", &[("text", text.as_str().into())])),
+                add("hint.action", self.describe(action));
+                if self.spell(action).is_some() {
+                    add("hint.formula", text.clone());
                 }
                 add("hint.sent", self.tr(if *is_sent { "hint.yes" } else { "hint.no" }, &[]));
             }
             None => {}
         }
-        let keys: Vec<_> = self.board.keys.of(slot, self.is_chat_on).map(|combo| combo.to_string()).collect();
+        let keys: Vec<_> = self.keys(slot).map(|combo| combo.to_string()).collect();
         if !keys.is_empty() && slot.part.is_none() {
             add("hint.keys", keys.join(", "));
         }
@@ -129,27 +147,29 @@ impl Scene<'_> {
             Some(_) if is_worn => "worn",
             Some(_) => "full",
         };
-        let key = self.board.keys.of(slot, self.is_chat_on).next().filter(|_| slot.part.is_none());
+        let key = self.keys(slot).next().filter(|_| self.wanted.key && slot.part.is_none());
         let mut face = Value::map([
             ("look", look.into()),
             ("many", is_many.into()),
             ("dim", action.is_some_and(|action| !self.is_possible(action)).into()),
             ("key", key.map_or(Value::Nil, |key| key.short().into())),
-            ("hint", self.hint(slot, action).into()),
+            ("hint", if self.wanted.hint { self.hint(slot, action).into() } else { Value::Nil }),
         ]);
         let Value::Map(parts) = &mut face else { return face };
         let mut add = |name: &str, value: Value| drop(parts.insert(name.to_owned(), value));
         match action {
             Some(Action::Use { id, how, .. }) => {
                 add("thing", Value::map([("id", u32::from(*id).into()), ("amount", 1_u32.into())]));
-                if *how != How::Equip {
+                if *how != How::Equip && self.wanted.amount {
                     add("count", short_amount(self.state.carried(*id, None)).into());
                 }
             }
             Some(action @ Action::Say { text, .. }) => match self.spell(action) {
                 Some((spell, rest)) if spell.icon.is_some() => {
                     add("icon", spell.icon.map_or(Value::Nil, |icon| u32::from(icon).into()));
-                    add("parameter", rest.into());
+                    if self.wanted.parameter {
+                        add("parameter", rest.into());
+                    }
                 }
                 _ => add("text", text.as_str().into()),
             },

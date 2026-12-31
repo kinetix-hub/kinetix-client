@@ -13,10 +13,10 @@ beside it.
 | `checkbox` | something to mark | `text`, `value`: path |
 | `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
-| `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are |
+| `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are, `none`: the text of an empty name |
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
-| `amount-slider` | a number from 1 to another | `value`: path; `most`; `place`: the same number from 0 to 100 |
+| `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `search` | a field with a button that erases it | `value`: path |

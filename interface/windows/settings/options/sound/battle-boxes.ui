@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is heard of the fights of a player. -->
+<component name="battle-boxes" class="options-page" props="spells attack healing support weapons">
+  <checkbox text="{tr('options.sound.spells')}" value="{spells}" />
+  <column class="options-page inside" disabled="{!spells}">
+    <checkbox text="{tr('options.sound.attack')}" value="{attack}" />
+    <checkbox text="{tr('options.sound.healing')}" value="{healing}" />
+    <checkbox text="{tr('options.sound.support')}" value="{support}" />
+  </column>
+  <checkbox text="{tr('options.sound.weapons')}" value="{weapons}" />
+</component>

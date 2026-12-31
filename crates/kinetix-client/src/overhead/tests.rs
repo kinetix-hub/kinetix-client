@@ -85,7 +85,7 @@ fn kinds(stage: &mut Stage, state: &State, creature: u32) -> Vec<&'static str> {
     stage.paint(|over| {
         let of = state.creatures().get(creature).unwrap();
         let shown = Shown { creature: of, is_own: creature == OWN, color: Color::WHITE, glow: None };
-        kinds.extend(bars(&over, &shown, state).iter().map(|bar| match bar {
+        kinds.extend(bars(&over, &shown, state, Marks::default().own).iter().map(|bar| match bar {
             Bar::Part(width, ..) if *width == SERENE => "serene",
             Bar::Part(..) => "part",
             Bar::Shield(..) => "shield",
@@ -183,4 +183,29 @@ fn letters_of_who_left_are_forgotten() {
         painted(&mut overhead, &mut stage, &state, &[spot(OTHER)], now);
     }
     assert!(overhead.written.len() < 5);
+}
+
+#[test]
+fn only_what_the_player_wants_is_over_a_creature() {
+    let (mut stage, state) = (stage(), state(Kind::Monster));
+    let all = Marks::default().own;
+    let mut parts = |wanted: Lines| {
+        let mut count = 0;
+        stage.paint(|over| {
+            let of = state.creatures().get(OWN).unwrap();
+            let shown = Shown { creature: of, is_own: true, color: Color::WHITE, glow: None };
+            count = bars(&over, &shown, &state, wanted).len();
+        });
+        count
+    };
+    assert_eq!(
+        [parts(all), parts(Lines { mana: false, ..all }), parts(Lines { health: false, mana: false, ..all })],
+        [2, 1, 0]
+    );
+
+    let none = Lines { name: false, health: false, mana: false, harmony: false, marks: false };
+    let mut others = Overhead::new(Marks { others: none, ..Marks::default() });
+    let now = Instant::now();
+    assert_eq!(painted(&mut others, &mut stage, &state, &[spot(OTHER)], now), 0);
+    assert!(painted(&mut others, &mut stage, &state, &[spot(OWN)], now) > 0);
 }

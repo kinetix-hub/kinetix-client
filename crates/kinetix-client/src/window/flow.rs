@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use kinetix_script::{Command, GameCommand};
 use winit::event_loop::ActiveEventLoop;
 
-use super::{App, FRAME, Shown, waker};
+use super::{App, Shown, waker};
 use crate::account::Request;
 use crate::containers::order_of;
 use crate::session::Session;
@@ -41,6 +41,7 @@ impl App {
             }
             self.action_bars.hear(message, now);
             self.minimap.hear(message, now);
+            self.sound.hear(message, self.talk.as_ref());
         });
         if let Some(talk) = &mut self.talk {
             talk.greet(session);
@@ -49,7 +50,8 @@ impl App {
         if progress.changed {
             map.land_changed();
             self.minimap.look(&session.game.state, &session.game.appearances);
-            let soon = self.last_frame + FRAME;
+            self.sound.look(&session.game.state);
+            let soon = self.last_frame + self.stage.choices.frame();
             self.next_frame = Some(self.next_frame.map_or(soon, |at| at.min(soon)));
         }
         if let Some(ended) = progress.ended {
@@ -81,6 +83,8 @@ impl App {
     fn forget_session(&mut self) {
         self.map = None;
         self.talk = None;
+        self.sound.leave();
+        self.forget_followed();
         Talk::close(&mut self.stage);
         Split::close(&mut self.stage);
         self.panels.close(&mut self.stage);
@@ -119,6 +123,8 @@ impl App {
                 Command::Game(GameCommand::ChooseObject) => {
                     self.action_bars.choose_object(&mut self.hands, &mut self.stage);
                 }
+                Command::Game(GameCommand::Hotkeys(step)) => self.change_hotkeys(*step),
+                Command::Game(GameCommand::ClearBar(bar)) => self.action_bars.clear(*bar, &self.layouts),
                 Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
                 Command::Game(command) => self.with_session(|session| {
                     let game = &session.game;
@@ -153,6 +159,7 @@ impl App {
                     view.pictures().inspect_err(|error| eprintln!("the items are not seen: {error:#}")).ok();
                 self.map = Some((view, Shown::Session(Box::new(session))));
                 self.talk = Some(Talk::new(&mut self.stage));
+                self.forget_followed();
                 self.session_at = Some(Instant::now());
                 self.next_frame = Some(Instant::now());
             }
@@ -178,6 +185,7 @@ impl App {
 
     /// Opens the windows of the game, as this player left them.
     pub(super) fn open_game(&mut self) {
+        self.sound.enter();
         self.open_layout();
         Talk::open(&mut self.stage);
     }
@@ -203,6 +211,7 @@ impl App {
         if !left {
             return events.exit();
         }
+        self.sound.close();
         self.session_at = Some(Instant::now());
         self.close_at = Some(Instant::now() + FAREWELL);
         if let Some(open) = &mut self.open {

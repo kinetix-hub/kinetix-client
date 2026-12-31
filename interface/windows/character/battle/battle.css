@@ -17,6 +17,7 @@ side-panel.primary-true > .header > .title { color: var(--text-highlight); }
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 .filter:active, .filter:checked { border-image-source: url(components/button/pressed.png); }
 .picture { width: 15px; height: 16px; }

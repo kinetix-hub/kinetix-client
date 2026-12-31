@@ -38,6 +38,11 @@ pub struct Queue {
 }
 
 impl Queue {
+    /// How many milliseconds a key is down before it walks again.
+    pub fn hold_for(&mut self, time: u64) {
+        self.legs.hold = time;
+    }
+
     /// A key to walk went down.
     pub fn press(&mut self, way: Way, now: u64) {
         self.drop_steps_of_programs();

@@ -13,6 +13,7 @@
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 .icon:active, .icon:checked { border-image-source: url(components/button/pressed.png); }
 .buttons { justify-content: end; gap: var(--margin-unrelated); }

@@ -15,6 +15,7 @@ arboard.workspace = true
 jiff.workspace = true
 kinetix-actions.workspace = true
 kinetix-assets.workspace = true
+kinetix-audio.workspace = true
 kinetix-core.workspace = true
 kinetix-explored.workspace = true
 kinetix-net.workspace = true

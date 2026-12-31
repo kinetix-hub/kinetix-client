@@ -17,6 +17,7 @@ chat-on = "Chat Mode On"
 chat-off = "Chat Mode Off"
 ask-key = "Click \"Ok\" to assign the hotkey. Click \"Clear\" to remove\nthe hotkey from \"{name}\"."
 clear-key = "Clear"
+needs-single = "This action needs a key without Ctrl, Alt or Shift."
 taken = "This hotkey is already in use and will be overwritten."
 taken-forever = "This hotkey is already in use and cannot be overwritten."
 

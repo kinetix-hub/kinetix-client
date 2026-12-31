@@ -9,6 +9,7 @@ icon-button {
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 icon-button:active, icon-button:checked { border-image-source: url(components/button/pressed.png); }
 icon-button:active > .icon, icon-button:checked > .icon { top: 1px; left: 1px; }

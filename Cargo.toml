@@ -14,6 +14,7 @@ publish = false
 [workspace.dependencies]
 kinetix-actions = { path = "crates/kinetix-actions" }
 kinetix-assets = { path = "crates/kinetix-assets" }
+kinetix-audio = { path = "crates/kinetix-audio" }
 kinetix-core = { path = "crates/kinetix-core" }
 kinetix-explored = { path = "crates/kinetix-explored" }
 kinetix-net = { path = "crates/kinetix-net" }
@@ -26,9 +27,11 @@ kinetix-ui = { path = "crates/kinetix-ui" }
 anyhow = "1"
 arboard = { version = "3", default-features = false }
 cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash"] }
+cpal = "0.18"
 dejavu = "2.37"
 getrandom = "0.4"
 jiff = "0.2"
+kira = { version = "0.12", default-features = false }
 lzma-rs = { version = "0.3", features = ["raw_decoder"] }
 memory-stats = "1"
 mlua = { version = "0.12", features = ["luau", "vendored"] }
@@ -41,6 +44,7 @@ roxmltree = "0.21"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 skrifa = "0.40"
+symphonia = { version = "0.6", default-features = false, features = ["ogg", "vorbis"] }
 sys-locale = "0.3"
 taffy = "0.17"
 thiserror = "2"

@@ -27,7 +27,7 @@ side-panel.manual-true > .header > .title { color: var(--text-manual-order); }
   background-repeat: repeat;
 }
 .line { position: absolute; left: 0; top: 0; width: 100%; }
-.before, .after { position: absolute; top: 3px; width: 18px; height: 18px; }
+.before, .after { position: absolute; top: 3px; width: 18px; height: 18px; click-sounds: var(--button-sounds); }
 .before { left: 3px; background-image: url(windows/character/container/before.png); }
 .before:active { background-image: url(windows/character/container/before-pressed.png); }
 .after { right: 3px; background-image: url(windows/character/container/after.png); }

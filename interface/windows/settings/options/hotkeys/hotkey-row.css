@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+hotkey-row { flex-direction: row; min-height: 16px; flex-shrink: 0; background-color: var(--table-row); }
+hotkey-row:even { background-color: var(--table-row-other); }
+hotkey-row:checked { background-color: var(--table-selection); color: var(--text-highlight); }
+hotkey-row table-cell { align-items: center; }
+hotkey-row .category { flex-shrink: 0; color: var(--text-highlight); white-space: nowrap; }
+hotkey-row .thing { width: 32px; height: 32px; flex-shrink: 0; }
+hotkey-row .tools { margin-left: auto; }
+hotkey-row .edit {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-left: auto;
+  background-image: url(components/button/edit.png);
+  background-position: 3px 3px;
+  background-repeat: no-repeat;
+}

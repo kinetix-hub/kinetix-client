@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the chat keeps. -->
+<component name="log-page" class="options-page">
+  <frame caption="{tr('options.log.messages')}">
+    <option id="log-info" text="{tr('options.log.info')}"
+      help="{tr('options.help.info')}" value="{options.log.info}" />
+    <option id="log-events" text="{tr('options.log.events')}"
+      help="{tr('options.help.events')}" value="{options.log.events}" />
+    <option id="log-status" text="{tr('options.log.status')}"
+      help="{tr('options.help.status')}" value="{options.log.status}" />
+    <option id="log-status-of-others" text="{tr('options.log.status-of-others')}"
+      help="{tr('options.help.status-of-others')}" value="{options.log.status-of-others}" />
+  </frame>
+  <frame caption="{tr('options.log.lines')}">
+    <option id="log-private-tabs" text="{tr('options.log.private-tabs')}"
+      help="{tr('options.help.private-tabs')}" value="{options.log.private-tabs}" />
+    <option id="log-times" text="{tr('options.log.times')}"
+      help="{tr('options.help.times')}" value="{options.log.times}" />
+    <option id="log-seconds" text="{tr('options.log.seconds')}" disabled="{!options.log.times}"
+      help="{tr('options.help.seconds')}" value="{options.log.seconds}" />
+    <option id="log-levels" text="{tr('options.log.levels')}"
+      help="{tr('options.help.levels')}" value="{options.log.levels}" />
+  </frame>
+</component>

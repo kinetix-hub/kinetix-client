@@ -15,6 +15,7 @@ mod inspect;
 mod log;
 mod node;
 mod paint;
+mod sounds;
 mod thing;
 mod update;
 
@@ -39,6 +40,7 @@ use hint::Hint;
 use input::Pointer;
 use inspect::Inspector;
 use node::Nodes;
+use sounds::Asked;
 pub use thing::{Look, NoThings, Pointed, Things};
 
 /// Mistakes found while running are kept up to this many, each once.
@@ -111,6 +113,7 @@ pub struct Interface {
     problems: BTreeSet<String>,
     /// Images that could not be read, so they are not tried again every frame.
     missing: BTreeSet<Arc<str>>,
+    asked: Asked,
     /// Builds one copy of each list, to check files without data.
     checking: bool,
 }
@@ -147,6 +150,7 @@ impl Interface {
             events: Vec::new(),
             problems: BTreeSet::new(),
             missing: BTreeSet::new(),
+            asked: Asked::default(),
             checking: false,
         };
         // Rounding is done in screen pixels, which are not the units of the layout when there is a scale.
@@ -192,6 +196,7 @@ impl Interface {
             }
         }
         self.restore_scrolls(&scrolls);
+        self.forget_opened();
         self.problems.clear();
         self.missing.clear();
         if errors.is_empty() { Ok(()) } else { Err(errors) }
@@ -299,9 +304,18 @@ impl Interface {
     /// Where the first element the selector describes is, in screen pixels, for tests and for driving by script.
     pub fn area(&self, selector: &str) -> Option<Rect> {
         let selector = Selector::parse(selector).ok()?;
-        let mut found = self.nodes.alive().filter(|&node| selector.matches(self.nodes.element(node)));
-        let shown = found.find(|&node| self.nodes.above(node).all(|node| !self.nodes[node].hidden))?;
-        Some(self.nodes[shown].rect.to_pixels(self.scale))
+        let mut left = vec![self.root];
+        while let Some(node) = left.pop() {
+            let own = &self.nodes[node];
+            if own.hidden {
+                continue;
+            }
+            if selector.matches(self.nodes.element(node)) {
+                return Some(own.rect.to_pixels(self.scale));
+            }
+            left.extend(own.children.iter().rev());
+        }
+        None
     }
 
     /// Where a window is, by its name.

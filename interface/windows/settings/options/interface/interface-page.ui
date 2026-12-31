@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="interface-page" class="options-page">
+  <frame caption="{tr('options.interface.title')}">
+    <option text="{tr('options.interface.native-pointer')}"
+      help="{tr('options.help.native-pointer')}" value="{options.native-pointer}" />
+    <option id="waiting-bar" text="{tr('options.interface.waiting-bar')}"
+      help="{tr('options.help.waiting-bar')}" value="{options.waiting-bar}" />
+    <option-choice text="{tr('options.interface.loot')}" disabled="{true}"
+      help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
+    <language-lines />
+  </frame>
+  <frame caption="{tr('options.interface.expiry')}">
+    <option text="{tr('options.interface.expiry-inventory')}"
+      help="{tr('options.help.expiry-inventory')}" value="{options.expiry.inventory}" />
+    <option text="{tr('options.interface.expiry-containers')}"
+      help="{tr('options.help.expiry-containers')}" value="{options.expiry.containers}" />
+    <option text="{tr('options.interface.expiry-unused')}"
+      help="{tr('options.help.expiry-unused')}" value="{options.expiry.unused}" />
+  </frame>
+</component>

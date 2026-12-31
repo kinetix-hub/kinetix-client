@@ -6,11 +6,13 @@
 mod color;
 mod item;
 mod position;
+mod sound;
 mod view;
 mod way;
 
 pub use color::{OUTFIT_COLORS, light_color, outfit_color};
 pub use item::ItemParts;
 pub use position::{Direction, FLOORS, GROUND_FLOOR, Position};
+pub use sound::SoundSource;
 pub use view::View;
 pub use way::Way;

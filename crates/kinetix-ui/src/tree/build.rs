@@ -182,6 +182,7 @@ impl Interface {
         self.restyle = true;
         self.focus_front();
         self.emit("open", node);
+        self.remember_opened(node);
         Ok(node)
     }
 

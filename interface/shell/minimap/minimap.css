@@ -38,6 +38,7 @@
 
 .buttons { position: absolute; left: 0; bottom: 0; }
 .zoom-out, .zoom-in, .cyclopedia { width: 20px; height: 20px; }
+.zoom-out, .zoom-in { click-sounds: var(--button-sounds); }
 .zoom-out { background-image: url(shell/minimap/zoom-out.png); }
 .zoom-out:active { background-image: url(shell/minimap/zoom-out-pressed.png); }
 .zoom-in { background-image: url(shell/minimap/zoom-in.png); }

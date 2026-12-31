@@ -22,4 +22,4 @@ pub use gpu::{Frame, Gpu, Screen, Snapshot};
 pub use images::{ImageId, Images, read_image};
 pub use sprites::{SpritePlace, Sprites};
 pub use text::{Fonts, TextBlock, TextStyle};
-pub use world::{LightMap, PALETTE, Paint, World};
+pub use world::{LightMap, PALETTE, Paint, Smoothing, World};

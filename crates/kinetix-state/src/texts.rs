@@ -59,13 +59,39 @@ pub fn game_text(mode: u8) -> Look {
     let (tint, spot, is_kept) = match mode {
         17 | 30 => (Tint::White, Some(Spot::Status), true),
         18 | 20 => (Tint::Red, Some(Spot::Center), true),
-        19 | 38 | 44 | 49 | 50 => (Tint::White, Some(Spot::Center), true),
+        // ASSUMED(15.40): 51 is what the server says of the store, seen as the other events.
+        19 | 38 | 44 | 49..=51 => (Tint::White, Some(Spot::Center), true),
         21 => (Tint::White, Some(Spot::Status), false),
         22 | 31 | 32 | 34 | 39 => (Tint::Green, Some(Spot::Center), true),
         // Of the guild and the party, the log and the amounts, which float over the map by themselves.
         _ => (Tint::White, None, true),
     };
     Look { tint, spot, is_kept }
+}
+
+/// What a text of the game is about, for who does not want to read all of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Topic {
+    /// What was looked at and what was found.
+    Info,
+    /// What happens to the character in the long run, such as a new level.
+    Event,
+    /// What the character loses and gains.
+    Status,
+    StatusOfOthers,
+    /// What everyone has to know, and what is said in channels.
+    Other,
+}
+
+// ASSUMED(15.40): the help of the official client says what each group is, and not every number of it.
+pub fn topic(mode: u8) -> Topic {
+    match mode {
+        22 | 31 | 32 | 34 | 39 => Topic::Info,
+        19 | 38 | 44 | 49..=51 => Topic::Event,
+        21 | 23..=26 | 30 | 43 => Topic::Status,
+        27..=29 => Topic::StatusOfOthers,
+        _ => Topic::Other,
+    }
 }
 
 /// The color of something said.

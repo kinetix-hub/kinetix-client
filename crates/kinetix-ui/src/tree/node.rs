@@ -215,6 +215,8 @@ pub struct Node {
     /// File and line where it was written, or where its component was used.
     pub source: Option<(Arc<str>, u32)>,
     pub hidden: bool,
+    /// It or something around it is off.
+    pub off: bool,
     /// Lets clicks through where it has nothing: the screen itself and its areas.
     pub through: bool,
     pub style: Style,
@@ -281,6 +283,7 @@ impl Node {
             inline: Vec::new(),
             source: None,
             hidden: false,
+            off: false,
             through: false,
             style: Style::inheriting(&TextLook::default()),
             text: None,
@@ -415,7 +418,12 @@ impl Matched for Element<'_> {
     }
 
     fn state(&self) -> State {
-        self.nodes[self.node].state
+        let node = &self.nodes[self.node];
+        let mut state = node.state;
+        if node.off {
+            state.set(State::DISABLED, true);
+        }
+        state
     }
 
     fn parent(&self) -> Option<Self> {

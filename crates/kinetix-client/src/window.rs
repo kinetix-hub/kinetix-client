@@ -1,22 +1,26 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+mod choices;
 mod flow;
 mod mouse;
+mod second;
 mod shortcuts;
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
+use kinetix_core::Way;
 use kinetix_render::{Gpu, Rect, Screen};
 use notify::{RecursiveMode, Watcher as _};
 use winit::application::ApplicationHandler;
-use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
+use winit::dpi::{LogicalSize, PhysicalSize};
 use winit::event::{Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::ModifiersState;
+use winit::keyboard::{KeyCode, ModifiersState};
 use winit::window::{Window, WindowId};
 
 use crate::account::Entrance;
@@ -29,28 +33,28 @@ use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
 use crate::layouts::Layouts;
-use crate::map::{self, Land, MapView, Scene};
+use crate::map::{Land, MapView, Scene};
 use crate::measure::Tour;
 use crate::minimap::Minimap;
+use crate::options::Options;
 use crate::overhead::Overhead;
 use crate::panels::Panels;
 use crate::pictures::ItemPictures;
 use crate::session::Session;
 use crate::settings::Kept;
+use crate::sound::Sound;
 use crate::split::Split;
 use crate::stage::Stage;
 use crate::talk::Talk;
 use crate::typing::Typing;
+use choices::Followed;
 use mouse::{Cursors, Pointer, held};
 
 /// Editors write a file in several steps; the files are read after they finish.
 const SAVE_TIME: Duration = Duration::from_millis(80);
-/// The map is drawn at most sixty times in a second, and less when nothing on it moves.
-const FRAME: Duration = Duration::from_micros(16_667);
 const PIXELS_PER_STEP: f64 = 48.0;
 /// As in the official client.
 const SMALLEST: LogicalSize<u32> = LogicalSize::new(1020, 650);
-const SECOND_SIZE: PhysicalSize<u32> = PhysicalSize::new(800, 600);
 
 /// What other threads tell the one of the window.
 enum Signal {
@@ -90,6 +94,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
     let _watcher = watch(&arguments, stage.addon_folders(), events.create_proxy())?;
     let explored = kept.as_ref().and_then(Kept::folder).map(|folder| folder.join("minimap"));
     let minimap = Minimap::new(explored, Arc::new(waker(&events.create_proxy())));
+    let options = Options::open(kept.clone(), &mut stage);
     let mut layouts = Layouts::new(kept);
     let mut map = None;
     let mut talk = None;
@@ -113,6 +118,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         }
     }
     let action_bars = ActionBars::new(&arguments.root);
+    let sound = Sound::open(&arguments.sounds(), arguments.tell_sounds, waker(&events.create_proxy()));
     let start = Instant::now();
     let proxy = events.create_proxy();
     let mut app = App {
@@ -133,6 +139,10 @@ pub fn run(arguments: Arguments) -> Result<()> {
         minimap,
         hands: Hands::default(),
         action_bars,
+        sound,
+        walking: BTreeMap::new(),
+        options,
+        followed: Followed::default(),
         language,
         layouts,
         split: Split::default(),
@@ -154,6 +164,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         app.open_game();
     }
     events.run_app(&mut app)?;
+    app.options.save(&app.stage);
     app.stage.close_addons();
     app.failure.map_or(Ok(()), Err)
 }
@@ -246,6 +257,12 @@ struct App {
     /// What the mouse does with the things of the game.
     hands: Hands,
     action_bars: ActionBars,
+    sound: Sound,
+    /// Keys that walk while they are held, chosen by the player.
+    walking: BTreeMap<KeyCode, Way>,
+    options: Options,
+    /// The options as the rest of the client has them.
+    followed: Followed,
     language: Language,
     layouts: Layouts,
     split: Split,
@@ -289,29 +306,9 @@ impl App {
         self.cursors = Cursors::open(&self.arguments.root, events);
         self.cursor = Pointer::default();
         if let Some(open) = &self.open {
-            open.main.window.set_cursor(self.cursors.of(self.cursor));
+            open.main.window.set_cursor(self.cursors.of(self.cursor, false));
         }
         self.tour = self.arguments.measure.then(Tour::start);
-        Ok(())
-    }
-
-    fn toggle_second(&mut self, events: &ActiveEventLoop) -> Result<()> {
-        let Some(open) = &mut self.open else { return Ok(()) };
-        if open.second.take().is_some() || self.map.is_none() {
-            return Ok(());
-        }
-        let mut attributes = Window::default_attributes().with_title("Kinetix - map").with_inner_size(SECOND_SIZE);
-        // On another monitor when there is one.
-        let current = open.main.window.current_monitor();
-        if let Some(other) = events.available_monitors().find(|monitor| Some(monitor) != current.as_ref()) {
-            let corner = other.position();
-            attributes = attributes.with_position(PhysicalPosition::new(corner.x + 80, corner.y + 80));
-        }
-        let window = Arc::new(events.create_window(attributes)?);
-        let size = window.inner_size();
-        let screen = open.gpu.screen(None, window.clone(), size.width, size.height)?;
-        open.second = Some(Pane { screen, window, hidden: false, place: Rect::default() });
-        self.fit_second(size);
         Ok(())
     }
 
@@ -322,16 +319,6 @@ impl App {
         }
         let scale = open.main.window.scale_factor() as f32 * self.arguments.scale;
         self.stage.set_view(size.width, size.height, scale);
-    }
-
-    fn fit_second(&mut self, size: PhysicalSize<u32>) {
-        let Some(open) = &mut self.open else { return };
-        if let Some(second) = &mut open.second
-            && second.resize(&open.gpu, size)
-        {
-            second.place = map::place(Rect::new(0.0, 0.0, size.width as f32, size.height as f32));
-            second.redraw();
-        }
     }
 
     fn draw(&mut self) {
@@ -356,44 +343,6 @@ impl App {
         }
     }
 
-    fn draw_second(&mut self) {
-        let Some(open) = &mut self.open else { return };
-        let Some(second) = open.second.as_ref().filter(|second| !second.hidden) else { return };
-        let world = self.map.as_mut().map(|(map, _)| (&mut map.world, second.place));
-        if !open.gpu.show(&second.screen, self.stage.bare_frame(world)) {
-            second.redraw();
-        }
-        if let Some(tour) = &mut self.tour {
-            tour.shown_second();
-        }
-    }
-
-    /// What happens in the second window never reaches the interface, which is in the main one.
-    fn second_event(&mut self, events: &ActiveEventLoop, event: WindowEvent) {
-        let Some(second) = self.open.as_mut().and_then(|open| open.second.as_mut()) else { return };
-        match event {
-            WindowEvent::CloseRequested => {
-                if let Some(open) = &mut self.open {
-                    open.second = None;
-                }
-            }
-            WindowEvent::RedrawRequested => self.draw_second(),
-            WindowEvent::Resized(size) => self.fit_second(size),
-            WindowEvent::Occluded(hidden) => {
-                second.hidden = hidden;
-                second.redraw();
-            }
-            WindowEvent::KeyboardInput { event, .. } => {
-                if !self.presses_action(&event) && !event.repeat {
-                    self.key(events, event.physical_key, event.state);
-                }
-            }
-            WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers.state(),
-            WindowEvent::Focused(false) => self.with_session(Session::release_all),
-            _ => {}
-        }
-    }
-
     /// Prepares the map when it is time to. Returns whether there is something new to draw.
     fn move_map(&mut self, events: &ActiveEventLoop) -> bool {
         let now = Instant::now();
@@ -411,8 +360,9 @@ impl App {
             return false;
         };
         // Counted from when this frame should have come, so that small delays do not add up.
-        let next = (at + FRAME).max(now + Duration::from_millis(changes_in.into()));
-        self.next_frame = (changes_in < u32::MAX).then_some(if next + FRAME < now { now } else { next });
+        let frame = self.stage.choices.frame();
+        let next = (at + frame).max(now + Duration::from_millis(changes_in.into()));
+        self.next_frame = (changes_in < u32::MAX).then_some(if next + frame < now { now } else { next });
         true
     }
 
@@ -486,9 +436,10 @@ impl ApplicationHandler<Signal> for App {
             WindowEvent::KeyboardInput { event, is_synthetic, .. } => {
                 // Keys that were already down when the window came to the front are not typed again.
                 let is_typed = !is_synthetic
-                    && (self.grips_key(&event) || self.typing.key(&event, self.modifiers, &mut self.stage.interface));
+                    && (self.grips_key(events, &event)
+                        || self.typing.key(&event, self.modifiers, &mut self.stage.interface));
                 if !is_typed && !event.repeat {
-                    self.key(events, event.physical_key, event.state);
+                    self.key(event.physical_key, event.state);
                 }
             }
             WindowEvent::Ime(Ime::Commit(text)) => self.typing.write(&text, interface),
@@ -500,6 +451,7 @@ impl ApplicationHandler<Signal> for App {
                 interface.close_popups(None);
                 self.hands.let_go(&mut self.stage);
                 self.action_bars.let_go(&mut self.stage);
+                self.walking.clear();
                 self.with_session(Session::release_all);
             }
             _ => {}
@@ -513,6 +465,7 @@ impl ApplicationHandler<Signal> for App {
         self.reveal();
         let mut changed = self.stage.update();
         self.attend();
+        self.follow_options();
         self.use_hands();
         changed |= self.stage.pictures.as_ref().and_then(ItemPictures::wake_at).is_some_and(|at| at <= Instant::now());
         changed |= self.talk.as_mut().is_some_and(|talk| talk.show(Instant::now(), &mut self.stage));
@@ -537,13 +490,14 @@ impl ApplicationHandler<Signal> for App {
         let tick_at = self.stage.interface.tick(Instant::now());
         let blink_at = self.typing.blink(&mut self.stage.interface);
         changed |= self.stage.update();
+        self.sound.update(&mut self.stage);
         let place = self.stage.map_place();
         let is_typing = self.stage.interface.is_typing();
         let cursor = self.pointer();
         if let Some(open) = &mut self.open {
             if self.cursor != cursor {
                 self.cursor = cursor;
-                open.main.window.set_cursor(self.cursors.of(cursor));
+                open.main.window.set_cursor(self.cursors.of(cursor, self.stage.choices.native_pointer));
             }
             changed |= open.main.place != place;
             open.main.place = place;
@@ -579,6 +533,7 @@ impl ApplicationHandler<Signal> for App {
             self.minimap.wake_at(),
             self.action_bars.wake_at(),
             self.stage.pictures.as_ref().and_then(ItemPictures::wake_at),
+            self.options.wake_at(),
             self.split.wake_at(),
             self.panels.wake_at(),
             self.stage.wake_at(),

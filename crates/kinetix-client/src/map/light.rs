@@ -8,6 +8,8 @@ use kinetix_assets::{Appearances, Flags};
 use kinetix_core::{FLOORS, GROUND_FLOOR, Position, light_color};
 use kinetix_render::{LightMap, Point};
 
+use crate::options::{Choices, Light};
+
 use super::land::{Contents, Land};
 use super::{COLUMNS, LINES, TILE};
 
@@ -17,12 +19,8 @@ const WIDE: i32 = COLUMNS + 3;
 const TALL: i32 = LINES + 3;
 const TILES: usize = (WIDE * TALL) as usize;
 
-/// The options of the official client, as they come: light even where there is none, from 0 to 127; how much of the
-/// light goes from one floor to the other; and how much is left under a cloud.
-// ASSUMED(15.40): they become options of the player when there is a window for them.
-const AMBIENT: f32 = 31.0;
-const BETWEEN_FLOORS: f32 = 0.8;
-const UNDER_CLOUDS: f32 = 0.75;
+/// The most of the light that there is even where there is none, of 255.
+const MOST_AMBIENT: f32 = 127.0;
 /// The rest of what the ambient light paints, on the surface and underground.
 const AMBIENT_COLORS: [[f32; 3]; 2] = [[200.0, 200.0, 255.0], [255.0; 3]];
 /// Tiles from the edge of a light in which it fades.
@@ -55,8 +53,9 @@ struct Lamp {
 }
 
 /// Keeps what is used again from one frame to the other.
-#[derive(Default)]
 pub struct Lights {
+    /// What the player chose.
+    pub look: Light,
     day: Day,
     tiles: Vec<Rgb>,
     /// The floor that is seen on each tile.
@@ -64,6 +63,20 @@ pub struct Lights {
     lamps: Vec<Lamp>,
     roofs: Roofs,
     contents: Contents,
+}
+
+impl Default for Lights {
+    fn default() -> Self {
+        Self {
+            look: Choices::default().light,
+            day: Day::default(),
+            tiles: Vec::new(),
+            tops: Vec::new(),
+            lamps: Vec::new(),
+            roofs: Roofs::default(),
+            contents: Contents::default(),
+        }
+    }
 }
 
 impl Lights {
@@ -76,16 +89,17 @@ impl Lights {
     pub fn fill(&mut self, map: &mut LightMap, land: &dyn Land, files: &Appearances, seen: Seen, now: u64) -> u32 {
         let first = (seen.corner.0.div_euclid(TILE) - 1, seen.corner.1.div_euclid(TILE) - 1);
         let day = self.day.at(land.daylight(), now);
-        let surface = with_ambient(day, AMBIENT_COLORS[0]);
+        let Light { ambient, floors: between_floors, clouds: under_clouds, .. } = self.look;
+        let surface = with_ambient(day, AMBIENT_COLORS[0], ambient);
         let is_outside = seen.camera.z <= GROUND_FLOOR;
-        let base = if is_outside { surface } else { with_ambient([0.0; 3], AMBIENT_COLORS[1]) };
+        let base = if is_outside { surface } else { with_ambient([0.0; 3], AMBIENT_COLORS[1], ambient) };
         self.tiles.clear();
         self.tiles.resize(TILES, base);
         self.tops.clear();
         self.tops.resize(TILES, FLOORS);
         for z in (seen.highest..=seen.deepest).rev() {
             if z == seen.camera.z {
-                self.tiles.iter_mut().flatten().for_each(|channel| *channel *= BETWEEN_FLOORS);
+                self.tiles.iter_mut().flatten().for_each(|channel| *channel *= between_floors);
             }
             let above = i32::from(seen.camera.z) - i32::from(z);
             for index in 0..TILES {
@@ -96,12 +110,12 @@ impl Lights {
                 let ground = self.read(land, files, at, (column, line));
                 let (Some(color), Some(top)) = (self.tiles.get_mut(index), self.tops.get_mut(index)) else { continue };
                 if ground.is_full {
-                    let below = color.map(|channel| channel * BETWEEN_FLOORS);
+                    let below = color.map(|channel| channel * between_floors);
                     let step = i32::from(ground.is_solid);
                     let shade = match at.moved(step, step, 0).unwrap_or(at) {
                         _ if !is_outside => 1.0,
-                        sky if self.roofs.over(sky, land, files, &mut self.contents) => UNDER_CLOUDS * UNDER_CLOUDS,
-                        _ => cloud(f32::from(x), f32::from(y), now),
+                        sky if self.roofs.over(sky, land, files, &mut self.contents) => under_clouds * under_clouds,
+                        _ => cloud(f32::from(x), f32::from(y), now, under_clouds),
                     };
                     *color = base.map(|channel| channel * shade);
                     *top = z;
@@ -115,7 +129,7 @@ impl Lights {
                 }
             }
             for lamp in self.lamps.drain(..) {
-                lamp.shine(&mut self.tiles, &self.tops, z);
+                lamp.shine(&mut self.tiles, &self.tops, z, between_floors);
             }
         }
         map.columns = WIDE as u32;
@@ -177,7 +191,7 @@ fn is_solid(flags: Flags) -> bool {
 
 impl Lamp {
     /// Full near it, fading in the last tiles. Lights do not add up: the strongest of each color stays.
-    fn shine(&self, tiles: &mut [Rgb], tops: &[u8], floor: u8) {
+    fn shine(&self, tiles: &mut [Rgb], tops: &[u8], floor: u8, between_floors: f32) {
         let radius = self.reach * TILE as f32;
         let color = self.color.map(f32::from);
         // Only the lines and columns it reaches.
@@ -197,7 +211,7 @@ impl Lamp {
                 }
                 // ASSUMED(15.40): the official client also weakens the light on some tiles; the rule for which ones was
                 // read as those where another floor is seen.
-                let through = if top == floor { 1.0 } else { BETWEEN_FLOORS };
+                let through = if top == floor { 1.0 } else { between_floors };
                 let strength = (left / FADES_IN).min(1.0) * through;
                 *tile = brightest(*tile, color.map(|channel| channel * strength));
             }
@@ -212,8 +226,8 @@ fn brightest(one: Rgb, other: Rgb) -> Rgb {
 }
 
 /// The darker it is, the more the ambient light is seen.
-fn with_ambient(color: Rgb, ambient: Rgb) -> Rgb {
-    let part = AMBIENT * (255.0 - color[0]) / 255.0;
+fn with_ambient(color: Rgb, ambient: Rgb, strength: f32) -> Rgb {
+    let part = (MOST_AMBIENT * strength).floor() * (255.0 - color[0]) / 255.0;
     let mut lit = color;
     for (channel, more) in lit.iter_mut().zip(ambient) {
         *channel = (*channel + more * part / 255.0).min(255.0);
@@ -222,7 +236,7 @@ fn with_ambient(color: Rgb, ambient: Rgb) -> Rgb {
 }
 
 /// What is left of the light under the clouds: three waves that go over the map, each with its size, way and weight.
-fn cloud(x: f32, y: f32, now: u64) -> f32 {
+fn cloud(x: f32, y: f32, now: u64, under: f32) -> f32 {
     /// Milliseconds of a turn, tiles across and down, and weight.
     const WAVES: [(u64, f32, f32, f32); 3] =
         [(15_500, 0.5, 1.0, 0.25), (21_500, 0.25, -0.25, 0.5), (33_500, 0.125, 0.25, 1.0)];
@@ -237,7 +251,7 @@ fn cloud(x: f32, y: f32, now: u64) -> f32 {
         (x * across + angle + y * down).sin() * weight
     });
     let shade = (waves.sum::<f32>() * 1.5).clamp(-1.0, 0.0);
-    1.0 + shade * (1.0 - UNDER_CLOUDS)
+    1.0 + shade * (1.0 - under)
 }
 
 /// The light of the world, which never jumps.

@@ -9,13 +9,13 @@ use std::path::PathBuf;
 use kinetix_ui::Value;
 use toml::Value as Kind;
 
-use crate::settings::Kept;
+use crate::settings::{Kept, file_named};
 use crate::stage::Stage;
 
 /// What a layout is made of, by the name of each part in the files.
 const PARTS: [&str; 8] = ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", ACTIONS];
-/// What each button of the bars does. It is only copied when the player asks for it, because each vocation begins with
-/// its own.
+/// Which bars are seen, and which preset says what their buttons do. It is only copied when the player asks for it,
+/// because each vocation begins with its own.
 const ACTIONS: &str = "actions";
 const FOLDER: &str = "layouts";
 const SAME: &str = "same-layout";
@@ -23,8 +23,6 @@ const SAME: &str = "same-layout";
 const MOST: usize = 50;
 /// Files looked at to find them.
 const MOST_FILES: usize = 500;
-/// The name of a file has a limit in every system, and one letter can become nine.
-const LONGEST: usize = 180;
 
 #[derive(Default)]
 pub struct Layouts {
@@ -90,6 +88,16 @@ impl Layouts {
         true
     }
 
+    /// The one that these layouts are of. Empty when nobody is in the game.
+    pub fn character(&self) -> &str {
+        &self.character
+    }
+
+    /// What is kept for all the characters.
+    pub fn shared(&self) -> Option<&Kept> {
+        self.last.as_ref()
+    }
+
     pub fn read(&self, part: &str) -> Option<Kind> {
         self.own.as_ref().filter(|_| !self.same).or(self.last.as_ref())?.read(part)
     }
@@ -138,18 +146,9 @@ fn keep(kept: &Kept, part: &str, value: Option<Kind>) {
     }
 }
 
-/// The name comes from the server, and must never lead to another folder. Two names never have the same file.
+/// The name comes from the server.
 fn file_of(character: &str) -> Option<PathBuf> {
-    let mut name = String::from("character-");
-    for byte in character.to_lowercase().bytes() {
-        match byte {
-            b'a'..=b'z' | b'0'..=b'9' => name.push(byte.into()),
-            b' ' => name.push('_'),
-            _ => name.push_str(&format!("%{byte:02x}")),
-        }
-    }
-    let fits = !character.is_empty() && name.len() <= LONGEST;
-    fits.then(|| PathBuf::from(FOLDER).join(format!("{name}.toml")))
+    file_named("character", character).map(|file| PathBuf::from(FOLDER).join(file))
 }
 
 #[cfg(test)]

@@ -153,6 +153,15 @@ impl Gpu {
         Ok(Screen { surface, config, pipeline })
     }
 
+    /// Whether each picture waits for the screen, so that no half of one is seen.
+    pub fn wait_for_screen(&self, screen: &mut Screen, waits: bool) {
+        let mode = if waits { wgpu::PresentMode::AutoVsync } else { wgpu::PresentMode::AutoNoVsync };
+        if screen.config.present_mode != mode {
+            screen.config.present_mode = mode;
+            screen.surface.configure(&self.device, &screen.config);
+        }
+    }
+
     pub fn resize(&self, screen: &mut Screen, width: u32, height: u32) {
         screen.config.width = width.max(1);
         screen.config.height = height.max(1);

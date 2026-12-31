@@ -28,6 +28,7 @@ pub const NAMES: &[&str] = &[
     "border-image-source",
     "border-width",
     "bottom",
+    "click-sounds",
     "color",
     "column-gap",
     "cursor",
@@ -57,6 +58,7 @@ pub const NAMES: &[&str] = &[
     "min-height",
     "min-width",
     "opacity",
+    "open-sound",
     "overflow",
     "overflow-y",
     "padding",
@@ -65,6 +67,7 @@ pub const NAMES: &[&str] = &[
     "right",
     "row-gap",
     "scrollbar-images",
+    "scrollbar-sounds",
     "selection-color",
     "text-align",
     "text-outline",
@@ -151,6 +154,23 @@ fn number(tokens: &[Token]) -> Result<f32, String> {
     match single(tokens)? {
         Token::Number(value) if *value >= 0.0 => Ok(*value),
         _ => Err("expected a number".into()),
+    }
+}
+
+/// The number that a sound of the game has.
+fn sound(token: &Token) -> Result<u32, String> {
+    match token {
+        Token::Number(value) if *value >= 1.0 && value.fract() == 0.0 && *value < 100_000.0 => Ok(*value as u32),
+        _ => Err("expected the number of a sound, such as 2774".into()),
+    }
+}
+
+/// None, or the one of the press and the one of the release.
+fn click_sounds(tokens: &[Token]) -> Result<Option<(u32, u32)>, String> {
+    match tokens {
+        [Token::Word(word)] if word == "none" => Ok(None),
+        [press, release] => Ok(Some((sound(press)?, sound(release)?))),
+        _ => Err("expected two sounds, or none".into()),
     }
 }
 
@@ -356,6 +376,15 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
                 .try_into()
                 .map_err(|_| "expected six images: track, handle, up, down, up pressed and down pressed".to_owned())?;
             set(move |style| style.scrollbar = Some(images.clone()))
+        }
+        "click-sounds" => click_sounds(tokens).and_then(|sounds| set(move |style| style.sounds.click = sounds)),
+        "scrollbar-sounds" => click_sounds(tokens).and_then(|sounds| set(move |style| style.sounds.scrollbar = sounds)),
+        "open-sound" => {
+            let sound = match single(tokens)? {
+                Token::Word(word) if word == "none" => None,
+                token => Some(sound(token)?),
+            };
+            set(move |style| style.sounds.open = sound)
         }
         "opacity" => number(tokens).and_then(|opacity| set(move |style| style.opacity = opacity.min(1.0))),
         "z-index" => number(tokens).and_then(|index| set(move |style| style.z_index = index as i32)),

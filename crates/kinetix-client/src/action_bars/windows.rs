@@ -7,10 +7,10 @@ use kinetix_assets::Parameter;
 use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
-use super::board::{Action, How, Slot, Toward};
-use super::hotkeys::Combo;
+use super::board::{Action, How, OWN, Toward};
 use super::view::{Scene, is_used_with, towards};
 use crate::hands::Held;
+use crate::hotkeys::{Combo, Does};
 use crate::stage::Stage;
 
 const DATA: &str = "assign";
@@ -46,10 +46,19 @@ impl Kind {
     }
 }
 
-/// The window that is open, for which button, and what in it was already answered.
+/// One of the keys of something. The other windows only look at what it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KeyPlace {
+    pub does: Does,
+    /// The first or the second.
+    pub place: usize,
+    pub is_chat_on: bool,
+}
+
+/// The window that is open, what it is for, and what in it was already answered.
 pub struct Draft {
     pub kind: Kind,
-    pub slot: Slot,
+    pub key: KeyPlace,
     pub object: Option<(u16, u8)>,
     pub combo: Option<Combo>,
     /// The spell that is chosen, and what decides which ones are in the list.
@@ -61,6 +70,18 @@ fn path(name: &str) -> String {
     format!("{DATA}.{name}")
 }
 
+/// How the windows call something that a key does.
+fn called(does: Does, scene: &Scene<'_>) -> String {
+    let tr = |key: &str, values: &[(&str, Value)]| scene.interface.translate(key, values);
+    match does {
+        Does::Deed(deed) => tr(&format!("hotkeys.deed.{}", deed.name()), &[]),
+        Does::Press(slot) if slot.bar == OWN => {
+            scene.board.action(slot).map_or_else(|| tr("hotkeys.new-action", &[]), |action| scene.describe(action))
+        }
+        Does::Press(slot) => tr("actions.button", &[("place", slot.to_string().into())]),
+    }
+}
+
 fn options(names: impl Iterator<Item = (&'static str, String, bool)>) -> Value {
     let option = |(name, text, disabled): (&str, String, bool)| {
         Value::map([("name", name.into()), ("text", text.into()), ("disabled", disabled.into())])
@@ -69,12 +90,15 @@ fn options(names: impl Iterator<Item = (&'static str, String, bool)>) -> Value {
 }
 
 impl Draft {
-    /// Prepares the window, with what the button already has.
-    pub fn new(kind: Kind, slot: Slot, scene: &Scene<'_>) -> (Self, Value) {
+    /// Prepares the window, with what there already is.
+    pub fn new(kind: Kind, key: KeyPlace, scene: &Scene<'_>) -> (Self, Value) {
         let tr = |key: &str, values: &[(&str, Value)]| scene.interface.translate(&format!("actions.{key}"), values);
-        let name = tr("button", &[("place", slot.to_string().into())]);
-        let mut draft = Self { kind, slot, object: None, combo: None, spell: None, listed: None };
-        let action = scene.board.action(slot);
+        let name = called(key.does, scene);
+        let mut draft = Self { kind, key, object: None, combo: None, spell: None, listed: None };
+        let action = match key.does {
+            Does::Press(slot) => scene.board.action(slot),
+            Does::Deed(_) => None,
+        };
         let caption = tr(&format!("title.{}", kind.name()), &[("name", name.as_str().into())]);
         let mut parts = vec![("caption", caption.into())];
         match kind {
@@ -105,8 +129,8 @@ impl Draft {
                 parts.extend([("text", text.into()), ("sent", is_sent.into())]);
             }
             Kind::Hotkey => {
-                draft.combo = scene.board.keys.of(slot, scene.is_chat_on).next();
-                let mode = tr(if scene.is_chat_on { "chat-on" } else { "chat-off" }, &[]);
+                draft.combo = scene.board.keys.of(key.does, key.is_chat_on).get(key.place).copied().flatten();
+                let mode = tr(if key.is_chat_on { "chat-on" } else { "chat-off" }, &[]);
                 parts.push(("mode", tr("mode", &[("mode", mode.into())]).into()));
                 parts.push(("ask", tr("ask-key", &[("name", name.into())]).into()));
             }
@@ -230,11 +254,14 @@ impl Draft {
     }
 
     fn follow_hotkey(&self, scene: &Scene<'_>) -> Vec<(String, Value)> {
-        let other = self.combo.and_then(|combo| scene.board.keys.slot(combo, scene.is_chat_on));
-        let is_fixed = self.combo.is_some_and(|combo| combo.is_fixed(scene.is_chat_on));
+        let KeyPlace { does, place, is_chat_on } = self.key;
+        let other = self.combo.and_then(|combo| scene.board.keys.does(combo, is_chat_on));
+        let is_taken = self.combo.is_some_and(|combo| !does.takes(combo, is_chat_on));
+        let has_it = self.combo == scene.board.keys.of(does, is_chat_on).get(place).copied().flatten();
         let warning = match other {
-            _ if is_fixed => "taken-forever",
-            Some(other) if other != self.slot => "taken",
+            _ if self.combo.is_some_and(|combo| combo.is_fixed(is_chat_on)) => "taken-forever",
+            _ if is_taken => "needs-single",
+            Some(_) if !has_it => "taken",
             _ => "",
         };
         let warning = if warning.is_empty() {
@@ -245,7 +272,7 @@ impl Draft {
         vec![
             (path("key"), self.combo.map(|combo| combo.to_string()).unwrap_or_default().into()),
             (path("warning"), warning.into()),
-            (path("ready"), (self.combo.is_some() && !is_fixed).into()),
+            (path("ready"), (self.combo.is_some() && !is_taken).into()),
         ]
     }
 

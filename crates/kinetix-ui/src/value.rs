@@ -48,7 +48,8 @@ impl Value {
         size_of::<Self>() + inside
     }
 
-    fn child(&self, key: &str) -> Option<&Self> {
+    /// One of its parts, by the name, or by the place in a list.
+    pub fn get(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Map(map) => map.get(key),
             Self::List(list) => list.get(key.parse::<usize>().ok()?),
@@ -139,7 +140,7 @@ impl Store {
     }
 
     pub fn get(&self, path: &str) -> Option<&Value> {
-        path.split('.').try_fold(&self.root, |value, key| value.child(key))
+        path.split('.').try_fold(&self.root, |value, key| value.get(key))
     }
 
     /// Returns false when the path goes through something that has no parts, or past the end of a list.

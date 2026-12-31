@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A line with a number that is chosen by dragging, from `least` to `most`. -->
+<component name="option-amount" props="text value least most help">
+  <label class="amount" text="{text}" />
+  <amount-slider value="{value}" least="{least}" most="{most}" />
+  <help if="{help}" text="{help}" />
+  <box class="no-help" if="{!help}" />
+</component>

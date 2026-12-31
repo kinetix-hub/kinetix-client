@@ -6,6 +6,7 @@ dialog {
   max-height: 100%;
   border-image-source: url(components/dialog/frame.png);
   border-image-slice: 17 4 4 4;
+  open-sound: var(--window-sound);
 }
 
 dialog > .header {

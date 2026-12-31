@@ -398,11 +398,11 @@ impl Hands {
         }));
     }
 
-    /// Everything goes, unless the keys say something else.
+    /// Everything goes, unless the keys say something else. The player chose whether Ctrl asks how many, or its lack.
     fn drop(&mut self, what: Found, place: Place, reach: &Reach<'_>, stage: &mut Stage) {
         let all = reach.pile_of(what);
         let Some(to) = place.spot() else { return };
-        if self.held.ctrl && all > 1 {
+        if self.held.ctrl != stage.choices.keys.ctrl_drags_all && !self.held.shift && all > 1 {
             self.amount = Some(Amount::ask(what, to, all, stage));
             return;
         }

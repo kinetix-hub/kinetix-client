@@ -67,7 +67,8 @@ impl ActionBars {
             0 => 0.0,
             bars => across(bars) + EDGE,
         });
-        Taken { left: sides[0], right: sides[1], below: across(self.board.bars(Side::Bottom).len()) + WAITS }
+        let waits = if self.has_waiting_bar { WAITS } else { 0.0 };
+        Taken { left: sides[0], right: sides[1], below: across(self.board.bars(Side::Bottom).len()) + waits }
     }
 
     pub(super) fn forget_seen(&mut self, stage: &mut Stage) {
@@ -132,7 +133,8 @@ impl ActionBars {
         }
         if self.is_stale || self.next_tick.is_some_and(|tick| tick <= now) {
             self.show_waits(reach, stage);
-            self.next_tick = (!self.waits.is_empty()).then(|| now + TICK);
+            let is_seen = self.has_waiting_bar || self.wanted.wait || self.wanted.seconds;
+            self.next_tick = (is_seen && !self.waits.is_empty()).then(|| now + TICK);
         }
         self.is_stale = false;
     }
@@ -203,6 +205,7 @@ impl ActionBars {
             }
         }
         let waiting = scene.waiting();
+        let wanted = self.wanted;
         for path in self.waited.keys().filter(|path| !waited.contains_key(*path)) {
             stage.change(&format!("{path}.wait"), Value::Nil);
             stage.change(&format!("{path}.left"), Value::Nil);
@@ -210,11 +213,11 @@ impl ActionBars {
         for (path, (percent, left)) in &waited {
             let old = self.waited.get(path);
             if old.is_none_or(|(old, _)| old != percent) {
-                stage.change(&format!("{path}.wait"), (*percent).into());
+                stage.change(&format!("{path}.wait"), if wanted.wait { (*percent).into() } else { Value::Nil });
             }
             if old.is_none_or(|(_, old)| old != left) {
                 // As the official client, which hides the last moment.
-                let left = if left == "0.0" { Value::Nil } else { left.as_str().into() };
+                let left = if left == "0.0" || !wanted.seconds { Value::Nil } else { left.as_str().into() };
                 stage.change(&format!("{path}.left"), left);
             }
         }

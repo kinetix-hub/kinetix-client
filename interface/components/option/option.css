@@ -12,4 +12,3 @@ option {
 }
 
 option > checkbox { flex: 1; min-width: 0; }
-option:disabled > checkbox > .text { color: var(--text-disabled); }

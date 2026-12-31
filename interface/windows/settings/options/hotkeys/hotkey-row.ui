@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a key does, and its two keys. Only the chosen one can be changed. -->
+<component name="hotkey-row" props="of">
+  <table-cell class="action">
+    <item class="thing" if="{of.thing}" of="{of.thing}" />
+    <label class="category" if="{of.group}" text="{of.group}" />
+    <label class="text" text="{of.text}" />
+    <row class="tools" if="{of.own}">
+      <box class="edit edit-action" if="{of.id == hotkeys.chosen}" hint="{tr('hotkeys.edit-action')}" />
+    </row>
+  </table-cell>
+  <table-cell class="key" text="{of.first}">
+    <box class="edit edit-first" if="{of.id == hotkeys.chosen}" hint="{tr('hotkeys.edit-key')}" />
+  </table-cell>
+  <table-cell class="key" text="{of.second}">
+    <box class="edit edit-second" if="{of.id == hotkeys.chosen}" hint="{tr('hotkeys.edit-key')}" />
+  </table-cell>
+</component>

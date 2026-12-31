@@ -42,8 +42,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x15 => {
                 input.text()?;
             }
-            // Music and sounds.
-            0x85 => input.skip(3)?,
             // Bosses that still have to be waited for.
             0xBD => input.list(12)?,
             // A creature, or a boss, of which something new is known.

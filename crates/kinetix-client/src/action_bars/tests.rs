@@ -9,6 +9,9 @@ use kinetix_protocol::{Aim, Carried, Greeting, Item, Order, Spot, Thing, Tile};
 use kinetix_render::Rect;
 use kinetix_state::State;
 
+mod keys_page;
+mod options;
+
 use super::board::{Action, How, Toward};
 use super::*;
 use crate::arguments::Arguments;
@@ -158,6 +161,9 @@ impl Client {
             kinetix_script::GameCommand::Assign(answer) => {
                 self.bars.answer(answer, &reach, &mut self.stage, &self.layouts);
             }
+            kinetix_script::GameCommand::Hotkeys(step) => {
+                self.bars.change_hotkeys(step, &reach, &mut self.stage, &self.layouts);
+            }
             kinetix_script::GameCommand::ChooseObject => self.bars.choose_object(&mut self.hands, &mut self.stage),
             _ => {}
         }
@@ -235,7 +241,7 @@ impl Client {
         let reach = Reach { view: &Flat, state: &self.state, files: &self.files, fight: &self.fight, room };
         let press = Press { code, held, is_new: true };
         let is_used = self.bars.key(press, &reach, &mut self.hands, &mut self.stage, &self.layouts);
-        (is_used, self.step())
+        (is_used == Heard::Bars, self.step())
     }
 
     fn drag(&mut self, from: &str, to: &str) {
@@ -368,6 +374,7 @@ fn a_text_is_said_or_left_to_be_finished() {
 fn a_text_leaves_the_first_line_to_the_key_and_stays_in_the_middle() {
     for text in ["viva a barra", "oi"] {
         let mut client = Client::new();
+        client.bars.board.buttons.clear();
         client.put("1.8", say(text, Toward::Ahead));
         client.step();
         let area = |name: &str| client.stage.interface.area(name).unwrap();
@@ -520,13 +527,13 @@ fn a_spell_a_text_and_a_key_are_chosen_in_their_windows() {
     let reach = Reach { view: &Flat, state: &client.state, files: &client.files, fight: &client.fight, room };
     let press = |code, held| Press { code, held, is_new: true };
     let enter = press(KeyCode::Enter, NONE);
-    assert!(client.bars.key(enter, &reach, &mut client.hands, &mut client.stage, &client.layouts));
+    assert_eq!(client.bars.key(enter, &reach, &mut client.hands, &mut client.stage, &client.layouts), Heard::Bars);
     assert_eq!(client.bars.board.action(slot("1.4")), say("hello", Toward::Ahead).as_ref());
 
     client.choose("1.4", "Edit Hotkey");
     let with_ctrl = Keys { ctrl: true, ..NONE };
-    assert!(client.press(KeyCode::KeyC, with_ctrl).0);
-    assert!(!client.stage.is_true("assign.ready"), "the copy of a text always has it");
+    assert!(client.press(KeyCode::KeyV, with_ctrl).0);
+    assert!(!client.stage.is_true("assign.ready"), "writing always has it");
     client.press(KeyCode::F1, with_ctrl);
     assert_eq!(client.stage.text("assign.key"), "Ctrl+F1");
     client.act("#ok");

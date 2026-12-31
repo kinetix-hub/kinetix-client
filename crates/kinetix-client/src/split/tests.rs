@@ -103,7 +103,7 @@ fn the_map_sticks_to_whole_sizes() {
                 continue;
             }
             let height = fit(exact + moved, game, BAR, scale);
-            let place = map::framed(Rect::new(0.0, 0.0, game.width, height), scale);
+            let place = map::framed(Rect::new(0.0, 0.0, game.width, height), scale, false);
             assert_eq!((place.width, place.height), (480.0 * times, 352.0 * times), "{scale} {times}");
             assert!((fit(exact + 30.0, game, BAR, scale) - exact - 30.0).abs() <= 1.0);
         }

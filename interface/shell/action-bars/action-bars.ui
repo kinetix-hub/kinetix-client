@@ -9,7 +9,7 @@
     </column>
     <action-lock value="{actions.bottom.locked}" />
   </row>
-  <row class="waits">
+  <row class="waits" if="{options.waiting-bar}">
     <waiting-icon for="one in cooldowns.groups" percent="{one.percent}" text="{one.hint}">
       <spell-icon class="group" icon="{one.icon}" through="" />
     </waiting-icon>

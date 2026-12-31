@@ -6,7 +6,7 @@
 use kinetix_protocol::{Message, Speech};
 use kinetix_state::{Chat, Tab, Tint, Words};
 
-const NOON: (u8, u8) = (12, 0);
+const NOON: (u8, u8, u8) = (12, 0, 0);
 const HELP: Tab = Tab::Channel(7);
 
 fn said(mode: u8, channel: Option<u16>, text: &str) -> Message {

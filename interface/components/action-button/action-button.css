@@ -4,8 +4,8 @@
 /* Sizes of the official ActionBarButton.qml. */
 action-button { width: var(--action); height: var(--action); flex-shrink: 0; }
 action-button > .slot { width: var(--action); height: var(--action); }
-action-button > .full { border-image-source: url(components/button/normal.png); border-image-slice: 1; }
-action-button > .empty { background-image: url(components/action-button/slot.png); }
+action-button > .full { border-image-source: url(components/button/normal.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
+action-button > .empty { background-image: url(components/action-button/slot.png); click-sounds: var(--button-sounds); }
 action-button > .worn, action-button > .full:active { border-image-source: url(components/button/pressed.png); border-image-slice: 1; }
 
 /* Something that is carried would go into it. */

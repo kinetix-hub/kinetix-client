@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="controls-page" class="options-page">
+  <frame caption="{tr('options.controls.mouse')}">
+    <mouse-line />
+    <option text="{tr('options.controls.ctrl-drags-all')}"
+      help="{tr('options.help.ctrl-drags-all')}" value="{options.keyboard.ctrl-drags-all}" />
+  </frame>
+  <frame caption="{tr('options.controls.keyboard')}">
+    <row class="line">
+      <label class="wide" text="{tr('options.controls.turn')}" />
+      <checkbox text="Ctrl" value="{options.keyboard.turn-ctrl}" />
+      <checkbox text="Shift" value="{options.keyboard.turn-shift}" />
+      <checkbox text="Alt" value="{options.keyboard.turn-alt}" />
+      <help text="{tr('options.help.turn')}" />
+    </row>
+    <option text="{tr('options.controls.turn-when-blocked')}"
+      help="{tr('options.help.turn-when-blocked')}" value="{options.keyboard.turn-when-blocked}" />
+    <option id="default-delay" text="{tr('options.controls.default-delay')}"
+      help="{tr('options.help.default-delay')}" value="{options.keyboard.default-delay}" />
+    <option-amount id="delay" text="{tr('options.controls.delay', number: options.keyboard.delay)}" disabled="{options.keyboard.default-delay}"
+      help="{tr('options.help.delay')}" value="{options.keyboard.delay}" least="{0}" most="{1000}" />
+    <label class="warning" if="{options.keyboard.warning}" text="{tr('options.controls.warning.' + options.keyboard.warning)}" />
+  </frame>
+</component>

@@ -11,7 +11,8 @@ struct Sizes {
     shift: vec2<f32>,
     // Pixels of the picture for each one of the world.
     zoom: f32,
-    nothing: f32,
+    // How it is enlarged, by its number in `Smoothing`.
+    smoothing: f32,
     // Where the first tile of the light begins, in pixels of the world, and how large each one is.
     light: vec4<f32>,
     palette: array<vec4<f32>, 133>,
@@ -127,9 +128,28 @@ fn world_pixel(at: vec2<f32>) -> vec4<f32> {
     return textureLoad(world, vec2<i32>(clamp(at, vec2<f32>(0.0), sizes.seen * sizes.zoom - 1.0)), 0);
 }
 
-// Sharp at any size: only the screen pixels that fall between two pixels of the picture are mixed.
+// The pixels of the world are larger in the picture: the middle of each one is read.
+fn smooth_pixel(at: vec2<f32>) -> vec4<f32> {
+    let centered = at - 0.5;
+    let base = floor(centered);
+    let mixing = centered - base;
+    let first = (base + 0.5) * sizes.zoom;
+    let next = first + sizes.zoom;
+    let top = mix(world_pixel(first), world_pixel(vec2<f32>(next.x, first.y)), mixing.x);
+    let bottom = mix(world_pixel(vec2<f32>(first.x, next.y)), world_pixel(next), mixing.x);
+    return mix(top, bottom, mixing.y);
+}
+
+// Sharp at any size: only the screen pixels that fall between two pixels of the picture are mixed. When the player wants
+// it smooth, all of them are, and between the pixels of the world.
 @fragment
 fn enlarge_fragment(pixel: Pixel) -> @location(0) vec4<f32> {
+    if sizes.smoothing < 0.5 {
+        return world_pixel(floor(pixel.at));
+    }
+    if sizes.smoothing < 1.5 {
+        return smooth_pixel(pixel.at / sizes.zoom);
+    }
     let scale = max(sizes.place.zw / (sizes.seen * sizes.zoom), vec2<f32>(1.0));
     let centered = pixel.at - 0.5;
     let base = floor(centered);

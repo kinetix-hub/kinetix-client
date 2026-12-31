@@ -1,10 +1,10 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- `value` goes from 1 to `most`, and `place` is the same from 0 to 100. -->
-<component name="amount-slider" props="value most place">
-  <box class="less" step="{value}" to="-1" limits="1 {most}" repeats="" />
-  <box class="track" drag="{value}" limits="1 {most}" grip="12">
-    <box class="room"><box class="handle" style="left: {place}%" /></box>
+<!-- `value` goes from `least` to `most`, which are numbers. -->
+<component name="amount-slider" props="value least most">
+  <box class="less" step="{value}" to="-1" limits="{least} {most}" repeats="" />
+  <box class="track" drag="{value}" limits="{least} {most}" grip="12">
+    <box class="room"><box class="handle" style="left: {percent(value, from: least, to: most)}%" /></box>
   </box>
-  <box class="more" step="{value}" to="1" limits="1 {most}" repeats="" />
+  <box class="more" step="{value}" to="1" limits="{least} {most}" repeats="" />
 </component>

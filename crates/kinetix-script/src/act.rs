@@ -52,6 +52,10 @@ pub enum GameCommand {
     Assign(Answer),
     /// Lets the player point at the thing that a button will use.
     ChooseObject,
+    /// Takes away what every button of a bar does.
+    ClearBar(u8),
+    /// What was pressed in the pages with the hotkeys.
+    Hotkeys(HotkeyStep),
     /// Moves the small map to the right and down, by steps. Zero for both goes back to the character.
     ScrollMap(i8, i8),
     /// Each step shows everything twice as large, or half when it is negative.
@@ -60,6 +64,41 @@ pub enum GameCommand {
     /// Answers the window that writes a mark on the map. False gives up.
     KeepMark(bool),
 }
+
+/// What is done with the row that is chosen, or with the preset. Names and rows are in the data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HotkeyStep {
+    /// The first or the second, from zero.
+    EditKey(u8),
+    EditAction,
+    NewSpell,
+    NewObject,
+    NewText,
+    AddPreset,
+    CopyPreset,
+    RenamePreset,
+    RemovePreset,
+    Keep,
+    /// Goes back to what there was at the last `Keep`.
+    Restore,
+    Reset,
+}
+
+const STEPS: [(&str, HotkeyStep); 13] = [
+    ("edit-first", HotkeyStep::EditKey(0)),
+    ("edit-second", HotkeyStep::EditKey(1)),
+    ("edit-action", HotkeyStep::EditAction),
+    ("new-spell", HotkeyStep::NewSpell),
+    ("new-object", HotkeyStep::NewObject),
+    ("new-text", HotkeyStep::NewText),
+    ("add", HotkeyStep::AddPreset),
+    ("copy", HotkeyStep::CopyPreset),
+    ("rename", HotkeyStep::RenamePreset),
+    ("remove", HotkeyStep::RemovePreset),
+    ("keep", HotkeyStep::Keep),
+    ("restore", HotkeyStep::Restore),
+    ("reset", HotkeyStep::Reset),
+];
 
 /// What was pressed in one of the windows of the action bars.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -169,6 +208,16 @@ pub fn add_functions(
         let send = command.clone();
         let point = move |_: &Lua, _: mlua::MultiValue| send(Command::Game(GameCommand::ChooseObject));
         game.set("choose_object", lua.create_function(point)?)?;
+        let send = command.clone();
+        let clear = move |_: &Lua, bar: u8| send(Command::Game(GameCommand::ClearBar(bar)));
+        game.set("clear_bar", lua.create_function(clear)?)?;
+        let send = command.clone();
+        let change = move |_: &Lua, name: String| {
+            let step = STEPS.iter().find(|(known, _)| *known == name).map(|(_, step)| *step);
+            let step = step.ok_or_else(|| mlua::Error::runtime(format!("the hotkeys have nothing called '{name}'")))?;
+            send(Command::Game(GameCommand::Hotkeys(step)))
+        };
+        game.set("change_hotkeys", lua.create_function(change)?)?;
     }
     lua.globals().set("game", game)
 }

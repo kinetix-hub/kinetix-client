@@ -44,6 +44,9 @@ impl Tab {
     }
 }
 
+/// Hour, minute and second.
+pub type Time = (u8, u8, u8);
+
 /// What a line says. Texts of the client itself have no words here, because they depend on the language.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Words {
@@ -63,8 +66,7 @@ pub enum Words {
 pub struct Line {
     /// The next one always has a larger number.
     pub number: u64,
-    /// Hour and minute.
-    pub time: (u8, u8),
+    pub time: Time,
     pub tint: Tint,
     pub words: Words,
 }
@@ -162,7 +164,7 @@ impl Chat {
     }
 
     /// Writes a line in a tab, or in another when it is not open.
-    pub fn write(&mut self, tab: &Tab, otherwise: &Tab, time: (u8, u8), tint: Tint, words: Words) {
+    pub fn write(&mut self, tab: &Tab, otherwise: &Tab, time: Time, tint: Tint, words: Words) {
         let tab = if self.channel(tab).is_some() { tab } else { otherwise };
         self.lines += 1;
         let number = self.lines;
@@ -176,7 +178,7 @@ impl Chat {
     }
 
     /// Keeps what a message says. Returns whether it was about the chat.
-    pub fn apply(&mut self, message: &Message, time: (u8, u8)) -> bool {
+    pub fn apply(&mut self, message: &Message, time: Time) -> bool {
         match message {
             Message::Speech(speech) if texts::is_speech_kept(speech.mode) => {
                 let tab = match (speech.mode, speech.channel) {

@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, Instant};
 
 use kinetix_core::Position;
+use kinetix_protocol::Kind;
 use kinetix_script::MODES;
 use kinetix_state::{Creature, State};
 use kinetix_ui::{Value, copy_of};
@@ -38,6 +39,14 @@ const SEEN: (i32, i32) = (7, 5);
 const FRAME: u32 = 19;
 const BUTTONS: u32 = 48;
 const LEAST_ROWS: u32 = 38;
+
+/// Someone in the list, from who is attacked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Other {
+    First,
+    Next,
+    Previous,
+}
 
 struct Shown {
     list: List,
@@ -137,12 +146,7 @@ impl Battle {
         let own = state.map().center().unwrap_or_default();
         for (id, shown) in &mut self.shown {
             let Some(list) = self.lists.get(id) else { continue };
-            let mut creatures: Vec<_> = around.iter().filter(|(.., creature)| !list.hides(creature)).collect();
-            creatures.sort_by(|(_, came, one), (_, after, other)| {
-                let by = |sort| compare(sort, (*came, one), (*after, other), own);
-                by(list.sort).then_with(|| by(list.before)).then(came.cmp(after))
-            });
-            let rows = creatures.into_iter().map(|(id, _, creature)| {
+            let rows = ordered(list, &around, own).into_iter().map(|(id, _, creature)| {
                 let (x, y) = away(creature, own);
                 Row::new(*id, creature, state, fight, time, x > SEEN.0 || y > SEEN.1)
             });
@@ -152,6 +156,31 @@ impl Battle {
         }
         self.next = fight.next_change(time).map(|left| Instant::now() + Duration::from_millis(left.into()));
         refusal
+    }
+
+    /// Who is attacked next, in the order of the first list, also while its window is closed. It goes around, and `None`
+    /// is for nobody else.
+    // ASSUMED(15.40): the official client decides it out of the QML. The ones that the list hides, the NPCs, the own
+    // summons and who is out of the screen are not attacked.
+    pub fn beside(&mut self, other: Other, state: &State, fight: &Fight) -> Option<u32> {
+        let own = state.map().center()?;
+        let player = state.greeting().map(|greeting| greeting.player);
+        let around = self.around(state);
+        let list = self.lists.get(&self.primary)?;
+        let can_be = |creature: &Creature| {
+            let (x, y) = away(creature, own);
+            let is_own = matches!(creature.kind, Kind::Servant(master) if Some(master) == player);
+            x <= SEEN.0 && y <= SEEN.1 && creature.kind != Kind::Npc && !is_own
+        };
+        let all = ordered(list, &around, own).into_iter().filter(|(.., creature)| can_be(creature));
+        let all: Vec<_> = all.map(|(id, ..)| *id).collect();
+        let now = fight.attacked().and_then(|attacked| all.iter().position(|id| *id == attacked));
+        let next = match (other, now) {
+            (Other::First, _) | (Other::Next, None) => 0,
+            (Other::Next, Some(now)) => (now + 1) % all.len(),
+            (Other::Previous, now) => now.filter(|now| *now > 0).unwrap_or(all.len()).checked_sub(1)?,
+        };
+        all.get(next).copied().filter(|id| fight.attacked() != Some(*id))
     }
 
     /// Everyone on the floor of the player, and when each one came.
@@ -245,6 +274,20 @@ impl Battle {
             self.fight = value;
         }
     }
+}
+
+/// The ones that a list does not hide, in its order.
+fn ordered<'a, 'b>(
+    list: &List,
+    around: &'a [(u32, u64, &'b Creature)],
+    own: Position,
+) -> Vec<&'a (u32, u64, &'b Creature)> {
+    let mut creatures: Vec<_> = around.iter().filter(|(.., creature)| !list.hides(creature)).collect();
+    creatures.sort_by(|(_, came, one), (_, after, other)| {
+        let by = |sort| compare(sort, (*came, one), (*after, other), own);
+        by(list.sort).then_with(|| by(list.before)).then(came.cmp(after))
+    });
+    creatures
 }
 
 /// What the windows have for each list. It is read as something that anyone could write.

@@ -12,7 +12,7 @@ mod menu;
 mod script;
 
 pub use access::{Access, Grant, Permission};
-pub use act::{Answer, GameCommand, MODES};
+pub use act::{Answer, GameCommand, HotkeyStep, MODES};
 pub use chat::ChatCommand;
 pub use menu::{entry_of, separator};
 pub use script::{Command, Limits, Script, ScriptError};

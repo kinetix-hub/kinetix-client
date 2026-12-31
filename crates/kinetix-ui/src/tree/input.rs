@@ -208,6 +208,7 @@ impl Interface {
             self.press_scrollbar(node, at);
             return;
         }
+        self.sound_press(hit, |sounds| sounds.click);
         if above.iter().any(|&node| self.nodes[node].state.has(State::DISABLED)) {
             return;
         }
@@ -327,6 +328,7 @@ impl Interface {
 
     fn hold_scroll(&mut self, node: usize, part: Rect, by: f32) {
         self.scroll(node, by);
+        self.sound_press(node, |sounds| sounds.scrollbar);
         self.pointer.held = Some(Held::Scroll { node, part, by });
     }
 
@@ -364,6 +366,7 @@ impl Interface {
     }
 
     pub fn pointer_released(&mut self) {
+        self.sound_release();
         let pressed = self.pointer.pressed.take();
         self.mark(pressed, State::ACTIVE, false);
         // A panel that was not moved was only clicked.

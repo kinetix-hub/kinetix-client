@@ -13,6 +13,7 @@ use kinetix_state::{Creature, State};
 
 use crate::character::step;
 use crate::map::{self, Spot};
+use crate::options::{Lines, Marks};
 use crate::stage::Over;
 
 const BAR: (f32, f32) = (31.0, 4.0);
@@ -50,6 +51,8 @@ pub struct Overhead {
     scale: f32,
     /// Images whose files are bad, which are not read again.
     broken: HashSet<String>,
+    /// What of it the player wants to see.
+    pub wanted: Marks,
     frame: u32,
     blinks_at: Option<Instant>,
     start: Option<Instant>,
@@ -93,6 +96,10 @@ impl Bar {
 }
 
 impl Overhead {
+    pub fn new(wanted: Marks) -> Self {
+        Self { wanted, ..Self::default() }
+    }
+
     /// When a mark that blinks has to change.
     pub fn wake_at(&self) -> Option<Instant> {
         self.blinks_at
@@ -127,14 +134,26 @@ impl Overhead {
             let (color, glow) = (color_of(over, creature, spot, is_own), glow_of(over, creature));
             let end = Point { x: place.x + (spot.at.x + MIDDLE) * zoom, y: (place.y + spot.at.y * zoom).floor() };
             let shown = Shown { creature, is_own, color, glow };
-            self.paint_name(over, &shown, bars(over, &shown, state), end, place);
-            self.paint_marks(over, &shown, own, end, place, now);
+            let wanted = if is_own { self.wanted.own } else { self.wanted.others };
+            let has_marks = if creature.kind == Kind::Npc { self.wanted.npc_icons } else { wanted.marks };
+            self.paint_name(over, &shown, bars(over, &shown, state, wanted), wanted.name, end, place);
+            if has_marks {
+                self.paint_marks(over, &shown, own, end, place, now);
+            }
         }
         over.list.pop_clip();
     }
 
     /// The bars end where they always do, and push the name up.
-    fn paint_name(&mut self, over: &mut Over<'_>, shown: &Shown<'_>, bars: Vec<Bar>, end: Point, place: Rect) {
+    fn paint_name(
+        &mut self,
+        over: &mut Over<'_>,
+        shown: &Shown<'_>,
+        bars: Vec<Bar>,
+        has_name: bool,
+        end: Point,
+        place: Rect,
+    ) {
         let scale = self.scale;
         let pixels = |size: f32| (size * scale).round();
         let has_shield = bars.iter().any(|bar| matches!(bar, Bar::Shield(..)));
@@ -145,7 +164,7 @@ impl Overhead {
         let name = Rect::new(end.x - block.width / 2.0, end.y - tall - one - block.height, block.width, block.height);
         let name = held(name, place);
         let at = Point { x: name.x, y: name.y };
-        if let Some(glow) = shown.glow {
+        if let Some(glow) = shown.glow.filter(|_| has_name) {
             for (reach, strength) in GLOW {
                 for (x, y) in AROUND {
                     let away = Point { x: at.x + x * reach, y: at.y + y * reach };
@@ -154,7 +173,9 @@ impl Overhead {
             }
         }
         let outline = over.interface.color("--name-outline").unwrap_or(Color::TRANSPARENT);
-        over.list.outlined_text(over.fonts, block, at, shown.color, outline);
+        if has_name {
+            over.list.outlined_text(over.fonts, block, at, shown.color, outline);
+        }
 
         let first = held(Rect::new(end.x - wide / 2.0, name.bottom() + one, wide, tall), place);
         let mut y = first.y.max(name.bottom() + one);
@@ -341,13 +362,15 @@ pub fn glow_name(creature: &Creature) -> Option<&'static str> {
 }
 
 /// The bars under the name, from above.
-fn bars(over: &Over<'_>, shown: &Shown<'_>, state: &State) -> Vec<Bar> {
+fn bars(over: &Over<'_>, shown: &Shown<'_>, state: &State, wanted: Lines) -> Vec<Bar> {
     let of = |variable: &str| over.interface.color(variable).unwrap_or(Color::WHITE);
     let mut bars = Vec::new();
     if shown.creature.kind == Kind::Npc {
         return bars;
     }
-    bars.push(Bar::Part(BAR.0, f32::from(shown.creature.health) / 100.0, shown.color));
+    if wanted.health {
+        bars.push(Bar::Part(BAR.0, f32::from(shown.creature.health) / 100.0, shown.color));
+    }
     if !shown.is_own {
         return bars;
     }
@@ -355,11 +378,14 @@ fn bars(over: &Over<'_>, shown: &Shown<'_>, state: &State) -> Vec<Bar> {
     let part = |now: u32, most: u32| if most == 0 { 1.0 } else { (f64::from(now) / f64::from(most)) as f32 };
     let (shield, most_shield) = player.mana_shield;
     // Its line keeps its place while there is no shield.
-    if state.standing().has_shield || shield > 0 {
+    // It is what is lost before the mana.
+    if wanted.mana && (state.standing().has_shield || shield > 0) {
         bars.push(Bar::Shield(if shield > 0 { part(shield, most_shield) } else { 0.0 }, of("--bar-shield")));
     }
-    bars.push(Bar::Part(BAR.0, part(player.mana, player.most_mana), of("--bar-mana")));
-    if state.standing().vocation == MONK {
+    if wanted.mana {
+        bars.push(Bar::Part(BAR.0, part(player.mana, player.most_mana), of("--bar-mana")));
+    }
+    if wanted.harmony && state.standing().vocation == MONK {
         bars.push(Bar::Harmony(state.conditions().harmony, of("--bar-harmony"), of("--bar-missing")));
         let serene = if state.conditions().is_serene { "--bar-serene" } else { "--bar-missing" };
         bars.push(Bar::Part(SERENE, 1.0, of(serene)));

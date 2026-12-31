@@ -1,9 +1,11 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<component name="menu-entry" props="text page icon" set="{options.page}" to="{page}" checked="{options.page == page}">
+<!-- One page. The first of a group has an icon, and `opens` when there are others in it. -->
+<component name="menu-entry" class="to-{page}" props="text page icon opens" set="{options.page}" to="{page}" checked="{options.page == page}">
   <row class="face">
     <label class="text beside-{icon}" text="{text}" />
-    <box class="icon {icon}" />
+    <box class="icon {icon}" if="{icon}" />
     <box class="arrow" if="{options.page == page}" />
+    <box class="closed" if="{opens}"><box class="arrow down" if="{!(options.group == page)}" /></box>
   </row>
 </component>

@@ -4,6 +4,9 @@
 use super::super::land::{Creature, Item};
 use super::*;
 
+/// As the options begin.
+const BETWEEN_FLOORS: f32 = 0.8;
+const UNDER_CLOUDS: f32 = 0.75;
 const GROUND: u16 = 100;
 const LAMP: u16 = 101;
 const GLASS: u16 = 102;
@@ -103,7 +106,7 @@ fn a_lamp_below_is_only_seen_where_there_is_no_ground() {
 fn a_roof_takes_light_and_glass_does_not() {
     let field = Room { camera: 7, day: (200, 215), everywhere: vec![(7, GROUND)], here: Vec::new(), player: None };
     let open = light(&field, &[0])[0];
-    let base = with_ambient([200.0; 3], AMBIENT_COLORS[0]);
+    let base = with_ambient([200.0; 3], AMBIENT_COLORS[0], 0.25);
     let least = base.map(|channel| (channel * UNDER_CLOUDS) as u8);
     assert!(open[0] >= least[0] && f32::from(open[0]) <= base[0], "{open:?}");
     // The floor above covers it, but is not seen: only the light tells.
@@ -121,7 +124,8 @@ fn a_roof_takes_light_and_glass_does_not() {
 
 #[test]
 fn clouds_stay_between_the_shade_and_the_day() {
-    let seen: Vec<_> = (0..5000).map(|step| cloud((step % 70) as f32, (step / 70) as f32, step * 977)).collect();
+    let seen: Vec<_> =
+        (0..5000).map(|step| cloud((step % 70) as f32, (step / 70) as f32, step * 977, UNDER_CLOUDS)).collect();
     assert!(seen.iter().all(|shade| (UNDER_CLOUDS..=1.0).contains(shade)));
     assert!(seen.contains(&1.0) && seen.iter().any(|&shade| shade < UNDER_CLOUDS + 0.05));
 }

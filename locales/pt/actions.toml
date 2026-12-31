@@ -17,6 +17,7 @@ chat-on = "Chat ligado"
 chat-off = "Chat desligado"
 ask-key = "Clique em \"Ok\" para usar esta tecla. Clique em \"Limpar\"\npara tirar a tecla de \"{name}\"."
 clear-key = "Limpar"
+needs-single = "Esta ação precisa de uma tecla sem Ctrl, Alt ou Shift."
 taken = "Esta tecla já está em uso e será substituída."
 taken-forever = "Esta tecla já está em uso e não pode ser substituída."
 

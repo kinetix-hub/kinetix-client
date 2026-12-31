@@ -203,6 +203,9 @@ impl State {
             Message::InWorld
             | Message::Effects(_)
             | Message::EffectEnded { .. }
+            | Message::Ambience(_)
+            | Message::Music(_)
+            | Message::Heard(_)
             | Message::Speech(_)
             | Message::Text { .. }
             | Message::Amount { .. }

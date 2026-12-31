@@ -1,14 +1,15 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Reads the files of the game: which files exist, what each thing looks like and its sprites. Knows nothing about
-//! the screen.
+//! Reads the files of the game: which files exist, what each thing looks like, its sprites and what is heard. Knows
+//! nothing about the screen.
 
 mod appearances;
 mod catalog;
 mod error;
 mod loader;
 mod sheet;
+mod sounds;
 mod spells;
 pub mod wire;
 
@@ -17,4 +18,5 @@ pub use catalog::Catalog;
 pub use error::AssetError;
 pub use loader::{Loaded, SpriteLoader};
 pub use sheet::Sprite;
+pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};
 pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells};

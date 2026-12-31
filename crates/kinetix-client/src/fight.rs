@@ -40,6 +40,8 @@ pub struct Fight {
     flashes: Vec<(u32, u8, u64)>,
     tones: Tones,
     has_changed: bool,
+    /// Whether the player does not want the frames of who fights, and the ones of the fights between players.
+    pub hides: [bool; 2],
 }
 
 impl Fight {
@@ -174,7 +176,9 @@ impl Fight {
     pub fn frames_on_map(&self, creature: u32, stays: u8, now: u64) -> [Option<Tone>; 3] {
         let [chosen, told, flash] = self.frames(creature, stays, now);
         let is_chosen = [self.attacked, self.followed].contains(&Some(creature));
-        [chosen.filter(|_| is_chosen), told, flash]
+        // ASSUMED(15.40): the ones "in fights against creatures" are of who was chosen and of who hits.
+        let [is_quiet, is_without_pvp] = self.hides;
+        [chosen.filter(|_| is_chosen && !is_quiet), told.filter(|_| !is_without_pvp), flash.filter(|_| !is_quiet)]
     }
 
     /// In how many milliseconds a frame goes away by itself.
@@ -245,5 +249,20 @@ mod tests {
         assert_eq!((fight.frames(7, 0xFF, 1100), fight.next_change(1100)), ([None; 3], None));
         (0..500).for_each(|id| fight.hear(&hit(id), 200));
         assert_eq!(fight.flashes.len(), MOST_FLASHES);
+    }
+
+    #[test]
+    fn frames_that_are_not_wanted_are_only_missing_on_the_map() {
+        let mut fight = fight();
+        ask(&mut fight, Order::Attack { creature: 7, count: 0 });
+        fight.hear(&Message::Creature { id: 7, news: News::Frame { stays: false, color: 180 } }, 0);
+        let all = fight.frames(7, 210, 0);
+        assert!(all.iter().all(Option::is_some));
+        assert_eq!(fight.frames_on_map(7, 210, 0), all);
+        fight.hides = [true, false];
+        assert_eq!(fight.frames_on_map(7, 210, 0), [None, all[1], None]);
+        fight.hides = [false, true];
+        assert_eq!(fight.frames_on_map(7, 210, 0), [all[0], None, all[2]]);
+        assert_eq!(fight.frames(7, 210, 0), all);
     }
 }

@@ -23,6 +23,12 @@
   <separator />
   <row class="buttons">
     <button id="create" text="{tr('login.create')}" if="{site.create}" />
+    <!-- The music is off in the options, and here it cannot be turned on. -->
+    <box class="mute" if="{options.sound.music == 0}" disabled="{true}" hint="{tr('login.no-music')}"><box class="notes" /></box>
+    <row if="{!(options.sound.music == 0)}">
+      <box id="mute" class="mute" if="{options.sound.anthem}" toggle="{options.sound.anthem}" hint="{tr('login.mute')}"><box class="notes" /></box>
+      <box id="unmute" class="mute" if="{!options.sound.anthem}" toggle="{options.sound.anthem}" checked="{true}" hint="{tr('login.unmute')}"><box class="notes" /></box>
+    </row>
     <box class="space" />
     <button id="enter" text="{tr('login.enter')}" />
   </row>

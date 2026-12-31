@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="effects-page" class="options-page">
+  <frame caption="{tr('options.menu.effects')}">
+    <option id="light" text="{tr('options.effects.light')}"
+      help="{tr('options.help.light')}" value="{options.light.shown}" />
+    <option-amount id="ambient" text="{tr('options.effects.ambient', number: options.light.ambient)}" disabled="{!options.light.shown}"
+      help="{tr('options.help.ambient')}" value="{options.light.ambient}" least="{0}" most="{100}" />
+    <option-amount id="floors" text="{tr('options.effects.floors', number: options.light.floors)}" disabled="{!options.light.shown}"
+      help="{tr('options.help.floors')}" value="{options.light.floors}" least="{0}" most="{100}" />
+    <option-amount id="clouds" text="{tr('options.effects.clouds', number: options.light.clouds)}" disabled="{!options.light.shown}"
+      help="{tr('options.help.clouds')}" value="{options.light.clouds}" least="{0}" most="{100}" />
+  </frame>
+</component>

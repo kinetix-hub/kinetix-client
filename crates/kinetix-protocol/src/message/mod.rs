@@ -201,6 +201,11 @@ pub enum Message {
         event: u8,
     },
     PrivateOpened(String),
+    /// What is heard in this place again and again. Zero ends it.
+    Ambience(u16),
+    Music(u16),
+    /// A sound that has no place.
+    Heard(u16),
     /// Something that the server writes on the map of the player.
     MapMark {
         at: Position,
@@ -310,6 +315,12 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x79 => Message::Worn { slot: input.u8()?, item: None },
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
+            0x85 => match input.u8()? {
+                0 => Message::Ambience(input.u16()?),
+                1 => Message::Music(input.u16()?),
+                2 => Message::Heard(input.u16()?),
+                value => return Err(MessageProblem::Value { what: "the kind of a sound", value: value.into() }),
+            },
             0x84 => Message::EffectEnded { at: input.position()?, effect: input.u16()? },
             0x8B..=0x93 | 0x95 => return self.creature_news(code),
             0xA0 => Message::Player(input.player()?),

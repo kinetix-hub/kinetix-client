@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use kinetix_core::Position;
+use kinetix_core::{Position, SoundSource};
 
 use super::{Creature, Echo, Icon, ItemTypes, Kind, Message, MessageProblem, Messages, Outfit, Result};
 use crate::bytes::Input;
@@ -48,6 +48,9 @@ pub enum Effect {
     Sound {
         at: Position,
         sound: u16,
+        source: SoundSource,
+        /// Comes a moment after the others, such as the hit of what was thrown.
+        is_late: bool,
     },
 }
 
@@ -141,9 +144,11 @@ impl Input<'_> {
                     let (from, to) = if kind == 4 { (at, other) } else { (other, at) };
                     effects.push(Effect::Flies(Trail { from, to, missile }));
                 }
-                6 | 7 => {
-                    self.u8()?;
-                    effects.push(Effect::Sound { at, sound: self.u16()? });
+                kind @ (6 | 7) => {
+                    // ASSUMED(15.40): 1 and 2 are the hit and what comes with it, from their names in the official.
+                    let is_late = kind == 7 && matches!(self.u8()?, 1 | 2);
+                    let source = SoundSource::of(self.u8()?);
+                    effects.push(Effect::Sound { at, sound: self.u16()?, source, is_late });
                 }
                 value => return Err(MessageProblem::Value { what: "the kind of an effect", value: value.into() }),
             }

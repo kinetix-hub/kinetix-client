@@ -14,6 +14,8 @@ const PRESS_LIFE: u64 = 500;
 const AFTER_REFUSAL: u64 = 200;
 /// The server did not answer about a step. Something else must have happened to it.
 const NO_ANSWER: u64 = 1_000;
+/// How long a key is down before it is more than a press, until the player says another.
+const HOLD: u64 = 250;
 /// How long the server may take to look at an order.
 const SERVER_BEAT: u64 = 50;
 /// How long an order takes to go and its result to come, until it is measured.
@@ -33,10 +35,12 @@ struct Asked {
 ///
 /// The server keeps one step waiting while another goes on. The next one is asked for a little before the current one
 /// ends, so that the character does not stop between them. Nothing is guessed: it only moves when the server says so.
-#[derive(Default)]
 pub(crate) struct Legs {
-    /// Keys that are down, the last one first.
-    held: Vec<Way>,
+    /// Keys that are down, the last one first, and since when.
+    held: Vec<(Way, u64)>,
+    /// How long a key is down before it walks again.
+    // ASSUMED(15.40): the official client only says that a higher one helps who has very fast characters.
+    pub hold: u64,
     presses: VecDeque<(Way, u64)>,
     asked: Option<Asked>,
     /// When a step that did not begin was given up, until the server answers.
@@ -48,16 +52,31 @@ pub(crate) struct Legs {
     delay: Option<u64>,
 }
 
+impl Default for Legs {
+    fn default() -> Self {
+        Self {
+            held: Vec::new(),
+            hold: HOLD,
+            presses: VecDeque::new(),
+            asked: None,
+            gave_up: None,
+            ends: 0,
+            not_before: 0,
+            delay: None,
+        }
+    }
+}
+
 impl Legs {
     pub fn press(&mut self, way: Way, now: u64) {
-        self.held.retain(|held| *held != way);
-        self.held.insert(0, way);
+        self.release(way);
+        self.held.insert(0, (way, now));
         self.presses.truncate(MOST_PRESSES - 1);
         self.presses.push_back((way, now));
     }
 
     pub fn release(&mut self, way: Way) {
-        self.held.retain(|held| *held != way);
+        self.held.retain(|(held, _)| *held != way);
     }
 
     pub fn release_all(&mut self) {
@@ -92,7 +111,9 @@ impl Legs {
         }
         self.asked.take_if(|asked| now >= asked.at + NO_ANSWER);
         let press = self.presses.front().map(|(way, _)| *way);
-        let wanted = press.or_else(|| self.held.first().copied());
+        let first = self.held.first().copied();
+        // With a step going on for another key, this one is still the one that the player wants.
+        let wanted = press.or(first.map(|(way, _)| way));
         if let Some(asked) = &self.asked {
             // Only a step nobody pressed for is given up, or a short press would do nothing.
             if asked.held && wanted.is_none() {
@@ -105,7 +126,7 @@ impl Legs {
             }
         }
         let way = wanted?;
-        if now < self.next_at() {
+        if now < self.next_at() || (press.is_none() && now < self.repeats_at()) {
             return None;
         }
         self.presses.pop_front();
@@ -118,12 +139,17 @@ impl Legs {
         let wants = !self.held.is_empty() || !self.presses.is_empty();
         match &self.asked {
             Some(asked) => wants.then_some(asked.at + NO_ANSWER),
+            None if self.presses.is_empty() => wants.then(|| self.next_at().max(self.repeats_at())),
             None => wants.then(|| self.next_at()),
         }
     }
 
     pub fn is_busy(&self) -> bool {
         self.asked.is_some() || !self.held.is_empty() || !self.presses.is_empty()
+    }
+
+    fn repeats_at(&self) -> u64 {
+        self.held.first().map_or(0, |(_, since)| since + self.hold)
     }
 
     fn next_at(&self) -> u64 {
@@ -166,6 +192,19 @@ mod tests {
         legs.refused(1_340);
         legs.press(Way::North, 1_345);
         assert_eq!(legs.next(1_345), NORTH);
+    }
+
+    #[test]
+    fn a_key_only_walks_again_after_it_is_held() {
+        let mut legs = Legs { hold: 600, ..Legs::default() };
+        legs.press(Way::East, 1_000);
+        assert_eq!(legs.next(1_000), EAST);
+        legs.stepped(Some(Way::East), 1_040, 100);
+        assert_eq!(legs.wake_at(), Some(1_600));
+        assert_eq!((legs.next(1_599), legs.next(1_600)), (None, EAST));
+        // From then on, one after the other.
+        legs.stepped(Some(Way::East), 1_640, 100);
+        assert_eq!((legs.next(1_649), legs.next(1_650)), (None, EAST));
     }
 
     #[test]

@@ -6,6 +6,7 @@ side-panel {
   min-height: 57px;
   border-image-source: url(components/side-panel/frame.png);
   border-image-slice: 15 4 4 4;
+  open-sound: var(--window-sound);
 }
 
 side-panel > .header { height: 15px; flex-shrink: 0; align-items: center; gap: var(--margin-label); padding: 0 3px 0 4px; }
@@ -39,6 +40,7 @@ side-panel > .news { position: absolute; left: 0; top: 0; width: 100%; height: 1
 side-panel > .news { border-width: 2px; border-color: var(--news); }
 side-panel:new > .news { display: flex; }
 
+side-panel .up, side-panel .expand, side-panel .menu, side-panel .minimize, side-panel .maximize, side-panel .close { click-sounds: var(--button-sounds); }
 side-panel .up { width: 12px; height: 12px; background-image: url(components/side-panel/up.png); }
 side-panel .up:active { background-image: url(components/side-panel/up-pressed.png); }
 side-panel .menu { margin-right: 4px; }
@@ -51,6 +53,7 @@ side-panel .add {
   justify-content: center;
   border-image-source: url(components/button/dark.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 side-panel .cross { width: 8px; height: 8px; background-image: url(components/side-panel/add.png); }
 side-panel .add:active { border-image-source: url(components/button/dark-pressed.png); }

@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How loud something is, which can be nothing at all. -->
+<component name="volume-amount" props="name value help">
+  <option-amount text="{name + ' ' + value + ' %' + tr('options.sound.off.' + (value == 0))}"
+    help="{help}" value="{value}" least="{0}" most="{100}" />
+</component>

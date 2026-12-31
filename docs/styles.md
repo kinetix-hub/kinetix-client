@@ -26,7 +26,7 @@ what is not in this page is a mistake, shown with its file and line. The file of
 | `.name, .amount` | one or the other |
 | `:hover` | the pointer is over it |
 | `:active` | it is being pressed |
-| `:disabled` | it is off |
+| `:disabled` | it is off, or something around it is |
 | `:checked` | it is marked, or it is the chosen one |
 | `:focus` | it receives what is typed |
 | `:receives` | the thing that the player carries would go into this `item` |
@@ -106,4 +106,9 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `opacity` | from 0 to 1 |
 | `cursor` | `default` or `ns-resize` |
 | `scrollbar-images` | `var(--scrollbar)`, or six images: track, handle, up, down, and the two buttons while pressed |
+| `click-sounds` | `var(--button-sounds)`, `none`, or two sounds: when it is pressed and when it is let go |
+| `open-sound` | of a window: `var(--window-sound)`, `none`, or the sound of when it opens |
+| `scrollbar-sounds` | as `click-sounds`, for the two buttons of the scroll bars inside. They already have them |
 | `selection-color`, `prompt-color` | of an `input`: a color |
+
+A sound is the number it has in the sounds of the game. How loud it is, the player chooses.

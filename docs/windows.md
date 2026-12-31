@@ -43,6 +43,7 @@ What is between `{` and `}` is worked out, and again each time that the data cha
 | `{tr('hello.count', number: own.count)}` | `tr`: a text of the language, with what goes inside it |
 | `{number(own.gold)}` | `number`: a number as the language writes it: 1,234 or 1.234 |
 | `{server(text)}` | `server`: what the server said, in the language in use |
+| `{percent(own.count, from: 0, to: 50)}` | `percent`: how far a number is between two others, from 0 to 100 |
 
 Anything longer belongs in the script. Text and values can be mixed: `text="{own.count} of 10"`.
 
@@ -57,7 +58,7 @@ Anything longer belongs in the script. Text and values can be mixed: `text="{own
 | `style` | styles that depend on a value: `style="width: {own.percent}%"` |
 | `for` | one copy for each item of a list: `for="person in own.names"`. In a window, there is one window for each item, and the client opens them |
 | `if` | is there only when it is true. An empty list is true; use nothing (`nil`) for "no items" |
-| `disabled` | does not answer, and has the state `:disabled` |
+| `disabled` | does not answer, and has the state `:disabled`. So does everything inside |
 | `checked` | has the state `:checked` |
 | `hint` | the text shown beside the pointer when it rests there |
 | `soon` | shows the hint at once |

@@ -400,7 +400,13 @@ fn a_part_of_a_pile_is_chosen_in_a_window() {
     player.hands.choose_amount(true, &mut player.stage);
     assert_eq!(player.step(), [Order::Move { what, to, amount: 1 }]);
 
-    ask(&mut player);
+    // Who wants it the other way asks without Ctrl.
+    player.stage.change("options.keyboard.ctrl-drags-all", true.into());
+    player.step();
+    player.hands.held.ctrl = true;
+    assert_eq!(player.drag(coins, empty), [Order::Move { what, to, amount: 87 }]);
+    player.hands.held.ctrl = false;
+    assert_eq!(player.drag(coins, empty), []);
     assert_eq!(key(&mut player, KeyCode::Escape), []);
     assert!(!player.stage.interface.is_open("move-amount"));
 }

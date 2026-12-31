@@ -28,6 +28,8 @@ kinetix-client [options]
   --snapshot <file.png> saves a picture instead of opening the window
   --scene <name>        shows a piece of the map, from assets/scenes
   --things <folder>     files of the game (default: assets/things)
+  --sounds <folder>     sounds of the game (default: assets/sounds)
+  --tell-sounds         writes each sound that begins
   --look <x,y>          moves the camera of the picture, in pixels of the world
   --second              opens the map in a second window too; Ctrl+Shift+M does the same
   --connect <host:port> enters a server; the session comes in KINETIX_SESSION
@@ -71,6 +73,8 @@ pub struct Arguments {
     pub point: Option<String>,
     pub scene: Option<String>,
     pub things: Option<PathBuf>,
+    pub sounds: Option<PathBuf>,
+    pub tell_sounds: bool,
     pub look: (f32, f32),
     pub second: bool,
     pub measure: bool,
@@ -97,6 +101,8 @@ impl Arguments {
             point: None,
             scene: None,
             things: None,
+            sounds: None,
+            tell_sounds: false,
             look: (0.0, 0.0),
             second: false,
             measure: false,
@@ -119,6 +125,10 @@ impl Arguments {
             }
             if name == "--second" {
                 arguments.second = true;
+                continue;
+            }
+            if name == "--tell-sounds" {
+                arguments.tell_sounds = true;
                 continue;
             }
             if name == "--help" {
@@ -151,6 +161,7 @@ impl Arguments {
                 "--snapshot" => arguments.snapshot = Some(value.into()),
                 "--scene" => arguments.scene = Some(value),
                 "--things" => arguments.things = Some(value.into()),
+                "--sounds" => arguments.sounds = Some(value.into()),
                 "--look" => {
                     let (x, y) = value.split_once(',').context("write where to look as 10.5,-3")?;
                     arguments.look = (x.parse()?, y.parse()?);
@@ -214,6 +225,11 @@ impl Arguments {
     /// The folder with the files of the game.
     fn things(&self) -> PathBuf {
         self.things.clone().unwrap_or_else(|| self.root.join("assets/things"))
+    }
+
+    /// The folder with the sounds of the game.
+    pub fn sounds(&self) -> PathBuf {
+        self.sounds.clone().unwrap_or_else(|| self.root.join("assets/sounds"))
     }
 }
 

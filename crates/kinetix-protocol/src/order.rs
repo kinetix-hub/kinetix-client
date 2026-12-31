@@ -103,6 +103,10 @@ pub enum Order {
     /// Gives up the steps that did not begin.
     StopWalking,
     Turn(Direction),
+    /// Whether the character turns to where it cannot walk.
+    TurnWhenBlocked(bool),
+    /// Whether every player can look closely at the character.
+    LetEveryoneInspect(bool),
     Say(Voice, String),
     /// Says the words of a spell.
     Cast {
@@ -229,6 +233,8 @@ impl Order {
             Self::Turn(Direction::East) => code(0x70),
             Self::Turn(Direction::South) => code(0x71),
             Self::Turn(Direction::West) => code(0x72),
+            Self::TurnWhenBlocked(turns) => code(0x2E).u8(0).u8((*turns).into()),
+            Self::LetEveryoneInspect(lets) => code(0xCE).u8(if *lets { 6 } else { 7 }),
             Self::Say(voice, text) => {
                 let mode = match voice {
                     Voice::Say => 1,
@@ -296,6 +302,8 @@ mod tests {
         let worn = Target { spot: Spot::Worn(3), id: 0x0B26 };
         let inside = Target { spot: Spot::Inside { container: 2, slot: 5 }, id: 9 };
         for (order, message) in [
+            (Order::TurnWhenBlocked(true), &[0x2E, 0, 1][..]),
+            (Order::LetEveryoneInspect(false), &[0xCE, 7]),
             (Order::Look(coin), &[0x8C, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2][..]),
             (Order::Use { what: worn, window: 1 }, &[0x82, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 1]),
             (Order::UseWith(inside, coin), &[0x83, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2]),

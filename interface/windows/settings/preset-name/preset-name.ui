@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The name of a preset of hotkeys, which is new or has another one. -->
+<dialog id="preset-name" modal="" title="{tr('hotkeys.' + hotkeys.naming.step + '-hint')}">
+  <label text="{tr('hotkeys.ask-' + hotkeys.naming.step)}" />
+  <input id="name" value="{hotkeys.naming.text}" most="30" />
+  <box class="wrong"><label if="{hotkeys.naming.wrong}" text="{tr('hotkeys.wrong-name')}" /></box>
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

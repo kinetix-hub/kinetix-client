@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The language, and which layout this character has. -->
+<component name="language-lines">
+  <row class="line">
+    <label class="name" text="{tr('options.interface.language')}" />
+    <select id="language" value="{options.language}" items="{choices.language}" texts="language" />
+  </row>
+  <!-- Of the character in the game. They change at once, and "Cancel" does not bring them back. -->
+  <option id="same-layout" if="{layout.profiles.character}" text="{tr('options.interface.same-layout')}"
+    help="{tr('options.help.same-layout')}" value="{layout.profiles.same}" />
+  <row class="line" if="{layout.profiles.others}">
+    <label class="name" text="{tr('options.interface.copy-layout')}" />
+    <select value="{layout.profiles.from}" items="{layout.profiles.others}" />
+    <button id="copy-layout" text="{tr('options.interface.copy')}" set="{layout.profiles.copy}" to="{layout.profiles.from}" />
+    <help text="{tr('options.help.copy-layout')}" />
+  </row>
+</component>

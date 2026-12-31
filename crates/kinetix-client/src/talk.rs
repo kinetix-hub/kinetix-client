@@ -9,14 +9,15 @@ mod voices;
 
 use std::time::Instant;
 
-use kinetix_protocol::{Message, Order, Voice};
+use kinetix_protocol::{Message, Order, Speech, Voice};
 use kinetix_render::Rect;
 use kinetix_script::ChatCommand;
-use kinetix_state::{Chat, Line, Tab, Tint, Words};
+use kinetix_state::texts::{self, Topic};
+use kinetix_state::{Chat, Line, Tab, Time, Tint, Words};
 use kinetix_ui::{Interface, Value};
-use winit::keyboard::KeyCode;
 
 use crate::map::MapView;
+use crate::options::{Log, OverMap};
 use crate::session::Session;
 use crate::stage::{Over, Stage};
 use notices::Notices;
@@ -30,6 +31,28 @@ const FIRST_CHANNELS: [u16; 3] = [HELP, 3, 4];
 const HELP: u16 = 7;
 const WINDOWS: [&str; 2] = ["chat", "messages"];
 const CHANNELS_WINDOW: &str = "open-channel";
+/// Of what is said.
+const PRIVATE: u8 = 4;
+const SPELL: u8 = 9;
+const POTION: u8 = 52;
+/// Of the texts of the game.
+const LOOT: u8 = 31;
+const ITEM_USE: u8 = 39;
+const BOOSTED: u8 = 49;
+const OFFLINE_TRAINING: u8 = 50;
+const STORE: u8 = 51;
+
+/// What the keys do with the channels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Channel {
+    List,
+    Close,
+    Help,
+    Default,
+    Server,
+    Next,
+    Previous,
+}
 
 #[derive(Default)]
 pub struct Talk {
@@ -46,6 +69,10 @@ pub struct Talk {
     channels: Option<Vec<(u16, String)>>,
     /// The one of the lines that the interface has.
     language: String,
+    /// The name of the character, once the server says it.
+    own: String,
+    log: Log,
+    over_map: OverMap,
 }
 
 impl Talk {
@@ -74,20 +101,87 @@ impl Talk {
 
     /// Keeps what a message says, and shows it over the map.
     pub fn hear(&mut self, message: &Message, now: Instant, interface: &Interface) {
-        self.voices.hear(message, now, interface);
-        self.notices.hear(message, now);
+        if self.is_seen(message) {
+            self.voices.hear(message, now, interface);
+            self.notices.hear(message, now);
+        }
         if let Message::Channels(list) = message
             && std::mem::take(&mut self.waits_channels)
         {
             self.channels = Some(list.clone());
         }
-        self.has_changed |= self.chat.apply(message, time());
+        if self.is_kept(message) {
+            if let Message::Speech(Speech { mode: PRIVATE, who, .. }) = message
+                && self.log.private_tabs
+            {
+                self.chat.open(Tab::Private(who.clone()), who);
+            }
+            self.has_changed |= self.chat.apply(message, time());
+        }
+    }
+
+    /// Follows what the player chose to read. What was already written is only written in another way.
+    pub fn follow(&mut self, log: Log, over_map: OverMap) {
+        let looks = |log: &Log| (log.times, log.seconds, log.levels);
+        if looks(&log) != looks(&self.log) {
+            self.given = None;
+            self.has_changed = true;
+        }
+        (self.log, self.over_map) = (log, over_map);
+    }
+
+    /// Whether the player wants it over the map. What is not a text always goes on.
+    fn is_seen(&self, message: &Message) -> bool {
+        let wanted = &self.over_map;
+        wanted.messages
+            && match message {
+                Message::Speech(speech) => match speech.mode {
+                    PRIVATE => wanted.private,
+                    SPELL if speech.who == self.own => wanted.spells,
+                    SPELL => wanted.spells_of_others,
+                    POTION => wanted.potions,
+                    _ => true,
+                },
+                Message::Text { mode, .. } => match *mode {
+                    LOOT => wanted.loot,
+                    ITEM_USE => wanted.item_use,
+                    BOOSTED => wanted.boosted,
+                    OFFLINE_TRAINING => wanted.offline_training,
+                    STORE => wanted.store,
+                    _ => true,
+                },
+                _ => true,
+            }
+            || matches!(message, Message::Map { .. })
+    }
+
+    /// Whether the player wants it in the chat.
+    fn is_kept(&self, message: &Message) -> bool {
+        let (Message::Text { mode, .. } | Message::Amount { mode, .. }) = message else { return true };
+        match texts::topic(*mode) {
+            Topic::Info => self.log.info,
+            Topic::Event => self.log.events,
+            Topic::Status => self.log.status,
+            Topic::StatusOfOthers => self.log.status_of_others,
+            Topic::Other => true,
+        }
+    }
+
+    /// The name of the character, once it is known.
+    pub fn own(&self) -> &str {
+        &self.own
+    }
+
+    pub fn has(&self, tab: &Tab) -> bool {
+        self.chat.channel(tab).is_some()
     }
 
     /// Asks for the first channels when the character is in the world.
     pub fn greet(&mut self, session: &mut Session) {
         if !self.has_greeted && session.game.state.map().center().is_some() {
             self.has_greeted = true;
+            let own = session.game.own().and_then(|own| session.game.state.creatures().get(own));
+            self.own = own.map(|own| own.name.clone()).unwrap_or_default();
             FIRST_CHANNELS.iter().for_each(|channel| {
                 session.ask(Order::OpenChannel(*channel));
             });
@@ -173,16 +267,17 @@ impl Talk {
         }
     }
 
-    /// What a key asks for while Ctrl or Alt is down.
-    pub fn shortcut(&mut self, code: KeyCode, has_alt: bool, session: &mut Session) {
-        let command = match (code, has_alt) {
-            (KeyCode::KeyO, false) => ChatCommand::AskChannels,
-            (KeyCode::KeyE, false) => ChatCommand::Close(id_of(self.chat.shown())),
-            (KeyCode::KeyT, false) => ChatCommand::OpenChannel(HELP),
+    /// Does what a key asks for.
+    pub fn go(&mut self, channel: Channel, session: &mut Session) {
+        let command = match channel {
+            Channel::List => ChatCommand::AskChannels,
+            Channel::Close => ChatCommand::Close(id_of(self.chat.shown())),
+            Channel::Help => ChatCommand::OpenChannel(HELP),
             // ASSUMED(15.40): the "default channel" is the one that is always there.
-            (KeyCode::KeyD, true) => ChatCommand::Show(id_of(&Tab::Local)),
-            (KeyCode::KeyW, true) => return self.clear_oldest(),
-            _ => return,
+            Channel::Default => ChatCommand::Show(id_of(&Tab::Local)),
+            Channel::Server => ChatCommand::Show(id_of(&Tab::Log)),
+            Channel::Next => ChatCommand::ShowNext,
+            Channel::Previous => ChatCommand::ShowPrevious,
         };
         self.obey(command, session);
     }
@@ -192,7 +287,7 @@ impl Talk {
     }
 
     /// Takes away the oldest text over the map.
-    fn clear_oldest(&mut self) {
+    pub fn clear_oldest(&mut self) {
         let (said, noticed) = (self.voices.oldest(), self.notices.oldest());
         if said.is_some_and(|said| noticed.is_none_or(|noticed| said <= noticed)) {
             self.voices.clear_oldest();
@@ -272,12 +367,12 @@ impl Talk {
             Some((tab, given)) if *tab == channel.tab => {
                 let new = channel.lines.iter().rev().take_while(|line| line.number > *given).count();
                 for line in channel.lines.iter().skip(channel.lines.len() - new) {
-                    let line = written(line, &stage.interface);
+                    let line = written(line, &self.log, &stage.interface);
                     stage.push("chat.lines", line, MOST_LINES);
                 }
             }
             _ => {
-                let lines = channel.lines.iter().map(|line| written(line, &stage.interface)).collect();
+                let lines = channel.lines.iter().map(|line| written(line, &self.log, &stage.interface)).collect();
                 stage.change("chat.lines", Value::List(lines));
             }
         }
@@ -286,9 +381,9 @@ impl Talk {
 }
 
 /// Of the computer, as the official client shows.
-fn time() -> (u8, u8) {
+fn time() -> Time {
     let now = jiff::Zoned::now();
-    (now.hour().unsigned_abs(), now.minute().unsigned_abs())
+    (now.hour().unsigned_abs(), now.minute().unsigned_abs(), now.second().unsigned_abs())
 }
 
 fn id_of(tab: &Tab) -> String {
@@ -301,22 +396,27 @@ fn id_of(tab: &Tab) -> String {
 }
 
 /// A line as it is read.
-fn written(line: &Line, interface: &Interface) -> Value {
+fn written(line: &Line, log: &Log, interface: &Interface) -> Value {
     let of = |key: &str, name: &str| interface.translate(key, &[("name", Value::Text(name.to_owned()))]);
     let words = match &line.words {
         // Only the game says these, never a player.
         Words::Text(text) => interface.server_text(text),
         // Who is not a player has no level.
-        Words::Said { who, level: 0, text } => format!("{who}: {text}"),
-        Words::Said { who, level, text } => format!("{who} [{level}]: {text}"),
+        Words::Said { who, level, text } if *level > 0 && log.levels => format!("{who} [{level}]: {text}"),
+        Words::Said { who, text, .. } => format!("{who}: {text}"),
         Words::Entered(who) => of("chat.entered", who),
         Words::Left(who) => of("chat.left", who),
         Words::Closed => of("chat.closed", ""),
     };
-    let (hour, minute) = line.time;
+    let (hour, minute, second) = line.time;
+    let text = match (log.times, log.seconds) {
+        (false, _) => words,
+        (true, false) => format!("{hour:02}:{minute:02} {words}"),
+        (true, true) => format!("{hour:02}:{minute:02}:{second:02} {words}"),
+    };
     Value::map([
         ("number", Value::Number(line.number as f64)),
-        ("text", Value::Text(format!("{hour:02}:{minute:02} {words}"))),
+        ("text", Value::Text(text)),
         ("color", Value::Text(format!("var(--speech-{})", line.tint.name()))),
     ])
 }

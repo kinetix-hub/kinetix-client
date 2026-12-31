@@ -6,7 +6,7 @@
     <item-slot of="{move-amount.item}" />
     <column class="how-many">
       <label class="ask" text="{tr('move-amount.ask')}" />
-      <amount-slider value="{move-amount.chosen}" most="{move-amount.most}" place="{move-amount.place}" />
+      <amount-slider value="{move-amount.chosen}" least="{1}" most="{move-amount.most}" />
     </column>
   </row>
   <separator />

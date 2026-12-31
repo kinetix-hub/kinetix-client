@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="basic-menu" class="groups">
+  <column class="group">
+    <menu-entry text="{tr('options.menu.basic')}" page="basic" icon="basic" />
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.hotkeys')}" page="hotkeys" icon="hotkeys" />
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.buttons')}" page="buttons" icon="buttons" />
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.help')}" page="help" icon="help" />
+  </column>
+  <column class="group">
+    <menu-entry text="{tr('options.menu.addons')}" page="addons" icon="addons" />
+  </column>
+</component>

@@ -24,6 +24,7 @@ LICENSED = {".rs", ".luau", ".ui", ".css", ".wgsl", ".py", ".yml"}
 USES = {
     "kinetix-core": set(),
     "kinetix-assets": {"kinetix-core"},
+    "kinetix-audio": {"kinetix-assets", "kinetix-core"},
     "kinetix-protocol": {"kinetix-core"},
     "kinetix-explored": {"kinetix-assets", "kinetix-core"},
     "kinetix-state": {"kinetix-core", "kinetix-protocol"},
@@ -32,7 +33,7 @@ USES = {
     "kinetix-render": set(),
     "kinetix-ui": {"kinetix-render"},
     "kinetix-script": {"kinetix-ui"},
-    "kinetix-client": {"kinetix-actions", "kinetix-assets", "kinetix-core", "kinetix-explored", "kinetix-net", "kinetix-protocol", "kinetix-render", "kinetix-script", "kinetix-state", "kinetix-ui"},
+    "kinetix-client": {"kinetix-actions", "kinetix-assets", "kinetix-audio", "kinetix-core", "kinetix-explored", "kinetix-net", "kinetix-protocol", "kinetix-render", "kinetix-script", "kinetix-state", "kinetix-ui"},
 }
 
 

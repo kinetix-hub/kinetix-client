@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which bars with actions the character has on the screen. Before there is a character, there are none to choose. -->
+<component name="shown-bars">
+  <row class="line" for="side in options.action-bars">
+    <label class="name" text="{tr('options.interface.' + side.id)}" />
+    <checkbox text="{tr('options.interface.all')}" value="{side.all}" />
+    <checkbox for="bar in side.bars" text="{tr('options.interface.bar', number: bar.number)}" value="{bar.shown}" class="used-{side.all}" />
+  </row>
+  <help text="{tr('options.help.action-bars')}" />
+</component>

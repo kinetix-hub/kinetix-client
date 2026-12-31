@@ -3,7 +3,7 @@
 
 use kinetix_core::Direction;
 use kinetix_protocol::{Greeting, Kind, Message, News, Order, Outfit, Standing, Thing, Tile};
-use kinetix_script::Command;
+use kinetix_script::{Command, GameCommand};
 
 use super::*;
 use crate::arguments::Arguments;
@@ -247,4 +247,31 @@ fn the_list_has_a_menu_and_leaves_the_creatures_to_the_client() {
     player.step();
     assert!(opens(&mut player, "#battle .content", 12.0));
     assert!(!opens(&mut player, "#battle .creature", 6.0));
+}
+
+#[test]
+fn a_key_goes_from_one_target_to_the_other() {
+    let mut player = Player::new();
+    let beside = |player: &mut Player, other| player.battle.beside(other, &player.state, &player.fight);
+    // Neither the NPC nor who is out of the screen.
+    assert_eq!((beside(&mut player, Other::First), beside(&mut player, Other::Next)), (Some(11), Some(11)));
+    assert_eq!(beside(&mut player, Other::Previous), Some(12));
+    let attack = |player: &mut Player, id| {
+        let order = player.fight.order_of(GameCommand::Attack(id), &player.state).unwrap();
+        player.fight.asked(&order);
+    };
+    attack(&mut player, 11);
+    assert_eq!((beside(&mut player, Other::First), beside(&mut player, Other::Next)), (None, Some(12)));
+    assert_eq!(beside(&mut player, Other::Previous), Some(12));
+    attack(&mut player, 12);
+    assert_eq!((beside(&mut player, Other::Next), beside(&mut player, Other::Previous)), (Some(11), Some(11)));
+    // The list decides who is there and in which order.
+    player.choose("sort", "name".into());
+    assert_eq!(beside(&mut player, Other::First), None);
+    player.choose("hidden", Value::map([("knights", true.into())]));
+    assert_eq!(beside(&mut player, Other::Next), Some(11));
+    player.choose("hidden", Value::map([("knights", true.into()), ("monsters", true.into())]));
+    for other in [Other::First, Other::Next, Other::Previous] {
+        assert_eq!(beside(&mut player, other), None);
+    }
 }

@@ -6,13 +6,6 @@
 [client]
 version = "0.1.0"
 
-[choices]
-language = ["en", "pt"]
-mouse = ["classic", "regular", "smart"]
-loot-button = ["right", "shift-right", "left"]
-loot-color = ["none", "corners", "frames"]
-antialiasing = ["none", "smooth", "retro"]
-
 # What the page with all the components shows and changes.
 [examples]
 pile = 40
@@ -79,48 +72,6 @@ characters = [
 sort = "name"
 descending = false
 show-hidden = false
-
-[options]
-page = "basic"
-advanced = false
-language = "en"
-mouse = "smart"
-loot-button = "right"
-allow-inspect = false
-chase-off = true
-quick-loot = false
-show-bars = true
-show-arcs = true
-loot-color = "frames"
-antialiasing = "smooth"
-fullscreen = false
-volume = 100
-action-bars = [
-    { id = "bottom", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = true }, { number = 3, shown = false }] },
-    { id = "left", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
-    { id = "right", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
-]
-
-[defaults]
-page = "basic"
-advanced = false
-language = "en"
-mouse = "smart"
-loot-button = "right"
-allow-inspect = false
-chase-off = true
-quick-loot = false
-show-bars = true
-show-arcs = true
-loot-color = "frames"
-antialiasing = "smooth"
-fullscreen = false
-volume = 100
-action-bars = [
-    { id = "bottom", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = true }, { number = 3, shown = false }] },
-    { id = "left", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
-    { id = "right", all = true, bars = [{ number = 1, shown = true }, { number = 2, shown = false }, { number = 3, shown = false }] },
-]
 
 [layout.skills]
 hidden = {}
@@ -396,3 +347,7 @@ text = "Depot"
 icon = 7
 icons = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
   20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+
+[sound]
+ready = true
+devices = ["", "Speakers", "Headset"]

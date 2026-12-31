@@ -47,10 +47,8 @@ impl Amount {
     }
 
     fn show(&self, stage: &mut Stage) {
-        let place = f64::from(self.chosen.saturating_sub(1)) / f64::from(self.most.saturating_sub(1).max(1)) * 100.0;
         stage.change(CHOSEN, u32::from(self.chosen).into());
         stage.change("move-amount.item.amount", u32::from(self.chosen).into());
-        stage.change("move-amount.place", place.into());
     }
 
     fn choose(&mut self, number: i64, stage: &mut Stage) {

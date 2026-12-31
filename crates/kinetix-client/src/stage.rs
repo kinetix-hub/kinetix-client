@@ -13,11 +13,12 @@ use std::time::Instant;
 use anyhow::{Context as _, Result, anyhow};
 use kinetix_render::{DrawList, Fonts, Frame, Images, Rect, World};
 use kinetix_script::{Access, Command, Limits, Script, ScriptError};
-use kinetix_ui::{Interface, Library, NoThings, Store, Things, UiError, Value};
+use kinetix_ui::{Interface, Library, NoThings, Store, Things, UiError, Value, overlap};
 
 use crate::addons::Addons;
 use crate::arguments::Arguments;
 use crate::map;
+use crate::options::{self, Choices};
 use crate::pictures::ItemPictures;
 pub use menu::Asker;
 use menu::Menu;
@@ -39,6 +40,7 @@ const WRITABLE: &[&str] = &[
     "container-question",
     "battle-name",
     "assign",
+    "hotkeys",
     "map-mark",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
@@ -90,6 +92,9 @@ pub struct Stage {
     /// The items of the game. Nothing without its files.
     pub pictures: Option<ItemPictures>,
     pub taken: Taken,
+    /// The options, and how many times something of them changed.
+    pub choices: Choices,
+    pub option_changes: u32,
     /// What the windows asked for and the stage cannot do.
     pub requests: Vec<Command>,
 }
@@ -118,10 +123,13 @@ impl Stage {
             chosen: None,
             pictures: None,
             taken: Taken::default(),
+            choices: Choices::default(),
+            option_changes: 0,
             requests: Vec::new(),
             root,
         };
         stage.change("client.playing", Value::Bool(true));
+        options::begin(&mut stage);
         stage.show_languages();
         if let Some(language) = &arguments.language {
             stage.set_language(language);
@@ -214,9 +222,11 @@ impl Stage {
             self.finish(answered);
         }
         self.tell_changes(Instant::now());
+        self.read_options();
         let mut changed = self.interface.update(&mut self.fonts);
         if self.interface.let_go() {
             self.tell_changes(Instant::now());
+            self.read_options();
             self.interface.update(&mut self.fonts);
             changed = true;
         }
@@ -289,9 +299,9 @@ impl Stage {
             let scale = self.interface.letters().1;
             room.x += self.taken.left * scale;
             room.width -= (self.taken.left + self.taken.right) * scale;
-            map::framed(room, scale)
+            map::framed(room, scale, self.choices.whole_sizes)
         } else {
-            map::place(room)
+            map::place(room, self.choices.whole_sizes)
         }
     }
 
@@ -356,6 +366,15 @@ impl Stage {
 
     pub fn number(&self, path: &str) -> Option<f64> {
         self.store.borrow().get(path).and_then(Value::number)
+    }
+
+    /// Reads the options again when something changed in them.
+    fn read_options(&mut self) {
+        let store = self.store.borrow();
+        if store.changes().iter().any(|change| overlap(options::OPTIONS, change)) {
+            self.choices = store.get(options::OPTIONS).map(Choices::read).unwrap_or_default();
+            self.option_changes = self.option_changes.wrapping_add(1);
+        }
     }
 
     /// A copy of what is there.

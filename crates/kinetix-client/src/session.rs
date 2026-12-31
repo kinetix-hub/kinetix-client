@@ -14,6 +14,7 @@ use kinetix_actions::{Asker, Queue};
 use kinetix_core::{Direction, Way};
 use kinetix_net::{Ended, Event, Link, Target};
 use kinetix_protocol::{LoginRequest, Message, Order, Recorder, Recording, ServerKey};
+use kinetix_script::GameCommand;
 
 use crate::arguments::Connect;
 use crate::game::{Game, Own};
@@ -243,6 +244,20 @@ impl Session {
     /// The keys are no longer for the game.
     pub fn release_all(&mut self) {
         self.actions.release_all();
+    }
+
+    /// How long a key is down before the character goes on.
+    pub fn hold_for(&mut self, milliseconds: u32) {
+        self.actions.hold_for(milliseconds.into());
+    }
+
+    /// The player walks by hand, and chose that who attacks then stops going after the other.
+    pub fn stop_chase(&mut self) {
+        let fight = &self.game.fight;
+        let order = fight.attacked().and_then(|_| fight.order_of(GameCommand::Chase(false), &self.game.state));
+        if let Some(order) = order {
+            self.ask(order);
+        }
     }
 
     pub fn turn(&mut self, direction: Direction) {

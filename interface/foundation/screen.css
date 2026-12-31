@@ -11,6 +11,7 @@ screen {
   font-weight: bold;
   line-height: 13px;
   color: var(--text-dialog);
+  scrollbar-sounds: var(--button-sounds);
 }
 
 /* The bars for panels, one beside the other. The player chooses how many there are at each side. */

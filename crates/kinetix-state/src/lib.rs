@@ -11,7 +11,7 @@ mod map;
 mod state;
 pub mod texts;
 
-pub use chat::{Channel, Chat, Line, Tab, Words};
+pub use chat::{Channel, Chat, Line, Tab, Time, Words};
 pub use containers::{Containers, MOST_CONTAINERS, UNCOUNTED};
 pub use creature::{Creature, Creatures};
 pub use error::Mismatch;

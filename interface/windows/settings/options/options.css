@@ -27,7 +27,56 @@ dialog > .content { gap: var(--margin-unrelated); }
   scrollbar-images: var(--scrollbar);
 }
 
-menu-entry {
+.groups { gap: var(--margin-unrelated); }
+
+/* What a page is made of. */
+.options-page, shown-bars, language-lines { gap: var(--margin-related); flex-shrink: 0; }
+
+.line, option-choice, option-amount { flex-direction: row; align-items: center; gap: var(--margin-related); padding: 0 5px 0 0; }
+.name { width: var(--option-label); flex-shrink: 1; }
+.wide { flex: 1; min-width: 0; }
+.line > help, option-choice > help { margin-left: auto; }
+.line > checkbox { margin-right: var(--margin-related); }
+option-choice:disabled > .name, option-amount:disabled > .amount { color: var(--text-disabled); }
+
+shown-bars {
+  padding: 5px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+shown-bars > .line { flex-wrap: wrap; column-gap: var(--margin-unrelated); row-gap: 0; }
+shown-bars > .line > checkbox { margin-right: 0; }
+shown-bars .name { width: 170px; }
+shown-bars > help { position: absolute; top: 5px; right: 5px; }
+
+/* Options that go together. */
+.part {
+  padding: 5px;
+  gap: var(--margin-related);
+  flex-shrink: 0;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.part > volume-amount > option-amount { padding: 0; min-height: 12px; border-image-source: none; }
+.inside { padding: 0 0 0 17px; }
+.with-help { justify-content: space-between; align-items: center; }
+
+/* Without "All" the bars are not shown, but each one can still be chosen. */
+.used-false > .text { color: var(--text-disabled); }
+
+option-amount {
+  min-height: 22px;
+  padding: 0 5px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+option-amount > .amount { flex: 1; min-width: 0; }
+/* So that the bars are one below the other. */
+option-amount > .no-help { width: 12px; }
+
+.warning { flex-shrink: 0; padding: 0 5px; color: var(--text-short); }
+
+.group {
   padding: 1px;
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
@@ -38,6 +87,7 @@ menu-entry > .face {
   align-items: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 menu-entry:active > .face, menu-entry:checked > .face { border-image-source: url(components/button/pressed.png); }
 
@@ -63,9 +113,16 @@ menu-entry .arrow {
   height: 7px;
   background-image: url(windows/settings/options/menu-arrow.png);
 }
+menu-entry .closed { position: absolute; right: 5px; width: 7px; height: 7px; }
+menu-entry .down { right: 0; background-image: url(windows/settings/options/menu-arrow-down.png); }
 .icon.basic { background-image: url(windows/settings/options/menu-basic.png); }
 .icon.hotkeys { height: 9px; background-image: url(windows/settings/options/menu-hotkeys.png); }
 .icon.buttons { height: 10px; background-image: url(windows/settings/options/menu-buttons.png); }
+.icon.controls { height: 9px; background-image: url(windows/settings/options/menu-hotkeys.png); }
+.icon.interface { height: 10px; background-image: url(windows/settings/options/menu-buttons.png); }
+.icon.graphics { height: 11px; background-image: url(windows/settings/options/menu-graphics.png); }
+.icon.sound { background-image: url(windows/settings/options/menu-sound.png); }
+.icon.other { background-image: url(windows/settings/options/menu-other.png); }
 .icon.help { background-image: url(windows/settings/options/menu-help.png); }
 
 /* At the bottom of the page, on the right. */
@@ -78,8 +135,9 @@ menu-entry .arrow {
 /* On a small screen the menu goes above the options. */
 @container (max-width: 640px) {
   .body { flex-direction: column; }
-  .menu { width: 100%; flex-direction: row; gap: var(--margin-related); }
-  menu-entry { flex: 1; min-width: 0; }
+  .menu { width: 100%; }
+  .groups { flex-direction: row; flex-wrap: wrap; gap: var(--margin-related); }
+  .group { flex: 1; min-width: 90px; }
   menu-entry .text { padding: 0 0 0 18px; }
-  .action-bars .name { width: 90%; }
+  shown-bars .name { width: 90%; }
 }

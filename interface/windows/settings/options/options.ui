@@ -3,24 +3,38 @@
 <dialog id="options" title="{tr('options.title')}">
   <row class="body">
     <column class="menu">
-      <menu-entry text="{tr('options.menu.basic')}" page="basic" icon="basic" />
-      <menu-entry text="{tr('options.menu.hotkeys')}" page="hotkeys" icon="hotkeys" />
-      <menu-entry text="{tr('options.menu.buttons')}" page="buttons" icon="buttons" />
-      <menu-entry text="{tr('options.menu.help')}" page="help" icon="help" />
-      <menu-entry text="{tr('options.menu.addons')}" page="addons" icon="addons" />
+      <basic-menu if="{!options.advanced}" />
+      <advanced-menu if="{options.advanced}" />
     </column>
     <column class="page">
       <basic-page if="{options.page == 'basic'}" />
+      <controls-page if="{options.page == 'controls'}" />
+      <interface-page if="{options.page == 'interface'}" />
+      <hud-page if="{options.page == 'hud'}" />
+      <log-page if="{options.page == 'log'}" />
+      <over-map-page if="{options.page == 'over-map'}" />
+      <buttons-page if="{options.page == 'action-bars'}" />
+      <graphics-page if="{options.page == 'graphics'}" />
+      <effects-page if="{options.page == 'effects'}" />
+      <sound-page if="{options.page == 'sound'}" />
+      <battle-sounds-page if="{options.page == 'battle-sounds'}" />
+      <ui-sounds-page if="{options.page == 'ui-sounds'}" />
+      <gameplay-page if="{options.page == 'gameplay'}" />
+      <gameplay-page if="{options.page == 'other'}" />
       <addons-page if="{options.page == 'addons'}" />
-      <label if="{options.page == 'hotkeys'}" text="{tr('options.unfinished')}" />
+      <hotkeys-page if="{options.page == 'hotkeys'}" />
+      <hotkeys-page if="{options.page == 'button-hotkeys'}" />
+      <hotkeys-page if="{options.page == 'custom-hotkeys'}" own="yes" />
       <label if="{options.page == 'buttons'}" text="{tr('options.unfinished')}" />
       <label if="{options.page == 'help'}" text="{tr('options.unfinished')}" />
-      <button id="reset" if="{!(options.page == 'addons')}" text="{tr('common.reset')}" />
+      <row if="{!(options.page == 'custom-hotkeys')}">
+        <button id="reset" if="{!(options.page == 'addons')}" text="{tr('common.reset')}" />
+      </row>
     </column>
   </row>
   <separator />
   <row class="footer">
-    <option id="advanced" text="{tr('options.advanced')}" value="{options.advanced}" disabled="{true}" />
+    <option id="advanced" text="{tr('options.advanced')}" value="{options.advanced}" />
     <box class="space" />
     <button id="ok" text="{tr('common.ok')}" />
     <button id="apply" text="{tr('common.apply')}" />

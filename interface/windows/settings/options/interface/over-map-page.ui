@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="over-map-page" class="options-page">
+  <frame caption="{tr('options.over-map.texts')}">
+    <option id="over-messages" text="{tr('options.over-map.messages')}"
+      help="{tr('options.help.messages')}" value="{options.over-map.messages}" />
+    <option id="over-private" text="{tr('options.over-map.private')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.private')}" value="{options.over-map.private}" />
+    <option id="over-potions" text="{tr('options.over-map.potions')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.potions')}" value="{options.over-map.potions}" />
+    <option id="over-spells" text="{tr('options.over-map.spells')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.spells')}" value="{options.over-map.spells}" />
+    <option id="over-spells-of-others" text="{tr('options.over-map.spells-of-others')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.spells-of-others')}" value="{options.over-map.spells-of-others}" />
+    <option id="over-item-use" text="{tr('options.over-map.item-use')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.item-use')}" value="{options.over-map.item-use}" />
+    <option id="over-loot" text="{tr('options.over-map.loot')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.loot-messages')}" value="{options.over-map.loot}" />
+    <option id="over-boosted" text="{tr('options.over-map.boosted')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.boosted')}" value="{options.over-map.boosted}" />
+    <option id="over-offline-training" text="{tr('options.over-map.offline-training')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.offline-training')}" value="{options.over-map.offline-training}" />
+    <option id="over-store" text="{tr('options.over-map.store')}" disabled="{!options.over-map.messages}"
+      help="{tr('options.help.store')}" value="{options.over-map.store}" />
+  </frame>
+  <frame caption="{tr('options.over-map.frames')}">
+    <option text="{tr('options.over-map.combat-frames')}"
+      help="{tr('options.help.combat-frames')}" value="{options.over-map.combat-frames}" />
+    <option text="{tr('options.over-map.pvp-frames')}"
+      help="{tr('options.help.pvp-frames')}" value="{options.over-map.pvp-frames}" />
+  </frame>
+</component>

@@ -7,7 +7,7 @@
 .left { left: 0; }
 .right { right: 0; }
 
-.add, .remove { width: 9px; height: 27px; }
+.add, .remove { width: 9px; height: 27px; click-sounds: var(--button-sounds); }
 .left > .add { background-image: url(shell/sidebars/left-add.png); }
 .left > .add:active { background-image: url(shell/sidebars/left-add-pressed.png); }
 .left > .add:disabled { background-image: url(shell/sidebars/left-add-disabled.png); }

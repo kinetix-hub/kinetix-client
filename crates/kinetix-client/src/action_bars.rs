@@ -5,12 +5,15 @@
 //! press them. They only ask: the server says what happens.
 
 mod board;
-mod hotkeys;
+mod keys_page;
 mod menu;
+mod options;
 mod presets;
 mod show;
+mod switch;
 mod trigger;
 mod view;
+mod vocations;
 mod waits;
 mod windows;
 
@@ -26,15 +29,19 @@ use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
 use crate::hands::{Aimed, Button as Mouse, Hands, Held as Keys, Reach};
+use crate::hotkeys::{Combo, Deed, Does};
 use crate::layouts::Layouts;
+use crate::options::Buttons;
 use crate::stage::Stage;
-use board::{Board, Button, Side, Slot};
-use hotkeys::Combo;
+pub use board::Slot;
+use board::{Board, Button, Side};
+use keys_page::Page;
 use menu::Act;
+use presets::Presets;
 use show::Seen;
 use view::Scene;
 use waits::Waits;
-use windows::Draft;
+use windows::{Draft, KeyPlace};
 
 const PART: &str = "actions";
 const DATA: &str = "actions";
@@ -61,6 +68,17 @@ pub struct Press {
     pub is_new: bool,
 }
 
+/// What a key was for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Heard {
+    /// Nothing here.
+    Nothing,
+    /// The bars or one of their windows.
+    Bars,
+    /// Something that the rest of the client does.
+    Deed(Deed),
+}
+
 struct Pressed {
     slot: Slot,
     button: Mouse,
@@ -70,9 +88,16 @@ struct Pressed {
 #[derive(Default)]
 pub struct ActionBars {
     spells: Spells,
+    presets: Presets,
+    /// The name of the one that the character uses.
+    preset: String,
+    /// What it has, and which bars are seen.
     board: Board,
+    /// Counts what changes in them.
+    changes: u32,
+    page: Page,
     is_ready: bool,
-    /// The vocation that the actions are from, while the player changed none of them.
+    /// The vocation that the preset is of, while the player never chose nor changed one.
     given: Option<u8>,
     waits: Waits,
     /// The button that shows all of its actions.
@@ -83,6 +108,10 @@ pub struct ActionBars {
     /// Something that the buttons show may be another.
     is_stale: bool,
     is_chat_on: bool,
+    wanted: Buttons,
+    has_waiting_bar: bool,
+    /// The bars as the options have them.
+    told: Value,
     language: String,
     next_tick: Option<Instant>,
     pointer: Point,
@@ -107,11 +136,10 @@ impl ActionBars {
 
     /// Below the splitter and over the chat, which is opened after them.
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
-        let kept = layouts.read(PART);
-        self.given = kept.is_none().then_some(0);
-        self.board = kept.map_or_else(|| presets::board(0), |kept| Board::read(&kept));
-        self.opened = None;
+        self.choose_first(stage, layouts);
         self.is_ready = true;
+        self.tell_options(stage);
+        self.follow_look(stage);
         self.forget_seen(stage);
         for window in WINDOWS {
             if !stage.interface.is_open(window) {
@@ -126,6 +154,7 @@ impl ActionBars {
             Draft::close(stage, draft.kind);
         }
         WINDOWS.iter().for_each(|window| stage.close(window));
+        self.close_page(stage);
         stage.change(DATA, Value::Nil);
         stage.change(WAITING, Value::Nil);
         stage.taken = Default::default();
@@ -161,16 +190,10 @@ impl ActionBars {
             board: &self.board,
             waits: &self.waits,
             is_chat_on: self.is_chat_on,
+            wanted: self.wanted,
             now: Instant::now(),
             interface: &stage.interface,
         }
-    }
-
-    /// Writes down what the player changed.
-    fn keep(&mut self, layouts: &Layouts) {
-        self.given = None;
-        self.is_stale = true;
-        layouts.keep(PART, Some(self.board.kept()));
     }
 
     /// Follows the game, the windows and what is held.
@@ -178,21 +201,19 @@ impl ActionBars {
         if !self.is_ready {
             return;
         }
-        let vocation = reach.state.standing().vocation;
-        if self.given.is_some_and(|given| given != vocation) {
-            self.board = presets::board(vocation);
-            self.given = Some(vocation);
-            self.is_stale = true;
-        }
-        let is_chat_on = stage.text("chat-input.mode") != "off";
+        self.follow_vocation(reach.state.standing().vocation);
+        let is_chat_on = is_chat_on(stage);
         if self.is_chat_on != is_chat_on || self.language != stage.interface.language() {
             self.is_chat_on = is_chat_on;
             stage.interface.language().clone_into(&mut self.language);
             self.is_stale = true;
         }
+        self.follow_look(stage);
+        self.follow_options(stage, layouts);
         self.follow_choices(stage, layouts);
         self.follow_menu(reach, stage, layouts);
         self.follow_draft(reach, hands, stage);
+        self.follow_page(reach, stage, layouts);
         if self.held.as_ref().is_some_and(|held| held.next <= now) {
             self.repeat(now, reach, hands, stage);
         }
@@ -226,7 +247,7 @@ impl ActionBars {
             }
         }
         if has_changed {
-            self.keep(layouts);
+            self.keep_look(layouts);
         }
     }
 
@@ -327,7 +348,16 @@ impl ActionBars {
         self.under(stage).is_some_and(|slot| self.receives(slot))
     }
 
-    /// Returns whether the key was for the bars.
+    /// Whether there are bars, and so keys that press them.
+    pub fn is_ready(&self) -> bool {
+        self.is_ready
+    }
+
+    /// What a key means now, whatever is open.
+    pub fn meaning(&self, combo: Combo, stage: &Stage) -> Option<Does> {
+        self.board.keys.does(combo, is_chat_on(stage))
+    }
+
     pub fn key(
         &mut self,
         press: Press,
@@ -335,22 +365,31 @@ impl ActionBars {
         hands: &mut Hands,
         stage: &mut Stage,
         layouts: &Layouts,
-    ) -> bool {
+    ) -> Heard {
         let Press { code, held: keys, is_new } = press;
         if self.draft.is_some() && !hands.is_choosing() {
-            return self.key_in_window(code, keys, reach, stage, layouts);
+            let is_used = self.key_in_window(code, keys, reach, stage, layouts);
+            return if is_used { Heard::Bars } else { Heard::Nothing };
         }
-        if stage.interface.keyboard() == kinetix_ui::Keyboard::Interface || stage.interface.has_popup() {
-            return false;
+        if stage.interface.keyboard() == kinetix_ui::Keyboard::Interface {
+            return Heard::Nothing;
         }
-        let slot = Combo::new(code, keys).and_then(|combo| self.board.keys.slot(combo, self.is_chat_on));
-        // A key of a button that does nothing is as any other.
-        let Some(slot) = slot.filter(|&slot| self.scene(reach, stage).current(slot).is_some()) else { return false };
-        if is_new {
-            self.trigger(slot, reach, hands, stage);
-            self.hold(slot, Some(code));
+        let has_menu = stage.interface.has_popup();
+        match Combo::new(code, keys).and_then(|combo| self.meaning(combo, stage)) {
+            Some(Does::Deed(deed @ Deed::Go(_))) => Heard::Deed(deed),
+            // The other keys are of the menu that is open.
+            _ if has_menu => Heard::Nothing,
+            // A key of a button that does nothing is as any other.
+            Some(Does::Press(slot)) if self.scene(reach, stage).current(slot).is_some() => {
+                if is_new {
+                    self.trigger(slot, reach, hands, stage);
+                    self.hold(slot, Some(code));
+                }
+                Heard::Bars
+            }
+            Some(Does::Deed(deed)) => Heard::Deed(deed),
+            _ => Heard::Nothing,
         }
-        true
     }
 
     fn key_in_window(
@@ -361,13 +400,15 @@ impl ActionBars {
         stage: &mut Stage,
         layouts: &Layouts,
     ) -> bool {
+        // Any key can be the one that is chosen, and the window is only closed by its buttons.
+        if let Some(draft) = self.draft.as_mut().filter(|draft| draft.kind == windows::Kind::Hotkey) {
+            draft.capture(code, keys);
+            return true;
+        }
         match code {
             KeyCode::Escape => self.answer(Answer::Cancel, reach, stage, layouts),
             KeyCode::Enter | KeyCode::NumpadEnter => self.answer(Answer::Ok, reach, stage, layouts),
-            _ => match &mut self.draft {
-                Some(draft) if draft.kind == windows::Kind::Hotkey => draft.capture(code, keys),
-                _ => return false,
-            },
+            _ => return false,
         }
         true
     }
@@ -386,7 +427,11 @@ impl ActionBars {
     }
 
     fn start_draft(&mut self, kind: windows::Kind, slot: Slot, reach: &Reach<'_>, stage: &mut Stage) {
-        let (draft, data) = Draft::new(kind, slot, &self.scene(reach, stage));
+        self.start_key(kind, KeyPlace { does: Does::Press(slot), place: 0, is_chat_on: self.is_chat_on }, reach, stage);
+    }
+
+    fn start_key(&mut self, kind: windows::Kind, key: KeyPlace, reach: &Reach<'_>, stage: &mut Stage) {
+        let (draft, data) = Draft::new(kind, key, &self.scene(reach, stage));
         draft.open(data, stage);
         self.draft = Some(draft);
     }
@@ -415,7 +460,10 @@ impl ActionBars {
             // What was typed after the last look at the window is also taken.
             let is_ready = stage.is_true("assign.ready");
             match draft.kind {
-                windows::Kind::Hotkey if is_ready => self.board.keys.give(draft.slot, draft.combo, self.is_chat_on),
+                windows::Kind::Hotkey if is_ready => {
+                    let KeyPlace { does, place, is_chat_on } = draft.key;
+                    self.board.keys.give(does, place, draft.combo, is_chat_on);
+                }
                 windows::Kind::Hotkey => {
                     self.draft = Some(draft);
                     return;
@@ -425,14 +473,18 @@ impl ActionBars {
                         self.draft = Some(draft);
                         return;
                     };
-                    self.board.put(draft.slot, Some(action));
+                    if let Does::Press(slot) = draft.key.does {
+                        self.board.put(slot, Some(action));
+                        self.show_own(slot, stage);
+                    }
                 }
             }
             self.keep(layouts);
         }
         match answer {
             Answer::Clear => {
-                self.board.keys.give(draft.slot, None, self.is_chat_on);
+                let KeyPlace { does, place, is_chat_on } = draft.key;
+                self.board.keys.give(does, place, None, is_chat_on);
                 self.keep(layouts);
             }
             Answer::Apply => {
@@ -452,6 +504,11 @@ impl ActionBars {
             hands.aim(Aimed::Choice);
         }
     }
+}
+
+/// Also while it is only on for one text.
+fn is_chat_on(stage: &Stage) -> bool {
+    stage.text("chat-input.mode") != "off"
 }
 
 /// Repeats of an action and of a text, as in the official client.

@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Without the files of the sounds or a device for them, nothing here can be chosen. -->
+<component name="sound-page" class="options-page">
+  <label class="warning" if="{!sound.ready}" text="{tr('options.sound.missing')}" />
+  <column class="options-page" disabled="{!sound.ready}">
+    <row class="line">
+      <label class="name" text="{tr('options.sound.device')}" />
+      <select id="sound-device" class="wide" value="{options.sound.device}" items="{sound.devices}" none="{tr('options.sound.any-device')}" />
+      <help text="{tr('options.help.sound-device')}" />
+    </row>
+    <volume-amount id="master-volume" name="{tr('options.sound.master')}" value="{options.sound.master}" />
+    <column class="options-page" disabled="{options.sound.master == 0}">
+      <column class="part">
+        <volume-amount id="music-volume" name="{tr('options.sound.music')}" value="{options.sound.music}" />
+        <checkbox id="anthem" text="{tr('options.sound.anthem')}" value="{options.sound.anthem}" disabled="{options.sound.music == 0}" />
+      </column>
+      <volume-amount id="ambience-volume" name="{tr('options.sound.ambience')}" value="{options.sound.ambience}" />
+      <column class="part">
+        <volume-amount id="item-volume" name="{tr('options.sound.items')}" value="{options.sound.items}" />
+        <column class="options-page" disabled="{options.sound.items == 0}">
+          <checkbox text="{tr('options.sound.food')}" value="{options.sound.food}" />
+          <checkbox text="{tr('options.sound.moved-items')}" value="{options.sound.moved-items}" />
+        </column>
+      </column>
+      <volume-amount id="event-volume" name="{tr('options.sound.events')}" value="{options.sound.events}" help="{tr('options.help.sound-events')}" />
+    </column>
+  </column>
+</component>

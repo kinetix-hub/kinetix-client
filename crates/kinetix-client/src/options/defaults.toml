@@ -1,0 +1,171 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# What the options are before the player changes them: as in the official client, except where a note says why not.
+
+[options]
+page = "basic"
+group = "basic"
+advanced = false
+language = "en"
+mouse = "smart"
+allow-inspect = false
+chase-off = true
+quick-loot = true
+# In the files of the official client that were looked at, one had it and the other not.
+auto-preset = true
+show-bars = true
+# There are none yet.
+show-arcs = false
+status-bar = true
+waiting-bar = true
+native-pointer = false
+loot-color = "none"
+antialiasing = "retro"
+whole-sizes = false
+fullscreen = false
+# The official client begins without it. With it, nothing is drawn that the screen does not show.
+vsync = true
+# The official client begins with 200, which asks more of the computer than what is seen on most screens.
+frames = 60
+
+[options.keyboard]
+default-delay = true
+delay = 250
+turn-ctrl = true
+turn-shift = false
+turn-alt = false
+turn-when-blocked = true
+ctrl-drags-all = false
+
+[options.own]
+shown = true
+name = true
+health = true
+mana = true
+harmony = true
+marks = true
+
+[options.others]
+shown = true
+name = true
+health = true
+marks = true
+npc-icons = true
+
+[options.log]
+info = true
+events = true
+status = true
+status-of-others = true
+private-tabs = false
+times = true
+seconds = false
+levels = true
+
+[options.over-map]
+messages = true
+private = true
+potions = true
+spells = true
+spells-of-others = true
+item-use = true
+loot = true
+boosted = true
+offline-training = true
+store = true
+combat-frames = true
+pvp-frames = true
+
+[options.buttons]
+key = true
+amount = true
+parameter = true
+wait = true
+seconds = true
+hint = true
+
+[options.expiry]
+inventory = true
+containers = true
+unused = true
+
+[options.light]
+shown = true
+ambient = 25
+floors = 80
+clouds = 75
+
+[options.sound]
+# Empty for the one that the system uses.
+device = ""
+master = 100
+music = 50
+anthem = true
+ambience = 100
+items = 100
+food = true
+moved-items = true
+events = 100
+interface = 100
+interactions = true
+party = true
+vip = true
+
+[options.sound.own]
+volume = 100
+spells = true
+attack = true
+healing = true
+support = true
+weapons = true
+
+[options.sound.others]
+volume = 100
+spells = true
+attack = true
+healing = true
+support = true
+weapons = true
+
+[options.sound.creatures]
+volume = 100
+noises = true
+deaths = true
+attacks = true
+
+[options.sound.chat]
+shown = true
+party = true
+guild = true
+local = true
+private = true
+npcs = true
+global = true
+team-finder = true
+raids = true
+system = true
+
+# From and to which number each one goes.
+[limits]
+frames = [10, 200]
+keyboard.delay = [0, 1000]
+light.ambient = [0, 100]
+light.floors = [0, 100]
+light.clouds = [0, 100]
+sound.master = [0, 100]
+sound.music = [0, 100]
+sound.ambience = [0, 100]
+sound.items = [0, 100]
+sound.events = [0, 100]
+sound.interface = [0, 100]
+sound.own.volume = [0, 100]
+sound.others.volume = [0, 100]
+sound.creatures.volume = [0, 100]
+
+[choices]
+language = ["en", "pt"]
+mouse = ["regular", "classic", "smart"]
+loot-color = ["none", "corners", "frames"]
+antialiasing = ["none", "smooth", "retro"]
+sound.device = "anything"

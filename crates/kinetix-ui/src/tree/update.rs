@@ -63,6 +63,7 @@ impl Interface {
         self.restyle = false;
         self.bars.newest = None;
         self.place_logs(fonts);
+        self.sound_opened();
         self.rest();
         true
     }
@@ -171,7 +172,6 @@ impl Interface {
         }
     }
 
-    /// Parents before children, as children inherit how the text looks.
     /// What `@container` asks about: the width of the window, or anything before it has one.
     pub(super) fn width_around(&self, node: usize) -> f32 {
         match self.nodes[self.nodes[node].window_node].rect.width {
@@ -180,11 +180,14 @@ impl Interface {
         }
     }
 
+    /// Parents before children, as children inherit how the text looks and whether they are off.
     fn apply_styles(&mut self) {
         let library = self.library.clone();
         let mut pending = vec![self.root];
         while let Some(node) = pending.pop() {
             let mut asked = None;
+            let is_inside_off = self.nodes[node].parent.is_some_and(|parent| self.nodes[parent].off);
+            self.nodes[node].off = is_inside_off || self.nodes[node].state.has(State::DISABLED);
             let own = &self.nodes[node];
             let inherited = own.parent.map_or_else(Default::default, |parent| self.nodes[parent].style.text.clone());
             let mut style = Style::inheriting(&inherited);

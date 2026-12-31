@@ -1,63 +1,34 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<component name="basic-page">
+<component name="basic-page" class="options-page">
   <frame caption="{tr('options.gameplay.title')}">
-    <row class="line">
-      <label class="name" text="{tr('options.gameplay.mouse')}" />
-      <select value="{options.mouse}" items="{choices.mouse}" texts="options.gameplay.mouse-choice" />
-      <select if="{options.mouse == 'classic'}" value="{options.loot-button}" items="{choices.loot-button}"
-        texts="options.gameplay.loot-choice" />
-      <help text="{tr('options.help.mouse')}" />
-    </row>
-    <option text="{tr('options.gameplay.inspect')}"
+    <mouse-line />
+    <option id="inspect" text="{tr('options.gameplay.inspect')}"
       help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
     <option text="{tr('options.gameplay.chase-off')}"
       help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
-    <option text="{tr('options.gameplay.quick-loot')}"
+    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}" disabled="{true}"
       help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
   </frame>
   <frame caption="{tr('options.interface.title')}">
     <row class="line hud">
       <label class="name" text="{tr('options.interface.hud')}" />
       <checkbox text="{tr('options.interface.bars')}" value="{options.show-bars}" />
-      <checkbox text="{tr('options.interface.arcs')}" value="{options.show-arcs}" />
+      <checkbox text="{tr('options.interface.arcs')}" value="{options.show-arcs}" disabled="{true}" />
       <help text="{tr('options.help.hud')}" />
     </row>
-    <column class="action-bars">
-      <row class="line" for="side in options.action-bars">
-        <label class="name" text="{tr('options.interface.' + side.id)}" />
-        <checkbox text="{tr('options.interface.all')}" value="{side.all}" />
-        <checkbox for="bar in side.bars" text="{tr('options.interface.bar', number: bar.number)}" value="{bar.shown}" class="used-{side.all}" />
-      </row>
-      <help text="{tr('options.help.action-bars')}" />
-    </column>
-    <option-choice text="{tr('options.interface.loot')}"
+    <shown-bars if="{options.action-bars}" />
+    <option-choice text="{tr('options.interface.loot')}" disabled="{true}"
       help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
-    <row class="line">
-      <label class="name" text="{tr('options.interface.language')}" />
-      <select id="language" value="{options.language}" items="{choices.language}" texts="language" />
-    </row>
-    <!-- Of the character in the game. They change at once, and "Cancel" does not bring them back. -->
-    <option id="same-layout" if="{layout.profiles.character}" text="{tr('options.interface.same-layout')}"
-      help="{tr('options.help.same-layout')}" value="{layout.profiles.same}" />
-    <row class="line" if="{layout.profiles.others}">
-      <label class="name" text="{tr('options.interface.copy-layout')}" />
-      <select value="{layout.profiles.from}" items="{layout.profiles.others}" />
-      <button id="copy-layout" text="{tr('options.interface.copy')}" set="{layout.profiles.copy}" to="{layout.profiles.from}" />
-      <help text="{tr('options.help.copy-layout')}" />
-    </row>
+    <language-lines />
   </frame>
   <frame caption="{tr('options.graphics.title')}">
     <option-choice text="{tr('options.graphics.antialiasing')}"
       help="{tr('options.help.antialiasing')}" value="{options.antialiasing}" items="{choices.antialiasing}" texts="options.graphics.antialiasing-choice" />
-    <option text="{tr('options.graphics.fullscreen')}"
+    <option id="fullscreen" text="{tr('options.graphics.fullscreen')}"
       help="{tr('options.help.fullscreen')}" value="{options.fullscreen}" />
   </frame>
   <frame caption="{tr('options.sound.title')}">
-    <row class="volume">
-      <label text="{tr('options.sound.volume', percent: options.volume)}" />
-      <label if="{options.volume == 0}" text="{tr('options.sound.off')}" />
-      <slider value="{options.volume}" />
-    </row>
+    <volume-amount id="master-volume" name="{tr('options.sound.master')}" value="{options.sound.master}" disabled="{!sound.ready}" />
   </frame>
 </component>

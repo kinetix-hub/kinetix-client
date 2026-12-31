@@ -6,14 +6,90 @@ local options = ui.window("options")
 -- What the player had before opening or since the last "Apply"; "Cancel" goes back to it.
 local saved = state.get("options")
 
+-- Which entry of the menu has each page.
+local GROUPS = {
+    controls = "controls",
+    hotkeys = "controls",
+    ["button-hotkeys"] = "controls",
+    ["custom-hotkeys"] = "controls",
+    interface = "interface",
+    hud = "interface",
+    log = "interface",
+    ["over-map"] = "interface",
+    ["action-bars"] = "interface",
+    buttons = "interface",
+    graphics = "graphics",
+    effects = "graphics",
+    sound = "sound",
+    ["battle-sounds"] = "sound",
+    ["ui-sounds"] = "sound",
+    other = "other",
+    gameplay = "other",
+    help = "other",
+}
+-- Pages that are also there without the advanced ones. A key opens the one with the actions of the player.
+local COMMON = { hotkeys = true, ["custom-hotkeys"] = true, buttons = true, help = true, addons = true }
+
+local function show_group()
+    local page = state.get("options.page")
+    state.set("options.group", GROUPS[page] or page)
+end
+
+local function show_menu()
+    local page = state.get("options.page")
+    if state.get("options.advanced") then
+        if page == "basic" then
+            state.set("options.page", "controls")
+        end
+    elseif not COMMON[page] then
+        state.set("options.page", "basic")
+    end
+    show_group()
+end
+
+-- The keys of a computer wait 250 ms or more. With less, one press may walk two steps.
+local function warn_of_delay()
+    local keyboard = state.get("options.keyboard")
+    local warning
+    if not keyboard["default-delay"] and keyboard.delay < 50 then
+        warning = "very-short"
+    elseif not keyboard["default-delay"] and keyboard.delay < 250 then
+        warning = "short"
+    end
+    state.set("options.keyboard.warning", warning)
+end
+
+state.watch("options.page", show_group)
+state.watch("options.advanced", show_menu)
+state.watch("options.keyboard", warn_of_delay)
+show_menu()
+
+-- The marked bars lose their actions only now, and cannot have them back.
+local function clear_bars()
+    for place, side in state.get("options.action-bars") or {} do
+        for number, bar in side.bars do
+            if bar.clear then
+                game.clear_bar(bar.bar)
+                state.set(`options.action-bars.{place - 1}.bars.{number - 1}.clear`, false)
+            end
+        end
+    end
+end
+
 local function keep()
+    clear_bars()
+    game.change_hotkeys("keep")
     saved = state.get("options")
 end
 
 local function restore(values)
     local page = state.get("options.page")
+    -- The bars are of the character, who may be another since then.
+    local bars = values["action-bars"] or state.get("options.action-bars")
     state.set("options", values)
+    state.set("options.action-bars", bars)
     state.set("options.page", page)
+    show_menu()
 end
 
 options:on("change", "#language", function()
@@ -50,12 +126,48 @@ options:on("click", "#ok", function()
 end)
 
 options:on("click", "#cancel", function()
+    game.change_hotkeys("restore")
     restore(saved)
     client.set_language(saved.language)
     options:close()
 end)
 
+for id, step in {
+    [".edit-first"] = "edit-first",
+    [".edit-second"] = "edit-second",
+    [".edit-action"] = "edit-action",
+} do
+    options:on("click", id, function()
+        game.change_hotkeys(step)
+    end)
+end
+
+for _, step in { "add", "copy", "rename" } do
+    options:on("click", `#{step}-preset`, function()
+        local text = if step == "add" then "" else state.get("hotkeys.preset")
+        state.set("hotkeys.naming", { step = step, text = text, wrong = false })
+        ui.window("preset-name"):open()
+    end)
+end
+
+options:on("click", "#remove-preset", function()
+    ui.window("remove-preset"):open()
+end)
+
+options:on("click", "#new-action", function()
+    ui.menu({
+        { id = "new-spell", tr = "actions.menu.spell" },
+        { id = "new-object", tr = "actions.menu.object" },
+        { id = "new-text", tr = "actions.menu.text" },
+    }, game.change_hotkeys)
+end)
+
 options:on("click", "#reset", function()
+    local page = state.get("options.page")
+    if page == "hotkeys" or page == "button-hotkeys" then
+        game.change_hotkeys("reset")
+        return
+    end
     restore(state.get("defaults"))
     client.set_language(state.get("options.language"))
 end)

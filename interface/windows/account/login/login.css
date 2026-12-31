@@ -11,20 +11,25 @@
 .email { flex: 1; min-width: 0; position: relative; }
 .email > input { flex: 1; padding: 2px 20px 2px 4px; }
 
-#show-email {
-  position: absolute;
-  top: 1px;
-  right: 1px;
+#show-email, .mute {
   width: 18px;
   height: 18px;
   align-items: center;
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 
-#show-email:active, #show-email:checked { border-image-source: url(components/button/pressed.png); }
+#show-email { position: absolute; top: 1px; right: 1px; }
+.mute { width: 20px; height: 20px; }
+#show-email:active, #show-email:checked, .mute:active, .mute:checked { border-image-source: url(components/button/pressed.png); }
 .eye { width: 11px; height: 7px; background-image: url(windows/account/login/eye.png); }
+
+.buttons { gap: var(--margin-related); }
+.mute > .notes { width: 12px; height: 13px; background-image: url(windows/account/login/mute.png); }
+.mute:active > .notes, .mute:checked > .notes { width: 13px; background-image: url(windows/account/login/mute-pressed.png); }
+.mute:disabled > .notes { width: 13px; background-image: url(windows/account/login/mute-disabled.png); }
 
 .related { gap: var(--margin-related); }
 .space { flex: 1; }

@@ -27,6 +27,7 @@ use light::{Lights, Seen};
 pub use scene::Scene;
 pub use spots::Spot;
 
+use crate::options::Choices;
 use crate::pictures::ItemPictures;
 use crate::walks::rounded;
 
@@ -106,6 +107,12 @@ impl MapView {
         })
     }
 
+    /// Follows what the player chose about how it looks.
+    pub fn follow(&mut self, choices: &Choices) {
+        self.world.smoothing = choices.smoothing;
+        self.lights.look = choices.light;
+    }
+
     /// The pictures of the items for the windows, from the same files.
     pub fn pictures(&self) -> Result<ItemPictures> {
         ItemPictures::open(self.appearances.clone(), &self.loader)
@@ -150,7 +157,11 @@ impl MapView {
         }
         let seen = Seen { corner: self.corner, camera, highest: self.highest, deepest };
         let light = &mut self.world.light;
-        self.next_change = self.next_change.min(self.lights.fill(light, land, &self.appearances, seen, now));
+        if self.lights.look.is_shown {
+            self.next_change = self.next_change.min(self.lights.fill(light, land, &self.appearances, seen, now));
+        } else {
+            *light = LightMap::default();
+        }
         self.next_change = self.next_change.min(land.next_change().unwrap_or(u32::MAX));
         self.finish_spots(land);
         if self.ready_at != Some(camera) {
@@ -508,15 +519,24 @@ pub fn margin(scale: f32) -> f32 {
 }
 
 /// Where the map goes when it has a frame.
-pub fn framed(room: Rect, scale: f32) -> Rect {
+pub fn framed(room: Rect, scale: f32, is_whole: bool) -> Rect {
     let margin = margin(scale);
-    place(Rect::new(room.x + margin, room.y + margin, room.width - 2.0 * margin, room.height - 2.0 * margin))
+    let inside = Rect::new(room.x + margin, room.y + margin, room.width - 2.0 * margin, room.height - 2.0 * margin);
+    place(inside, is_whole)
 }
 
-/// Where the map goes in the room it has: in the middle, as large as it fits.
-pub fn place(room: Rect) -> Rect {
+/// Where the map goes in the room it has: in the middle, as large as it fits. When only whole sizes are wanted, it is
+/// one, two or more times its own, or half of it.
+pub fn place(room: Rect, is_whole: bool) -> Rect {
     let seen = SEEN;
     let zoom = (room.width.max(1.0) / seen.width).min(room.height.max(1.0) / seen.height);
+    let zoom = match zoom {
+        _ if !is_whole => zoom,
+        1.0.. => zoom.floor(),
+        0.5.. => 0.5,
+        // There is no room for any of them.
+        _ => zoom,
+    };
     let (wide, tall) = ((seen.width * zoom).round(), (seen.height * zoom).round());
     let middle = |start: f32, room: f32, size: f32| (start + (room - size) / 2.0).round();
     Rect::new(middle(room.x, room.width, wide), middle(room.y, room.height, tall), wide, tall)

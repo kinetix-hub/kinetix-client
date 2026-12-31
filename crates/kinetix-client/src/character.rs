@@ -67,7 +67,16 @@ impl Character {
         stage.change(HIDDEN, Value::Map(hidden.collect()));
         self.is_compact = layouts.read(BAR_PART).and_then(|kept| kept.as_bool()).unwrap_or(false);
         stage.change(COMPACT, Value::Bool(self.is_compact));
-        stage.open_window(BAR_WINDOW);
+        self.follow_choice(stage);
+    }
+
+    /// The player may not want the bars over the map.
+    fn follow_choice(&self, stage: &mut Stage) {
+        match stage.choices.status_bar {
+            wanted if wanted == stage.interface.is_open(BAR_WINDOW) => {}
+            true => stage.open_window(BAR_WINDOW),
+            false => stage.close(BAR_WINDOW),
+        }
     }
 
     /// Nothing of who played stays for the next character.
@@ -79,6 +88,7 @@ impl Character {
 
     /// Tells the windows what changed, and remembers what the player hid.
     pub fn update(&mut self, state: &State, stage: &mut Stage, layouts: &Layouts) {
+        self.follow_choice(stage);
         let own = state.greeting().and_then(|greeting| state.creatures().get(greeting.player));
         let (player, skills) = (state.player(), state.skills());
         let speed = own.map_or(player.base_speed, |own| own.speed);

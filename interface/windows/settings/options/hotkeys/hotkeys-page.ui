@@ -1,0 +1,37 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which keys there are: of the client, of the buttons and, with `own`, the ones that the player made. -->
+<component name="hotkeys-page" class="options-page" props="own">
+  <label if="{!hotkeys.presets}" text="{tr('hotkeys.outside')}" />
+  <row if="{hotkeys.presets}" class="line">
+    <select class="wide" value="{hotkeys.preset}" items="{hotkeys.presets}" />
+    <button id="add-preset" text="{tr('hotkeys.add')}" hint="{tr('hotkeys.add-hint')}" disabled="{hotkeys.no-more}" />
+    <button id="copy-preset" text="{tr('hotkeys.copy')}" hint="{tr('hotkeys.copy-hint')}" disabled="{hotkeys.no-more}" />
+    <button id="rename-preset" text="{tr('hotkeys.rename')}" hint="{tr('hotkeys.rename-hint')}" />
+    <button id="remove-preset" text="{tr('hotkeys.remove')}" hint="{tr('hotkeys.remove-hint')}" disabled="{hotkeys.only-one}" />
+  </row>
+  <option if="{hotkeys.presets}" id="auto-preset" text="{tr('hotkeys.auto')}"
+    help="{tr('hotkeys.help.auto')}" value="{options.auto-preset}" />
+  <row if="{hotkeys.presets}" class="line modes">
+    <radio text="{tr('actions.chat-on')}" value="{hotkeys.mode}" option="chat-on" />
+    <radio text="{tr('actions.chat-off')}" value="{hotkeys.mode}" option="chat-off" />
+    <help text="{tr('hotkeys.help.mode')}" />
+  </row>
+  <row if="{hotkeys.presets}" class="line">
+    <label text="{tr('hotkeys.search')}" />
+    <search class="wide" value="{hotkeys.search}" />
+  </row>
+  <table if="{hotkeys.presets}">
+    <table-head>
+      <table-title class="action" text="{tr('hotkeys.action')}" />
+      <table-title class="key" text="{tr('hotkeys.first')}" />
+      <table-title class="key" text="{tr('hotkeys.second')}" />
+    </table-head>
+    <table-rows>
+      <hotkey-row for="one in hotkeys.rows" of="{one}" set="{hotkeys.chosen}" to="{one.id}" checked="{one.id == hotkeys.chosen}" />
+    </table-rows>
+  </table>
+  <row if="{own}" class="line">
+    <button id="new-action" if="{hotkeys.presets}" text="{tr('hotkeys.new-action')}" hint="{tr('hotkeys.new-hint')}" disabled="{hotkeys.full}" />
+  </row>
+</component>

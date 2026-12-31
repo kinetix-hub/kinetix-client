@@ -8,15 +8,15 @@ use std::time::Instant;
 
 use kinetix_protocol::{Message, Order};
 use kinetix_render::{Point, Rect};
-use kinetix_script::{Answer, ChatCommand};
-use kinetix_ui::{Cursor, Keyboard};
-use winit::event::{ElementState, KeyEvent};
+use kinetix_script::{Answer, ChatCommand, HotkeyStep};
+use kinetix_ui::Cursor;
+use winit::event::ElementState;
 use winit::event_loop::ActiveEventLoop;
-use winit::keyboard::{KeyCode, ModifiersState, PhysicalKey};
+use winit::keyboard::{KeyCode, ModifiersState};
 use winit::window::{Cursor as Look, CursorIcon, CustomCursor};
 
 use super::{App, Shown};
-use crate::action_bars::Press;
+use crate::action_bars::{Heard, Press};
 use crate::hands::{Button, Grip, Held, Reach};
 use crate::map::MapView;
 use crate::session::Session;
@@ -57,8 +57,9 @@ impl Cursors {
         Self(POINTERS.into_iter().filter_map(open).collect())
     }
 
-    pub fn of(&self, pointer: Pointer) -> Look {
-        let own = self.0.iter().find(|(own, _)| *own == pointer).map(|(_, cursor)| cursor.clone().into());
+    /// The player may prefer the ones of the system.
+    pub fn of(&self, pointer: Pointer, is_native: bool) -> Look {
+        let own = self.0.iter().find(|(own, _)| *own == pointer && !is_native).map(|(_, cursor)| cursor.clone().into());
         let system = POINTERS.iter().find(|(known, ..)| *known == pointer).map(|&(.., icon)| icon);
         own.unwrap_or_else(|| system.unwrap_or_default().into())
     }
@@ -122,17 +123,19 @@ impl App {
         self.minimap.release(button, &mut self.stage);
     }
 
-    /// Whether the key was for a button of the bars.
-    pub(super) fn presses_action(&mut self, event: &KeyEvent) -> bool {
-        let PhysicalKey::Code(code) = event.physical_key else { return false };
-        if event.state == ElementState::Released {
-            self.action_bars.key_released(code);
-            return false;
-        }
+    /// What the key means for the bars.
+    pub(super) fn hears(&mut self, code: KeyCode, held: Held, is_repeat: bool) -> Heard {
         let room = self.room();
-        let Some(reach) = reach(&self.map, room) else { return false };
-        let press = Press { code, held: held(self.modifiers), is_new: !event.repeat };
+        let Some(reach) = reach(&self.map, room) else { return Heard::Nothing };
+        let press = Press { code, held, is_new: !is_repeat };
         self.action_bars.key(press, &reach, &mut self.hands, &mut self.stage, &self.layouts)
+    }
+
+    pub(super) fn change_hotkeys(&mut self, step: HotkeyStep) {
+        let room = self.room();
+        if let Some(reach) = reach(&self.map, room) {
+            self.action_bars.change_hotkeys(step, &reach, &mut self.stage, &self.layouts);
+        }
     }
 
     pub(super) fn answer_window(&mut self, answer: Answer) {
@@ -142,42 +145,23 @@ impl App {
         }
     }
 
-    /// Whether the hands used the key. Escape stops what the character does, also while the chat has the keyboard.
-    pub(super) fn grips_key(&mut self, event: &KeyEvent) -> bool {
-        let PhysicalKey::Code(code) = event.physical_key else { return false };
-        if event.state == ElementState::Released {
-            return self.presses_action(event);
-        }
-        if self.hands.key(code, &mut self.stage) || self.moves_minimap(code) || self.presses_action(event) {
-            return true;
-        }
-        let interface = &self.stage.interface;
-        let is_free = !interface.has_popup() && interface.keyboard() != Keyboard::Interface;
-        if code == KeyCode::Escape && is_free && !event.repeat {
-            self.stop();
-        }
-        false
-    }
-
-    pub(super) fn stop(&mut self) {
-        self.minimap.give_up();
-        self.with_session(|session| {
-            session.ask(Order::Stop);
-        });
-    }
-
     /// Asks the server for what the hands did.
     pub(super) fn use_hands(&mut self) {
         let room = self.room();
         let Some(reach) = reach(&self.map, room) else { return };
         self.action_bars.update(Instant::now(), &reach, &mut self.hands, &mut self.stage, &self.layouts);
         let mut orders = self.hands.update(&reach, &mut self.stage);
+        let mut walks = false;
         if let Some(at) = self.hands.walk_to.take() {
             self.minimap.go(at);
+            walks = true;
         }
         let (path, no_way) = self.minimap.travel(reach.state, reach.files);
         orders.extend(path);
         let pointed = self.hands.pointed(&reach, &self.stage);
+        if walks {
+            self.walk_by_hand();
+        }
         self.ask(orders);
         let refusal = self.hands.refusal.take();
         self.refuse(refusal.or(no_way));

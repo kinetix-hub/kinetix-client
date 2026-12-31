@@ -43,6 +43,18 @@ pub struct Style {
     /// The bar of a list is there even when everything fits.
     pub always_scrolls: bool,
     pub cursor: Cursor,
+    pub sounds: Sounds,
+}
+
+/// What is heard, by the numbers that the sounds of the game have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Sounds {
+    /// When it is pressed and when it is let go.
+    pub click: Option<(u32, u32)>,
+    /// The same for the two buttons of the bars of what is inside.
+    pub scrollbar: Option<(u32, u32)>,
+    /// When the window opens.
+    pub open: Option<u32>,
 }
 
 /// How the pointer of the mouse looks over an element.
@@ -104,6 +116,7 @@ impl Style {
             prompt: Color::TRANSPARENT,
             always_scrolls: false,
             cursor: Cursor::Arrow,
+            sounds: Sounds::default(),
         }
     }
 }

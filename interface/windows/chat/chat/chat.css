@@ -22,7 +22,7 @@
 .tab.news > .caption { color: var(--tab-news); }
 
 .controls { flex-shrink: 0; }
-#close, #new { width: 16px; height: 16px; }
+#close, #new { width: 16px; height: 16px; click-sounds: var(--button-sounds); }
 #close { background-image: url(windows/chat/chat/close.png); }
 #close:active { background-image: url(windows/chat/chat/close-pressed.png); }
 #new { background-image: url(windows/chat/chat/new.png); }
@@ -65,6 +65,7 @@
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 
 #voice:active { border-image-source: url(components/button/pressed.png); }

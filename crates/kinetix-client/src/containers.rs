@@ -13,7 +13,7 @@ use kinetix_state::{State, UNCOUNTED};
 use kinetix_ui::{Value, copy_of};
 use toml::{Table, Value as Kind};
 
-use crate::inventory::described;
+use crate::inventory::{Left, described};
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 
@@ -88,6 +88,7 @@ pub struct Containers {
     choices: Table,
     is_manual: bool,
     language: String,
+    left: Left,
 }
 
 /// Which place of which container is at this part of the data. Without a place, it is the container as a whole.
@@ -136,8 +137,13 @@ impl Containers {
         }
         let given = choices(stage);
         let is_manual = stage.is_true(&choice(MANUAL));
-        let is_new =
-            given != self.choices || is_manual != self.is_manual || self.language != stage.interface.language();
+        let expiry = stage.choices.expiry;
+        let left = Left::new(expiry.containers, expiry.unused);
+        let is_new = given != self.choices
+            || is_manual != self.is_manual
+            || self.language != stage.interface.language()
+            || left != self.left;
+        self.left = left;
         if given != self.choices {
             layouts.keep(PART, Some(given.clone().into()));
             self.choices = given;
@@ -165,13 +171,13 @@ impl Containers {
                         continue;
                     }
                     shown.told.clone_from(container);
-                    show(shown, files, is_manual, stage);
+                    show(shown, files, is_manual, left, stage);
                 }
                 None => {
                     let rows = container.items.len().div_ceil(SLOTS_IN_ROW);
                     let first_height = FRAME + rows * SLOT + footer(container) + TOP + BOTTOM;
                     let shown = Shown { told: container.clone(), first_height, is_closing: false };
-                    show(&shown, files, is_manual, stage);
+                    show(&shown, files, is_manual, left, stage);
                     stage.open_window(&name);
                     self.shown.insert(window, shown);
                 }
@@ -223,14 +229,14 @@ fn pages(container: &Container) -> (usize, usize) {
     (usize::from(container.first) / size + 1, last + 1)
 }
 
-fn show(shown: &Shown, files: &Appearances, is_manual: bool, stage: &mut Stage) {
+fn show(shown: &Shown, files: &Appearances, is_manual: bool, left: Left, stage: &mut Stage) {
     let container = &shown.told;
     let now = Instant::now();
     let number = |number: usize| Value::Number(number as f64);
     let capacity = usize::from(container.capacity);
     let item = |item: &Item| {
         // ASSUMED(15.40): the time of what is kept does not run.
-        let mut value = described(&(item.clone(), now), files, now);
+        let mut value = described(&(item.clone(), now), files, now, left);
         if let (Value::Map(parts), Some((mark, hint))) = (&mut value, mark_of(item, stage)) {
             parts.insert("mark".into(), mark.into());
             parts.insert("mark-hint".into(), hint.into());
@@ -262,7 +268,7 @@ fn show(shown: &Shown, files: &Appearances, is_manual: bool, stage: &mut Stage) 
     let value = Value::map([
         ("number", u32::from(container.window).into()),
         ("name", title(&container.name).into()),
-        ("thing", described(&(container.item.clone(), now), files, now)),
+        ("thing", described(&(container.item.clone(), now), files, now, left)),
         ("items", Value::List(items)),
         ("fixed", (!container.can_change).into()),
         ("has-parent", container.has_parent.into()),

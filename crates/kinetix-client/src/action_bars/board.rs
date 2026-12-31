@@ -8,11 +8,13 @@ use std::fmt;
 
 use toml::{Table, Value as Toml};
 
-use super::hotkeys::Hotkeys;
+use crate::hotkeys::Hotkeys;
 
 /// Three at the bottom, three at the left and three at the right.
 pub const BARS: u8 = 9;
 pub const BUTTONS: u8 = 50;
+/// The one that is never seen, with the actions that only have a key.
+pub const OWN: u8 = 0;
 /// Actions of one button, tried one after the other.
 pub const PARTS: usize = 3;
 /// The server takes no more than this from who talks.
@@ -48,7 +50,8 @@ impl Side {
     }
 }
 
-/// One of the buttons, or one of the actions of a button that has many. Bars and buttons are counted from 1.
+/// One of the buttons, or one of the actions of a button that has many. Bars and buttons are counted from 1. The bar
+/// `OWN` has the actions that no button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Slot {
     pub bar: u8,
@@ -65,7 +68,7 @@ impl Slot {
     pub fn read(text: &str) -> Option<Self> {
         let (bar, button) = text.split_once('.')?;
         let (bar, button) = (bar.parse().ok()?, button.parse().ok()?);
-        ((1..=BARS).contains(&bar) && (1..=BUTTONS).contains(&button)).then(|| Self::new(bar, button))
+        ((OWN..=BARS).contains(&bar) && (1..=BUTTONS).contains(&button)).then(|| Self::new(bar, button))
     }
 }
 
@@ -205,14 +208,18 @@ pub enum Button {
     Many([Option<Action>; PARTS]),
 }
 
-/// All that the player chose about the bars.
+pub type Buttons = BTreeMap<(u8, u8), Button>;
+
+/// All that the player chose about the bars. The buttons and the keys are of a preset, and the rest of the character.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Board {
     pub shown: BTreeSet<u8>,
+    /// Sides that are not seen, whatever is shown in them.
+    pub hidden: BTreeSet<Side>,
     pub locked: BTreeSet<Side>,
     /// How many buttons at the beginning of each bar are out of sight.
     pub first: BTreeMap<u8, u8>,
-    buttons: BTreeMap<(u8, u8), Button>,
+    pub buttons: Buttons,
     pub keys: Hotkeys,
 }
 
@@ -220,6 +227,7 @@ impl Default for Board {
     fn default() -> Self {
         Self {
             shown: FIRST_SHOWN.into(),
+            hidden: BTreeSet::new(),
             locked: BTreeSet::new(),
             first: BTreeMap::new(),
             buttons: BTreeMap::new(),
@@ -285,13 +293,26 @@ impl Board {
         }
     }
 
+    /// Takes away what every button of a bar does. The keys stay.
+    pub fn clear(&mut self, bar: u8) {
+        self.buttons.retain(|(own, _), _| *own != bar);
+    }
+
     pub fn is_locked(&self, slot: Slot) -> bool {
         self.locked.contains(&Side::of(slot.bar))
+    }
+
+    /// Where another action that only has a key can go.
+    pub fn free_own(&self) -> Option<Slot> {
+        (1..=BUTTONS).map(|button| Slot::new(OWN, button)).find(|slot| self.button(*slot).is_none())
     }
 
     /// The bars of a side that are seen, from the left to the right or from the top to the bottom. At the left, the
     /// first one is beside the map.
     pub fn bars(&self, side: Side) -> Vec<u8> {
+        if self.hidden.contains(&side) {
+            return Vec::new();
+        }
         let mut bars: Vec<_> = self.shown.iter().copied().filter(|&bar| Side::of(bar) == side).collect();
         if side == Side::Left {
             bars.reverse();
@@ -299,60 +320,74 @@ impl Board {
         bars
     }
 
-    /// It comes from a file that anyone can change, so that what makes no sense is left out.
+    /// Without the buttons and the keys. It comes from a file that anyone can change, so that what makes no sense is left
+    /// out.
     pub fn read(kept: &Toml) -> Self {
         let numbers = |name: &str| kept.get(name).and_then(Toml::as_array).into_iter().flatten();
         let known = |bar: &u8| (1..=BARS).contains(bar);
         let shown = kept
             .get("shown")
             .map(|_| numbers("shown").filter_map(|bar| u8::try_from(bar.as_integer()?).ok()).filter(known).collect());
-        let is_locked = |side: &Side| numbers("locked").any(|name| name.as_str() == Some(side.name()));
+        let sides = |list: &str| {
+            let is_in = |side: &Side| numbers(list).any(|name| name.as_str() == Some(side.name()));
+            Side::ALL.into_iter().filter(is_in).collect()
+        };
         let parts = |name: &str| kept.get(name).and_then(Toml::as_table).into_iter().flatten();
         let first = parts("first").filter_map(|(bar, first)| {
             let first = u8::try_from(first.as_integer()?).ok().filter(|first| *first < BUTTONS)?;
             Some((bar.parse().ok().filter(known)?, first))
         });
-        let buttons = parts("buttons").filter_map(|(slot, value)| {
-            let button = match value.get("many").and_then(Toml::as_array) {
-                Some(many) => {
-                    let mut parts: [Option<Action>; PARTS] = Default::default();
-                    parts.iter_mut().zip(many).for_each(|(part, value)| *part = Action::read(value));
-                    Button::Many(parts)
-                }
-                None => Button::One(Action::read(value)?),
-            };
-            Slot::read(slot).map(|slot| ((slot.bar, slot.button), button))
-        });
         Self {
             shown: shown.unwrap_or(FIRST_SHOWN.into()),
-            locked: Side::ALL.into_iter().filter(is_locked).collect(),
+            hidden: sides("hidden"),
+            locked: sides("locked"),
             first: first.collect(),
-            buttons: buttons.collect(),
-            keys: kept.get("keys").map(Hotkeys::read).unwrap_or_default(),
+            buttons: Buttons::new(),
+            keys: Hotkeys::default(),
         }
     }
 
     pub fn kept(&self) -> Toml {
-        let buttons = self.buttons.iter().map(|(&(bar, button), what)| {
-            let what = match what {
-                Button::One(action) => action.kept(),
-                Button::Many(parts) => {
-                    // An empty one keeps the place of the others.
-                    let parts = parts.iter().map(|part| part.as_ref().map_or(Toml::Table(Table::new()), Action::kept));
-                    table(vec![("many", Toml::Array(parts.collect()))])
-                }
-            };
-            (Slot::new(bar, button).to_string(), what)
-        });
+        let names = |sides: &BTreeSet<Side>| Toml::Array(sides.iter().map(|side| side.name().into()).collect());
         let first = self.first.iter().map(|(bar, first)| (bar.to_string(), i64::from(*first).into()));
         table(vec![
             ("shown", Toml::Array(self.shown.iter().map(|&bar| i64::from(bar).into()).collect())),
-            ("locked", Toml::Array(self.locked.iter().map(|side| side.name().into()).collect())),
+            ("hidden", names(&self.hidden)),
+            ("locked", names(&self.locked)),
             ("first", Toml::Table(first.collect())),
-            ("buttons", Toml::Table(buttons.collect())),
-            ("keys", self.keys.kept()),
         ])
     }
+}
+
+/// As `Board::read`.
+pub fn read_buttons(kept: &Toml) -> Buttons {
+    let buttons = kept.as_table().into_iter().flatten().filter_map(|(slot, value)| {
+        let button = match value.get("many").and_then(Toml::as_array) {
+            Some(many) => {
+                let mut parts: [Option<Action>; PARTS] = Default::default();
+                parts.iter_mut().zip(many).for_each(|(part, value)| *part = Action::read(value));
+                Button::Many(parts)
+            }
+            None => Button::One(Action::read(value)?),
+        };
+        Slot::read(slot).map(|slot| ((slot.bar, slot.button), button))
+    });
+    buttons.collect()
+}
+
+pub fn kept_buttons(buttons: &Buttons) -> Toml {
+    let buttons = buttons.iter().map(|(&(bar, button), what)| {
+        let what = match what {
+            Button::One(action) => action.kept(),
+            Button::Many(parts) => {
+                // An empty one keeps the place of the others.
+                let parts = parts.iter().map(|part| part.as_ref().map_or(Toml::Table(Table::new()), Action::kept));
+                table(vec![("many", Toml::Array(parts.collect()))])
+            }
+        };
+        (Slot::new(bar, button).to_string(), what)
+    });
+    Toml::Table(buttons.collect())
 }
 
 #[cfg(test)]
@@ -372,10 +407,13 @@ mod tests {
         board.divide(Slot::new(2, 3));
         board.put(Slot { bar: 2, button: 3, part: Some(2) }, Some(say("exori")));
         board.locked.insert(Side::Left);
+        board.hidden.insert(Side::Right);
         board.first.insert(1, 7);
         board.shown.remove(&7);
-        let text = toml::to_string(&board.kept()).unwrap();
-        assert_eq!(Board::read(&toml::from_str::<Toml>(&text).unwrap()), board);
+        let read = |kept: Toml| toml::from_str::<Toml>(&toml::to_string(&kept).unwrap()).unwrap();
+        assert_eq!(read_buttons(&read(kept_buttons(&board.buttons))), board.buttons);
+        let look = Board { buttons: Buttons::new(), ..board };
+        assert_eq!(Board::read(&read(look.kept())), look);
         assert_eq!(Board::read(&Board::default().kept()), Board::default());
     }
 
@@ -394,12 +432,27 @@ mod tests {
             "1.51" = { say = "exura" }
             "2.1" = { many = [{}, { say = "exori" }, 5, 6, 7] }
         "#;
-        let board = Board::read(&toml::from_str::<Toml>(text).unwrap());
+        let kept = toml::from_str::<Toml>(text).unwrap();
+        let board = Board { buttons: read_buttons(&kept["buttons"]), ..Board::read(&kept) };
         assert_eq!((board.shown, board.locked), ([3].into(), [Side::Right].into()));
         assert_eq!(board.first, [(3, 4)].into());
         let many = Button::Many([None, Some(say("exori")), None]);
         assert_eq!(board.buttons, [((1, 4), Button::One(say("exura"))), ((2, 1), many)].into());
         assert_eq!(Board::read(&Toml::Integer(3)), Board::default());
+    }
+
+    #[test]
+    fn a_bar_is_cleared_alone_and_a_hidden_side_keeps_its_bars() {
+        let mut board = Board::default();
+        for bar in [1, 2] {
+            board.put(Slot::new(bar, 1), Some(say("exura")));
+        }
+        board.clear(1);
+        assert!(board.button(Slot::new(1, 1)).is_none() && board.button(Slot::new(2, 1)).is_some());
+        board.hidden.insert(Side::Bottom);
+        assert_eq!((board.bars(Side::Bottom), board.bars(Side::Left)), (vec![], vec![4]));
+        board.hidden.clear();
+        assert_eq!(board.bars(Side::Bottom), [1, 2]);
     }
 
     #[test]

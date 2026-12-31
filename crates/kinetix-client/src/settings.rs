@@ -11,7 +11,10 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, Result, bail};
 use kinetix_protocol::ServerKey;
 
-const MOST_BYTES: u64 = 64 * 1024;
+/// More than every button of the bars with its longest text.
+const MOST_BYTES: u64 = 512 * 1024;
+/// The name of a file has a limit in every system, and one letter can become many.
+const LONGEST_NAME: usize = 180;
 
 /// `assets/server.toml`.
 pub struct Server {
@@ -90,6 +93,17 @@ impl Kept {
             Some(value) => table.insert(name.into(), value),
             None => table.remove(name),
         };
+        self.write(&table)
+    }
+
+    /// All that is in the file.
+    pub fn all(&self) -> Option<toml::Table> {
+        read(self.file.as_deref()?).ok()
+    }
+
+    /// Changes all of the file.
+    pub fn write(&self, table: &toml::Table) -> Result<()> {
+        let file = self.file.as_deref().context("this system does not say where to keep settings")?;
         if let Some(folder) = file.parent() {
             fs::create_dir_all(folder)?;
         }
@@ -99,6 +113,28 @@ impl Kept {
         fs::rename(&written, file)?;
         Ok(())
     }
+
+    /// Takes the file away.
+    pub fn forget(&self) -> Result<()> {
+        if let Some(file) = self.file.as_deref().filter(|file| file.is_file()) {
+            fs::remove_file(file)?;
+        }
+        Ok(())
+    }
+}
+
+/// A name that someone chose as the one of a file, which must never lead to another folder. Two names never have the
+/// same file, unless only capital letters make them different.
+pub fn file_named(kind: &str, name: &str) -> Option<String> {
+    let mut file = format!("{kind}-");
+    for byte in name.to_lowercase().bytes() {
+        match byte {
+            b'a'..=b'z' | b'0'..=b'9' => file.push(byte.into()),
+            b' ' => file.push('_'),
+            _ => file.push_str(&format!("%{byte:02x}")),
+        }
+    }
+    (!name.is_empty() && file.len() <= LONGEST_NAME).then(|| format!("{file}.toml"))
 }
 
 fn read(path: &Path) -> Result<toml::Table> {

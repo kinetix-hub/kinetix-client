@@ -93,7 +93,7 @@ fn options_are_changed_applied_and_cancelled() {
     assert_eq!(click("#apply"), ["true", "smart"]);
     assert_eq!(click("option"), ["false", "smart"]);
     assert_eq!(click("select .head"), ["false", "smart"]);
-    assert_eq!(click("select .item"), ["false", "classic"]);
+    assert_eq!(click("select .item"), ["false", "regular"]);
     assert_eq!(click("#cancel"), ["true", "smart"]);
     assert!(!stage.interface.is_open("options") && stage.interface.is_open("skills"));
 }
@@ -101,20 +101,84 @@ fn options_are_changed_applied_and_cancelled() {
 #[test]
 fn a_disabled_option_does_nothing_and_a_slider_follows_the_pointer() {
     let mut stage = open(Path::new(PROJECT), "en", (1280, 720), 1.0);
+    // As in a computer without sound.
+    stage.change("sound.ready", false.into());
+    stage.update();
+    let volume = stage.interface.area("#master-volume .track").unwrap();
+    for selector in ["#quick-loot", "#master-volume .less", "#master-volume .track"] {
+        stage.click(selector).unwrap();
+        stage.update();
+    }
+    assert_eq!(read(&stage, "options.quick-loot"), Value::Bool(true));
+    assert_eq!((read(&stage, "options.sound.master"), volume.width > 0.0), (Value::Number(100.0), true));
+
     stage.click("#advanced").unwrap();
     stage.update();
-    assert_eq!(read(&stage, "options.advanced"), Value::Bool(false));
-
-    let track = stage.interface.area("slider .track").unwrap();
+    assert_eq!((stage.text("options.page"), stage.text("options.group")), ("controls".into(), "controls".into()));
+    stage.change("options.page", "effects".into());
+    stage.update();
+    let track = stage.interface.area("#ambient .track").unwrap();
     stage.interface.pointer_moved(track.x + track.width / 2.0, track.y + 5.0);
     stage.interface.pointer_pressed();
-    assert_eq!(read(&stage, "options.volume"), Value::Number(50.0));
+    assert_eq!(read(&stage, "options.light.ambient"), Value::Number(50.0));
     stage.update();
-    let handle = stage.interface.area("slider .handle").unwrap();
+    let handle = stage.interface.area("#ambient .handle").unwrap();
     assert!((handle.x + handle.width / 2.0 - track.x - track.width / 2.0).abs() < 2.0, "{handle:?} {track:?}");
     stage.interface.pointer_moved(5000.0, 0.0);
-    assert_eq!(read(&stage, "options.volume"), Value::Number(100.0));
+    assert_eq!(read(&stage, "options.light.ambient"), Value::Number(100.0));
     stage.interface.pointer_released();
+}
+
+#[test]
+fn every_page_of_the_options_is_whole() {
+    for language in ["en", "pt"] {
+        let mut stage = open(Path::new(PROJECT), language, (1280, 720), 1.0);
+        for page in ["basic", "controls", "interface", "hud", "log", "over-map", "action-bars", "buttons", "graphics"]
+            .into_iter()
+            .chain([
+                "effects",
+                "sound",
+                "battle-sounds",
+                "ui-sounds",
+                "other",
+                "gameplay",
+                "help",
+                "hotkeys",
+                "button-hotkeys",
+                "custom-hotkeys",
+                "addons",
+            ])
+        {
+            stage.change("options.advanced", (page != "basic").into());
+            stage.change("options.page", page.into());
+            stage.update();
+            stage.update();
+            stage.paint(|_| {});
+            assert_eq!(stage.text("options.page"), page);
+            assert_eq!(stage.interface.texts().find(|text| text.contains("options.")), None, "{language} {page}");
+            assert_eq!(stage.interface.problems().next(), None, "{language} {page}");
+        }
+        // Without the advanced ones there is only the first page.
+        stage.change("options.page", "effects".into());
+        stage.change("options.advanced", false.into());
+        stage.update();
+        assert_eq!(stage.text("options.page"), "basic");
+    }
+}
+
+#[test]
+fn the_player_is_warned_of_a_keyboard_that_does_not_wait() {
+    let mut stage = open(Path::new(PROJECT), "en", (1280, 720), 1.0);
+    let mut warned = |is_default: bool, delay: u32| {
+        stage.change("options.keyboard.default-delay", is_default.into());
+        stage.change("options.keyboard.delay", delay.into());
+        stage.update();
+        (stage.text("options.keyboard.warning"), stage.choices.keys.delay)
+    };
+    assert_eq!(warned(true, 10), (String::new(), 250));
+    assert_eq!(warned(false, 10), ("very-short".into(), 10));
+    assert_eq!(warned(false, 249), ("short".into(), 249));
+    assert_eq!(warned(false, 600), (String::new(), 600));
 }
 
 #[test]
@@ -457,4 +521,15 @@ fn a_press_that_comes_all_at_once_acts_after_the_choice() {
         assert_eq!(stage.interface.is_open("options"), is_open, "{}", words(&read(&stage, "inspector")));
         assert!(!stage.is_true("inspector.choosing"));
     }
+}
+
+#[test]
+fn the_map_can_have_only_whole_sizes() {
+    let size = |width: f32, is_whole| {
+        let place = map::place(Rect::new(0.0, 0.0, width, 5000.0), is_whole);
+        (place.width / map::SEEN.width * 100.0).round() as u32
+    };
+    let own = map::SEEN.width;
+    assert_eq!([size(own * 1.7, false), size(own * 1.7, true), size(own * 2.0, true)], [170, 100, 200]);
+    assert_eq!([size(own * 0.8, true), size(own * 0.4, true)], [50, 40]);
 }

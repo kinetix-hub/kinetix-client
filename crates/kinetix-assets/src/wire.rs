@@ -12,7 +12,8 @@ const CUT: &str = "the file ends too soon";
 pub enum Field<'a> {
     Number(u64),
     Bytes(&'a [u8]),
-    /// Fixed size numbers, which these files do not use.
+    Float(f32),
+    /// Larger numbers of a fixed size, which these files do not use.
     Other,
 }
 
@@ -27,6 +28,20 @@ impl<'a> Field<'a> {
     /// A number that must fit in a smaller type.
     pub fn small<T: TryFrom<u32>>(self) -> Result<T> {
         T::try_from(self.number()?).map_err(|_| "a number is too large")
+    }
+
+    pub fn float(self) -> Result<f32> {
+        match self {
+            Self::Float(number) => Ok(number),
+            _ => Err("expected a number with a fraction"),
+        }
+    }
+
+    pub fn text(self) -> Result<&'a str> {
+        match self {
+            Self::Bytes(bytes) => std::str::from_utf8(bytes).map_err(|_| "a text cannot be read"),
+            _ => Err("expected a text"),
+        }
     }
 
     pub fn is_true(self) -> bool {
@@ -77,7 +92,7 @@ impl<'a> Fields<'a> {
                 let size = usize::try_from(self.varint()?).map_err(|_| CUT)?;
                 Field::Bytes(self.take(size)?)
             }
-            5 => self.take(4).map(|_| Field::Other)?,
+            5 => Field::Float(f32::from_le_bytes(self.take(4)?.try_into().map_err(|_| CUT)?)),
             _ => return Err("unknown kind of field"),
         };
         Ok(Some((u32::try_from(key >> 3).map_err(|_| "unknown field")?, field)))

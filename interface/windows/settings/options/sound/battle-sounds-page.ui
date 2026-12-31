@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="battle-sounds-page" class="options-page">
+  <label class="warning" if="{options.sound.master == 0}" text="{tr('options.sound.is-off')}" />
+  <column class="options-page" disabled="{options.sound.master == 0}">
+    <column class="part">
+      <volume-amount id="own-volume" name="{tr('options.sound.own')}" value="{options.sound.own.volume}" />
+      <battle-boxes id="own-boxes" disabled="{options.sound.own.volume == 0}"
+        spells="{options.sound.own.spells}" attack="{options.sound.own.attack}" healing="{options.sound.own.healing}" support="{options.sound.own.support}" weapons="{options.sound.own.weapons}" />
+    </column>
+    <column class="part">
+      <volume-amount id="others-volume" name="{tr('options.sound.others')}" value="{options.sound.others.volume}" />
+      <battle-boxes id="others-boxes" disabled="{options.sound.others.volume == 0}"
+        spells="{options.sound.others.spells}" attack="{options.sound.others.attack}" healing="{options.sound.others.healing}" support="{options.sound.others.support}" weapons="{options.sound.others.weapons}" />
+    </column>
+    <column class="part">
+      <volume-amount id="creature-volume" name="{tr('options.sound.creatures')}" value="{options.sound.creatures.volume}" />
+      <column class="options-page" disabled="{options.sound.creatures.volume == 0}">
+        <checkbox text="{tr('options.sound.noises')}" value="{options.sound.creatures.noises}" />
+        <checkbox text="{tr('options.sound.deaths')}" value="{options.sound.creatures.deaths}" />
+        <checkbox text="{tr('options.sound.attacks')}" value="{options.sound.creatures.attacks}" />
+      </column>
+    </column>
+  </column>
+</component>

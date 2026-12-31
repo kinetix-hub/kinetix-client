@@ -40,6 +40,18 @@ pub struct LightMap {
     pub tile: f32,
 }
 
+/// How the picture of the world is enlarged onto the screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Smoothing {
+    /// Each pixel of the screen has the color of one of the picture.
+    None,
+    /// Pixels go little by little from one to the next.
+    Smooth,
+    /// Only the pixels of the screen that fall between two of the picture are mixed.
+    #[default]
+    Retro,
+}
+
 /// The game world: sprites drawn in a small picture, two or three times their size, which is then enlarged once onto the
 /// screen. Everything stops at a pixel of the picture, so what goes along with the camera does not tremble on the
 /// screen. The cost of a frame does not follow the size of the window, and what is on the card has a limit. Several windows can show the
@@ -55,6 +67,7 @@ pub struct World {
     zoom: u32,
     /// Part of the first pixel that is already out of the screen, from zero to one.
     pub shift: Point,
+    pub smoothing: Smoothing,
     /// The one of the small picture.
     drawn_shift: Point,
     list: Vec<u8>,
@@ -72,6 +85,7 @@ impl World {
             seen: (width.max(1), height.max(1)),
             zoom: 1,
             shift: Point::default(),
+            smoothing: Smoothing::default(),
             drawn_shift: Point::default(),
             list: Vec::new(),
             changed: true,
@@ -152,7 +166,7 @@ impl World {
         let numbers = [
             [seen.0, seen.1, screen.0 as f32, screen.1 as f32],
             [target.x, target.y, target.width, target.height],
-            [shift.x, shift.y, zoom, 0.0],
+            [shift.x, shift.y, zoom, f32::from(self.smoothing as u8)],
             [self.light.corner.x, self.light.corner.y, self.light.tile.max(1.0), 0.0],
         ];
         let bytes: Vec<u8> = numbers.as_flattened().iter().flat_map(|number| number.to_ne_bytes()).collect();

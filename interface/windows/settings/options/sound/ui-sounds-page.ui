@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="ui-sounds-page" class="options-page">
+  <label class="warning" if="{options.sound.master == 0}" text="{tr('options.sound.is-off')}" />
+  <column class="options-page" disabled="{options.sound.master == 0}">
+    <volume-amount id="interface-volume" name="{tr('options.sound.interface')}" value="{options.sound.interface}" />
+    <column class="options-page" disabled="{options.sound.interface == 0}">
+      <option id="interactions" text="{tr('options.sound.interactions')}" value="{options.sound.interactions}" />
+      <column class="part">
+        <checkbox text="{tr('options.sound.party')}" value="{options.sound.party}" />
+        <checkbox text="{tr('options.sound.vip')}" value="{options.sound.vip}" />
+      </column>
+      <column class="part">
+        <checkbox id="chat-sounds" text="{tr('options.sound.chat.shown')}" value="{options.sound.chat.shown}" />
+        <column class="options-page inside" disabled="{!options.sound.chat.shown}">
+          <checkbox text="{tr('options.sound.chat.party')}" value="{options.sound.chat.party}" />
+          <checkbox text="{tr('options.sound.chat.guild')}" value="{options.sound.chat.guild}" />
+          <checkbox text="{tr('options.sound.chat.local')}" value="{options.sound.chat.local}" />
+          <row class="with-help"><checkbox text="{tr('options.sound.chat.private')}" value="{options.sound.chat.private}" /><help text="{tr('options.help.sound-private')}" /></row>
+          <checkbox text="{tr('options.sound.chat.npcs')}" value="{options.sound.chat.npcs}" />
+          <row class="with-help"><checkbox text="{tr('options.sound.chat.global')}" value="{options.sound.chat.global}" /><help text="{tr('options.help.sound-global')}" /></row>
+          <checkbox text="{tr('options.sound.chat.team-finder')}" value="{options.sound.chat.team-finder}" />
+          <checkbox text="{tr('options.sound.chat.raids')}" value="{options.sound.chat.raids}" />
+          <row class="with-help"><checkbox text="{tr('options.sound.chat.system')}" value="{options.sound.chat.system}" /><help text="{tr('options.help.sound-system')}" /></row>
+        </column>
+      </column>
+    </column>
+  </column>
+</component>

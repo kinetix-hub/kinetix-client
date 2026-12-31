@@ -9,6 +9,7 @@ use kinetix_ui::Value;
 use super::board::{Action, Button, Slot};
 use super::windows::Kind;
 use super::{ActionBars, Reach};
+use crate::hotkeys::Does;
 use crate::layouts::Layouts;
 use crate::stage::{Asker, Stage};
 
@@ -49,7 +50,7 @@ impl ActionBars {
                 true => (Act::OpenMany, "edit", "many"),
                 false => (Act::OpenMany, "assign", "many"),
             });
-            let has_key = self.board.keys.of(slot, self.is_chat_on).next().is_some();
+            let has_key = self.board.keys.of(Does::Press(slot), self.is_chat_on).iter().any(Option::is_some);
             acts.push((Act::Edit(Kind::Hotkey), if has_key { "edit" } else { "assign" }, "hotkey"));
         }
         let tr =

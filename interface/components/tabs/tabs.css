@@ -18,6 +18,7 @@ tabs > .tab {
   padding: 0 5px;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 tabs > .tab > .text { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 tabs > .tab:active, tabs > .tab:checked { border-image-source: url(components/button/pressed.png); }

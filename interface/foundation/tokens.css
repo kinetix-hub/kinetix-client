@@ -80,6 +80,10 @@
   --action: 34px;
   --sidebar-width: 176px;
 
+  /* Sounds of the game: a button pressed and let go, and a window that opens. */
+  --button-sounds: 2774 2775;
+  --window-sound: 2785;
+
   /* Track, handle, up, down, and the two buttons while pressed. */
   --scrollbar: url(foundation/scrollbar/track.png) url(foundation/scrollbar/handle.png)
     url(foundation/scrollbar/up.png) url(foundation/scrollbar/down.png)

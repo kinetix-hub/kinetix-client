@@ -137,7 +137,8 @@ impl Split {
         stage.interface.set_area_height("bottom", ((area.height - map) / scale).max(0.0));
         self.show_tip(now, stage);
 
-        let place = map::framed(Rect::new(stage.taken.left * scale, 0.0, area.width, map), scale);
+        let place =
+            map::framed(Rect::new(stage.taken.left * scale, 0.0, area.width, map), scale, stage.choices.whole_sizes);
         stage.change("layout.zoom", Value::Number((place.height / map::SEEN.height * 100.0).round().into()));
         let edge = scale.round().max(1.0);
         let style = format!(

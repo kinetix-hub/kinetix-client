@@ -20,18 +20,3 @@ pub fn way(key: KeyCode) -> Option<Way> {
         _ => return None,
     })
 }
-
-/// Where a letter walks to with the chat turned off, as the official client sets.
-pub fn letter_way(key: KeyCode) -> Option<Way> {
-    Some(match key {
-        KeyCode::KeyW => Way::North,
-        KeyCode::KeyD => Way::East,
-        KeyCode::KeyS => Way::South,
-        KeyCode::KeyA => Way::West,
-        KeyCode::KeyE => Way::NorthEast,
-        KeyCode::KeyC => Way::SouthEast,
-        KeyCode::KeyZ => Way::SouthWest,
-        KeyCode::KeyQ => Way::NorthWest,
-        _ => return None,
-    })
-}

@@ -4,7 +4,7 @@
 use crate::{Direction, Position};
 
 /// Where a step goes: to one of the eight tiles around.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Way {
     North,
     East,

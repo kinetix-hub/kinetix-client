@@ -28,6 +28,26 @@ pub fn slot_of(path: &str) -> Option<u8> {
     SLOTS.iter().position(|slot| *slot == name).and_then(|slot| u8::try_from(slot).ok())
 }
 
+/// Of which things it is told how much time or how many charges are left.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Left {
+    None,
+    /// Only of the ones that were used already.
+    Used,
+    #[default]
+    All,
+}
+
+impl Left {
+    pub fn new(is_told: bool, is_of_unused: bool) -> Self {
+        match (is_told, is_of_unused) {
+            (false, _) => Self::None,
+            (true, false) => Self::Used,
+            (true, true) => Self::All,
+        }
+    }
+}
+
 /// Something that is worn, and since when.
 pub type Worn = (Item, Instant);
 
@@ -35,6 +55,7 @@ pub type Worn = (Item, Instant);
 pub struct Inventory {
     given: [Option<Worn>; SLOTS.len()],
     is_minimized: bool,
+    left: Left,
     /// When the time that something has left is written in another way.
     next: Option<Instant>,
 }
@@ -54,7 +75,10 @@ impl Inventory {
     }
 
     pub fn update(&mut self, now: Instant, state: &State, files: &Appearances, stage: &mut Stage, layouts: &Layouts) {
-        let is_due = self.next.is_some_and(|next| next <= now);
+        let expiry = stage.choices.expiry;
+        let left = Left::new(expiry.inventory, expiry.unused);
+        let is_due = self.next.is_some_and(|next| next <= now) || left != self.left;
+        self.left = left;
         for (slot, (given, name)) in (0..).zip(self.given.iter_mut().zip(SLOTS)) {
             let worn = state.worn(slot);
             let is_same = given.as_ref().map(|(item, _)| item) == worn;
@@ -64,7 +88,7 @@ impl Inventory {
             if !is_same {
                 *given = worn.map(|item| (item.clone(), now));
             }
-            let value = given.as_ref().map_or(Value::Nil, |worn| described(worn, files, now));
+            let value = given.as_ref().map_or(Value::Nil, |worn| described(worn, files, now, left));
             stage.change(&format!("inventory.{name}"), value);
         }
         self.next = self.given.iter().flatten().filter_map(|worn| next_change(worn, files, now)).min();
@@ -80,11 +104,13 @@ impl Inventory {
     }
 }
 
-pub fn described(worn: &Worn, files: &Appearances, now: Instant) -> Value {
+pub fn described(worn: &Worn, files: &Appearances, now: Instant, left: Left) -> Value {
     let item = &worn.0;
+    let is_told = left == Left::All || (left == Left::Used && item.left.is_some_and(|(_, is_new)| !is_new));
     let is_pile = files.object(item.id).is_some_and(|object| object.flags.has(Flags::COUNTED));
     let text = match (item.left, time_left(worn, files, now)) {
         _ if is_pile && item.amount > 1 => Value::Text(item.amount.to_string()),
+        _ if !is_told => Value::Nil,
         (_, Some(seconds)) => Value::Text(time(seconds)),
         (Some((charges, _)), None) => Value::Text(charges.to_string()),
         (None, None) => Value::Nil,
@@ -147,5 +173,22 @@ mod tests {
     #[test]
     fn the_time_left_fits_in_the_place() {
         assert_eq!([59, 60, 3599, 3600, 90_000].map(time), ["59s", "1m", "59m", "1h", "25h"]);
+    }
+
+    #[test]
+    fn the_player_chooses_which_things_say_what_is_left() {
+        let (files, now) = (Appearances::read(&[]).unwrap(), Instant::now());
+        let told = |left, is_new| {
+            let worn = (Item { id: 1, left: Some((5, is_new)), ..Item::default() }, now);
+            described(&worn, &files, now, left).get("count").cloned().unwrap_or_default()
+        };
+        let five = Value::Text("5".into());
+        assert_eq!([told(Left::All, true), told(Left::All, false)], [five.clone(), five.clone()]);
+        assert_eq!([told(Left::Used, true), told(Left::Used, false)], [Value::Nil, five]);
+        assert_eq!([told(Left::None, true), told(Left::None, false)], [Value::Nil, Value::Nil]);
+        assert_eq!(
+            [(false, true), (true, false), (true, true)].map(|(is, all)| Left::new(is, all)),
+            [Left::None, Left::Used, Left::All]
+        );
     }
 }

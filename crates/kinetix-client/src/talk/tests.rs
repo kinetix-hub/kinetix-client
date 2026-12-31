@@ -194,3 +194,52 @@ fn what_the_server_says_follows_the_language_and_what_players_say_does_not() {
         assert!(spoken.ends_with(&format!(" Ana [8]: {sentence}")), "{spoken}");
     }
 }
+
+fn told(mode: u8, text: &str) -> Message {
+    Message::Text { mode, channel: None, text: text.into() }
+}
+
+#[test]
+fn the_player_chooses_what_is_read_in_the_chat_and_over_the_map() {
+    let mut player = Player::new("en");
+    let (log, over_map) = (Log::default(), OverMap::default());
+    player.talk.own = "Ana".into();
+    let seen = |player: &Player, message: &Message| (player.talk.is_kept(message), player.talk.is_seen(message));
+    let (look, level, spell) = (told(22, "You see"), told(19, "You advanced"), said(9, None, "exura"));
+    for message in [&look, &level, &spell, &told(LOOT, "Loot of")] {
+        assert_eq!(seen(&player, message), (true, true));
+    }
+    player.talk.follow(Log { info: false, ..log }, OverMap { spells_of_others: false, loot: false, ..over_map });
+    assert_eq!(
+        [&look, &level, &spell].map(|message| seen(&player, message)),
+        [(false, true), (true, true), (true, true)]
+    );
+    assert_eq!(seen(&player, &told(LOOT, "Loot of")), (false, false));
+    player.talk.own = "Eva".into();
+    assert_eq!(seen(&player, &spell), (true, false));
+    player.talk.follow(log, OverMap { messages: false, ..over_map });
+    assert_eq!([&look, &level].map(|message| seen(&player, message)), [(true, false); 2]);
+}
+
+#[test]
+fn lines_are_written_again_when_the_player_wants_them_in_another_way() {
+    let mut player = Player::new("en");
+    player.hear(&said(1, None, "hello"));
+    let line = |player: &Player| player.stage.text("chat.lines.0.text");
+    let log = Log::default();
+    assert!(line(&player).ends_with(" Ana [8]: hello"), "{}", line(&player));
+    player.talk.follow(Log { levels: false, times: false, ..log }, OverMap::default());
+    player.step();
+    assert_eq!(line(&player), "Ana: hello");
+    player.talk.follow(Log { seconds: true, ..log }, OverMap::default());
+    player.step();
+    assert_eq!(line(&player).matches(':').count(), 3, "{}", line(&player));
+
+    // Who writes for the first time has a tab only when it is wanted.
+    let private = said(4, None, "psst");
+    player.hear(&private);
+    assert!(!player.shows("Ana"));
+    player.talk.follow(Log { private_tabs: true, ..log }, OverMap::default());
+    player.hear(&private);
+    assert!(player.shows("Ana"));
+}
