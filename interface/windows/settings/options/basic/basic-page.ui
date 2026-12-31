@@ -7,14 +7,14 @@
       help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
     <option text="{tr('options.gameplay.chase-off')}"
       help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
-    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}" disabled="{true}"
+    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}"
       help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
   </frame>
   <frame caption="{tr('options.interface.title')}">
     <row class="line hud">
       <label class="name" text="{tr('options.interface.hud')}" />
       <checkbox text="{tr('options.interface.bars')}" value="{options.show-bars}" />
-      <checkbox text="{tr('options.interface.arcs')}" value="{options.show-arcs}" disabled="{true}" />
+      <checkbox id="show-arcs" text="{tr('options.interface.arcs')}" value="{options.show-arcs}" disabled="{true}" />
       <help text="{tr('options.help.hud')}" />
     </row>
     <shown-bars if="{options.action-bars}" />

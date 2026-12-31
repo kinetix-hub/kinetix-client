@@ -115,7 +115,7 @@ impl Land for Scene {
     }
 
     fn read(&self, at: Position, contents: &mut Contents) {
-        contents.items.extend(self.items(at).iter().map(|&id| Item { id, amount: 0, is_lit: false }));
+        contents.items.extend(self.items(at).iter().map(|&id| Item { id, amount: 0, is_lit: false, has_loot: false }));
         contents.creatures.extend(self.creatures_at(at).iter().map(|creature| {
             let direction = Direction::ALL.get(usize::from(creature.direction)).copied().unwrap_or_default();
             let [colors @ .., addons, _] = creature.dress.map(|number| number.to_le_bytes()[0]);

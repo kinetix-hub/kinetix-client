@@ -20,6 +20,7 @@ mod inventory;
 mod keys;
 mod language;
 mod layouts;
+mod loot;
 mod map;
 mod measure;
 mod minimap;

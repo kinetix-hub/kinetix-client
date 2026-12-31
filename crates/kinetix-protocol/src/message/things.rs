@@ -44,6 +44,8 @@ pub struct Item {
     /// Of a container: the kinds of loot that go to it and the kinds that are taken from it, one bit for each.
     pub gathers: u32,
     pub gives: u32,
+    /// A corpse with something for this player.
+    pub has_loot: bool,
     pub podium: Option<Box<Podium>>,
 }
 
@@ -142,12 +144,13 @@ impl<T: ItemTypes> Messages<'_, T> {
             item.amount = input.u8()?;
         }
         if parts.has(ItemParts::CONTAINER) {
-            // What it is used for: kinds of loot, how much is inside and kinds taken from it. 4 is only a mark.
+            // What it is used for: kinds of loot, how much is inside and kinds taken from it.
             let marks = input.u8()?;
             let mut read = |mark| if marks & mark != 0 { input.u32() } else { Ok(0) };
             item.gathers = read(1)?;
             read(2)?;
             item.gives = read(8)?;
+            item.has_loot = marks & 4 != 0;
         }
         if parts.has(ItemParts::PODIUM) {
             let (outfit, direction) = (input.outfit()?, input.direction()?);

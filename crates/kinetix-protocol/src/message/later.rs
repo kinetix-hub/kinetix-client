@@ -48,11 +48,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 let count = input.u8()?;
                 input.skip(usize::from(count) * 13)?;
             }
-            0xC0 => {
-                input.skip(1)?;
-                let count = input.u8()?;
-                input.skip(usize::from(count) * 5)?;
-            }
             0xC8 => input.wardrobe()?,
             0xC6 => {
                 input.skip(10)?;

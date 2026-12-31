@@ -30,11 +30,11 @@ use kinetix_script::Answer;
 use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
-use crate::hands::{Aimed, Button as Mouse, Hands, Held as Keys, Reach};
+use crate::hands::{Button as Mouse, Hands, Held as Keys, Reach};
 use crate::hotkeys::{Combo, Deed, Does};
 use crate::layouts::Layouts;
 use crate::options::Buttons;
-use crate::stage::Stage;
+use crate::stage::{Asker, Stage};
 pub use board::Slot;
 use board::{Board, Button, Side};
 use carry::{Grabbed, end_carrying};
@@ -369,7 +369,7 @@ impl ActionBars {
         layouts: &Layouts,
     ) -> Heard {
         let Press { code, held: keys, is_new } = press;
-        if self.draft.is_some() && !hands.is_choosing() {
+        if self.draft.is_some() && !hands.is_choosing(Asker::ActionBars) {
             let is_used = self.key_in_window(code, keys, reach, stage, layouts);
             return if is_used { Heard::Bars } else { Heard::Nothing };
         }
@@ -442,11 +442,12 @@ impl ActionBars {
         let Some(mut draft) = self.draft.take() else { return };
         // The window goes away while the player points at something.
         if !stage.interface.is_open(draft.kind.window()) {
-            if hands.is_choosing() {
+            if hands.is_choosing(Asker::ActionBars) {
                 self.draft = Some(draft);
                 return;
             }
-            draft.object = hands.picked.take().or(draft.object);
+            let picked = hands.take_picked(Asker::ActionBars);
+            draft.object = picked.map(|picked| (picked.target.id, picked.tier)).or(draft.object);
             stage.open_window(draft.kind.window());
         }
         let changes = draft.follow(&self.scene(reach, stage), stage);
@@ -501,8 +502,7 @@ impl ActionBars {
     pub fn choose_object(&mut self, hands: &mut Hands, stage: &mut Stage) {
         if let Some(draft) = self.draft.as_ref().filter(|draft| draft.kind == windows::Kind::Object) {
             stage.close(draft.kind.window());
-            hands.picked = None;
-            hands.aim(Aimed::Choice);
+            hands.choose(Asker::ActionBars);
         }
     }
 }

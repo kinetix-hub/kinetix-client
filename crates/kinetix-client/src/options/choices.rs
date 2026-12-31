@@ -135,6 +135,8 @@ pub struct Choices {
     pub target: TargetLook,
     /// The tile and what is on it, under the pointer.
     pub marks_pointed: bool,
+    /// Corpses with something in them shine.
+    pub shows_loot: bool,
     pub sound: Settings,
     /// Where the sounds go. Empty for the one of the system.
     pub sound_device: String,
@@ -241,6 +243,7 @@ impl Choices {
                 _ => TargetLook { frame: true, color: true },
             },
             marks_pointed: is("mark-pointed"),
+            shows_loot: is("loot-shine"),
             sound: sound::read(options.get("sound")),
             sound_device: find("sound.device").map(ToString::to_string).unwrap_or_default(),
         }

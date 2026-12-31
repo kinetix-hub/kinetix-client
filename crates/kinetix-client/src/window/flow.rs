@@ -105,6 +105,7 @@ impl App {
         self.minimap.close(&mut self.stage);
         self.action_bars.close(&mut self.stage);
         self.spell_list.close(&mut self.stage);
+        self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
         self.layouts.leave(&mut self.stage);
@@ -143,6 +144,9 @@ impl App {
                     self.action_bars.choose_object(&mut self.hands, &mut self.stage);
                 }
                 Command::Game(GameCommand::Hotkeys(step)) => self.change_hotkeys(*step),
+                Command::Game(GameCommand::Loot(step)) => {
+                    self.loot.obey(*step, &mut self.hands, &mut self.stage, &self.layouts);
+                }
                 Command::Game(GameCommand::ClearBar(bar)) => self.action_bars.clear(*bar, &self.layouts),
                 Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
                 Command::Game(command) => self.with_session(|session| {
@@ -220,6 +224,7 @@ impl App {
         self.inventory.open(&mut self.stage, &self.layouts);
         self.battle.open(&mut self.stage, &self.layouts);
         self.containers.open(&mut self.stage, &self.layouts);
+        self.loot.open(&mut self.stage, &self.layouts);
     }
 
     /// The server is told first, so that the character does not stay behind.

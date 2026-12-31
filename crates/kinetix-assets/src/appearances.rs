@@ -162,11 +162,17 @@ pub struct Look {
 pub struct Appearances {
     objects: Vec<Appearance>,
     outfits: Vec<Appearance>,
+    /// What appears for a moment over a tile.
+    effects: Vec<Appearance>,
     /// The same creatures while they walk.
     walkers: Vec<Appearance>,
     sprites: Vec<u32>,
     /// Moment, in milliseconds from the start of the animation, when each phase ends.
     phase_ends: Vec<u32>,
+    /// The names of the objects, one after the other.
+    names: String,
+    /// Which object has each one, and where the name begins.
+    named: Vec<(u16, u32)>,
 }
 
 impl Appearances {
@@ -181,17 +187,28 @@ impl Appearances {
         let mut all = Self::default();
         let mut fields = Fields::new(bytes);
         while let Some((number, field)) = fields.next_field()? {
-            if !matches!(number, 1 | 2) {
+            if !matches!(number, 1..=3) {
                 continue;
             }
             let (id, still, walking) = all.appearance(field.message()?)?;
-            let list = if number == 1 { &mut all.objects } else { &mut all.outfits };
+            if number == 1 {
+                all.take_name(id, field.message()?)?;
+            }
+            let list = match number {
+                1 => &mut all.objects,
+                2 => &mut all.outfits,
+                _ => &mut all.effects,
+            };
             put(list, id, still);
             if number == 2 && walking.sprites > 0 {
                 put(&mut all.walkers, id, walking);
             }
         }
+        all.named.sort_unstable();
+        all.names.shrink_to_fit();
+        all.named.shrink_to_fit();
         all.objects.shrink_to_fit();
+        all.effects.shrink_to_fit();
         all.outfits.shrink_to_fit();
         all.walkers.shrink_to_fit();
         all.sprites.shrink_to_fit();
@@ -204,9 +221,20 @@ impl Appearances {
         self.objects.get(usize::from(id)).filter(|object| object.sprites > 0)
     }
 
+    /// What an object is called, in English and without an article. Empty for the ones without a name in the files.
+    pub fn name(&self, id: u16) -> &str {
+        let found = self.named.binary_search_by_key(&id, |(object, _)| *object).ok();
+        let start = found.and_then(|found| self.named.get(found)).map(|(_, start)| *start as usize);
+        start.and_then(|start| self.names.get(start..)?.split('\n').next()).unwrap_or_default()
+    }
+
     /// Whether an object becomes another one when it is put on, as the rings whose time only passes then.
     pub fn changes_when_worn(&self, id: u16) -> bool {
         id > 0 && self.objects().any(|object| object.unworn == id)
+    }
+
+    pub fn effect(&self, id: u16) -> Option<&Appearance> {
+        self.effects.get(usize::from(id)).filter(|effect| effect.sprites > 0)
     }
 
     pub fn outfit(&self, id: u16) -> Option<&Appearance> {
@@ -242,6 +270,18 @@ impl Appearances {
         let now = (milliseconds % u64::from(*ends.last()?)) as u32;
         let phase = ends.partition_point(|&end| end <= now);
         Some((phase as u32, ends.get(phase)? - now))
+    }
+
+    fn take_name(&mut self, id: u16, mut fields: Fields<'_>) -> Result<()> {
+        while let Some((number, field)) = fields.next_field()? {
+            if number == 4 {
+                // A name that cannot be read is no reason to have no map.
+                let name = field.text().unwrap_or_default();
+                self.named.push((id, u32::try_from(self.names.len()).map_err(|_| "too many names")?));
+                self.names.extend([name.lines().next().unwrap_or_default(), "\n"]);
+            }
+        }
+        Ok(())
     }
 
     fn appearance(&mut self, mut fields: Fields<'_>) -> Result<(u16, Appearance, Appearance)> {
@@ -451,7 +491,7 @@ mod tests {
             vec![0x80, 1, 1, 0xf2, 1, 3, 8, 210, 1],
         ]
         .concat();
-        field(1, &[vec![8, 100], field(2, &field(3, &sprites)), field(3, &flags)].concat())
+        field(1, &[vec![8, 100], field(2, &field(3, &sprites)), field(3, &flags), field(4, b"wall")].concat())
     }
 
     #[test]
@@ -477,6 +517,7 @@ mod tests {
             [0, 99, 100, 399, 400].map(|at| all.phase(object, at).unwrap()),
             [(0, 100), (0, 1), (1, 300), (1, 1), (0, 100)]
         );
+        assert_eq!((all.name(100), all.name(99)), ("wall", ""));
         assert!(all.object(99).is_none() && all.object(101).is_none() && all.outfit(100).is_none());
     }
 

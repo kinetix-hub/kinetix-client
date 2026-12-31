@@ -16,6 +16,8 @@
       help="{tr('options.help.item-use')}" value="{options.over-map.item-use}" />
     <option id="over-loot" text="{tr('options.over-map.loot')}" disabled="{!options.over-map.messages}"
       help="{tr('options.help.loot-messages')}" value="{options.over-map.loot}" />
+    <option id="loot-shine" text="{tr('options.over-map.loot-shine')}"
+      help="{tr('options.help.loot-shine')}" value="{options.loot-shine}" />
     <option id="over-boosted" text="{tr('options.over-map.boosted')}" disabled="{!options.over-map.messages}"
       help="{tr('options.help.boosted')}" value="{options.over-map.boosted}" />
     <option id="over-offline-training" text="{tr('options.over-map.offline-training')}" disabled="{!options.over-map.messages}"

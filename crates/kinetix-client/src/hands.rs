@@ -7,8 +7,11 @@
 mod amount;
 mod company;
 mod entries;
+mod loot;
 mod pick;
 mod preset;
+
+use std::collections::BTreeSet;
 
 use kinetix_assets::{Appearance, Appearances, FirstAction, Flags};
 use kinetix_core::{ItemParts, Position};
@@ -217,8 +220,16 @@ pub enum Aimed {
     Thing(Found),
     /// Is cast there, by its words.
     Spell(String),
-    /// Only wants to know what it is.
-    Choice,
+    /// This one only wants to know what it is.
+    Choice(Asker),
+}
+
+/// What the player pointed at, when that was all that was asked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Picked {
+    pub asker: Asker,
+    pub target: Target,
+    pub tier: u8,
 }
 
 struct Pressed {
@@ -249,8 +260,11 @@ pub struct Hands {
     pub spoken_to: Option<String>,
     /// What was let go where the hands leave nothing, with its number and tier.
     pub dropped: Option<(u16, u8)>,
-    /// What the player pointed at, when that was all that was asked.
-    pub picked: Option<(u16, u8)>,
+    pub picked: Option<Picked>,
+    /// The things of the loot list, for the menu.
+    pub listed: BTreeSet<u16>,
+    /// What the player wants to put in that list, or take from it.
+    pub to_list: Option<u16>,
 }
 
 impl Hands {
@@ -325,7 +339,11 @@ impl Hands {
             return;
         }
         let Some(place) = place.filter(|&place| pressed.place == Some(place)) else { return };
-        let Some(deed) = deed(&stage.text(PRESET), pressed.press, self.held) else { return };
+        let preset = stage.text(PRESET);
+        if self.take_loot(&preset, pressed.press, place, reach, stage) {
+            return;
+        }
+        let Some(deed) = deed(&preset, pressed.press, self.held) else { return };
         self.act(if deed == Deed::Smart { reach.first_deed(place) } else { deed }, place, reach, stage);
     }
 
@@ -346,7 +364,7 @@ impl Hands {
             }
             Deed::Menu => {
                 let preset = stage.text(PRESET);
-                let (acts, entries) = entries::of(place, reach, &preset, &stage.interface);
+                let (acts, entries) = entries::of(place, reach, &preset, &self.listed, &stage.interface);
                 self.acts = acts;
                 stage.open_things_menu(Asker::Hands, entries);
             }
@@ -375,9 +393,9 @@ impl Hands {
             Aimed::Spell(words) => {
                 self.orders.extend(reach.position(place).map(|at| Order::Cast { words, aim: Aim::Chosen(at) }));
             }
-            Aimed::Choice => {
+            Aimed::Choice(asker) => {
                 let found = reach.to_use(place).filter(|found| found.creature.is_none());
-                self.picked = found.map(|found| (found.target.id, reach.tier_of(found)));
+                self.picked = found.map(|found| Picked { asker, target: found.target, tier: reach.tier_of(found) });
             }
         }
     }
@@ -432,6 +450,11 @@ impl Hands {
                 }
                 Act::Rotate(found) => self.orders.push(Order::Rotate(found.target)),
                 Act::Pack(found) => self.orders.push(Order::Pack(found.target)),
+                Act::Loot(found) => self.orders.push(Order::Loot { what: found.target, with_others: false }),
+                Act::LootCorpse(found) => self.orders.push(loot::loot(found, stage)),
+                Act::CollectReward(found) => self.orders.push(Order::CollectReward(found.target)),
+                Act::List(id) => self.to_list = Some(id),
+                Act::ManageLoot => stage.open_window(crate::loot::WINDOW),
                 Act::Copy(name) => entries::copy(name),
             }
         }
@@ -479,8 +502,18 @@ impl Hands {
         self.aimed = Some(aimed);
     }
 
-    pub fn is_choosing(&self) -> bool {
-        self.aimed == Some(Aimed::Choice)
+    /// Lets the player point at something, for who asked.
+    pub fn choose(&mut self, asker: Asker) {
+        self.picked = None;
+        self.aimed = Some(Aimed::Choice(asker));
+    }
+
+    pub fn is_choosing(&self, asker: Asker) -> bool {
+        self.aimed == Some(Aimed::Choice(asker))
+    }
+
+    pub fn take_picked(&mut self, asker: Asker) -> Option<Picked> {
+        self.picked.take_if(|picked| picked.asker == asker)
     }
 
     /// Asks the server for something that was not done by the mouse.
@@ -508,7 +541,8 @@ impl Hands {
         if self.amount.is_some() {
             Amount::close(stage);
         }
-        *self = Self { pointer: self.pointer, held: self.held, ..Self::default() };
+        let listed = std::mem::take(&mut self.listed);
+        *self = Self { pointer: self.pointer, held: self.held, listed, ..Self::default() };
     }
 
     pub fn grip(&self, reach: &Reach<'_>, stage: &Stage) -> Option<Grip> {

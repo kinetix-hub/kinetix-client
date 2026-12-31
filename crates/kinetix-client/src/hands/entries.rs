@@ -3,6 +3,8 @@
 
 //! The menu of a thing, with the entries of the official client that already work, in its order.
 
+use std::collections::BTreeSet;
+
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
@@ -28,11 +30,25 @@ pub enum Act {
     MoveUp(Found),
     Rotate(Found),
     Pack(Found),
+    /// Takes only this.
+    Loot(Found),
+    LootCorpse(Found),
+    CollectReward(Found),
+    /// Puts it in the loot list, or takes it from there.
+    List(u16),
+    /// Opens the window that says where the loot goes.
+    ManageLoot,
     Copy(String),
 }
 
 /// What each entry does, and the entries themselves. Lines between them have a place in both.
-pub fn of(place: Place, reach: &Reach<'_>, preset: &str, interface: &Interface) -> (Vec<Act>, Vec<Value>) {
+pub fn of(
+    place: Place,
+    reach: &Reach<'_>,
+    preset: &str,
+    listed: &BTreeSet<u16>,
+    interface: &Interface,
+) -> (Vec<Act>, Vec<Value>) {
     let mut entries = List { acts: Vec::new(), entries: Vec::new(), interface };
     // The classic way has no keys for these.
     let key = |name: &'static str| if preset == "classic" { "" } else { name };
@@ -70,6 +86,7 @@ pub fn of(place: Place, reach: &Reach<'_>, preset: &str, interface: &Interface) 
         entries.separate();
         entries.add("move-up", "", Act::MoveUp(found));
     }
+    add_loot(&mut entries, place, reach, preset, listed);
     if let Some(id) = reach.someone(place)
         && let Some(creature) = reach.state.creatures().get(id)
     {
@@ -91,7 +108,32 @@ pub fn of(place: Place, reach: &Reach<'_>, preset: &str, interface: &Interface) 
         entries.separate();
         entries.add("copy-name", "", Act::Copy(creature.name.clone()));
     }
+    entries.entries.pop_if(|last| last.get("separator").is_some());
     (entries.acts, entries.entries)
+}
+
+// ASSUMED(15.40): where these are, and that they are apart from the others. The words are of the official client; the
+// last one is not, because its window opens from others that are not here yet.
+fn add_loot(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &str, listed: &BTreeSet<u16>) {
+    let Some(found) = reach.to_use(place) else { return };
+    let Some(object) = reach.object(found) else { return };
+    let (is_corpse, is_taken) = (reach.is_corpse(found), object.flags.has(Flags::TAKEN));
+    let is_on_map = matches!(place, Place::Tile(_));
+    entries.separate();
+    if is_corpse && is_on_map {
+        entries.add("loot-corpse", if preset == "smart" { "(Alt)" } else { "" }, Act::LootCorpse(found));
+    } else if reach.is_in_corpse(place) {
+        entries.add("loot", "", Act::Loot(found));
+    } else if reach.is_reward_chest(found) {
+        entries.add("collect-all", "", Act::CollectReward(found));
+    }
+    if is_taken && !is_corpse {
+        let name = if listed.contains(&found.target.id) { "unlist-loot" } else { "list-loot" };
+        entries.add(name, "", Act::List(found.target.id));
+        if object.parts.has(ItemParts::CONTAINER) {
+            entries.add("manage-loot", "", Act::ManageLoot);
+        }
+    }
 }
 
 pub fn copy(name: String) {
@@ -118,7 +160,8 @@ impl List<'_> {
     }
 
     fn separate(&mut self) {
-        if !self.entries.is_empty() {
+        // Never two together.
+        if self.entries.last().is_some_and(|last| last.get("separator").is_none()) {
             self.entries.push(Value::map([("separator", Value::Bool(true))]));
         }
     }

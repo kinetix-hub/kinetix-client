@@ -27,6 +27,7 @@ pub enum Asker {
     Hands,
     ActionBars,
     Minimap,
+    Loot,
 }
 
 impl Stage {

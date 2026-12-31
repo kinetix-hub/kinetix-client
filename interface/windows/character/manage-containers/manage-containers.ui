@@ -1,0 +1,66 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where each kind of loot goes, and what is left behind or taken. -->
+<dialog id="manage-containers" title="{tr('loot.title')}">
+  <row class="columns">
+    <column class="places">
+      <option id="uses-main" text="{tr('loot.uses-main')}" value="{loot.uses-main}" help="{tr('loot.uses-main-help')}" />
+      <row class="sides">
+        <label class="side" text="{tr('loot.loot')}" />
+        <label class="side" text="{tr('loot.obtain')}" />
+      </row>
+      <column class="rows">
+        <row class="line" for="kind in loot.kinds">
+          <label class="name" text="{kind.name}" />
+          <box class="place" id="open-loot" disabled="{!kind.loot}">
+            <item-slot of="{kind.loot}" through="" />
+            <box class="premium" hint="{tr('loot.only-premium')}" if="{kind.locked}" />
+          </box>
+          <box class="clear" id="forget-loot" disabled="{!kind.loot}" hint="{tr('loot.forget', kind: kind.name)}">
+            <box class="dim" if="{!kind.loot}" through="" />
+          </box>
+          <box class="select" id="choose-loot" hint="{tr('loot.choose', kind: kind.name)}" />
+          <box class="place" id="open-obtain" disabled="{!kind.obtain}">
+            <item-slot of="{kind.obtain}" through="" />
+            <box class="premium" hint="{tr('loot.only-premium')}" if="{kind.locked}" />
+          </box>
+          <box class="clear" id="forget-obtain" disabled="{!kind.obtain}" hint="{tr('loot.forget', kind: kind.name)}">
+            <box class="dim" if="{!kind.obtain}" through="" />
+          </box>
+          <box class="select" id="choose-obtain" hint="{tr('loot.choose', kind: kind.name)}" />
+        </row>
+      </column>
+    </column>
+    <column class="middle">
+      <column class="raised">
+        <label class="text" text="{tr('loot.filter')}" />
+        <radio id="skipped" text="{tr('loot.skipped')}" value="{loot.filter}" option="skipped" />
+        <radio id="accepted" text="{tr('loot.accepted')}" value="{loot.filter}" option="accepted" />
+        <button id="clear" text="{tr('loot.clear-' + loot.filter)}" />
+        <button id="add" text="{tr('loot.add-' + loot.filter)}" />
+      </column>
+      <column class="raised account">
+        <label class="text" text="{tr('loot.free')}" if="{!loot.premium}" />
+        <label class="text" text="{tr('loot.free-places')}" if="{!loot.premium}" />
+        <label class="text" text="{tr('loot.free-list')}" if="{!loot.premium}" />
+        <label class="text" text="{tr('loot.premium-places')}" if="{loot.premium}" />
+        <label class="text" text="{tr('loot.premium-list')}" if="{loot.premium}" />
+      </column>
+    </column>
+    <column class="list">
+      <search value="{loot.search}" />
+      <column class="rows">
+        <row class="line" for="thing in loot.things">
+          <label class="name" text="{thing.name}" />
+          <item-slot of="{thing.thing}" />
+          <box class="clear" id="remove" hint="{tr('loot.remove-' + loot.filter)}" />
+        </row>
+        <label class="hidden" text="{tr('loot.hidden', count: loot.hidden)}" if="{loot.hidden}" />
+      </column>
+    </column>
+  </row>
+  <separator />
+  <row class="answers">
+    <button id="close" text="{tr('loot.close')}" />
+  </row>
+</dialog>

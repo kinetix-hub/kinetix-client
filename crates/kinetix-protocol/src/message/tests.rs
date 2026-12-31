@@ -128,6 +128,13 @@ fn creatures_are_read_new_and_known() {
 }
 
 #[test]
+fn where_the_loot_goes_is_read() {
+    let told = Output::default().u8(0xC0).u8(1).u8(2).u8(30).u16(2853).u16(0).u8(1).u16(0).u16(2854);
+    let places = vec![LootPlace { kind: 30, loot: 2853, obtain: 0 }, LootPlace { kind: 1, loot: 0, obtain: 2854 }];
+    assert_eq!(one(told), Message::LootPlaces(LootPlaces { uses_main: true, places }));
+}
+
+#[test]
 fn what_the_player_is_under_is_read() {
     let start = |code: u8| Output::default().u8(code);
     let standing = start(0x9F).u8(1).u32(9).u8(3).u8(1).u16(2).u16(5).u16(6).u8(0);

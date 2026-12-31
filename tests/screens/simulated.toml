@@ -246,6 +246,29 @@ marks = []
 glow = "fiendish"
 state = "away"
 
+[clear-loot-list]
+filter = "skipped"
+
+[loot]
+uses-main = true
+filter = "skipped"
+premium = true
+kinds = [
+    { number = 31, name = "Unassigned", loot = { id = 2854, amount = 1 } },
+    { number = 30, name = "Gold", loot = { id = 23721, amount = 1 } },
+    { number = 1, name = "Armors" },
+    { number = 24, name = "Creature Products", obtain = { id = 2853, amount = 1 } },
+    { number = 7, name = "Helmets and Hats" },
+    { number = 9, name = "Others", locked = true },
+    { number = 19, name = "Weapons: Distance", locked = true },
+]
+things = [
+    { number = 3031, name = "gold coin", thing = { id = 3031, amount = 1 } },
+    { number = 3607, name = "cheese", thing = { id = 3607, amount = 1 } },
+    { number = 3264, name = "sword", thing = { id = 3264, amount = 1 } },
+]
+hidden = 3
+
 [container-question]
 kind = "sort"
 silent = false

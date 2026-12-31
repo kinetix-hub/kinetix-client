@@ -50,6 +50,8 @@ pub enum Deed {
     OpenBattle,
     ToggleSkills,
     ToggleSpellList,
+    LootNearby,
+    ManageLoot,
     OpenOptions,
     OpenHotkeys,
     OpenButtonHotkeys,
@@ -69,7 +71,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 66] = [
+const ALL: [(Deed, &str, When, &[&str]); 68] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -130,6 +132,8 @@ const ALL: [(Deed, &str, When, &[&str]); 66] = [
     (Deed::OpenBattle, "second-battle", Always, &[]),
     (Deed::ToggleSkills, "skills", Always, &["Alt+S"]),
     (Deed::ToggleSpellList, "spell-list", Always, &["Alt+L"]),
+    (Deed::LootNearby, "loot-nearby", Always, &["Alt+Q"]),
+    (Deed::ManageLoot, "manage-containers", Always, &[]),
     (Deed::OpenOptions, "options", Always, &["Ctrl+Shift+O"]),
     (Deed::OpenHotkeys, "options-hotkeys", Always, &[]),
     (Deed::OpenButtonHotkeys, "options-button-hotkeys", Always, &[]),

@@ -84,6 +84,11 @@ impl<'a> Pile<'a> {
         self.found(index.unwrap_or(0))
     }
 
+    /// The one on top, even if something lies over it.
+    pub fn corpse(&self) -> Option<Found> {
+        self.found(self.first(|object| object.is_some_and(|object| object.flags.has(Flags::CORPSE)))?)
+    }
+
     pub fn to_move(&self) -> Option<Found> {
         let is_moved = |object: &Appearance| is_common(object) && !object.flags.has(Flags::FIXED);
         let index = self.first(|object| object.is_some_and(is_moved)).or_else(|| self.first(|object| object.is_none()));

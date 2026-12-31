@@ -1,0 +1,37 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Gerenciar recipientes"
+uses-main = "Usar o recipiente principal"
+uses-main-help = "O loot de uma categoria sem recipiente vai para o seu recipiente principal.\n\nDesligado, ele fica no corpo."
+loot = "Loot"
+obtain = "Obter"
+forget = "Tirar o recipiente da categoria \"{kind}\"."
+choose = "Escolher um recipiente para a categoria \"{kind}\"."
+only-premium = "Esta categoria de loot é só para contas Premium."
+filter = "Filtro do quick loot:"
+skipped = "Loot ignorado"
+accepted = "Loot aceito"
+clear-skipped = "Limpar os ignorados"
+clear-accepted = "Limpar os aceitos"
+add-skipped = "Pôr nos ignorados"
+add-accepted = "Pôr nos aceitos"
+remove-skipped = "Tirar dos ignorados"
+remove-accepted = "Tirar dos aceitos"
+free = "Com Premium você pode:"
+free-places = "• Dar um recipiente a cada tipo de loot!"
+free-list = "• Escolher o que o quick loot pega e o que deixa!"
+premium-places = "Escolha os recipientes do seu loot!"
+premium-list = "Ponha nos ignorados o que quer deixar para trás, ou nos aceitos o que quer pegar, e só isso."
+hidden = { one = "Mais um. Escreva o nome para achar.", other = "Mais {count}. Escreva um nome para achar os outros." }
+close = "Fechar"
+
+[question]
+skipped-title = "Limpar a lista de loot ignorado"
+skipped = "Tudo sairá da sua lista de loot ignorado, e o quick loot vai pegar todos os itens e o gold. Continuar?"
+accepted-title = "Limpar a lista de loot aceito"
+accepted = "Tudo sairá da sua lista de loot aceito, e o quick loot vai pegar todos os itens e o gold. Continuar?"
+
+[notice]
+title = "Recipiente de loot inválido"
+text = "Só dá para escolher um recipiente que está no seu inventário."

@@ -1,0 +1,65 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ManageLootContainerDialog.qml. */
+#manage-containers { width: 700px; }
+#manage-containers > .content { gap: var(--margin-unrelated); }
+.columns { height: 400px; gap: var(--margin-related); }
+/* The official one has 279, where the words of other languages do not fit. */
+.places { width: 288px; flex-shrink: 0; }
+.list { flex: 1; min-width: 0; }
+.places, .list { min-height: 0; gap: var(--margin-related); }
+.middle { width: 142px; flex-shrink: 0; gap: var(--margin-related); }
+option, search { flex-shrink: 0; }
+
+.sides { justify-content: end; flex-shrink: 0; gap: var(--margin-related); margin-right: 19px; }
+.side { width: 84px; }
+.rows {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+}
+.line { height: 38px; flex-shrink: 0; align-items: center; padding: 2px; gap: var(--margin-related); background-color: var(--table-row); }
+.places .line { padding: 2px 6px; }
+.line:even { background-color: var(--table-row-other); }
+.name { flex: 1; min-width: 0; max-height: 34px; overflow: hidden; }
+.hidden { padding: var(--margin-related); }
+
+.place { width: 34px; height: 34px; flex-shrink: 0; }
+.premium {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+  background-image: url(windows/character/manage-containers/premium.png);
+}
+.clear, .select { width: 20px; height: 20px; flex-shrink: 0; click-sounds: var(--button-sounds); }
+.clear { background-image: url(windows/character/manage-containers/clear.png); }
+.clear:active { background-image: url(windows/character/manage-containers/clear-pressed.png); }
+.select { background-image: url(windows/character/manage-containers/select.png); }
+.select:active { background-image: url(windows/character/manage-containers/select-pressed.png); }
+.dim {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  background-image: url(windows/character/manage-containers/dim.png);
+}
+
+.raised {
+  flex-shrink: 0;
+  padding: 7px;
+  gap: var(--margin-related);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.raised > button { width: 128px; }
+.account { flex: 1; min-height: 0; }
+.answers { justify-content: end; }

@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before everything is taken out of the loot list. -->
+<dialog id="clear-loot-list" modal="" title="{tr('loot.question.' + clear-loot-list.filter + '-title')}">
+  <label class="text" text="{tr('loot.question.' + clear-loot-list.filter)}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

@@ -43,6 +43,9 @@ const REACH: i32 = 3;
 /// Tiles past the screen, to every side, whose sprites are opened before they are seen.
 const AHEAD: i32 = 4;
 const MOST_ELEVATION: i32 = 24;
+/// The effect over corpses with something in them.
+// ASSUMED(15.40): by its picture, which is the one that the OTClient uses. The server only says that there is loot.
+const LOOT_SHINE: u16 = 252;
 /// Layers of 16 MB with sprites on the graphics card.
 const MOST_SPRITE_LAYERS: u8 = 4;
 /// The next look at the list when sprites are still arriving.
@@ -85,6 +88,8 @@ pub struct MapView {
     tile_mark: TileMark,
     /// The tile that has it.
     marked: Option<Position>,
+    /// Whether corpses with something in them shine.
+    shows_loot: bool,
 }
 
 impl MapView {
@@ -112,6 +117,7 @@ impl MapView {
             spot_tiles: Vec::new(),
             tile_mark: TileMark::default(),
             marked: None,
+            shows_loot: true,
         })
     }
 
@@ -124,6 +130,7 @@ impl MapView {
     pub fn follow(&mut self, choices: &Choices) {
         self.world.smoothing = choices.smoothing;
         self.lights.look = choices.light;
+        self.shows_loot = choices.shows_loot;
     }
 
     /// The pictures of the items for the windows, from the same files.
@@ -346,6 +353,9 @@ impl MapView {
                     self.light(item.is_lit.then_some(Lit::Pointed));
                     self.animated(Figure::item(object, at, hook, item.amount), place, raised, now);
                     self.light(None);
+                    if let Some(shine) = files.effect(LOOT_SHINE).filter(|_| item.has_loot && self.shows_loot) {
+                        self.animated(Figure::new(shine, Look::default()), place, raised, now);
+                    }
                 }
                 elevation = (elevation + i32::from(object.elevation)).min(MOST_ELEVATION);
             }

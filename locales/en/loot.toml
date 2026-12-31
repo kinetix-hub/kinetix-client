@@ -1,0 +1,37 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Manage Containers"
+uses-main = "Use main container as fallback"
+uses-main-help = "Loot of a category without a container goes to your main container.\n\nWhen this is off, it stays in the corpse."
+loot = "Loot"
+obtain = "Obtain"
+forget = "Remove the container of the category \"{kind}\"."
+choose = "Choose a container for the category \"{kind}\"."
+only-premium = "This loot category is only available for Premium accounts."
+filter = "Quick Loot Filter:"
+skipped = "Skipped Loot"
+accepted = "Accepted Loot"
+clear-skipped = "Clear Skipped Loot List"
+clear-accepted = "Clear Accepted Loot List"
+add-skipped = "Add to Skipped Loot List"
+add-accepted = "Add to Accepted Loot List"
+remove-skipped = "Remove from Skipped Loot List"
+remove-accepted = "Remove from Accepted Loot List"
+free = "Get Premium:"
+free-places = "• To give each kind of loot its own container!"
+free-list = "• To choose what the quick loot takes and what it leaves!"
+premium-places = "Select containers for your loot!"
+premium-list = "Put things in the skipped list to leave them behind, or in the accepted list to take only them."
+hidden = { one = "One more. Type its name to find it.", other = "{count} more. Type a name to find the others." }
+close = "Close"
+
+[question]
+skipped-title = "Confirm Clearing of Skipped Loot List"
+skipped = "Everything will be taken out of your skipped loot list, and the quick loot will take all items and gold. Go on?"
+accepted-title = "Confirm Clearing of Accepted Loot List"
+accepted = "Everything will be taken out of your accepted loot list, and the quick loot will take all items and gold. Go on?"
+
+[notice]
+title = "Invalid Loot Container"
+text = "You can only select containers you carry in your inventory."

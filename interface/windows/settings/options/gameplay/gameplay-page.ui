@@ -6,7 +6,7 @@
       help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
     <option text="{tr('options.gameplay.chase-off')}"
       help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
-    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}" disabled="{true}"
+    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}"
       help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
   </frame>
 </component>

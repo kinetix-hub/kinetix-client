@@ -63,6 +63,55 @@ pub enum GameCommand {
     ShowFloor(u8),
     /// Answers the window that writes a mark on the map. False gives up.
     KeepMark(bool),
+    /// Loots the corpses around the character.
+    LootNearby,
+    /// What was pressed in the window that says where the loot goes.
+    Loot(LootStep),
+}
+
+/// The kinds are told by their numbers. A container is for what is looted or, with `obtains`, for what is taken from
+/// the stash.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LootStep {
+    /// Lets the player point at the container.
+    Choose {
+        kind: u8,
+        obtains: bool,
+    },
+    Forget {
+        kind: u8,
+        obtains: bool,
+    },
+    Open {
+        kind: u8,
+        obtains: bool,
+    },
+    /// Lets the player point at what goes to the list.
+    Add,
+    Remove(u16),
+    /// Takes everything out of the list.
+    Clear,
+}
+
+/// The number is the one of the kind or of the thing.
+fn loot_step(name: &str, number: Option<u16>, side: Option<&str>) -> mlua::Result<LootStep> {
+    let wrong = |what: &str| mlua::Error::runtime(format!("the loot needs {what}"));
+    let number = || number.ok_or_else(|| wrong("a number"));
+    let kind = || u8::try_from(number()?).map_err(|_| wrong("a kind up to 255"));
+    let obtains = || match side {
+        Some("loot") => Ok(false),
+        Some("obtain") => Ok(true),
+        _ => Err(wrong("a side, which is loot or obtain")),
+    };
+    Ok(match name {
+        "choose" => LootStep::Choose { kind: kind()?, obtains: obtains()? },
+        "forget" => LootStep::Forget { kind: kind()?, obtains: obtains()? },
+        "open" => LootStep::Open { kind: kind()?, obtains: obtains()? },
+        "add" => LootStep::Add,
+        "remove" => LootStep::Remove(number()?),
+        "clear" => LootStep::Clear,
+        _ => return Err(wrong("choose, forget, open, add, remove or clear")),
+    })
 }
 
 /// What is done with the row that is chosen, or with the preset. Names and rows are in the data.
@@ -190,6 +239,8 @@ pub fn add_functions(
     game.set("zoom_map", lua.create_function(move |_, steps: i8| run(GameCommand::ZoomMap(steps)))?)?;
     let run = act.clone();
     game.set("show_floor", lua.create_function(move |_, floor: u8| run(GameCommand::ShowFloor(floor)))?)?;
+    let run = act.clone();
+    game.set("loot_nearby", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LootNearby))?)?;
     let distribute = move |_: &Lua, (window, nested): (u8, Option<bool>)| {
         act(GameCommand::Distribute { window, nested: nested.unwrap_or_default() })
     };
@@ -218,6 +269,11 @@ pub fn add_functions(
             send(Command::Game(GameCommand::Hotkeys(step)))
         };
         game.set("change_hotkeys", lua.create_function(change)?)?;
+        let send = command.clone();
+        let change = move |_: &Lua, (name, number, side): (String, Option<u16>, Option<String>)| {
+            send(Command::Game(GameCommand::Loot(loot_step(&name, number, side.as_deref())?)))
+        };
+        game.set("change_loot", lua.create_function(change)?)?;
     }
     lua.globals().set("game", game)
 }

@@ -105,11 +105,11 @@ fn a_disabled_option_does_nothing_and_a_slider_follows_the_pointer() {
     stage.change("sound.ready", false.into());
     stage.update();
     let volume = stage.interface.area("#master-volume .track").unwrap();
-    for selector in ["#quick-loot", "#master-volume .less", "#master-volume .track"] {
+    for selector in ["#show-arcs", "#master-volume .less", "#master-volume .track"] {
         stage.click(selector).unwrap();
         stage.update();
     }
-    assert_eq!(read(&stage, "options.quick-loot"), Value::Bool(true));
+    assert_eq!(read(&stage, "options.show-arcs"), Value::Bool(false));
     assert_eq!((read(&stage, "options.sound.master"), volume.width > 0.0), (Value::Number(100.0), true));
 
     stage.click("#advanced").unwrap();

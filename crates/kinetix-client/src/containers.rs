@@ -37,7 +37,7 @@ const FOOTER: usize = 24;
 /// Title and lower border of the panel.
 const FRAME: usize = 19;
 /// Kinds of loot, by the number of their bits. The languages have a text for each.
-const KINDS: [&str; 32] = [
+pub const KINDS: [&str; 32] = [
     "unknown",
     "armors",
     "amulets",
@@ -205,6 +205,7 @@ pub fn order_of(command: GameCommand, state: &State) -> Option<Order> {
             Order::Sort { window, by, containers_first, nested }
         }
         GameCommand::Distribute { window, nested } => Order::Distribute { window, nested },
+        GameCommand::LootNearby => Order::LootNearby,
         _ => return None,
     })
 }

@@ -303,7 +303,13 @@ impl Interface {
 
     /// Where the first element the selector describes is, in screen pixels, for tests and for driving by script.
     pub fn area(&self, selector: &str) -> Option<Rect> {
-        let selector = Selector::parse(selector).ok()?;
+        self.areas(selector, 1).first().copied()
+    }
+
+    /// The same for all of them, up to so many.
+    pub fn areas(&self, selector: &str, most: usize) -> Vec<Rect> {
+        let mut found = Vec::new();
+        let Ok(selector) = Selector::parse(selector) else { return found };
         let mut left = vec![self.root];
         while let Some(node) = left.pop() {
             let own = &self.nodes[node];
@@ -311,11 +317,14 @@ impl Interface {
                 continue;
             }
             if selector.matches(self.nodes.element(node)) {
-                return Some(own.rect.to_pixels(self.scale));
+                found.push(own.rect.to_pixels(self.scale));
+                if found.len() >= most {
+                    break;
+                }
             }
             left.extend(own.children.iter().rev());
         }
-        None
+        found
     }
 
     /// Where a window is, by its name.

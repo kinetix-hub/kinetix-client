@@ -180,6 +180,8 @@ impl App {
             Deed::OpenBattle => self.stage.change("layout.battle.more", true.into()),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
+            Deed::LootNearby => self.ask(vec![Order::LootNearby]),
+            Deed::ManageLoot => self.toggle_window("manage-containers"),
             Deed::OpenOptions => self.toggle_window("options"),
             Deed::OpenHotkeys => self.open_page("hotkeys"),
             Deed::OpenButtonHotkeys => self.open_page("button-hotkeys"),

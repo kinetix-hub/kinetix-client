@@ -7,6 +7,7 @@
 mod container;
 mod later;
 mod layout;
+mod loot;
 mod magic;
 mod map;
 mod news;
@@ -24,6 +25,7 @@ use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
 pub use container::{Container, Inside};
+pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use news::{Effect, News, Speech, Trail};
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
@@ -230,6 +232,8 @@ pub enum Message {
         /// Whether something of the store can give back a part of it.
         can_redeem: bool,
     },
+    /// Said when the character enters, and after each change of a container.
+    LootPlaces(LootPlaces),
     /// The character left the world.
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
@@ -307,6 +311,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x0A | 0x0F => Message::InWorld,
             0x2E => input.spells()?,
             0x5E => input.passive()?,
+            0xC0 => input.loot_places()?,
             0x60 => input.spell_changes()?,
             0x17 => Message::Greeting(Greeting::read(input)?),
             0x18 => Message::Ended(input.u8()?),

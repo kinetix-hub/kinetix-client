@@ -93,6 +93,15 @@ impl Target {
     }
 }
 
+/// When a container is used for a kind of loot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LootSide {
+    /// To keep what is looted.
+    Loot,
+    /// To receive what is taken from the stash.
+    Obtain,
+}
+
 /// Something the player wants the character to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Order {
@@ -173,6 +182,33 @@ pub enum Order {
         window: u8,
         nested: bool,
     },
+    /// Takes what a corpse has, or one thing of an open one, to where the player chose. The character goes there first.
+    Loot {
+        what: Target,
+        /// Also every other corpse on the tile and around it.
+        with_others: bool,
+    },
+    /// The corpses around the character.
+    LootNearby,
+    /// Takes everything out of a chest with rewards.
+    CollectReward(Target),
+    /// Says where a kind of loot goes, or with `None` that it has no place.
+    KeepLootIn {
+        kind: u8,
+        side: LootSide,
+        container: Option<Target>,
+    },
+    OpenLootPlace {
+        kind: u8,
+        side: LootSide,
+    },
+    /// Whether what has no place goes to the main container.
+    KeepLootInMain(bool),
+    /// The things that are left behind, or with `accepts` the only ones that are taken.
+    LootList {
+        accepts: bool,
+        things: Vec<u16>,
+    },
     /// Zero for nobody. The other number counts how many times it was asked.
     Attack {
         creature: u32,
@@ -196,6 +232,9 @@ pub enum Order {
 
 /// More than any path has.
 const MOST_STEPS: usize = 127;
+
+/// More things than a list of loot can have.
+pub const MOST_IN_LOOT_LIST: usize = 2000;
 
 /// The steps of a path have other numbers: from the east, against the clock.
 fn step(way: Way) -> u8 {
@@ -269,6 +308,27 @@ impl Order {
                 code(0x75).u8(*window).u8(0).u8(*by).u8((*containers_first).into()).u8((*nested).into())
             }
             Self::Distribute { window, nested } => code(0x75).u8(*window).u8(1).u8((*nested).into()),
+            Self::Loot { what, with_others } => what.write(code(0x8F).u8((*with_others).into())),
+            Self::LootNearby => code(0x8F).u8(2),
+            Self::CollectReward(what) => what.write(code(0xFF)),
+            Self::KeepLootIn { kind, side, container } => {
+                let first = match side {
+                    LootSide::Loot => 0,
+                    LootSide::Obtain => 4,
+                };
+                match container {
+                    Some(container) => container.write(code(0x90).u8(first).u8(*kind)),
+                    None => code(0x90).u8(first + 1).u8(*kind),
+                }
+            }
+            Self::OpenLootPlace { kind, side: LootSide::Loot } => code(0x90).u8(2).u8(*kind),
+            Self::OpenLootPlace { kind, side: LootSide::Obtain } => code(0x90).u8(6).u8(*kind),
+            Self::KeepLootInMain(uses_main) => code(0x90).u8(3).u8((*uses_main).into()),
+            Self::LootList { accepts, things } => {
+                let things = things.get(..MOST_IN_LOOT_LIST).unwrap_or(things);
+                let out = code(0x91).u8((*accepts).into()).u16(things.len() as u16);
+                things.iter().fold(out, |out, thing| out.u16(*thing))
+            }
             Self::Attack { creature, count } => code(0xA1).u32(*creature).u32(*count),
             Self::Follow { creature, count } => code(0xA2).u32(*creature).u32(*count),
             Self::Tactics(Tactics { chases, is_secure, pvp }) => {
@@ -340,6 +400,37 @@ mod tests {
         ] {
             assert_eq!(order.write(), message, "{order:?}");
         }
+    }
+
+    #[test]
+    fn loot_is_told_by_what_is_done_with_it() {
+        let corpse = Target { spot: Spot::Tile { at: Position { x: 0x0102, y: 0x0304, z: 7 }, index: 2 }, id: 9 };
+        let bag = Target { spot: Spot::Worn(3), id: 5 };
+        let (loot, obtain) = (LootSide::Loot, LootSide::Obtain);
+        for (order, message) in [
+            (Order::Loot { what: corpse, with_others: false }, &[0x8F, 0, 2, 1, 4, 3, 7, 9, 0, 2][..]),
+            (Order::Loot { what: corpse, with_others: true }, &[0x8F, 1, 2, 1, 4, 3, 7, 9, 0, 2]),
+            (Order::LootNearby, &[0x8F, 2]),
+            (Order::CollectReward(corpse), &[0xFF, 2, 1, 4, 3, 7, 9, 0, 2]),
+            (
+                Order::KeepLootIn { kind: 30, side: loot, container: Some(bag) },
+                &[0x90, 0, 30, 0xFF, 0xFF, 3, 0, 0, 5, 0, 0],
+            ),
+            (
+                Order::KeepLootIn { kind: 30, side: obtain, container: Some(bag) },
+                &[0x90, 4, 30, 0xFF, 0xFF, 3, 0, 0, 5, 0, 0],
+            ),
+            (Order::KeepLootIn { kind: 30, side: loot, container: None }, &[0x90, 1, 30]),
+            (Order::KeepLootIn { kind: 30, side: obtain, container: None }, &[0x90, 5, 30]),
+            (Order::OpenLootPlace { kind: 2, side: loot }, &[0x90, 2, 2]),
+            (Order::OpenLootPlace { kind: 2, side: obtain }, &[0x90, 6, 2]),
+            (Order::KeepLootInMain(true), &[0x90, 3, 1]),
+            (Order::LootList { accepts: true, things: vec![3031, 5] }, &[0x91, 1, 2, 0, 0xD7, 0x0B, 5, 0]),
+        ] {
+            assert_eq!(order.write(), message, "{order:?}");
+        }
+        let long = Order::LootList { accepts: false, things: vec![1; 5000] };
+        assert_eq!(long.write().len(), 4 + 2 * MOST_IN_LOOT_LIST);
     }
 
     #[test]

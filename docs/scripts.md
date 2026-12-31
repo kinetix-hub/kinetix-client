@@ -134,6 +134,7 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.scroll_map(x, y)` | moves the small map one step to the side: `-1`, `0` or `1` for each. With two zeros it goes back to the character |
 | `game.zoom_map(steps)` | shows it twice as large at each step, or half with `-1` |
 | `game.show_floor(floor)` | shows another floor on it |
+| `game.loot_nearby()` | loots the corpses around the character |
 | `game.distribute_container(number, nested)` | sends what is inside to the containers that the player chose for each kind of thing |
 
 ## The rest

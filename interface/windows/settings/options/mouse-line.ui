@@ -3,5 +3,6 @@
 <component name="mouse-line" class="line">
   <label class="name" text="{tr('options.gameplay.mouse')}" />
   <select id="mouse" value="{options.mouse}" items="{choices.mouse}" texts="options.gameplay.mouse-choice" />
+  <select id="loot-button" if="{options.mouse == 'classic'}" value="{options.loot-button}" items="{choices.loot-button}" texts="options.gameplay.loot-choice" />
   <help text="{tr('options.help.mouse')}" />
 </component>

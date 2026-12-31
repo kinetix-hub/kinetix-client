@@ -53,6 +53,11 @@ regular = "Regular Controls"
 classic = "Classic Controls"
 smart = "Left Smart-Click"
 
+[gameplay.loot-choice]
+right = "Loot: Right"
+shift-right = "Loot: SHIFT+Right"
+left = "Loot: Left"
+
 [interface]
 title = "Interface"
 hud = "HUD Style:"
@@ -118,6 +123,7 @@ spells = "Show Own Spells"
 spells-of-others = "Show Spells of Others"
 item-use = "Show Hotkey Usage"
 loot = "Show Loot Messages"
+loot-shine = "Show Loot Highlighting"
 boosted = "Show Boosted Creature"
 offline-training = "Show Offline Training Progress"
 store = "Show Store Notifications"
@@ -219,12 +225,12 @@ system = "System Announcements"
 mouse = """
 How the mouse is used on the map.
 
-Regular Controls: left button walks, Shift and a click looks, Ctrl and a click uses or attacks, right button opens the menu.
-Classic Controls: left button walks, both buttons look, right button uses or attacks, Ctrl and a click opens the menu.
-Left Smart-Click: left button does what fits what is there."""
+Regular Controls: left button walks, Shift and a click looks, Ctrl and a click uses or attacks, right button opens the menu, Shift and right button loots a corpse.
+Classic Controls: left button walks, both buttons look, right button uses or attacks, Ctrl and a click opens the menu. The list beside it says which button loots a corpse.
+Left Smart-Click: left button does what fits what is there, Alt and left button loots a corpse."""
 inspect = "Every player can see your equipment, and not only the ones of your party."
 chase-off = "Stops following the creature as soon as you walk by yourself."
-quick-loot = "Not available yet: loots all the corpses around the character at once."
+quick-loot = "Loots up to 30 corpses of each field, on the one you choose and around it. When this is off, only the corpse on top of that field."
 hud = "Bars: life and mana are shown below your name.\nArcs, which are not available yet: they are shown at the sides of your character."
 action-bars = "The action bars that are shown. Without any mark, none is shown."
 loot = "Not available yet: marks what was looted with a color, by its value."
@@ -274,6 +280,7 @@ spells = "The words of the spells that you cast."
 spells-of-others = "The words of the spells that the others cast."
 item-use = "What is used by a key, and how many are left."
 loot-messages = "What the creatures leave."
+loot-shine = "Corpses that have something for you shine."
 boosted = "The creature of the day, when you enter."
 offline-training = "What you trained while you were out, when you enter."
 store = "What the store tells you."

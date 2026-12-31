@@ -13,11 +13,13 @@ use crate::settings::{Kept, file_named};
 use crate::stage::Stage;
 
 /// What a layout is made of, by the name of each part in the files.
-const PARTS: [&str; 9] =
-    ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", "spell-list", ACTIONS];
+const PARTS: [&str; 10] =
+    ["layout", "panels", "skills", "status-bar", "inventory", "containers", "battle", "spell-list", LOOT, ACTIONS];
 /// Which bars are seen, and which preset says what their buttons do. It is only copied when the player asks for it,
 /// because each vocation begins with its own.
 const ACTIONS: &str = "actions";
+/// What is looted is of each character, so it is only copied when the player asks for it too.
+const LOOT: &str = "loot";
 const FOLDER: &str = "layouts";
 const SAME: &str = "same-layout";
 /// Characters that another one can copy.
@@ -118,7 +120,7 @@ impl Layouts {
             return;
         };
         keep(own, "name", Some(self.character.clone().into()));
-        PARTS.iter().filter(|part| **part != ACTIONS).for_each(|part| keep(own, part, last.read(part)));
+        PARTS.iter().filter(|part| ![ACTIONS, LOOT].contains(part)).for_each(|part| keep(own, part, last.read(part)));
     }
 
     /// The other characters that have a layout here, by name.

@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the player pointed at cannot keep the loot. -->
+<dialog id="loot-notice" modal="" title="{tr('loot.notice.title')}">
+  <label class="text" text="{tr('loot.notice.text')}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" />
+  </row>
+</dialog>

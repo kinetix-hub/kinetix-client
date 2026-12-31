@@ -6,6 +6,8 @@
 use kinetix_protocol::{CREATURE, Container, Creature, Greeting, Item, Kind, Message, Outfit, Thing, Tile};
 use kinetix_render::Rect;
 
+mod looting;
+
 use super::*;
 use crate::arguments::Arguments;
 use crate::containers::Containers;
@@ -25,6 +27,7 @@ const WALL: u16 = 5;
 const SWORD: u16 = 6;
 const POOL: u16 = 7;
 const LEVER: u16 = 8;
+const CORPSE: u16 = 9;
 
 /// By number: ground, pile, usable, forced, used with, blocks, fixed and taken are `field, 1`.
 fn files() -> Appearances {
@@ -50,6 +53,7 @@ fn files() -> Appearances {
         object(SWORD, &[18]),
         object(POOL, &[12]),
         object(LEVER, &[3, 7, 8, 14]),
+        object(CORPSE, &[5, 7, 18, 42]),
     ];
     Appearances::read(&all.concat()).unwrap()
 }

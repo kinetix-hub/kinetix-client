@@ -53,6 +53,11 @@ regular = "Normais"
 classic = "Clássicos"
 smart = "Clique inteligente"
 
+[gameplay.loot-choice]
+right = "Loot: direito"
+shift-right = "Loot: Shift + direito"
+left = "Loot: esquerdo"
+
 [interface]
 title = "Interface"
 hud = "Estilo do HUD:"
@@ -118,6 +123,7 @@ spells = "Mostrar as suas magias"
 spells-of-others = "Mostrar as magias dos outros"
 item-use = "Mostrar o uso de itens por atalho"
 loot = "Mostrar o loot"
+loot-shine = "Destacar corpos com loot"
 boosted = "Mostrar a criatura com bônus do dia"
 offline-training = "Mostrar o treino offline"
 store = "Mostrar avisos da loja"
@@ -219,12 +225,12 @@ system = "Avisos do sistema"
 mouse = """
 Como o mouse é usado no mapa.
 
-Controles normais: o botão esquerdo anda, Shift e clique olha, Ctrl e clique usa ou ataca, o botão direito abre o menu.
-Controles clássicos: o botão esquerdo anda, os dois botões olham, o botão direito usa ou ataca, Ctrl e clique abre o menu.
-Clique inteligente: o botão esquerdo faz o que combina com o que está ali."""
+Controles normais: o botão esquerdo anda, Shift e clique olha, Ctrl e clique usa ou ataca, o botão direito abre o menu, Shift e botão direito pega o loot de um corpo.
+Controles clássicos: o botão esquerdo anda, os dois botões olham, o botão direito usa ou ataca, Ctrl e clique abre o menu. A lista ao lado diz qual botão pega o loot de um corpo.
+Clique inteligente: o botão esquerdo faz o que combina com o que está ali, Alt e botão esquerdo pega o loot de um corpo."""
 inspect = "Qualquer jogador vê o seu equipamento, e não só os da sua party."
 chase-off = "Para de seguir a criatura assim que você anda por conta própria."
-quick-loot = "Ainda não funciona: recolhe de uma vez o loot de todos os corpos em volta."
+quick-loot = "Recolhe até 30 corpos de cada quadrado, no que você escolher e em volta dele. Desligado, só o corpo de cima daquele quadrado."
 hud = "Barras: vida e mana aparecem embaixo do seu nome.\nArcos, que ainda não funcionam: aparecem dos lados do personagem."
 action-bars = "As barras de ação que aparecem. Sem nenhuma marcada, nenhuma aparece."
 loot = "Ainda não funciona: marca com uma cor, pelo valor, o que foi recolhido."
@@ -274,6 +280,7 @@ spells = "As palavras das magias que você faz."
 spells-of-others = "As palavras das magias que os outros fazem."
 item-use = "O que foi usado por uma tecla, e quantos restam."
 loot-messages = "O que as criaturas deixam."
+loot-shine = "Os corpos que têm algo para você brilham."
 boosted = "A criatura do dia, ao entrar."
 offline-training = "O que você treinou enquanto estava fora, ao entrar."
 store = "O que a loja avisa."

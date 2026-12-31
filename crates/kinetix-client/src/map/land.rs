@@ -51,6 +51,8 @@ pub struct Item {
     pub amount: u8,
     /// The pointer is over it.
     pub is_lit: bool,
+    /// It has something for the player to take.
+    pub has_loot: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -108,7 +110,12 @@ impl Land for Game {
             match thing {
                 Thing::Item(item) => {
                     let object = self.appearances.object(item.id);
-                    contents.items.push(Item { id: item.id, amount: item.amount, is_lit: lit == Some(index) });
+                    contents.items.push(Item {
+                        id: item.id,
+                        amount: item.amount,
+                        is_lit: lit == Some(index),
+                        has_loot: item.has_loot,
+                    });
                     loose += usize::from(!object.is_some_and(|object| object.flags.has(Flags::BELOW_CREATURES)));
                 }
                 Thing::Creature(id) => {

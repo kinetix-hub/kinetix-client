@@ -34,6 +34,7 @@ use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
 use crate::layouts::Layouts;
+use crate::loot::Loot;
 use crate::map::{Land, MapView, Scene};
 use crate::measure::Tour;
 use crate::minimap::Minimap;
@@ -144,6 +145,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         hands: Hands::default(),
         action_bars,
         spell_list,
+        loot: Loot::default(),
         sound,
         death: Death::default(),
         walking: BTreeMap::new(),
@@ -264,6 +266,7 @@ struct App {
     hands: Hands,
     action_bars: ActionBars,
     spell_list: SpellList,
+    loot: Loot,
     sound: Sound,
     death: Death,
     /// Keys that walk while they are held, chosen by the player.
@@ -491,8 +494,10 @@ impl ApplicationHandler<Signal> for App {
             let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
-            self.ask(orders);
-            self.refuse(refusal);
+            let (hands, stage) = (&mut self.hands, &mut self.stage);
+            let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
+            self.ask(orders.into_iter().chain(looting).collect());
+            self.refuse(refusal.or(full));
         }
         self.split.update(Instant::now(), &mut self.stage, &self.layouts);
         self.panels.update(Instant::now(), &mut self.stage, &self.layouts);

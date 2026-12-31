@@ -9,6 +9,8 @@ group = "basic"
 advanced = false
 language = "en"
 mouse = "smart"
+# Of the classic way only.
+loot-button = "right"
 allow-inspect = false
 chase-off = true
 quick-loot = true
@@ -21,6 +23,7 @@ status-bar = true
 waiting-bar = true
 native-pointer = false
 mark-pointed = true
+loot-shine = true
 target-look = "both"
 loot-color = "none"
 antialiasing = "retro"
@@ -169,6 +172,7 @@ sound.creatures.volume = [0, 100]
 [choices]
 language = ["en", "pt"]
 mouse = ["regular", "classic", "smart"]
+loot-button = ["right", "shift-right", "left"]
 loot-color = ["none", "corners", "frames"]
 target-look = ["both", "frame", "color", "none"]
 antialiasing = ["none", "smooth", "retro"]

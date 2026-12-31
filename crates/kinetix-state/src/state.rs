@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kinetix_core::{Direction, Position};
 use kinetix_protocol::{
-    Greeting, Item, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing, Thing as Told, Tile,
+    Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing, Thing as Told,
+    Tile,
 };
 
 use crate::map::creature_of;
@@ -60,6 +61,7 @@ pub struct State {
     spell_changes: Vec<SpellChange>,
     /// How many of each type and tier.
     carried: BTreeMap<(u16, u8), u32>,
+    loot_places: LootPlaces,
     world_light: (u8, u8),
     world_time: (u8, u8),
     has_ended: bool,
@@ -98,6 +100,11 @@ impl State {
     /// What is in one of the places of the body.
     pub fn worn(&self, slot: u8) -> Option<&Item> {
         self.worn.get(usize::from(slot))?.as_ref()
+    }
+
+    /// Where the player chose that each kind of loot goes.
+    pub fn loot_places(&self) -> &LootPlaces {
+        &self.loot_places
     }
 
     pub fn containers(&self) -> &Containers {
@@ -202,6 +209,7 @@ impl State {
             Message::Belongings(carried) => {
                 self.carried = carried.iter().map(|one| ((one.id, one.tier), one.amount)).collect();
             }
+            Message::LootPlaces(places) => self.loot_places.clone_from(places),
             Message::Ended(_) => self.has_ended = true,
             Message::InWorld
             | Message::Effects(_)

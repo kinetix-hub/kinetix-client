@@ -561,7 +561,9 @@ fn what_is_let_go_over_a_button_is_used_by_it() {
     assert_eq!(client.stage.number("assign.thing.id"), Some(POTION.into()));
     // Another one can be pointed at instead, and nothing there leaves the one that was.
     client.act("#choose");
-    assert!(!client.stage.interface.is_open("assign-object") && client.hands.is_choosing());
+    assert!(
+        !client.stage.interface.is_open("assign-object") && client.hands.is_choosing(crate::stage::Asker::ActionBars)
+    );
     client.hands.let_go(&mut client.stage);
     client.step();
     client.step();
