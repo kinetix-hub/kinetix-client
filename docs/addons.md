@@ -121,7 +121,7 @@ changes and is there the next time, for every character. Turning the addon off d
 | Files in one addon | 200 |
 | Script | 1 MB, only as text |
 | Memory of the script | 8 MB |
-| Time of each answer | 20 ms |
+| Time of each answer | 20 ms, or 500 ms when it is the computer that is busy |
 | `own` | 256 KB |
 | `own.saved` | 60 KB |
 

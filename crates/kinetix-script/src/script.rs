@@ -20,6 +20,10 @@ const MOST_DELAYS: u32 = 3;
 const MOST_HANDLERS: usize = 256;
 /// Commands are taken after each event; more than this in one event is a mistake.
 const MOST_COMMANDS: usize = 64;
+/// In a busy computer the time passes while a script does nothing: it is only late after this many steps.
+const LEAST_STEPS: u32 = 10_000;
+/// How long after its time it is late, however little it did.
+const GRACE: Duration = Duration::from_millis(500);
 /// The events where the player chose to do something. The others also come by themselves.
 const PRESSES: [&str; 9] =
     ["click", "double-click", "right-click", "submit", "cancel", "up", "down", "next", "previous"];
@@ -85,6 +89,20 @@ type Handlers = Rc<RefCell<Vec<Handler>>>;
 type Watches = Rc<RefCell<Vec<(String, Function)>>>;
 type Commands = Rc<RefCell<Vec<Command>>>;
 
+/// What a script did of what it may do in one answer.
+#[derive(Clone, Copy)]
+struct Clock {
+    until: Instant,
+    steps: u32,
+}
+
+impl Clock {
+    fn is_late(self) -> bool {
+        let now = Instant::now();
+        now > self.until && (self.steps > LEAST_STEPS || now > self.until + GRACE)
+    }
+}
+
 /// One script, with its own memory.
 pub struct Script {
     name: String,
@@ -94,7 +112,7 @@ pub struct Script {
     commands: Commands,
     chosen: Chosen,
     turn: Turn,
-    deadline: Rc<Cell<Instant>>,
+    clock: Rc<Cell<Clock>>,
     limits: Limits,
     delays: u32,
 }
@@ -120,10 +138,13 @@ impl Script {
         let libraries = StdLib::COROUTINE | StdLib::TABLE | StdLib::STRING | StdLib::UTF8 | StdLib::BIT | StdLib::MATH;
         let lua = Lua::new_with(libraries, LuaOptions::default())?;
         lua.set_memory_limit(limits.memory)?;
-        let deadline = Rc::new(Cell::new(Instant::now()));
-        let until = deadline.clone();
+        let clock = Rc::new(Cell::new(Clock { until: Instant::now(), steps: 0 }));
+        let passed = clock.clone();
         lua.set_interrupt(move |_| {
-            if Instant::now() > until.get() {
+            let now = passed.get();
+            let now = Clock { steps: now.steps.saturating_add(1), ..now };
+            passed.set(now);
+            if now.is_late() {
                 return Err(mlua::Error::runtime("took too long"));
             }
             Ok(VmState::Continue)
@@ -136,7 +157,7 @@ impl Script {
             commands: Commands::default(),
             chosen: Chosen::default(),
             turn: Turn::default(),
-            deadline,
+            clock,
             limits,
             delays: 0,
         };
@@ -301,10 +322,9 @@ impl Script {
     }
 
     fn call(&mut self, function: &Function, arguments: impl mlua::IntoLuaMulti) -> Result<(), ScriptError> {
-        let until = Instant::now() + self.limits.time;
-        self.deadline.set(until);
+        self.clock.set(Clock { until: Instant::now() + self.limits.time, steps: 0 });
         let result = function.call::<()>(arguments);
-        if Instant::now() > until {
+        if self.clock.get().is_late() {
             self.delays += 1;
         }
         result.map_err(|error| {
@@ -499,6 +519,14 @@ mod tests {
         assert_eq!(script.take_commands().len(), 1);
         assert_eq!(script.tell(&["addons.mine".into()]).len(), 1);
         assert_eq!((script.tell(&["addons.mine2".into()]).len(), script.take_commands().len()), (0, 0));
+    }
+
+    #[test]
+    fn a_busy_computer_does_not_stop_a_script() {
+        let clock = |ago, steps| Clock { until: Instant::now().checked_sub(ago).unwrap(), steps };
+        assert!(!clock(Duration::from_millis(100), 50).is_late());
+        assert!(clock(Duration::from_millis(100), LEAST_STEPS + 1).is_late());
+        assert!(clock(GRACE * 2, 1).is_late());
     }
 
     #[test]
