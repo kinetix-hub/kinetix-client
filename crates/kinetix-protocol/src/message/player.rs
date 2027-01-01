@@ -37,6 +37,8 @@ pub struct Rates {
     pub base: u16,
     pub low_level: u16,
     pub store: Boost,
+    /// The store has that boost for sale now.
+    pub is_sold: bool,
     pub daily: Boost,
     pub calendar: u16,
     /// Of all the others together.
@@ -158,8 +160,7 @@ impl Input<'_> {
         (player.stamina, player.base_speed) = (self.u16()?, self.u16()?);
         (player.food, player.offline_training) = (self.u16()?, self.u16()?);
         player.rates.store.seconds = self.u16()?;
-        // Whether that boost is for sale now.
-        self.flag()?;
+        player.rates.is_sold = self.flag()?;
         player.mana_shield = (self.u32()?, self.u32()?);
         player.rates.daily = Boost { percent: self.u16()?, seconds: self.u16()? };
         player.rates.calendar = self.u16()?;

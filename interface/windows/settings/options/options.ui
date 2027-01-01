@@ -1,6 +1,6 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<dialog id="options" title="{tr('options.title')}">
+<dialog id="options" escapes="" title="{tr('options.title')}">
   <row class="body">
     <column class="menu">
       <basic-menu if="{!options.advanced}" />

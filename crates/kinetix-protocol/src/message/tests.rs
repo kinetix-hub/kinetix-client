@@ -381,6 +381,7 @@ fn the_numbers_of_the_player_are_all_kept() {
         base: 100,
         low_level: 50,
         store: Boost { percent: 30, seconds: 600 },
+        is_sold: true,
         daily: Boost { percent: 25, seconds: 0 },
         calendar: 5,
         stamina: 150,

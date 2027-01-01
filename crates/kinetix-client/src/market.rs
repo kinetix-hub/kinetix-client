@@ -95,6 +95,8 @@ pub struct Market {
     is_open: bool,
     catalogue: Catalogue,
     given: Option<Given>,
+    /// What the menu of a thing asked for, which opens the window.
+    asked: Option<(u16, u8)>,
 }
 
 impl Default for Market {
@@ -109,6 +111,7 @@ impl Default for Market {
             is_open: false,
             catalogue: Catalogue::new(DATA, CHOICE),
             given: None,
+            asked: None,
         }
     }
 }
@@ -123,7 +126,12 @@ impl Market {
             }
             Message::MarketClosed => self.goods = None,
             Message::MarketDetails(details) => (self.details, self.is_new) = (Some(details.clone()), true),
-            Message::Offers { buys, sells, .. } => {
+            Message::Offers { page, buys, sells } => {
+                if let OfferPage::Of { id, tier } = *page
+                    && self.given.as_ref().is_none_or(|given| given.chosen.is_none())
+                {
+                    self.asked = Some((id, tier));
+                }
                 let (mut buys, mut sells) = (buys.clone(), sells.clone());
                 // ASSUMED(15.40): the best offer for who looks at it is the first one.
                 buys.sort_by_key(|offer| (std::cmp::Reverse(offer.price), offer.id.time));
@@ -186,6 +194,9 @@ impl Market {
             }
             stage.open_window(WINDOW);
             self.is_open = true;
+        }
+        if let Some((id, tier)) = self.asked.take() {
+            stage.change(&format!("{CHOICE}.chosen"), format!("{id}:{tier}").into());
         }
         self.catalogue.show(std::mem::take(&mut self.are_goods_new), &goods, state, files, stage);
         let asked = self.show(&goods, state, files, stage);

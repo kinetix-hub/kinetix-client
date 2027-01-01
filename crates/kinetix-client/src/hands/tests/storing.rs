@@ -3,7 +3,7 @@
 
 //! Things that go to the stash, and the ones that the search in the locker found.
 
-use kinetix_protocol::{Found as Search, Stow};
+use kinetix_protocol::{Found as Search, OfferPage, Stow};
 use kinetix_ui::Value;
 
 use super::*;
@@ -54,6 +54,15 @@ fn the_menu_has_the_order_of_the_official_client() {
     player.stage.close("context-menu");
     let floor = player.tile(1);
     assert_eq!(player.menu(floor), ["Look", "Use", "-", "Trade with ...", "-", "Add to Loot List"]);
+}
+
+#[test]
+fn the_offers_of_a_thing_are_seen_from_its_menu() {
+    let mut player = storing();
+    let sword = player.inside(0, 0);
+    player.hear(Message::AtHand { stash: false, market: true });
+    let order = Order::SeeOffers(OfferPage::Of { id: SWORD, tier: 0 }, false);
+    assert_eq!(player.choose(sword, "Show in Market"), [order]);
 }
 
 #[test]

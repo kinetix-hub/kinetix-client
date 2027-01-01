@@ -65,6 +65,7 @@ pub struct State {
     unjust: Unjust,
     open_fights: u8,
     has_stash_at_hand: bool,
+    has_market_at_hand: bool,
     found: Option<Box<Found>>,
     blessed: Blessed,
     /// What is only a number, by its kind.
@@ -125,6 +126,11 @@ impl State {
     /// Whether things can be put in the stash from where the character is.
     pub fn has_stash_at_hand(&self) -> bool {
         self.has_stash_at_hand
+    }
+
+    /// Whether the market can be opened from where the character is.
+    pub fn has_market_at_hand(&self) -> bool {
+        self.has_market_at_hand
     }
 
     /// What the search in the locker found.
@@ -267,7 +273,7 @@ impl State {
             Message::Unjust(unjust) => self.unjust = *unjust,
             Message::Found(found) => self.found = Some(found.clone()),
             Message::Stored(_) | Message::SearchClosed => self.found = None,
-            Message::AtHand { stash, .. } => self.has_stash_at_hand = *stash,
+            Message::AtHand { stash, market } => (self.has_stash_at_hand, self.has_market_at_hand) = (*stash, *market),
             Message::OpenFights(count) => self.open_fights = *count,
             Message::Blessed(blessed) => self.blessed = *blessed,
             Message::Coins { all, transferable } => (self.coins, self.transferable_coins) = (*all, *transferable),

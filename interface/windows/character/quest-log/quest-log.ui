@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The quests that the character began, and the missions of the one that is chosen. What is hidden is in `layout.quests`. -->
-<dialog id="quest-log" title="{tr('quests.title')}">
+<dialog id="quest-log" escapes="" title="{tr('quests.title')}">
   <row class="both">
     <frame class="side" caption="{tr('quests.lines')}">
       <table class="quests">

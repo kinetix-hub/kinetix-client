@@ -83,6 +83,9 @@ impl App {
             return self.does_outside(events, code, keys, event.repeat);
         }
         let is_free = self.stage.interface.keyboard() != Keyboard::Interface && !self.stage.interface.has_popup();
+        if is_free && code == KeyCode::Escape && self.stage.interface.escape() {
+            return true;
+        }
         if is_free && self.turns() {
             let plain = Combo::new(code, Held::default()).and_then(|key| self.action_bars.meaning(key, &self.stage));
             match plain {

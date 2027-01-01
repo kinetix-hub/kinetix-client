@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The market: the offers of a kind of thing and what is told of it, and the offers of the character. The client opens it
      when the server says so. -->
-<dialog id="market" title="{tr('market.title-' + market-choice.page)}">
+<dialog id="market" escapes="" title="{tr('market.title-' + market-choice.page)}">
   <row class="page" if="{market.is-listing}">
     <column class="choosing"><catalogue data="{market}" choice="{market-choice}" /></column>
     <market-offers if="{market-choice.page == 'offers'}" />

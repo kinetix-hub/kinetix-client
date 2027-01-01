@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The store: its sections, and at their side the first page, the products of one section or what was paid before. The
      client opens it when the server sends the first page. -->
-<dialog id="store" title="{tr('store.title')}">
+<dialog id="store" escapes="" title="{tr('store.title')}">
   <row class="main">
     <column class="navigation">
       <column class="sections">

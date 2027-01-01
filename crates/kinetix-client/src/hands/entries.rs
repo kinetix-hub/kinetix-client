@@ -8,12 +8,13 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::{Kind, Order, Stow};
+use kinetix_protocol::{Kind, OfferPage, Order, Stow};
 use kinetix_script::entry_of;
 use kinetix_ui::{Interface, Value};
 
 use super::{Found, Place, Reach};
 use crate::party;
+use crate::wares::has_tier;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Act {
@@ -49,6 +50,8 @@ pub enum Act {
     List(u16),
     /// Opens the window that says where the loot goes.
     ManageLoot,
+    /// Opens its page of the Cyclopedia.
+    Explain(u16),
     Copy(String),
     /// Only asks the server for this.
     Ask(Order),
@@ -67,6 +70,12 @@ pub fn of(
     let key = |name: &'static str| if preset == "classic" { "" } else { name };
     if let Some(found) = reach.to_look(place) {
         entries.add("look", key("(Shift)"), Act::Look(found));
+        let page = reach.files.trade(found.target.id).page;
+        let is_kept = reach.object(found).is_some_and(|it| it.flags.has(Flags::TAKEN) && !it.flags.has(Flags::FIXED));
+        if found.creature.is_none() && is_kept && page > 0 {
+            // ASSUMED(15.40): right after this one.
+            entries.add("cyclopedia", "", Act::Explain(page));
+        }
     } else if let Place::Listed(creature) = place {
         entries.add("look", key("(Shift)"), Act::LookAt(creature));
     }
@@ -152,6 +161,11 @@ fn add_things(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &
     }
     if has(Flags::TAKEN) && !has(Flags::FIXED) {
         entries.add("trade", "", Act::Trade(found));
+        if reach.state.has_market_at_hand() && reach.files.trade(found.target.id).market.is_some() {
+            let (id, has_tier) = (found.target.id, has_tier(found.target.id, reach.files));
+            let tier = if has_tier { reach.tier_of(found) } else { 0 };
+            entries.add("show-in-market", "", Act::Ask(Order::SeeOffers(OfferPage::Of { id, tier }, has_tier)));
+        }
     }
     entries.separate();
     if is_container && !has(Flags::CORPSE) && !is_on_map {

@@ -303,6 +303,15 @@ impl Interface {
         self.focus(fields.iter().find(is_empty).or(fields.first()).copied());
     }
 
+    /// Escape for the window in the front that waits for it while the keyboard is of the game. Returns whether there is
+    /// one.
+    pub fn escape(&mut self) -> bool {
+        let waits = |&(_, node): &(_, usize)| self.nodes[node].escapes && !self.nodes[node].hidden;
+        let front = self.windows().into_iter().rev().find(waits);
+        front.iter().for_each(|&(_, node)| self.emit("cancel", node));
+        front.is_some()
+    }
+
     /// Returns false when the key is not for the interface.
     pub fn key(&mut self, key: Key, shift: bool) -> bool {
         if key == Key::Escape && self.close_popups(None) {

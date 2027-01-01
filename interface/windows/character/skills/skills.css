@@ -7,6 +7,16 @@ side-panel > .content, .group > column { gap: 1px; }
 separator { margin: 4px 0; }
 .group > separator { margin: 5px 0; }
 
+.boost { height: 16px; align-items: center; }
+.boost > separator { flex: 1; margin: 0; }
+.buy {
+  width: 78px;
+  height: 14px;
+  background-image: url(windows/character/skills/boost.png);
+  click-sounds: var(--button-sounds);
+}
+.buy:active { background-image: url(windows/character/skills/boost-pressed.png); }
+
 side-panel > .header > .icon { background-image: url(windows/character/skills/icon.png); }
 
 .names > .text { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }

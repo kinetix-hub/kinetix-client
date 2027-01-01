@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The guild of the character, or the ones that it can join. Only our server has it: the official game runs its guilds on
      the website. Each tab is a component of this folder, and what the buttons do is asked for in `guild-choice.do`. -->
-<dialog id="guild" title="{tr('guild.title')}">
+<dialog id="guild" escapes="" title="{tr('guild.title')}">
   <icon-tabs value="{guild-choice.tab}" items="{guild.tabs}" texts="guild.tabs" hints="guild.tab-hints" />
   <column class="sheet">
     <guild-home if="{guild-choice.tab == 'home'}" />

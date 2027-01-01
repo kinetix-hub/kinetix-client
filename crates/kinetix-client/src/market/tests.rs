@@ -94,6 +94,17 @@ fn a_thing_that_is_chosen_is_asked_for_once() {
 }
 
 #[test]
+fn what_a_menu_asked_for_is_chosen_when_the_window_opens() {
+    let mut visit = Visit::new(1_000);
+    visit.stage.close(WINDOW);
+    assert_eq!(visit.step(), [Order::LeaveMarket]);
+    visit.market.hear(&entered(0));
+    let asked = visit.hear(Message::Offers { page: SWORD, buys: Vec::new(), sells: Vec::new() });
+    assert_eq!(asked, [Order::SeeOffers(SWORD, true)]);
+    assert_eq!(visit.stage.text("market-choice.chosen"), "1:3");
+}
+
+#[test]
 fn an_offer_is_accepted_as_far_as_the_money_and_the_things_go() {
     let mut visit = Visit::new(1_000);
     visit.change("chosen", "2:0");

@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- What the character learned about the world, a page for each thing. -->
-<dialog id="cyclopedia" title="{tr('cyclopedia.title')}">
+<dialog id="cyclopedia" escapes="" title="{tr('cyclopedia.title')}">
   <icon-tabs value="{cyclopedia-choice.tab}" items="{cyclopedia.tabs}" texts="cyclopedia.tabs" hints="cyclopedia.tabs" />
   <column class="sheet">
     <items-page if="{cyclopedia-choice.tab == 'items'}" />

@@ -7,6 +7,10 @@ window:on("click", "#close", function()
     window:close()
 end)
 
+window:on("cancel", "*", function()
+    window:close()
+end)
+
 window:on("click", "get-coins", function()
     client.open_link("get-coins")
 end)

@@ -542,3 +542,24 @@ fn the_map_can_have_only_whole_sizes() {
     assert_eq!([size(own * 1.7, false), size(own * 1.7, true), size(own * 2.0, true)], [170, 100, 200]);
     assert_eq!([size(own * 0.8, true), size(own * 0.4, true)], [50, 40]);
 }
+
+/// The keyboard is of the game while they are open, and the key is for the one in the front.
+#[test]
+fn escape_closes_the_window_in_the_front() {
+    let mut stage = open(Path::new(PROJECT), "en", (1366, 768), 1.0);
+    stage.close("options");
+    // From another page of it, the key goes back to this one.
+    stage.change("market-choice.page", Value::Text("offers".into()));
+    stage.open_window("quest-log");
+    stage.update();
+    for name in ["blessings", "manage-containers", "cyclopedia", "market", "stash", "store", "guild", "options"] {
+        stage.open_window(name);
+        stage.update();
+        assert!(stage.interface.escape(), "{name}");
+        stage.update();
+        assert!(!stage.interface.is_open(name), "{name}");
+    }
+    assert!(stage.interface.escape() && stage.interface.is_open("quest-log"));
+    stage.update();
+    assert!(!stage.interface.is_open("quest-log") && !stage.interface.escape());
+}

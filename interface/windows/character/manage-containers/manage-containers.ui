@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Where each kind of loot goes, and what is left behind or taken. -->
-<dialog id="manage-containers" title="{tr('loot.title')}">
+<dialog id="manage-containers" escapes="" title="{tr('loot.title')}">
   <row class="columns">
     <column class="places">
       <option id="uses-main" text="{tr('loot.uses-main')}" value="{loot.uses-main}" help="{tr('loot.uses-main-help')}" />

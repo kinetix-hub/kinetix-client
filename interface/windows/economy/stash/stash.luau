@@ -21,3 +21,7 @@ end)
 window:on("click", "#close", function()
     window:close()
 end)
+
+window:on("cancel", "*", function()
+    window:close()
+end)

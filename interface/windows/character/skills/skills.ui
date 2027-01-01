@@ -12,7 +12,12 @@
       + tr('skills.rate-daily-' + player.rate.daily.state, percent: player.rate.daily.percent, time: player.rate.daily.time)
       + tr('skills.rate-calendar-' + player.rate.calendar-state, percent: player.rate.calendar)
       + tr('skills.rate-stamina-' + player.rate.stamina-state, factor: player.rate.stamina)}" />
-  <separator />
+  <separator if="{!player.rate.is-sold}" />
+  <row class="boost" if="{player.rate.is-sold}">
+    <separator />
+    <box class="buy" hint="{tr('skills.boost-hint')}" set="{store-choice.open}" to="boosts" />
+    <separator />
+  </row>
   <skill-line text="{tr('skills.hit-points')}" value="{number(player.hit-points)}" />
   <skill-line text="{tr('skills.mana')}" value="{number(player.mana)}" />
   <skill-line text="{tr('skills.soul')}" value="{number(player.soul)}" />

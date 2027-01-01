@@ -185,12 +185,15 @@ options:on("click", "#ok", function()
     options:close()
 end)
 
-options:on("click", "#cancel", function()
+local function give_up()
     game.change_hotkeys("restore")
     restore(saved)
     client.set_language(saved.language)
     options:close()
-end)
+end
+
+options:on("click", "#cancel", give_up)
+options:on("cancel", "*", give_up)
 
 for id, step in {
     [".edit-first"] = "edit-first",

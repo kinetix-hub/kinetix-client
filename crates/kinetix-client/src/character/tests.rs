@@ -105,6 +105,7 @@ fn no_text_is_missing_in_any_state() {
                 store: boost,
                 daily: boost,
                 low_level,
+                is_sold: number == 1,
                 calendar: low_level,
                 base: 0,
                 stamina: 50 * low_level / 5,

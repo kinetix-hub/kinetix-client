@@ -38,6 +38,7 @@ stamina-tired = "Você tem {time} horas restantes e recebe 50% menos experiênci
 stamina-normal = "Você tem {time} horas restantes"
 stamina-rested = "Restam {time} horas. Com conta premium, caçar dá mais experiência agora."
 offline-training-hint = "Você tem {time} horas de treino offline restantes"
+boost-hint = "Aumente o ganho de experiência por um tempo com um XP Boost!"
 rate-hint = "Caçar dá {all}% da experiência:\n- Base: {base}%"
 rate-low-level-none = ""
 rate-low-level-some = "\n- Nível baixo, até o 50: +{percent}%"

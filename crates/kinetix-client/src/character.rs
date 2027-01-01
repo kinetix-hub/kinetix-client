@@ -214,6 +214,7 @@ fn rate(player: &Player) -> Value {
         ("low-level", u32::from(rates.low_level).into()),
         ("low-level-state", is_any(rates.low_level)),
         ("store", boost(rates.store)),
+        ("is-sold", rates.is_sold.into()),
         ("daily", boost(rates.daily)),
         ("calendar", u32::from(rates.calendar).into()),
         ("calendar-state", is_any(rates.calendar)),

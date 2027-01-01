@@ -13,7 +13,7 @@ use crate::markup::{Attribute, Element};
 use crate::style::State;
 use crate::value::{Store, Value};
 
-pub(super) const ATTRIBUTES: [&str; 40] = [
+pub(super) const ATTRIBUTES: [&str; 41] = [
     "text",
     "class",
     "style",
@@ -33,6 +33,7 @@ pub(super) const ATTRIBUTES: [&str; 40] = [
     "value",
     "secret",
     "most",
+    "escapes",
     "modal",
     "reveal",
     "main",
@@ -159,6 +160,10 @@ impl Interface {
             }
             "behind" => {
                 self.nodes[node].behind = true;
+                return Ok(());
+            }
+            "escapes" => {
+                self.nodes[node].escapes = true;
                 return Ok(());
             }
             "modal" => {

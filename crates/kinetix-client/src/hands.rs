@@ -463,6 +463,7 @@ impl Hands {
                 Act::CollectReward(found) => self.orders.push(Order::CollectReward(found.target)),
                 Act::List(id) => self.to_list = Some(id),
                 Act::ManageLoot => stage.open_window(crate::loot::WINDOW),
+                Act::Explain(id) => stage.change("cyclopedia-choice.item", u32::from(id).into()),
                 Act::Copy(name) => entries::copy(name),
                 Act::Ask(order) => self.orders.push(order),
             }

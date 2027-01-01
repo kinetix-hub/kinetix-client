@@ -15,6 +15,10 @@ window:on("click", "#close", function()
     window:close()
 end)
 
+window:on("cancel", "*", function()
+    window:close()
+end)
+
 -- The other button of the mouse shows a charm in its own page.
 local function view(kind)
     local charm = state.get("cyclopedia.slots." .. kind)
