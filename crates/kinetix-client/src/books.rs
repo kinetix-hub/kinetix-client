@@ -104,7 +104,7 @@ impl Books {
         orders.extend(self.tasks.update(now, game, stage));
         orders.extend(self.imbuing.update(now, game, hands, stage, layouts));
         orders.extend(self.forge.update(now, game, stage));
-        orders.extend(self.destiny.update(game, stage, layouts));
+        orders.extend(self.destiny.update(now, game, stage, layouts));
         orders
     }
 
@@ -118,6 +118,7 @@ impl Books {
             self.tasks.wake_at(),
             self.imbuing.wake_at(),
             self.forge.wake_at(),
+            self.destiny.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

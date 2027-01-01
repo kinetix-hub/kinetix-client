@@ -29,6 +29,8 @@
     <wheel-drawing of="{wheel.drawing}" />
     <wheel-summary of="{wheel.summary}" adds-up="{wheel-choice.adds-up}" />
   </row>
+  <wheel-atelier of="{wheel.atelier}" if="{wheel-choice.page == 'atelier'}" />
+  <wheel-workshop of="{wheel.workshop}" frame="{wheel.frame}" if="{wheel-choice.page == 'workshop'}" />
   <separator class="wheel-line" />
   <row class="wheel-bottom">
     <box class="wheel-to-store" set="{store-choice.open}" to="premium" hint="{tr('wheel.get-premium')}" if="{wheel.head.needs-premium}"><box class="sign" through="" /></box>

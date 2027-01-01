@@ -21,6 +21,8 @@ pub enum Question {
     /// The code of the preset, or its address.
     Copy(String),
     Delete,
+    /// The gem that would be gone.
+    Dismantle(u16),
     /// The character has no wheel, but may see how it is.
     None {
         has_preview: bool,
@@ -52,6 +54,7 @@ impl Question {
                 (own("question.copy"), own("question.copy-text"), all.chain([("cancel", common("cancel"))]).collect())
             }
             Self::Delete => (own("question.delete"), own("question.delete-text"), yes_or_no()),
+            Self::Dismantle(_) => (own("question.dismantle"), own("question.dismantle-text"), yes_or_no()),
             Self::None { has_preview } => {
                 let all = match has_preview {
                     true => vec![("preview", own("preview")), ("cancel", common("cancel"))],

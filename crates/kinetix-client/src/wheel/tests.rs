@@ -3,6 +3,8 @@
 
 //! The wheel with the real files and without a window.
 
+mod bench;
+
 use kinetix_protocol::{Greeting, SLICES, Standing, VESSELS, WheelAccess, WheelGem};
 
 use super::*;
@@ -91,7 +93,7 @@ impl Client {
 
     fn step(&mut self) -> Vec<Order> {
         self.stage.update();
-        let orders = self.destiny.update(&self.game, &mut self.stage, &self.layouts);
+        let orders = self.destiny.update(Instant::now(), &self.game, &mut self.stage, &self.layouts);
         self.stage.update();
         assert_eq!(self.stage.problem(), None);
         orders

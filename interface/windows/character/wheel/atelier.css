@@ -1,0 +1,57 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SkillWheelGemAtelierPage.qml. What is of the two lists is in lists.css. */
+wheel-atelier { height: 522px; margin-top: var(--margin-related); gap: var(--margin-related); }
+.atelier-title { height: 17px; line-height: 17px; text-align: center; }
+.vessels { padding: var(--margin-related); gap: var(--margin-tight); flex-shrink: 0; }
+/* As wide as what is in it, and a share of what is left. */
+.vessel-of-1 { flex: 1; }
+.vessel-of-2 { flex: 2; }
+.vessel-of-3 { flex: 3; }
+.vessel { flex-basis: 0; min-width: 0; height: 114px; align-items: center; padding: 10px 0 5px 0; gap: var(--margin-unrelated); border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.bezel-back { width: 34px; height: 39px; background-image: url(windows/character/wheel/vessel.png); }
+.bezel { width: 34px; height: 39px; background-image: url(windows/character/wheel/bezels.png); }
+.vessel-gem { position: absolute; left: 1px; top: 4px; width: 32px; height: 32px; }
+.vessel-dim { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; background-image: url(windows/character/wheel/dim.png); }
+.atelier-below { flex: 1; min-height: 0; gap: var(--margin-related); }
+
+/* What is done with the gem that is chosen. */
+.atelier-side { width: 146px; flex-shrink: 0; }
+.atelier-side > .content { flex: 1; min-height: 0; gap: var(--margin-tight); }
+.atelier-side wheel-act { flex-shrink: 0; }
+.reshaping { height: 94px; flex-shrink: 0; }
+.reshaping > box { flex: 1; gap: var(--margin-related); }
+.reshaping-text { height: 39px; justify-content: end; overflow: hidden; }
+.reshaping-text > label, .revealing-name > label { white-space: normal; text-align: center; }
+/* Two long effects would not fit in three lines. */
+.reshaping-text.small-true > label { font-size: 8px; line-height: 10px; }
+.reshaping-row { gap: var(--margin-related); }
+.reshaping-mod { width: 50px; height: 50px; flex-shrink: 0; }
+.reshaping-light { position: absolute; left: 0; top: 0; width: 50px; height: 50px; }
+.reshaping-mod:hover > .reshaping-light { background-image: url(windows/character/wheel/grades-light.png); }
+.reshaping-acts { flex: 1; min-width: 0; gap: var(--margin-related); justify-content: center; }
+.reshaping-costs { gap: var(--margin-related); }
+balance.reshaping-gold { flex: 1; width: auto; min-width: 0; }
+/* The shortest way to write a hundred thousand takes all the room that there is. */
+balance.reshaping-gold { padding: 0; }
+balance.reshaping-fragments { width: 25px; }
+.reshaping-costs > balance > .amount { text-overflow: clip; }
+
+/* The gems that were not revealed. */
+.revealing { flex: 1; flex-basis: 0; min-height: 0; gap: var(--margin-related); }
+.revealing-of { flex: 1; min-height: 0; align-items: center; justify-content: center; }
+.revealing-gem { width: 32px; height: 32px; }
+.revealing-name { height: 26px; justify-content: end; }
+.revealing-row { gap: var(--margin-tight); }
+balance.revealing-gold { flex: 1; width: auto; min-width: 52px; }
+
+/* A gem in the list. */
+.gem-cell { width: 160px; height: 108px; flex-shrink: 0; margin: 5px 0 0 5px; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.cell-gem { position: absolute; left: 64px; top: 10px; width: 32px; height: 32px; }
+.cell-socketed { position: absolute; right: 9px; top: 9px; width: 32px; height: 32px; background-image: url(windows/character/wheel/gem-socketed.png); }
+.cell-mods { position: absolute; left: 0; right: 0; bottom: 7px; justify-content: center; gap: var(--margin-tight); }
+.cell-lock { position: absolute; left: 12px; top: 12px; width: 8px; height: 12px; }
+.lock { width: 8px; height: 12px; background-image: url(windows/character/wheel/unlocked.png); click-sounds: var(--button-sounds); }
+.lock.locked-true, .lock:active { background-image: url(windows/character/wheel/locked.png); }
+.lock:disabled { opacity: 0.6; }

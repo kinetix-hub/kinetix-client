@@ -1,0 +1,24 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* What the pages of the gems and of the mods have in common: the filters, the squares and the pictures of the mods. */
+.bench-help { position: absolute; top: -14px; right: 4px; }
+.wheel-list { flex: 1; min-width: 0; gap: var(--margin-related); }
+.wheel-filters { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+.wheel-filters > search, .wheel-filters > select { width: 155px; flex-shrink: 0; }
+wheel-turner { flex: 1; min-width: 0; flex-direction: row; align-items: center; margin-left: var(--margin-unrelated); gap: var(--margin-related); }
+wheel-turner > label { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.wheel-cells { flex: 1; min-height: 0; padding: 1px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+/* As high as its lines, which would share the room that is left. */
+.wheel-rows { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+.wheel-chosen { position: absolute; left: -3px; top: -3px; right: -3px; bottom: -3px; border-width: 2px; border-color: var(--chosen-place); }
+wheel-act.broad button { width: 64px; }
+
+/* The picture of a supreme mod goes a little beyond the middle of the one of its grade. */
+.mod-grade { width: 50px; height: 50px; flex-shrink: 0; background-image: url(windows/character/wheel/grades.png); }
+.mod-grade.grade-tone-grey { background-image: url(windows/character/wheel/grades-grey.png); }
+.mod-basic { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; background-image: url(windows/character/wheel/basic.png); }
+.mod-basic.basic-tone-grey { background-image: url(windows/character/wheel/basic-grey.png); }
+.mod-supreme { position: absolute; left: 10px; top: 5px; width: 35px; height: 35px; background-image: url(windows/character/wheel/supreme.png); }
+.mod-supreme.supreme-tone-grey { background-image: url(windows/character/wheel/supreme-grey.png); }
+.vessel-mods > wheel-mod { width: 49px; height: 50px; }

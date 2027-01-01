@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of two mods stays in the gem: the one that it has, or the one that was drawn. -->
+<dialog id="wheel-reshape" modal="" title="{tr('wheel.reshape.title')}">
+  <row class="reshape-sides">
+    <column class="reshape-side">
+      <frame class="reshape-of" caption="{tr('wheel.reshape.current')}"><reshape-mod of="{wheel-reshape.current}" /></frame>
+      <button class="reshape-act" set="{wheel-choice.reshaped}" to="keep" text="{tr('wheel.reshape.keep')}" />
+    </column>
+    <vertical-separator />
+    <column class="reshape-side">
+      <frame class="reshape-of" caption="{tr('wheel.reshape.new')}"><reshape-mod of="{wheel-reshape.new}" /></frame>
+      <box class="reshape-new">
+        <button class="reshape-act" set="{wheel-choice.reshaped}" to="new" text="{tr('wheel.reshape.replace')}" />
+        <box class="reshape-light" through="" />
+      </box>
+    </column>
+  </row>
+</dialog>

@@ -42,6 +42,11 @@ impl Words<'_> {
         format!("{sign}{}", self.interface.number(number))
     }
 
+    /// With a sign also when there is none of it.
+    pub fn signed_whole(&self, number: u32) -> String {
+        format!("+{}", self.interface.number(number.into()))
+    }
+
     pub fn share(&self, number: f64) -> String {
         format!("{}%", self.signed(number))
     }

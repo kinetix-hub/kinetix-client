@@ -3,6 +3,8 @@
 
 //! The Wheel of Destiny: the points of each slice, what they give, and the presets of the player.
 
+mod atelier;
+mod bench;
 mod board;
 mod code;
 mod dialogs;
@@ -10,30 +12,39 @@ mod frame;
 mod mods;
 mod perks;
 mod presets;
+mod prices;
+mod reshape;
 mod shown;
 mod summary;
 #[cfg(test)]
 mod tests;
+mod told;
 mod view;
 mod words;
+mod workshop;
 
 use std::rc::Rc;
+use std::time::Instant;
 
 use arboard::Clipboard;
 use kinetix_assets::{Appearances, Spells};
-use kinetix_protocol::{Message, Order, Wheel, WheelNews, WheelRequest};
+use kinetix_protocol::{GemRequest, Message, Order, Wheel, WheelNews, WheelRequest};
 use kinetix_ui::Value;
 
 use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::spell_list::open_spells;
 use crate::stage::Stage;
+use atelier::Atelier;
 use board::{BOARD, DOMAINS};
 use dialogs::{Naming, Origin, Question};
 use presets::{Plan, Presets};
+use prices::Means;
+use reshape::Drawn;
 use shown::Place;
 use view::View;
 use words::Words;
+use workshop::Workshop;
 
 pub const WINDOW: &str = "wheel";
 const DATA: &str = "wheel";
@@ -46,6 +57,8 @@ const PAGE: &str = "wheel";
 const GOLD: [u8; 2] = [0, 1];
 const LESSER: u8 = 0x54;
 const GREATER: u8 = 0x55;
+/// And the gems that were not revealed, by their quality.
+const UNREVEALED: [u8; 3] = [0x51, 0x52, 0x53];
 
 #[derive(Default)]
 pub struct Destiny {
@@ -61,9 +74,18 @@ pub struct Destiny {
     pointed: Option<Place>,
     is_open: bool,
     is_stale: bool,
-    has_premium: bool,
-    purse: [u64; 3],
+    means: Means,
     language: String,
+    atelier: Atelier,
+    workshop: Workshop,
+    /// The place of a gem that is being drawn again, and what came of it.
+    drawn: Option<Drawn>,
+    drew: Option<[u8; 3]>,
+    /// The light in the workshop, and when it goes on.
+    frame: u32,
+    /// The page that was seen in the last frame.
+    page: String,
+    next_frame: Option<Instant>,
 }
 
 fn choice(name: &str) -> String {
@@ -77,6 +99,11 @@ fn take(stage: &mut Stage, name: &str) -> Option<Value> {
     }
     stage.change(&choice(name), Value::Nil);
     Some(value)
+}
+
+/// What a list of choices is made of.
+fn names(all: impl IntoIterator<Item = &'static str>) -> Value {
+    Value::List(all.into_iter().map(Value::from).collect())
 }
 
 fn taken(stage: &mut Stage, name: &str) -> Option<usize> {
@@ -105,8 +132,13 @@ fn vocation_of(game: &Game) -> Option<u8> {
 impl Destiny {
     pub fn hear(&mut self, message: &Message) {
         let Message::Wheel(news) = message else { return };
-        if let WheelNews::Told { player, wheel } = &**news {
-            self.came = Some((*player, wheel.clone()));
+        match &**news {
+            WheelNews::Told { player, wheel } => self.came = Some((*player, wheel.clone())),
+            WheelNews::Revealed(gem) => {
+                self.atelier.reveal(*gem);
+                self.is_stale = true;
+            }
+            WheelNews::Reshaped { mods, .. } => self.drew = Some(*mods),
         }
     }
 
@@ -117,7 +149,7 @@ impl Destiny {
 
     pub fn close(&mut self, stage: &mut Stage) {
         *self = Self::default();
-        for window in [WINDOW, dialogs::QUESTION, dialogs::NAMING] {
+        for window in [WINDOW, dialogs::QUESTION, dialogs::NAMING, reshape::WINDOW] {
             stage.change(window, Value::Nil);
             stage.close(window);
         }
@@ -125,12 +157,10 @@ impl Destiny {
     }
 
     /// Returns what to ask the server for.
-    pub fn update(&mut self, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
-        let owned = |kind| game.state.resource(kind);
-        let gold = GOLD.into_iter().map(owned).fold(0, u64::saturating_add);
-        let (purse, has_premium) = ([gold, owned(LESSER), owned(GREATER)], game.state.standing().has_premium);
-        if (self.purse, self.has_premium) != (purse, has_premium) || self.language != stage.interface.language() {
-            (self.purse, self.has_premium, self.is_stale) = (purse, has_premium, true);
+    pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
+        let means = self.means_of(game);
+        if self.means != means || self.language != stage.interface.language() {
+            (self.means, self.is_stale) = (means, true);
             stage.interface.language().clone_into(&mut self.language);
         }
         let mut orders = Vec::new();
@@ -145,9 +175,28 @@ impl Destiny {
         orders.extend(self.answer(game, stage, layouts));
         if self.is_open {
             orders.extend(self.obey(stage, layouts));
+            orders.extend(self.follow_pages(stage));
+            orders.extend(self.choose_mod(stage));
             self.show(&game.appearances, stage);
+            self.light(now, stage);
         }
         orders.into_iter().map(|request| Order::Wheel(Box::new(request))).collect()
+    }
+
+    /// When the light in the workshop goes on.
+    pub fn wake_at(&self) -> Option<Instant> {
+        self.next_frame
+    }
+
+    fn means_of(&self, game: &Game) -> Means {
+        let owned = |kind| game.state.resource(kind);
+        Means {
+            has_premium: game.state.standing().has_premium,
+            can_change: self.view.as_ref().is_some_and(|view| view.rights(true).can_take),
+            gold: GOLD.into_iter().map(owned).fold(0, u64::saturating_add),
+            fragments: [LESSER, GREATER].map(owned),
+            unrevealed: UNREVEALED.map(owned),
+        }
     }
 
     /// Shows what the server told.
@@ -191,6 +240,9 @@ impl Destiny {
         (self.is_open, self.is_stale, self.pointed) = (true, true, None);
         let has_all = stage.value(&choice("adds-up"));
         stage.change(CHOICE, Value::map([("page", PAGE.into()), ("side", "information".into()), ("adds-up", has_all)]));
+        Atelier::start(stage);
+        Workshop::start(stage);
+        (self.atelier, self.workshop) = Default::default();
         stage.open_window(WINDOW);
     }
 
@@ -205,9 +257,10 @@ impl Destiny {
                 if let Some(view) = self.view.take().filter(|view| view.is_own) {
                     self.presets.settle(&Plan::of(&view.wheel));
                 }
-                (self.is_open, self.naming) = (false, None);
+                (self.is_open, self.naming, self.drawn, self.next_frame) = (false, None, None, None);
                 stage.change(DATA, Value::Nil);
                 stage.close(dialogs::NAMING);
+                stage.close(reshape::WINDOW);
                 if !matches!(self.question, Some(Question::None { .. })) {
                     self.question = None;
                     stage.close(dialogs::QUESTION);
@@ -267,6 +320,12 @@ impl Destiny {
                 self.presets.delete();
                 self.keep(layouts);
                 self.change_preset(self.presets.current);
+            }
+            (Question::Dismantle(gem), "yes") => {
+                // It may have been put in a vessel or locked since it was asked.
+                let view = self.view.as_ref()?;
+                let gem = self.atelier.to_dismantle(view, &self.means).filter(|own| *own == gem);
+                return gem.map(|gem| WheelRequest::Gem(GemRequest::Dismantle(gem)));
             }
             (Question::None { .. }, "preview") => {
                 let wheel = vocation_of(game).map(view::empty);
@@ -338,6 +397,9 @@ impl Destiny {
                     self.ask(Question::Copy(code), stage);
                 }
             }
+            "to-atelier" => stage.change(&choice("page"), "atelier".into()),
+            "place" | "dismantle" | "improve" => return self.work(&act, stage),
+            _ if act.starts_with("reshape-") || act.starts_with("reveal-") => return self.work(&act, stage),
             _ if can_manage => self.manage(&act, stage),
             _ => {}
         }
@@ -423,24 +485,33 @@ impl Destiny {
             interface: &stage.interface,
             spells: &spells,
         };
-        let rights = view.rights(self.has_premium);
+        let rights = view.rights(self.means.has_premium);
         let told = |place: Option<Place>| place.map_or(Value::Nil, |place| words.told(place, rights));
         let pointed = told(pointed);
         if !is_stale {
             return put(stage, "pointed", pointed);
         }
+        let Means { gold, fragments: [lesser, greater], .. } = self.means;
+        let purse = [gold, lesser, greater];
+        let is_seen = |page: &str| view.is_own && self.page == page;
+        let atelier = is_seen("atelier").then(|| self.atelier.told(&words, view, &self.means, files));
+        let workshop = is_seen("workshop").then(|| self.workshop.told(&words, view, &self.means));
         let parts = [
+            ("atelier", atelier.unwrap_or_default()),
+            ("workshop", workshop.unwrap_or_default()),
             ("pointed", pointed),
             ("chosen", told(view.chosen)),
             ("drawing", words.drawing(view.chosen)),
             ("summary", words.summary()),
             ("points", words.points(view, files)),
-            ("head", words.head(view, self.has_premium)),
-            ("foot", words.foot(view, &self.presets, self.purse, self.is_preset_changed())),
+            ("head", words.head(view, self.means.has_premium)),
+            ("foot", words.foot(view, &self.presets, purse, self.is_preset_changed())),
         ];
         for (name, value) in parts {
             put(stage, name, value);
         }
+        self.atelier.write_back(stage);
+        self.workshop.write_back(stage);
     }
 }
 

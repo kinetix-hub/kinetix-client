@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A mod over the picture of its grade, or only the place for one. -->
+<component name="wheel-mod" props="of">
+  <box class="mod-grade {'grade-tone' + of.tone}" cell="{of.grade}">
+    <box class="mod-supreme {'supreme-tone' + of.tone}" cell="{of.number}" hint="{of.hint}" if="{of.is-supreme}" />
+    <box class="mod-basic {'basic-tone' + of.tone}" cell="{of.number}" hint="{of.hint}" if="{of.is-basic}" />
+  </box>
+</component>

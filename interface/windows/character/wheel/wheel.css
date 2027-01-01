@@ -50,6 +50,7 @@ wheel-heading > help { position: absolute; right: 0; top: 1px; }
 .mark.second { background-image: url(windows/character/wheel/second-off.png); }
 .mark.second.has-true { background-image: url(windows/character/wheel/second.png); }
 .wheel-space { flex: 1; }
+.wheel-to-atelier > button { margin-bottom: var(--margin-related); }
 .wheel-steps { gap: var(--margin-tight); }
 .wheel-steps button { width: 34px; min-width: 34px; }
 .clicks { white-space: normal; }

@@ -1,0 +1,17 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official GemAtelierGemReshapeDialog.qml. */
+#wheel-reshape { width: 574px; }
+.reshape-sides { gap: var(--margin-unrelated); }
+.reshape-side { flex: 1; flex-basis: 0; min-width: 0; gap: var(--margin-unrelated); align-items: center; }
+.reshape-of { width: 100%; height: 130px; }
+reshape-mod { align-items: center; margin-top: var(--margin-unrelated); gap: var(--margin-unrelated); }
+reshape-mod > label { text-align: center; white-space: normal; }
+.reshape-grade { width: 50px; height: 50px; background-image: url(windows/character/wheel/grades.png); }
+.reshape-basic { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; background-image: url(windows/character/wheel/basic.png); }
+.reshape-supreme { position: absolute; left: 10px; top: 5px; width: 35px; height: 35px; background-image: url(windows/character/wheel/supreme.png); }
+.reshape-act { width: 150px; height: 26px; }
+.reshape-act > .text { font-size: 11px; line-height: 13px; }
+.reshape-new { width: 150px; height: 26px; }
+.reshape-light { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-image-source: url(windows/character/wheel/highlight.png); border-image-slice: 1; }

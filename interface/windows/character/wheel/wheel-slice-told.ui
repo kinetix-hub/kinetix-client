@@ -22,6 +22,7 @@
   </row>
   <box class="wheel-space" if="{!of.about}" />
   <box if="{!pointed}">
+    <box class="wheel-to-atelier" if="{head.is-own}"><button set="{wheel-choice.act}" to="to-atelier" text="{tr('wheel.selection.to-atelier')}" if="{of.is-vessel}" /></box>
     <row class="wheel-steps" if="{head.is-own}">
       <wheel-button act="less-all" text="{tr('wheel.selection.less-all')}" why="{of.less-why}" />
       <wheel-step act="less" text="{tr('wheel.selection.less')}" why="{of.less-why}" />

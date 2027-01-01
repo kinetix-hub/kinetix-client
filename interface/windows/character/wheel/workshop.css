@@ -1,0 +1,36 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SkillWheelFragmentWorkshopPage.qml. */
+wheel-workshop { height: 522px; margin-top: var(--margin-related); flex-direction: row; gap: var(--margin-related); }
+.workshop-side { width: 352px; flex-shrink: 0; gap: var(--margin-related); }
+.workshop-sum { height: 62px; flex-shrink: 0; }
+.workshop-gains { margin: 0 5px; }
+.workshop-gains > column { flex: 1; flex-basis: 0; min-width: 0; }
+.workshop-grades { flex: 1; min-height: 0; }
+.workshop-grades > .content { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
+.no-mod { flex: 1; text-align: center; align-self: stretch; margin-top: 215px; }
+.grades { flex: 1; min-height: 0; }
+.grades-name { height: 13px; margin: 20px 0 5px 0; text-align: center; }
+.grade-step { height: 54px; margin: 0 0 49px 0; flex-shrink: 0; }
+.grade-step:last { margin: 0; }
+.grade-circle { position: absolute; left: 25px; top: 0; width: 54px; height: 54px; background-image: url(windows/character/wheel/circle-middle.png); }
+.grade-circle.of-3 { background-image: url(windows/character/wheel/circle-top.png); }
+.grade-circle.of-0 { background-image: url(windows/character/wheel/circle-bottom.png); }
+.grade-circle > wheel-mod { position: absolute; left: 2px; top: 2px; }
+.circle-light { position: absolute; left: 0; top: 0; width: 54px; height: 54px; background-image: url(windows/character/wheel/glow-middle.png); }
+.circle-light.of-3 { background-image: url(windows/character/wheel/glow-top.png); }
+.circle-light.of-0 { background-image: url(windows/character/wheel/glow-bottom.png); }
+.grade-line { position: absolute; left: 49px; top: 54px; width: 6px; height: 49px; background-image: url(windows/character/wheel/circle-line.png); }
+.grade-line.of-0 { display: none; }
+.line-light { position: absolute; left: 1px; top: 0; width: 4px; height: 49px; background-image: url(windows/character/wheel/glow-line.png); }
+/* Its middle is 215 from the side of the frame. */
+.grade-text { position: absolute; left: 84px; top: -10px; width: 263px; height: 74px; align-items: center; justify-content: center; }
+.grade-text > label { text-align: center; white-space: normal; }
+.grades-below { position: absolute; left: 5px; bottom: 5px; gap: var(--margin-tight); }
+balance.improving { width: 64px; }
+
+/* A mod in the list. */
+.mod-cell { width: 116px; height: 77px; flex-shrink: 0; margin: 5px 0 0 5px; align-items: center; justify-content: center; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.mod-socketed { position: absolute; left: 9px; top: 9px; width: 12px; height: 12px; background-image: url(windows/character/wheel/mod-socketed.png); }
+.mod-amount { position: absolute; right: 9px; top: 9px; }

@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A button of the atelier or of the workshop: `off` when it cannot be used, and `why` when there is a reason to tell. -->
+<component name="wheel-act" props="act text off why">
+  <box class="blocked" hint="{why}" if="{why + off}"><button text="{text}" disabled="{true}" /></box>
+  <button set="{wheel-choice.act}" to="{act}" text="{text}" if="{!(why + off)}" />
+</component>

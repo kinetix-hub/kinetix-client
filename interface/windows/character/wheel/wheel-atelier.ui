@@ -1,0 +1,69 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The Gem Atelier: the vessels, what is done with a gem, the gems that the character has, and those to be revealed. -->
+<component name="wheel-atelier" props="of">
+  <label class="atelier-title" text="{tr('wheel.atelier.choose')}" />
+  <row class="vessels">
+    <box class="vessel vessel-of-{one.size}" for="one in of.vessels" set="{wheel-choice.vessel}" to="{one.number}" disabled="{one.is-locked}">
+      <box class="bezel-back" through=""><box class="bezel" cell="{one.bezel}"><item class="vessel-gem" of="{one.gem}" if="{one.gem}" /></box></box>
+      <row class="vessel-mods"><wheel-mod for="mod in one.mods" of="{mod}" /></row>
+      <box class="vessel-dim" through="" if="{one.is-locked}" />
+      <box class="wheel-chosen" through="" if="{one.is-chosen}" />
+    </box>
+  </row>
+  <row class="atelier-below">
+    <frame class="atelier-side" caption="{tr('wheel.atelier.modify')}">
+      <help class="bench-help" text="{tr('wheel.atelier.reshape-hint')}" />
+      <wheel-act act="place" text="{of.place.text}" off="{of.place.off}" why="{of.place.why}" />
+      <box class="wheel-space" />
+      <box class="reshaping" for="mod in of.mods">
+        <box if="{mod.picture}">
+          <box class="reshaping-text small-{mod.is-long}"><label text="{mod.text}" /></box>
+          <row class="reshaping-row">
+            <box class="reshaping-mod" set="{wheel-choice.to-mod}" to="{mod.picture.code}">
+              <wheel-mod of="{mod.picture}" />
+              <box class="reshaping-light" cell="{mod.picture.grade}" through="" />
+            </box>
+            <column class="reshaping-acts">
+              <wheel-act act="{mod.act}" text="{tr('wheel.atelier.reshape')}" why="{mod.why}" />
+              <row class="reshaping-costs">
+                <balance class="reshaping-gold" text="{mod.gold.text}" short="{mod.gold.short}" coin="gold" />
+                <balance class="reshaping-fragments" text="{mod.fragments.text}" short="{mod.fragments.short}" coin="{mod.coin}" />
+              </row>
+            </column>
+          </row>
+        </box>
+      </box>
+      <box class="wheel-space" />
+      <wheel-act act="dismantle" text="{of.dismantle.text}" off="{of.dismantle.off}" why="{of.dismantle.why}" />
+    </frame>
+    <column class="wheel-list">
+      <row class="wheel-filters">
+        <search value="{wheel-choice.gem-sought}" />
+        <select value="{wheel-choice.gem-quality}" items="{of.qualities}" texts="wheel.quality" />
+        <checkbox value="{wheel-choice.gem-locked}" text="{tr('wheel.atelier.locked-only')}" />
+        <wheel-turner value="{wheel-choice.gem-page}" last="{of.last}" text="{of.page}" />
+      </row>
+      <box class="wheel-cells"><box class="wheel-rows">
+        <box class="gem-cell" for="gem in of.gems" set="{wheel-choice.gem}" to="{gem.id}">
+          <item class="cell-gem" of="{gem.thing}" through="" />
+          <box class="cell-socketed" through="" if="{gem.is-socketed}" />
+          <row class="cell-mods"><wheel-mod for="mod in gem.mods" of="{mod}" /></row>
+          <box class="cell-lock" hint="{of.lock-hint}"><box class="lock {'locked-' + gem.is-locked}" set="{wheel-choice.lock}" to="{gem.id}" disabled="{!of.can-lock}" /></box>
+          <box class="wheel-chosen" through="" if="{gem.is-chosen}" />
+        </box>
+      </box></box>
+    </column>
+    <frame class="atelier-side" caption="{tr('wheel.atelier.revelation')}">
+      <help class="bench-help" text="{tr('wheel.atelier.reveal-hint')}" />
+      <box class="revealing" for="one in of.reveals">
+        <box class="revealing-of"><item class="revealing-gem" of="{one.thing}" hint="{one.name}" /></box>
+        <box class="revealing-name"><label text="{one.text}" /></box>
+        <row class="revealing-row">
+          <wheel-act class="broad" act="{one.act}" text="{tr('wheel.atelier.reveal')}" why="{one.why}" />
+          <balance class="revealing-gold" text="{one.gold.text}" short="{one.gold.short}" coin="gold" />
+        </row>
+      </box>
+    </frame>
+  </row>
+</component>

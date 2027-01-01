@@ -1,0 +1,48 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The Fragment Workshop: what all the grades give, those of the mod that is chosen, and every mod of the vocation. -->
+<component name="wheel-workshop" props="of frame">
+  <column class="workshop-side">
+    <frame class="workshop-sum" caption="{tr('wheel.workshop.summary')}">
+      <help class="bench-help" text="{tr('wheel.workshop.summary-hint')}" />
+      <row class="workshop-gains">
+        <column><label text="{of.points + ' ' + tr('wheel.workshop.points')}" /><label text="{of.stats + ' ' + tr('wheel.summary.mana')}" /></column>
+        <column><label text="{of.stats + ' ' + tr('wheel.summary.health')}" /><label text="{of.stats + ' ' + tr('wheel.summary.capacity')}" /></column>
+      </row>
+    </frame>
+    <frame class="workshop-grades" caption="{tr('wheel.workshop.improve')}">
+      <label class="no-mod" text="{tr('wheel.workshop.none')}" if="{!of.chosen}" />
+      <box class="grades" if="{of.chosen}">
+        <label class="grades-name" text="{of.chosen.name}" />
+        <box class="grade-step" for="step in of.chosen.steps">
+          <box class="grade-line {step.name}"><box class="line-light" cell="{frame}" if="{step.is-reached}" /></box>
+          <box class="grade-circle {step.name}">
+            <box class="circle-light {step.name}" cell="{frame}" if="{step.is-reached}" />
+            <wheel-mod of="{step.picture}" />
+          </box>
+          <box class="grade-text"><label text="{step.text}" disabled="{!step.is-current}" /></box>
+        </box>
+        <row class="grades-below" if="{of.chosen.price}">
+          <wheel-act class="broad" act="improve" text="{tr('wheel.workshop.enhance')}" why="{of.chosen.price.why}" />
+          <balance class="improving" text="{of.chosen.price.gold.text}" short="{of.chosen.price.gold.short}" coin="gold" />
+          <balance class="improving" text="{of.chosen.price.fragments.text}" short="{of.chosen.price.fragments.short}" coin="{of.chosen.price.coin}" />
+        </row>
+      </box>
+    </frame>
+  </column>
+  <column class="wheel-list">
+    <row class="wheel-filters">
+      <search value="{wheel-choice.mod-sought}" />
+      <select value="{wheel-choice.mod-kind}" items="{of.kinds}" texts="wheel.kind" />
+      <wheel-turner value="{wheel-choice.mod-page}" last="{of.last}" text="{of.page}" />
+    </row>
+    <box class="wheel-cells"><box class="wheel-rows">
+      <box class="mod-cell" for="mod in of.mods" set="{wheel-choice.mod}" to="{mod.code}">
+        <wheel-mod of="{mod.picture}" />
+        <box class="mod-socketed" hint="{tr('wheel.workshop.socketed')}" if="{mod.is-socketed}" />
+        <label class="mod-amount" text="{mod.amount}" hint="{mod.amount-hint}" if="{mod.amount}" />
+        <box class="wheel-chosen" through="" if="{mod.is-chosen}" />
+      </box>
+    </box></box>
+  </column>
+</component>
