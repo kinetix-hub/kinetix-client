@@ -3,6 +3,8 @@
 
 //! The window that lists the spells of the game: which ones are seen, and all about the one that is chosen.
 
+pub mod filter;
+
 use std::path::Path;
 use std::rc::Rc;
 
@@ -15,29 +17,19 @@ use toml::Value as Kind;
 use crate::action_bars::{GROUPS, can_cast};
 use crate::layouts::Layouts;
 use crate::stage::Stage;
+use filter::{FILTERS, Filter};
 
 pub const WINDOW: &str = "spell-list";
 const DATA: &str = "spell-list";
 const TURNED: &str = "layout.spell-list.turned";
 const PART: &str = "spell-list";
-/// Only the spells of the character, or of its level, or that it learned. At first these are off.
-const OWN: &str = "own-vocation";
-const LEVEL: &str = "own-level";
-const LEARNT: &str = "learnt";
 /// By the number that the server gives them; the one of a promotion is ten more.
-const VOCATIONS: [(Vocation, &str); 5] = [
+pub const VOCATIONS: [(Vocation, &str); 5] = [
     (Vocation::Knight, "knight"),
     (Vocation::Paladin, "paladin"),
     (Vocation::Sorcerer, "sorcerer"),
     (Vocation::Druid, "druid"),
     (Vocation::Monk, "monk"),
-];
-const KINDS: [(SpellGroup, &str); 3] =
-    [(SpellGroup::Attack, "attack"), (SpellGroup::Healing, "healing"), (SpellGroup::Support, "support")];
-/// What the player can turn. The other ones are on at first, and hide something when they are turned off.
-const FILTERS: [&str; 15] = [
-    OWN, "knight", "paladin", "sorcerer", "druid", "monk", "attack", "healing", "support", "instant", "rune", "free",
-    "premium", LEVEL, LEARNT,
 ];
 
 /// All the spells. Without the file, there are none.
@@ -52,6 +44,11 @@ pub fn vocation_of(state: &State) -> Option<Vocation> {
     VOCATIONS.get(own).map(|(own, _)| *own)
 }
 
+/// Whether what the lists say of the spells may be another after this.
+pub fn changes_spells(message: &Message) -> bool {
+    matches!(message, Message::Spells(_) | Message::SpellChanges(_) | Message::Player(_) | Message::Standing(_))
+}
+
 /// The spell whose picture is at this part of the data.
 pub fn spell_at(path: &str, stage: &Stage) -> Option<u16> {
     path.strip_prefix(DATA)?.strip_prefix(".rows.")?;
@@ -61,8 +58,7 @@ pub fn spell_at(path: &str, stage: &Stage) -> Option<u16> {
 /// What decides which spells are seen, besides the game.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 struct Given {
-    search: String,
-    turned: Vec<&'static str>,
+    filter: Filter,
     language: String,
 }
 
@@ -106,10 +102,7 @@ impl SpellList {
     }
 
     pub fn hear(&mut self, message: &Message) {
-        self.is_stale |= matches!(
-            message,
-            Message::Spells(_) | Message::SpellChanges(_) | Message::Player(_) | Message::Standing(_)
-        );
+        self.is_stale |= changes_spells(message);
     }
 
     /// Shows what changed, and remembers what the player wants to see.
@@ -127,8 +120,7 @@ impl SpellList {
             return;
         }
         let given = Given {
-            search: stage.text(&format!("{DATA}.search")).trim().to_lowercase(),
-            turned,
+            filter: Filter { search: stage.text(&format!("{DATA}.search")).to_lowercase(), turned },
             language: stage.interface.language().to_owned(),
         };
         let is_new = self.is_stale || self.given.as_ref() != Some(&given);
@@ -149,7 +141,7 @@ impl SpellList {
     }
 
     fn show_rows(&mut self, given: &Given, state: &State, stage: &mut Stage) {
-        let is_seen = |spell: &&Spell| is_seen(spell, given, state);
+        let is_seen = |spell: &&Spell| given.filter.sees(spell, state);
         let seen: Vec<_> = self.spells.iter().filter(is_seen).collect();
         let rows: Vec<_> = seen.iter().map(|spell| (spell.id, !can_cast(spell, state))).collect();
         let is_same = rows.len() == self.rows.len() && rows.iter().zip(&self.rows).all(|(new, old)| new.0 == old.0);
@@ -175,37 +167,8 @@ impl SpellList {
     }
 }
 
-fn is_seen(spell: &Spell, given: &Given, state: &State) -> bool {
-    let is_turned = |name: &str| given.turned.contains(&name);
-    let of_vocation = || {
-        if spell.vocations.is_empty() {
-            return true;
-        }
-        if is_turned(OWN) {
-            // Who has none yet sees all of them.
-            return vocation_of(state).is_none_or(|own| spell.vocations.contains(&own));
-        }
-        VOCATIONS.iter().any(|(vocation, name)| spell.vocations.contains(vocation) && !is_turned(name))
-    };
-    // One of another kind is never hidden by these.
-    let of_kind = || {
-        let mut own = KINDS.iter().filter(|(kind, _)| [spell.group, spell.second_group].contains(kind)).peekable();
-        own.peek().is_none() || own.any(|(_, name)| !is_turned(name))
-    };
-    let is_meant = |text: &str| text.to_lowercase().contains(&given.search);
-    // The two without a picture are not in the list of the official client either.
-    spell.icon.is_some()
-        && of_vocation()
-        && of_kind()
-        && !is_turned(if spell.rune.is_some() { "rune" } else { "instant" })
-        && !is_turned(if spell.is_premium { "premium" } else { "free" })
-        && !(is_turned(LEVEL) && spell.level > state.player().level.into())
-        && !(is_turned(LEARNT) && !state.knows(spell.id))
-        && (is_meant(&spell.name) || is_meant(&spell.words))
-}
-
 /// As the official client writes it, which never uses hours.
-fn time(milliseconds: i64) -> String {
+pub fn time(milliseconds: i64) -> String {
     let milliseconds = milliseconds.max(0);
     let (minutes, rest) = (milliseconds / 60_000, milliseconds % 60_000);
     let seconds = rest as f64 / 1000.0;
@@ -216,28 +179,46 @@ fn time(milliseconds: i64) -> String {
     }
 }
 
+/// What it costs to this character.
+pub fn mana(spell: &Spell, state: &State) -> i64 {
+    (i64::from(spell.mana) + state.change_of(spell.id, SpellPart::Mana)).max(0)
+}
+
+/// What its magic is made of.
+pub fn magic(spell: &Spell, interface: &Interface) -> String {
+    match spell.element {
+        Some(element) => interface.translate(&format!("elements.{element}"), &[]),
+        None if spell.is_of_weapon => interface.translate("spell-list.variable", &[]),
+        None => "-".to_owned(),
+    }
+}
+
+pub fn group_name(group: SpellGroup, interface: &Interface) -> Option<String> {
+    let (_, name) = GROUPS.iter().find(|(known, _)| *known == group)?;
+    Some(interface.translate(&format!("actions.groups.{name}"), &[]))
+}
+
+/// The names of its groups, and how long this character waits for the other spells of each one.
+pub fn groups(spell: &Spell, state: &State, interface: &Interface) -> (Vec<String>, Vec<String>) {
+    let (first, second) = spell.group_waits;
+    let groups = [(spell.group, first, SpellPart::GroupWait), (spell.second_group, second, SpellPart::SecondGroupWait)];
+    let told = |(group, wait, part)| {
+        let wait = i64::from(wait) * 1000 + state.change_of(spell.id, part);
+        Some((group_name(group, interface)?, time(wait)))
+    };
+    groups.into_iter().filter_map(told).unzip()
+}
+
 /// What the window says of a spell, with what is different for this character.
 fn about(spell: &Spell, state: &State, interface: &Interface) -> Value {
     let tr = |key: &str| interface.translate(key, &[]);
     let vocations = VOCATIONS.iter().filter(|(vocation, _)| spell.vocations.contains(vocation));
     let vocations: Vec<_> = vocations.map(|(_, name)| tr(&format!("spell-list.vocations.{name}"))).collect();
-    let mut groups = Vec::new();
-    let mut waits = vec![time(i64::from(spell.wait) * 1000 + state.change_of(spell.id, SpellPart::Wait))];
-    let (first, second) = spell.group_waits;
-    for (group, wait, part) in
-        [(spell.group, first, SpellPart::GroupWait), (spell.second_group, second, SpellPart::SecondGroupWait)]
-    {
-        if let Some((_, name)) = GROUPS.iter().find(|(known, _)| *known == group) {
-            groups.push(tr(&format!("actions.groups.{name}")));
-            waits.push(time(i64::from(wait) * 1000 + state.change_of(spell.id, part)));
-        }
-    }
-    let magic = match spell.element {
-        Some(element) => tr(&format!("elements.{element}")),
-        None if spell.is_of_weapon => tr("spell-list.variable"),
-        None => "-".to_owned(),
-    };
-    let mana = (i64::from(spell.mana) + state.change_of(spell.id, SpellPart::Mana)).max(0);
+    let wait = time(i64::from(spell.wait) * 1000 + state.change_of(spell.id, SpellPart::Wait));
+    let (groups, group_waits) = groups(spell, state, interface);
+    let waits: Vec<_> = std::iter::once(wait).chain(group_waits).collect();
+    let magic = magic(spell, interface);
+    let mana = mana(spell, state);
     Value::map([
         ("name", spell.name.as_str().into()),
         ("words", spell.words.as_str().into()),

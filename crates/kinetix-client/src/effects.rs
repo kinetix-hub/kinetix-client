@@ -27,7 +27,7 @@ const FAR: u16 = 20;
 /// Less than this is as nothing.
 const LEAST_SEEN: f32 = 0.01;
 /// Milliseconds that something takes to fly over a tile. What is longer than whole tiles is as fast as them.
-const FLIES: u64 = 150;
+pub const FLIES: u64 = 150;
 /// Milliseconds that a number is seen.
 const RISES: u64 = 1000;
 /// Two of the same color that come within this time are one.
@@ -265,7 +265,7 @@ fn push<T>(list: &mut VecDeque<T>, most: usize, one: T) {
 }
 
 /// Which of the nine pictures goes that way: the ones of the sides are for less than an eighth of a turn around each.
-fn side(across: f32, down: f32) -> (u8, u8) {
+pub fn side(across: f32, down: f32) -> (u8, u8) {
     let angle = (-down).atan2(across).to_degrees();
     match angle {
         _ if angle.abs() >= 157.5 => (0, 1),

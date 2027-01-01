@@ -5,7 +5,7 @@ mod addons;
 mod menu;
 
 use std::cell::RefCell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
@@ -347,6 +347,11 @@ impl Stage {
         self.interface.tick(now);
         self.interface.tick(now + std::time::Duration::from_secs(1));
         Some(())
+    }
+
+    /// Where the files of the client are.
+    pub fn root(&self) -> &Path {
+        &self.root
     }
 
     /// From now on the windows show the items of these files.

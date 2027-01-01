@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which spells are in the list. It closes by itself when the pointer leaves it. -->
+<component name="archive-filter" dismiss="{cyclopedia-choice.archive.filters}">
+  <folding-frame class="archive-filter" caption="{tr('archive.filter')}" open="{cyclopedia-choice.archive.filters}">
+    <checkbox value="{cyclopedia-choice.archive.filter.own-vocation}" text="{tr('spell-list.menu.own-vocation')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.own-level}" text="{tr('spell-list.menu.own-level')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.learnt}" text="{tr('spell-list.menu.learnt')}" />
+    <separator />
+    <checkbox value="{cyclopedia-choice.archive.filter.druid}" text="{tr('spell-list.menu.druid')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.knight}" text="{tr('spell-list.menu.knight')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.paladin}" text="{tr('spell-list.menu.paladin')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.sorcerer}" text="{tr('spell-list.menu.sorcerer')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.monk}" text="{tr('spell-list.menu.monk')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.all-vocations}" text="{tr('spell-list.menu.all-vocations')}" />
+    <separator />
+    <checkbox value="{cyclopedia-choice.archive.filter.attack}" text="{tr('spell-list.menu.attack')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.healing}" text="{tr('spell-list.menu.healing')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.support}" text="{tr('spell-list.menu.support')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.all-groups}" text="{tr('spell-list.menu.all-groups')}" />
+    <separator />
+    <checkbox value="{cyclopedia-choice.archive.filter.premium}" text="{tr('spell-list.menu.premium')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.free}" text="{tr('spell-list.menu.free')}" />
+    <separator />
+    <checkbox value="{cyclopedia-choice.archive.filter.rune}" text="{tr('spell-list.menu.rune')}" />
+    <checkbox value="{cyclopedia-choice.archive.filter.instant}" text="{tr('spell-list.menu.instant')}" />
+  </folding-frame>
+</component>

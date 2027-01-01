@@ -3,6 +3,7 @@
 
 //! The items that are seen in the windows. Their sprites are opened in another thread, apart from the ones of the map.
 
+pub mod preview;
 mod remote;
 
 use std::collections::{HashMap, HashSet};
@@ -18,6 +19,7 @@ use kinetix_ui::{Look, Things, Worth};
 use crate::map::Figure;
 use crate::options::LootColor;
 use crate::prices::Prices;
+use preview::SpellPreview;
 use remote::Remote;
 
 /// The next look at what was asked for.
@@ -65,6 +67,8 @@ pub struct ItemPictures {
     pieces: HashMap<u32, Sprite>,
     /// What does not come with the game.
     pub remote: Remote,
+    /// What is seen of a spell before it is cast.
+    pub preview: SpellPreview,
     /// When one of them changes.
     next: Option<Instant>,
     /// What things are worth, and how the player wants to see it.
@@ -88,6 +92,7 @@ impl ItemPictures {
             pieces_wanted: HashSet::new(),
             pieces: HashMap::new(),
             remote: Remote::default(),
+            preview: SpellPreview::default(),
             next: None,
             prices: Rc::default(),
             loot_color: LootColor::None,
@@ -101,6 +106,10 @@ impl ItemPictures {
     /// Before everything is painted again: keeps what is ready.
     pub fn begin(&mut self, images: &mut Images) {
         while let Some(loaded) = self.loader.take() {
+            let is_for_preview = loaded.sprite.as_ref().is_ok_and(|sprite| self.preview.hear(loaded.id, sprite));
+            if is_for_preview && !self.pieces_wanted.contains(&loaded.id) {
+                continue;
+            }
             match loaded.sprite {
                 Ok(sprite) if self.pieces_wanted.remove(&loaded.id) => {
                     if self.pieces.len() >= MOST_PIECES {
@@ -119,7 +128,9 @@ impl ItemPictures {
             }
         }
         self.remote.begin();
-        self.next = None;
+        let (missing, changes) = self.preview.draw(&self.files, &self.broken, images);
+        self.wanted.extend(missing);
+        self.next = Instant::now().checked_add(changes);
     }
 
     /// After it: asks for what is missing.
@@ -335,6 +346,24 @@ fn put_over(below: &mut Sprite, over: &Sprite) {
             if over[3] > 127 {
                 *below = *over;
             }
+        }
+    }
+}
+
+/// A sprite over a larger picture, with its corner at this pixel of it.
+fn put_at(below: &mut Sprite, over: &Sprite, x: i32, y: i32) {
+    for (line, pixels) in (y..).zip(over.pixels.chunks_exact((over.width.max(1) * 4) as usize)) {
+        for (column, pixel) in (x..).zip(pixels.as_chunks::<4>().0) {
+            if !(0..below.width as i32).contains(&column) || !(0..below.height as i32).contains(&line) {
+                continue;
+            }
+            let start = (line as u32 * below.width + column as u32) as usize * 4;
+            let Some([red, green, blue, alpha]) = below.pixels.get_mut(start..start + 4) else { continue };
+            let [.., opacity] = pixel.map(u32::from);
+            for (below, over) in [red, green, blue].into_iter().zip(pixel) {
+                *below = ((u32::from(*over) * opacity + u32::from(*below) * (255 - opacity)) / 255) as u8;
+            }
+            *alpha = (u32::from(*alpha)).max(opacity) as u8;
         }
     }
 }

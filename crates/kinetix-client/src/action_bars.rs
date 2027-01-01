@@ -226,6 +226,7 @@ impl ActionBars {
         self.follow_look(stage);
         self.follow_options(stage, layouts);
         self.follow_choices(stage, layouts);
+        self.assign_spell(stage, layouts);
         self.follow_menu(reach, stage, layouts);
         self.follow_draft(reach, hands, stage);
         self.follow_page(reach, stage, layouts);

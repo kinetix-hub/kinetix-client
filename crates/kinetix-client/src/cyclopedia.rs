@@ -3,6 +3,7 @@
 
 //! The Cyclopedia: one window with a page for each thing that the character learns about the world.
 
+mod archive;
 mod beast_page;
 mod bestiary;
 mod boss_slots;
@@ -23,6 +24,7 @@ use kinetix_ui::Value;
 use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
+use archive::Archive;
 use bestiary::Bestiary;
 use boss_slots::BossSlots;
 use boss_waits::BossWaits;
@@ -37,11 +39,12 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 5] = [ITEMS, BESTIARY, "charms", BOSSTIARY, BOSS_SLOTS];
+const TABS: [&str; 6] = [ITEMS, BESTIARY, "charms", BOSSTIARY, BOSS_SLOTS, ARCHIVE];
 const ITEMS: &str = "items";
 const BESTIARY: &str = "bestiary";
 const BOSSTIARY: &str = "bosstiary";
 const BOSS_SLOTS: &str = "boss-slots";
+const ARCHIVE: &str = "archive";
 /// How often the waits are counted while one of them is in sight.
 const TICK: Duration = Duration::from_secs(1);
 /// How the server numbers the charm points and the echoes: what is left, and then all of them.
@@ -70,6 +73,7 @@ pub struct Cyclopedia {
     boss_tracker: Tracker,
     waits: BossWaits,
     difficulty: BossDifficulty,
+    archive: Archive,
     tick_at: Option<Instant>,
     is_open: bool,
     tab: String,
@@ -91,6 +95,7 @@ impl Default for Cyclopedia {
             boss_tracker: Tracker::of_bosses(),
             waits: BossWaits::default(),
             difficulty: BossDifficulty::default(),
+            archive: Archive::default(),
             tick_at: None,
             is_open: false,
             tab: String::new(),
@@ -101,6 +106,7 @@ impl Default for Cyclopedia {
 
 impl Cyclopedia {
     pub fn hear(&mut self, message: &Message) {
+        self.archive.hear(message);
         if let Message::Closer { in_cyclopedia: true, things } = message {
             self.items.hear(things);
         }
@@ -174,6 +180,11 @@ impl Cyclopedia {
             stage.change(&format!("{CHOICE}.tab"), ITEMS.into());
             stage.open_window(WINDOW);
         }
+        let spell = taken(stage, "spell");
+        if spell.is_some() {
+            stage.change(&format!("{CHOICE}.tab"), ARCHIVE.into());
+            stage.open_window(WINDOW);
+        }
         let is_open = stage.interface.is_open(WINDOW);
         if is_open && !self.is_open {
             requests.push(BeastRequest::Open);
@@ -191,6 +202,7 @@ impl Cyclopedia {
             (self.bestiary, self.charms) = (Bestiary::default(), Charms::default());
             (self.bosses, self.boss_slots) = (Bosses::default(), BossSlots::default());
             self.items = Items::default();
+            self.archive = Archive::default();
             self.came_from = None;
             self.tab.clear();
             stage.close(QUESTION);
@@ -205,7 +217,11 @@ impl Cyclopedia {
             requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
         }
         let mut orders = Vec::new();
+        self.archive.show_preview(is_open && stage.text(&format!("{CHOICE}.tab")) == ARCHIVE, stage);
         if is_open {
+            if stage.text(&format!("{CHOICE}.tab")) == ARCHIVE {
+                self.archive.update(now, spell, &game.state, stage);
+            }
             if let Some(item) = item {
                 self.items.look_at(item, &game.appearances, stage);
             }
@@ -232,9 +248,9 @@ impl Cyclopedia {
                 _ => false,
             };
             put(stage, &format!("{DATA}.can-back"), can_back.into());
-            let has_gold = ![ITEMS, BOSSTIARY].contains(&self.tab.as_str());
+            let has_gold = ![ITEMS, BOSSTIARY, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-gold"), has_gold.into());
-            let has_points = ![ITEMS, BOSSTIARY, BOSS_SLOTS].contains(&self.tab.as_str());
+            let has_points = ![ITEMS, BOSSTIARY, BOSS_SLOTS, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-points"), has_points.into());
         }
         orders.extend(requests.into_iter().map(Order::Beasts));
@@ -276,7 +292,7 @@ impl Cyclopedia {
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        [self.tick_at, self.difficulty.wake_at()].into_iter().flatten().min()
+        [self.tick_at, self.difficulty.wake_at(), self.archive.wake_at()].into_iter().flatten().min()
     }
 }
 

@@ -1,0 +1,74 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Everything about one spell or rune: who casts it, and a page for each kind of information. -->
+<component name="archive-spell" props="of">
+  <row class="archive-head">
+    <box class="archive-icon"><spell-icon icon="{of.icon}" /></box>
+    <column class="archive-called">
+      <label class="archive-line" text="{of.name}" />
+      <label class="archive-line" text="{of.words}" />
+    </column>
+    <column class="archive-who">
+      <row class="archive-vocations">
+        <box class="archive-vocation {vocation.name}" for="vocation in of.vocations" hint="{vocation.hint}" />
+        <vertical-separator if="{of.premium}" />
+        <box class="archive-premium" if="{of.premium}" hint="{tr('archive.premium')}" />
+      </row>
+      <label text="{of.restriction}" />
+    </column>
+  </row>
+  <column class="archive-details">
+    <tabs class="archive-tabs" value="{cyclopedia-choice.archive.tab}" items="{of.tabs}" texts="archive.tabs" />
+    <column class="archive-sheet" if="{cyclopedia-choice.archive.tab == 'combat'}">
+      <row class="archive-stats">
+        <column class="archive-stat">
+          <label text="{tr('archive.cost')}" if="{of.has-soul}" />
+          <label text="{tr('archive.mana')}" if="{!of.has-soul}" />
+          <label text="{tr('archive.group')}" />
+          <label text="{tr('archive.power')}" />
+          <label text="{tr('archive.scales')}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{of.cost}" /><label text="{of.group}" hint="{of.group}" />
+          <label text="{of.power}" /><label text="{of.scales}" hint="{of.scales}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{tr('archive.wait')}" /><label text="{tr('archive.group-wait')}" />
+          <label text="{tr('archive.magic')}" /><label text="{tr('archive.range')}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{of.wait}" /><label text="{of.group-wait}" /><label text="{of.magic}" /><label text="{of.range}" />
+        </column>
+      </row>
+      <box class="archive-preview" if="{of.has-preview}"><picture class="archive-scene" of="spell-preview" /></box>
+    </column>
+    <column class="archive-sheet" if="{cyclopedia-choice.archive.tab == 'additional'}">
+      <row class="archive-source">
+        <box class="archive-from caption"><label text="{tr('archive.from')}" /></box>
+        <box class="archive-from"><label text="{of.source}" /></box>
+      </row>
+      <column class="archive-text"><label text="{of.text}" /></column>
+    </column>
+    <column class="archive-sheet" if="{cyclopedia-choice.archive.tab == 'rune'}">
+      <row class="archive-stats">
+        <column class="archive-stat">
+          <label text="{tr('archive.cost')}" /><label text="{tr('archive.group')}" />
+          <label text="{tr('archive.restriction')}" /><label text="{tr('archive.amount')}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{of.made.cost}" /><label text="{of.made.group}" />
+          <label text="{of.made.restriction}" /><label text="{of.made.amount}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{tr('archive.wait')}" /><label text="{tr('archive.group-wait')}" /><label text="{tr('archive.vocations')}" />
+        </column>
+        <column class="archive-stat">
+          <label text="{of.made.wait}" /><label text="{of.made.group-wait}" />
+          <row class="archive-vocations">
+            <box class="archive-vocation {vocation.name}" for="vocation in of.made.vocations" hint="{vocation.hint}" />
+          </row>
+        </column>
+      </row>
+    </column>
+  </column>
+</component>

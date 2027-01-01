@@ -97,9 +97,10 @@ fn the_filters_hide_what_the_player_does_not_want() {
     assert_eq!(sorted(seen.turn(&["own-level"])), [1, 6, 80, 166]);
     seen.hear(Message::Spells(vec![6]));
     assert_eq!(seen.turn(&["learnt"]), [6]);
-    // The own one is worth more than the others that are chosen, also after a promotion.
+    // The own one counts together with the ones that are chosen, also after a promotion.
     seen.hear(Message::Standing(Standing { has_premium: false, vocation: 11, has_shield: false }));
-    assert_eq!(sorted(seen.turn(&["own-vocation", "knight"])), [80, 166]);
+    assert_eq!(sorted(seen.turn(&["own-vocation", "druid"])), [80, 166]);
+    assert_eq!(seen.turn(&["own-vocation", "knight"]), [166]);
     seen.turn(&[]);
     seen.stage.change("spell-list.search", "EXURA".into());
     seen.step();

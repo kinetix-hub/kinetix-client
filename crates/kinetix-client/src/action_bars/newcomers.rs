@@ -7,14 +7,19 @@ use std::collections::BTreeSet;
 
 use kinetix_assets::Spell;
 use kinetix_state::State;
+use kinetix_ui::Value;
 
 use super::ActionBars;
 use super::board::{Action, Button, OWN, Side, Slot};
 use super::view::towards;
 use crate::layouts::Layouts;
+use crate::stage::Stage;
 
 /// The first bar of each side, then the second ones and then the third ones, as in the official client.
 const ORDER: [u8; 9] = [1, 4, 7, 2, 5, 8, 3, 6, 9];
+
+/// The spell that the archive wants in the bars.
+const ASSIGNED: &str = "cyclopedia-choice.assigned";
 
 impl ActionBars {
     /// The server tells all the spells at once, whatever the level: what is new is what was not there before and has the
@@ -40,6 +45,20 @@ impl ActionBars {
             if !spell.is_premium || state.standing().has_premium {
                 self.news.insert(slot);
             }
+            self.is_stale = true;
+            self.keep(layouts);
+        }
+    }
+
+    /// Puts a spell of the archive in the first button that is free. Without one, nothing happens.
+    // ASSUMED(15.40): the official client has the same button, and where it puts the spell was not seen.
+    pub(super) fn assign_spell(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        let Some(id) = stage.number(ASSIGNED) else { return };
+        stage.change(ASSIGNED, Value::Nil);
+        let spells = self.spells.clone();
+        if let (Some(spell), Some(slot)) = (spells.get(id as u16), self.free_seen()) {
+            let toward = towards(spell).first().copied().unwrap_or_default();
+            self.board.put(slot, Action::say(&spell.words, true, toward));
             self.is_stale = true;
             self.keep(layouts);
         }

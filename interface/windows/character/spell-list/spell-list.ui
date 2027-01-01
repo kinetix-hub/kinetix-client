@@ -45,6 +45,6 @@
       </column>
     </row>
   </column>
-  <!-- Opens the archive of the spells, which is not there yet. -->
-  <row class="more"><button id="show-more" text="{tr('spell-list.show-more')}" disabled="{true}" /></row>
+  <!-- Opens the archive of the spells. -->
+  <row class="more"><button id="show-more" set="{cyclopedia-choice.spell}" to="{spell-list.chosen}" text="{tr('spell-list.show-more')}" /></row>
 </side-panel>

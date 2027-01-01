@@ -13,7 +13,7 @@ use crate::AssetError;
 const MOST_SPELLS: usize = 5000;
 
 /// What kind of help a spell is. The number is the one that the server uses.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Deserialize)]
 pub enum SpellGroup {
     #[serde(rename = "SPELLGROUP_ATTACK")]
     Attack = 1,
@@ -38,6 +38,7 @@ pub enum SpellGroup {
     #[serde(rename = "SPELLGROUP_STANCE")]
     Stance = 11,
     /// None, or one that is not known.
+    #[default]
     #[serde(other)]
     None = 0,
 }
@@ -74,11 +75,44 @@ pub enum Vocation {
     Monk,
 }
 
+/// Where a spell comes from, besides the level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Source {
+    WheelOfDestiny,
+    ThreeFoldPath,
+    #[default]
+    #[serde(other)]
+    Level,
+}
+
+/// What makes a spell stronger, by the names that the file has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Scale {
+    MagicLevel,
+    FistSkill,
+    WeaponSkills,
+    Weapon,
+    DistanceSkill,
+    ShieldingSkill,
+    /// One that is not known, which is not shown.
+    #[serde(other)]
+    Other,
+}
+
 /// The rune that a spell makes, which has its own waits.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rune {
     pub id: u16,
     pub group: SpellGroup,
+    pub second_group: SpellGroup,
+    /// How many are made at once.
+    pub amount: u32,
+    pub mana: u32,
+    /// The same as of a spell, when the rune is used.
+    pub wait: u32,
+    pub group_waits: (u32, u32),
     /// The magic level that who uses it needs, and who can. Empty for anyone.
     pub magic: u32,
     pub vocations: Vec<Vocation>,
@@ -106,6 +140,13 @@ pub struct Spell {
     /// Empty for the few that anyone has.
     pub vocations: Vec<Vocation>,
     pub is_premium: bool,
+    /// What the game tells about it, in English, with a line for each paragraph.
+    pub about: String,
+    pub source: Source,
+    /// How strong it is in the middle. Of a rune, when the rune is used. Zero when it does not hit nor heal.
+    pub power: u32,
+    /// What makes it stronger.
+    pub scales: Vec<Scale>,
     /// What its magic is made of, by the name that the element has in the client. Of a rune, what the rune does.
     pub element: Option<&'static str>,
     /// Hits with what the weapon is made of.
@@ -152,7 +193,12 @@ struct Entry {
     premium: bool,
     damagetype: Option<String>,
     #[serde(default)]
-    scaling: Vec<String>,
+    scaling: Vec<Scale>,
+    description: Option<String>,
+    #[serde(default)]
+    source: Source,
+    #[serde(default)]
+    mean: f64,
 }
 
 #[derive(Deserialize)]
@@ -160,6 +206,20 @@ struct Entry {
 struct RuneEntry {
     rune_type: u16,
     spell_group_primary: SpellGroup,
+    #[serde(default)]
+    spell_group_secondary: SpellGroup,
+    #[serde(default)]
+    amount: u32,
+    #[serde(default)]
+    use_mana: u32,
+    #[serde(default)]
+    cooldown_self: f64,
+    #[serde(default)]
+    cooldown_primary_group: f64,
+    #[serde(default)]
+    cooldown_secondary_group: f64,
+    #[serde(default)]
+    mean: f64,
     #[serde(default)]
     use_magic_level: u32,
     #[serde(default)]
@@ -185,8 +245,30 @@ fn element(name: &str) -> Option<&'static str> {
     }
 }
 
+/// A number of the file, without what comes after the point.
 fn seconds(time: f64) -> u32 {
     time.clamp(0.0, f64::from(u32::MAX)).ceil() as u32
+}
+
+/// The text without the marks of a page: only where its lines end.
+fn plain(text: &str) -> String {
+    let mut lines = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, mark)) = rest.split_once('<') {
+        lines.push_str(before);
+        let Some((mark, after)) = mark.split_once('>') else {
+            // It was not a mark.
+            lines.push('<');
+            rest = mark;
+            break;
+        };
+        if mark.trim_end_matches('/').trim().eq_ignore_ascii_case("br") {
+            lines.push('\n');
+        }
+        rest = after;
+    }
+    lines.push_str(rest);
+    lines.trim().to_owned()
 }
 
 impl From<Entry> for Spell {
@@ -200,7 +282,11 @@ impl From<Entry> for Spell {
         let rune = entry.rune_params.filter(|_| entry.is_rune);
         let rune = rune.and_then(|rune| serde_json::from_value::<RuneEntry>(rune).ok());
         let damage = rune.as_ref().map_or(entry.damagetype.as_deref(), |rune| rune.damagetype.as_deref());
+        let power = rune.as_ref().map_or(entry.mean, |rune| rune.mean);
         Self {
+            about: plain(entry.description.as_deref().unwrap_or_default()),
+            source: entry.source,
+            power: seconds(power),
             element: damage.and_then(element),
             id: entry.id,
             name: entry.name,
@@ -212,6 +298,11 @@ impl From<Entry> for Spell {
             rune: rune.map(|rune| Rune {
                 id: rune.rune_type,
                 group: rune.spell_group_primary,
+                second_group: rune.spell_group_secondary,
+                amount: rune.amount,
+                mana: rune.use_mana,
+                wait: seconds(rune.cooldown_self),
+                group_waits: (seconds(rune.cooldown_primary_group), seconds(rune.cooldown_secondary_group)),
                 magic: rune.use_magic_level,
                 vocations: rune.allowed_vocations,
             }),
@@ -222,7 +313,8 @@ impl From<Entry> for Spell {
             group_waits: (seconds(entry.cooldown_primary_group), seconds(entry.cooldown_secondary_group)),
             vocations: entry.allowed_vocations,
             is_premium: entry.premium,
-            is_of_weapon: entry.scaling.iter().any(|name| name == "weapon"),
+            is_of_weapon: entry.scaling.contains(&Scale::Weapon),
+            scales: entry.scaling.into_iter().filter(|scale| *scale != Scale::Other).collect(),
             is_aimed: entry.cross_hair_target,
             can_turn: entry.can_turn,
         }
@@ -290,10 +382,12 @@ mod tests {
          "parameterHints": "\"creature\"", "spellGroupPrimary": "SPELLGROUP_SUPPORT",
          "spellGroupSecondary": "SPELLGROUP_SOMETHING", "iconIndex": null, "isRune": false, "runeParams": null,
          "minimumCasterLevel": 23, "castCostMana": 100, "castCostSoulPoints": 0, "cooldownSelf": 2.5,
-         "aimattarget": true, "damagetype": null, "scaling": ["fistskill", "weapon"]},
+         "aimattarget": true, "damagetype": null, "scaling": ["fistskill", "weapon", "luck"], "source": "threefoldpath",
+         "mean": 12, "description": " One <A HREF=\"a&b\">rat</A>.<BR>Two<br/>x < y"},
         {"spellid": 21, "name": "sudden Death Rune", "formulaWithoutParams": "adori gran mort", "parameterHints": null,
          "spellGroupPrimary": "SPELLGROUP_SUPPORT", "spellGroupSecondary": "SPELLGROUP_NONE", "iconIndex": 63,
-         "isRune": true, "runeParams": {"runeType": 3155, "spellGroupPrimary": "SPELLGROUP_ATTACK", "damagetype": "DAMAGE_DEATH_DOT"},
+         "isRune": true, "runeParams": {"runeType": 3155, "spellGroupPrimary": "SPELLGROUP_ATTACK", "amount": 3, "mean": 150, "cooldownSelf": 2,
+         "damagetype": "DAMAGE_DEATH_DOT"},
          "minimumCasterLevel": 45, "castCostMana": 985, "castCostSoulPoints": 5, "cooldownSelf": 2,
          "cooldownPrimaryGroup": 2, "cooldownSecondaryGroup": 0, "allowedVocations": ["Sorcerer", "Monk"],
          "premium": true}
@@ -311,6 +405,10 @@ mod tests {
         assert!(spells.of_rune(3156).is_none());
         assert_eq!((spell.element, spell.is_premium, spell.group_waits), (Some("death"), true, (2, 0)));
         assert_eq!(spell.vocations, [Vocation::Sorcerer, Vocation::Monk]);
+        assert_eq!((illusion.source, illusion.power), (Source::ThreeFoldPath, 12));
+        assert_eq!(illusion.scales, [Scale::FistSkill, Scale::Weapon]);
+        assert_eq!(illusion.about, "One rat.\nTwo\nx < y");
+        assert_eq!((spell.power, rune.amount, rune.wait, spell.source), (150, 3, 2, Source::Level));
         assert!(illusion.is_of_weapon && illusion.element.is_none() && illusion.vocations.is_empty());
     }
 

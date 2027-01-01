@@ -53,9 +53,14 @@ impl<'a> Figure<'a> {
 
     /// Who wears this, on foot and seen from the front.
     pub fn front(files: &'a Appearances, id: u16, colors: [u8; 4], worn: u8) -> Option<Self> {
+        Self::turned(files, id, colors, worn, Direction::South)
+    }
+
+    /// The same, turned to another side.
+    pub fn turned(files: &'a Appearances, id: u16, colors: [u8; 4], worn: u8, to: Direction) -> Option<Self> {
         let thing = files.outfit(id)?;
-        let look = Look { x: Direction::South as u32, ..Look::default() };
-        let over = addons(thing, worn, Direction::South);
+        let look = Look { x: to as u32, ..Look::default() };
+        let over = addons(thing, worn, to);
         Some(Self { thing, look, over, colors: (thing.layers > 1).then_some(colors) })
     }
 

@@ -1,0 +1,44 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+select = "Escolha a Magia"
+filter = "Filtro"
+about = "Informações da Magia/Runa"
+none = "Escolha uma magia para ver os detalhes."
+assign = "Pôr na Barra de Ações"
+premium = "Premium"
+level = "Nível {level}"
+magic-level = "Nível Mágico {level}"
+no-restriction = "Sem Restrição"
+mana = "Mana"
+cost = "Mana / SP"
+group = "Grupo"
+power = "Poder Base"
+scales = "Aumenta com"
+wait = "Recarga"
+group-wait = "Recarga Grupo"
+magic = "Tipo de Magia"
+range = "Alcance"
+from = "Origem"
+restriction = "Restrição"
+amount = "Quantidade"
+vocations = "Vocações"
+
+[tabs]
+combat = "Combate"
+additional = "Adicional"
+rune = "Runa"
+
+[source]
+wheel = "Roda do Destino"
+path = "O Caminho Tríplice"
+initial = "Magia inicial"
+level = "Magia aprendida no nível {level}"
+
+[scale]
+magic-level = "Nível Mágico"
+fist = "Luta com Punhos"
+weapons = "Espada/Machado/Clava"
+weapon = "Arma"
+distance = "Distância"
+shielding = "Escudo"

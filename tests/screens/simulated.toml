@@ -383,13 +383,43 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }]
+tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }, { name = "archive" }]
 has-points = true
 has-gold = true
 can-back = false
 follows = true
 is-full = false
 purse = { gold = 1254300, points = 120, all-points = 485, echoes = 35, all-echoes = 60 }
+
+[cyclopedia.archive]
+rows = [
+    { number = 1, name = "Animate Dead Rune", icon = 92, dim = false },
+    { number = 2, name = "Annihilation", icon = 23, dim = true },
+    { number = 3, name = "Apprentice's Strike", icon = 118, dim = false },
+    { number = 4, name = "Arrow Call", icon = 104, dim = true },
+]
+
+[cyclopedia.archive.about]
+name = "Avalanche Rune"
+words = "adori mas frigo"
+icon = 90
+premium = true
+restriction = "Magic Level 4"
+vocations = [{ name = "knight", hint = "Knight" }, { name = "paladin", hint = "Paladin" }, { name = "sorcerer", hint = "Sorcerer" }, { name = "druid", hint = "Druid" }, { name = "monk", hint = "Monk" }]
+tabs = ["combat", "additional", "rune"]
+has-soul = false
+has-preview = true
+cost = "-"
+group = "Attack"
+power = 45
+scales = "Magic Level, Sword/Axe/Club Skill"
+wait = "2s"
+group-wait = "2s"
+magic = "Ice"
+range = 7
+source = "Spell learnt at level 30"
+text = "The first line of what is told about it, which is long enough to need another line because there is so much to tell about the magic of ice.\nAnd a second one."
+made = { cost = "530 / 3", group = "Support", wait = "2s", group-wait = "2s", restriction = "Level 30", amount = 4, vocations = [{ name = "druid", hint = "Druid" }] }
 
 [cyclopedia.bestiary]
 place = "classes"
@@ -624,6 +654,7 @@ grade = 2
 has-premium = true
 
 [cyclopedia-choice]
+archive = { tab = "combat", chosen = 2, search = "", filters = false, filter = { knight = true, druid = true, all-vocations = false } }
 items = { kind = "swords", search = "", class = "all", chosen = "3280:0", source = "npc", own = "", is-listed = true, deal = "buyerHaroun" }
 bosses = { bane = true, archfoe = true, nemesis = true, no-kills = true, few-kills = true, prowess = true, expertise = true, mastery = false }
 boss-search = ""

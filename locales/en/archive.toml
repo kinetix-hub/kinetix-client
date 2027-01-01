@@ -1,0 +1,44 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+select = "Select Spell"
+filter = "Filter"
+about = "Spell/Rune Information"
+none = "Select a spell to view detailed information."
+assign = "Assign Spell to Action Bar"
+premium = "Premium"
+level = "Level {level}"
+magic-level = "Magic Level {level}"
+no-restriction = "No Restriction"
+mana = "Mana"
+cost = "Mana / SP"
+group = "Spell group"
+power = "Base Power"
+scales = "Scales with"
+wait = "Cooldown"
+group-wait = "Group Cooldown"
+magic = "Magic Type"
+range = "Range"
+from = "Source"
+restriction = "Restriction"
+amount = "Amount"
+vocations = "Vocations"
+
+[tabs]
+combat = "Combat Stats"
+additional = "Additional"
+rune = "Rune Spell"
+
+[source]
+wheel = "Wheel of Destiny"
+path = "The Three-Fold Path"
+initial = "Initial spell"
+level = "Spell learnt at level {level}"
+
+[scale]
+magic-level = "Magic Level"
+fist = "Fist Fighting Skill"
+weapons = "Sword/Axe/Club Skill"
+weapon = "Weapon"
+distance = "Distance Skill"
+shielding = "Shielding Skill"

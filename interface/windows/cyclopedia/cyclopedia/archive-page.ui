@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- All the spells and runes, and everything about the one that is chosen. -->
+<component name="archive-page">
+  <frame class="archive-choice" caption="{tr('archive.select')}">
+    <archive-filter />
+    <column class="archive-spells" if="{!cyclopedia-choice.archive.filters}">
+      <row class="archive-spell" for="spell in cyclopedia.archive.rows" set="{cyclopedia-choice.archive.chosen}" to="{spell.number}"
+        checked="{spell.number == cyclopedia-choice.archive.chosen}" reveal="{spell.number == cyclopedia-choice.archive.chosen}">
+        <spell-icon class="small" icon="{spell.icon}" through="" />
+        <box class="archive-dim" through="" if="{spell.dim}" />
+        <label class="archive-name" text="{spell.name}" through="" />
+      </row>
+    </column>
+    <search id="archive-search" value="{cyclopedia-choice.archive.search}" if="{!cyclopedia-choice.archive.filters}" />
+  </frame>
+  <frame class="archive-about" caption="{tr('archive.about')}">
+    <column class="archive-none" if="{!cyclopedia.archive.about}"><label text="{tr('archive.none')}" /></column>
+    <archive-spell of="{cyclopedia.archive.about}" if="{cyclopedia.archive.about}" />
+  </frame>
+</component>

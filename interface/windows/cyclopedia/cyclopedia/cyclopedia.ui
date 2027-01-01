@@ -9,6 +9,7 @@
     <charms-page if="{cyclopedia-choice.tab == 'charms'}" />
     <bosstiary-page if="{cyclopedia-choice.tab == 'bosstiary'}" />
     <boss-slots-page if="{cyclopedia-choice.tab == 'boss-slots'}" />
+    <archive-page if="{cyclopedia-choice.tab == 'archive'}" />
   </column>
   <separator />
   <row class="bottom">
@@ -17,6 +18,8 @@
     <balance class="wide" amount="{cyclopedia.purse.echoes}" all="{cyclopedia.purse.all-echoes}" coin="charm-echoes" if="{cyclopedia.has-points}" />
     <button id="manage-loot" if="{cyclopedia-choice.tab == 'items'}" text="{tr('cyclopedia.manage-containers')}" />
     <button id="tracker" if="{cyclopedia-choice.tab == 'bestiary'}" text="{tr('cyclopedia.tracker')}" />
+    <button id="archive-assign" if="{cyclopedia-choice.tab == 'archive'}" set="{cyclopedia-choice.assigns}" to="{true}"
+      disabled="{!cyclopedia.archive.about}" text="{tr('archive.assign')}" />
     <box class="between" />
     <button id="back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.can-back}" text="{tr('cyclopedia.back')}" />
     <button id="close" text="{tr('common.close')}" />
