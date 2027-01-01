@@ -39,6 +39,7 @@ fn a_thing_is_told_by_where_it_is() {
     for (order, message) in [
         (Order::TurnWhenBlocked(true), &[0x2E, 0, 1][..]),
         (Order::LetEveryoneInspect(false), &[0xCE, 7]),
+        (Order::ShowTitle(9), &[0x81, 14, 9]),
         (Order::Look(coin), &[0x8C, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2][..]),
         (Order::Use { what: worn, window: 1 }, &[0x82, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 1]),
         (Order::UseWith(inside, coin), &[0x83, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2]),

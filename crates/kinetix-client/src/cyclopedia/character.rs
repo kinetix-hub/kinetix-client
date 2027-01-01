@@ -5,6 +5,7 @@
 
 mod achievements;
 mod belongings;
+mod bought;
 mod defence;
 mod history;
 mod looks;
@@ -12,6 +13,7 @@ mod offence;
 mod other;
 mod stat;
 mod strength;
+mod titles;
 
 use kinetix_protocol::{Account, Message, Order, Profile, ProfileBase, ProfilePage, Unseen};
 use kinetix_ui::Value;
@@ -25,6 +27,7 @@ use belongings::BelongingPage;
 use history::History;
 use looks::LookPage;
 use other::OtherPage;
+use titles::TitlePage;
 
 /// The character itself, whatever its number is.
 const OWN: u32 = 0;
@@ -37,13 +40,17 @@ const KILLS: &str = "kills";
 const ACHIEVEMENTS: &str = "achievements";
 const BELONGINGS: &str = "belongings";
 const LOOKS: &str = "looks";
+const BOUGHT: &str = "bought";
+const TITLES: &str = "titles";
 /// The parts of the menu, each with its pages. One without more pages is a page itself.
-const MENU: [(&str, &[&str]); 5] = [
+const MENU: [(&str, &[&str]); 7] = [
     ("stats", &[GENERAL, OFFENCE, DEFENCE, MISC]),
     ("battles", &[DEATHS, KILLS]),
     (ACHIEVEMENTS, &[]),
     (BELONGINGS, &[]),
     (LOOKS, &[]),
+    (BOUGHT, &[]),
+    (TITLES, &[]),
 ];
 
 #[derive(Default)]
@@ -63,6 +70,8 @@ pub struct Character {
     achievements: AchievementPage,
     belongings: BelongingPage,
     looks: LookPage,
+    bought: Value,
+    titles: TitlePage,
     /// What a page could not be shown for, to be said once.
     problem: Option<Unseen>,
     is_stale: bool,
@@ -116,6 +125,14 @@ impl Character {
                 self.looks.hear(all);
                 Some(ProfilePage::Looks.number())
             }
+            Profile::Bought(all) => {
+                self.bought = bought::page(all);
+                Some(ProfilePage::Bought.number())
+            }
+            Profile::Titles { shown, all } => {
+                self.titles.hear(*shown, all);
+                Some(ProfilePage::Titles.number())
+            }
             Profile::Unseen { page, why } => {
                 if self.awaited == Some(*page) {
                     self.problem = Some(*why);
@@ -133,6 +150,7 @@ impl Character {
     /// Returns what to ask the server for. The pages are asked for each time that they are seen.
     pub fn update(&mut self, is_seen: bool, game: &Game, stage: &mut Stage) -> Vec<Order> {
         let mut pages = Vec::new();
+        let mut orders = Vec::new();
         let is_new = is_seen && !self.is_seen;
         self.is_seen = is_seen;
         if !is_seen {
@@ -156,6 +174,7 @@ impl Character {
             BELONGINGS => self.belongings.update(&game.appearances, stage),
             LOOKS => self.looks.update(stage),
             MISC => self.misc.update(&game.appearances, stage),
+            TITLES => orders = self.titles.update(stage),
             _ => {}
         }
         if std::mem::take(&mut self.is_stale) {
@@ -164,7 +183,8 @@ impl Character {
         if let Some(why) = self.problem.take() {
             account::fail(stage, problem(why));
         }
-        pages.into_iter().map(|page| Order::Profile { player: OWN, page }).collect()
+        orders.extend(pages.into_iter().map(|page| Order::Profile { player: OWN, page }));
+        orders
     }
 
     fn ask(&mut self, part: u16) -> ProfilePage {
@@ -174,6 +194,8 @@ impl Character {
             ACHIEVEMENTS => ProfilePage::Achievements,
             BELONGINGS => ProfilePage::Belongings,
             LOOKS => ProfilePage::Looks,
+            BOUGHT => ProfilePage::Bought,
+            TITLES => ProfilePage::Titles,
             OFFENCE => ProfilePage::Offence,
             DEFENCE => ProfilePage::Defence,
             MISC => ProfilePage::Miscellany,
@@ -201,6 +223,7 @@ impl Character {
             ("general", self.general.clone()),
             ("offence", self.offence.clone()),
             ("defence", self.defence.clone()),
+            ("bought", self.bought.clone()),
             ("deaths", self.deaths.shown()),
             ("kills", self.kills.shown()),
         ];

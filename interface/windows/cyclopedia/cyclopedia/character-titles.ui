@@ -1,0 +1,45 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The title that the character shows, and the ones that it can show. -->
+<component name="character-titles" props="of">
+  <frame caption="{tr('character.titles.current')}">
+    <row class="title-worn waiting-{of.is-waiting}">
+      <label text="{server(of.worn)}" if="{of.worn}" /><label text="{tr('character.titles.unset')}" if="{!of.worn}" />
+      <row>
+        <help class="title-waiting" text="{tr('character.titles.waiting')}" if="{of.is-waiting}" />
+        <icon-button icon="title-remove" set="{cyclopedia-choice.title}" to="{0}" hint="{tr('character.titles.clear')}" if="{of.worn}" />
+      </row>
+    </row>
+  </frame>
+  <frame class="title-list" caption="{tr('character.titles.available')}">
+    <row class="title-filter">
+      <column><radio value="{cyclopedia-choice.titles.filter}" option="all" text="{tr('character.titles.all')}" /></column>
+      <column>
+        <radio value="{cyclopedia-choice.titles.filter}" option="permanent" text="{tr('character.titles.permanent')}" />
+        <radio value="{cyclopedia-choice.titles.filter}" option="temporary" text="{tr('character.titles.temporary')}" />
+      </column>
+      <column>
+        <radio value="{cyclopedia-choice.titles.filter}" option="unlocked" text="{tr('character.titles.unlocked')}" />
+        <radio value="{cyclopedia-choice.titles.filter}" option="locked" text="{tr('character.titles.locked')}" />
+      </column>
+      <search class="title-search" value="{cyclopedia-choice.titles.search}" />
+    </row>
+    <table>
+      <table-head>
+        <table-title class="title-name" text="{tr('character.titles.name')}" />
+        <table-title class="title-mark" text="{tr('character.titles.is-permanent')}" />
+        <table-title class="title-mark" text="{tr('character.titles.is-unlocked')}" />
+      </table-head>
+      <table-rows>
+        <table-row for="one in of.lines" set="{cyclopedia-choice.titles.line}" to="{one.number}" checked="{one.is-chosen}">
+          <table-cell class="title-name worn-{one.is-worn}">
+            <label class="text" through="" text="{server(one.name)}" />
+            <icon-button class="title-edit" icon="edit" if="{one.can-be-chosen}" />
+          </table-cell>
+          <table-cell class="title-mark"><box class="title-{one.permanent}" through="" /></table-cell>
+          <table-cell class="title-mark"><box class="title-{one.unlocked}" through="" /><help text="{server(one.about)}" if="{one.is-chosen}" /></table-cell>
+        </table-row>
+      </table-rows>
+    </table>
+  </frame>
+</component>

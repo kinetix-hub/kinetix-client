@@ -13,6 +13,17 @@ end)
 
 window:on("click", ".blessed > .blessings", game.show_blessings)
 
+window:on("click", ".title-edit", function(event)
+    local title = event.item
+    local entry = { id = "show", tr = "character.titles.show" }
+    if title["is-worn"] then
+        entry = { id = "remove", tr = "character.titles.remove" }
+    end
+    ui.menu({ entry }, function(id)
+        state.set("cyclopedia-choice.title", if id == "show" then title.number else 0)
+    end)
+end)
+
 window:on("click", "#close", function()
     window:close()
 end)

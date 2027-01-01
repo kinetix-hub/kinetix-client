@@ -29,6 +29,8 @@
       <character-achievements of="{cyclopedia.achievements}" if="{of.page == 'achievements'}" />
       <character-belongings of="{cyclopedia.belongings}" if="{of.page == 'belongings'}" />
       <character-looks of="{cyclopedia.looks}" if="{of.page == 'looks'}" />
+      <character-bought of="{of.bought}" if="{of.page == 'bought'}" />
+      <character-titles of="{cyclopedia.titles}" if="{of.page == 'titles'}" />
     </column>
   </column>
 </component>

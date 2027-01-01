@@ -1,0 +1,49 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character bought in the store and still has. -->
+<component name="character-bought" props="of">
+  <frame caption="{tr('character.bought.boosts')}">
+    <value-row text="{tr('character.bought.store-boost')}" value="{of.store-boost}" />
+    <value-row text="{tr('character.bought.daily-boost')}" value="{of.daily-boost}" />
+  </frame>
+  <frame caption="{tr('character.bought.blessings')}">
+    <label text="{tr('character.bought.own-blessings')}" />
+    <row class="bought-blessings" if="{of.blessings}">
+      <row class="bought-half" for="one in of.blessings"><label text="{tr('character.bought.times', count: one.count)}" /><label text="{server(one.name)}" /></row>
+    </row>
+    <label class="bought-none" text="{tr('character.none')}" if="{!of.blessings}" />
+  </frame>
+  <frame caption="{tr('character.bought.prey')}">
+    <value-row text="{tr('character.bought.prey-places')}" value="{tr('character.bought.times', count: of.prey-places)}" />
+    <value-row text="{tr('character.bought.prey-cards')}" value="{tr('character.bought.times', count: of.prey-cards)}" />
+  </frame>
+  <frame caption="{tr('character.bought.tasks')}">
+    <value-row text="{tr('character.bought.weekly-tasks')}" value="{tr('character.bought.' + of.weekly-tasks)}" />
+  </frame>
+  <frame caption="{tr('character.bought.rewards')}">
+    <value-row text="{tr('character.bought.instant-rewards')}" value="{tr('character.bought.times', count: of.instant-rewards)}" />
+  </frame>
+  <frame caption="{tr('character.bought.charms')}">
+    <value-row text="{tr('character.bought.charm-expansion')}" value="{tr('character.bought.' + of.charm-expansion)}" />
+  </frame>
+  <frame caption="{tr('character.bought.hirelings')}">
+    <value-row text="{tr('character.bought.own-hirelings')}" value="{tr('character.bought.times', count: of.hirelings)}" />
+    <label text="{tr('character.bought.jobs')}" />
+    <row class="bought-jobs" if="{of.jobs}"><label class="bought-half" for="job in of.jobs" text="{tr('character.bought.job.' + job)}" /></row>
+    <label class="bought-none" text="{tr('character.none')}" if="{!of.jobs}" />
+    <label text="{tr('character.bought.dresses')}" />
+    <column class="bought-dresses" if="{of.dresses}">
+      <row for="one in of.dresses"><label text="{tr('character.bought.times', count: one.count)}" /><label text="{server(one.name)}" /></row>
+    </column>
+    <label class="bought-none" text="{tr('character.none')}" if="{!of.dresses}" />
+  </frame>
+  <frame caption="{tr('character.bought.house-items')}">
+    <row class="house-items" if="{of.house-items}">
+      <box class="house-item" for="one in of.house-items"><row>
+        <box class="house-picture"><item of="{one.thing}" /></box>
+        <column><label text="{server(one.name)}" /><label text="{'(' + tr('character.bought.times', count: one.count) + ')'}" /></column>
+      </row></box>
+    </row>
+    <label class="bought-none" text="{tr('character.none')}" if="{!of.house-items}" />
+  </frame>
+</component>

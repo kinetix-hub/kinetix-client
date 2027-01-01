@@ -3,8 +3,8 @@
 
 use kinetix_assets::Achievements;
 use kinetix_protocol::{
-    Achieved, Against, Augment, Belonging, Death, Defence, General, Look, Looks, Miscellany, OfSkill, Offence, Origin,
-    Outfit, Profile, ProfileBase, ProfilePage, ProfilePart, Resistance, Unseen,
+    Achieved, Against, Augment, Belonging, Bought, Death, Defence, General, Look, Looks, Miscellany, OfSkill, Offence,
+    Origin, Outfit, Profile, ProfileBase, ProfilePage, ProfilePart, Resistance, Title, Unseen,
 };
 
 use super::*;
@@ -66,7 +66,7 @@ fn the_menu_opens_a_part_and_the_lists_turn_their_pages() {
     client.hear_of(Profile::General(Box::default()));
     assert_eq!(
         client.texts("cyclopedia.character.menu", "to"),
-        ["general", "deaths", "achievements", "belongings", "looks"]
+        ["general", "deaths", "achievements", "belongings", "looks", "bought", "titles"]
     );
     client.stage.change("cyclopedia-choice.character-page", "deaths".into());
     assert_eq!(client.step(), asked(&[ProfilePage::Deaths(1)]));
@@ -270,4 +270,69 @@ fn better_spells_are_told_once_each() {
     assert_eq!((seen(sword, "1.value"), sword.get("2")), (&5.0.into(), None));
     assert_eq!(seen(&page, "concoctions.0.thing.count"), &"1h01".into());
     assert!(seen(&page, "stats").get("0").is_none());
+}
+
+#[test]
+fn what_was_bought_says_what_there_is_none_of() {
+    let mut client = Client::at_character();
+    client.hear_of(base());
+    client.stage.change("cyclopedia-choice.character-page", "bought".into());
+    assert_eq!(client.step(), asked(&[ProfilePage::Bought]));
+    client.hear_of(Profile::Bought(Bought {
+        boosts: (2_759, 90_000),
+        blessings: vec![("Twist of Fate".into(), 2)],
+        has_weekly_tasks: true,
+        // The last is a job that nobody knows.
+        hireling_jobs: vec![0, 3, 9],
+        house_items: vec![(3043, "Statue".into(), 2)],
+        ..Bought::default()
+    }));
+    let page = client.stage.value("cyclopedia.character.bought");
+    assert_eq!((seen(&page, "store-boost"), seen(&page, "daily-boost")), (&"00:45".into(), &"25:00".into()));
+    assert_eq!((seen(&page, "weekly-tasks"), seen(&page, "charm-expansion")), (&"yes".into(), &"no".into()));
+    assert_eq!(seen(&page, "blessings.0.count"), &2.into());
+    assert_eq!((seen(&page, "jobs.1"), seen(&page, "jobs").get("2")), (&"steward".into(), None));
+    assert_eq!(seen(&page, "house-items.0.thing.id"), &3043.into());
+    assert_eq!(seen(&page, "dresses"), &Value::Nil);
+}
+
+#[test]
+fn a_title_is_searched_and_chosen() {
+    let mut client = Client::at_character();
+    client.hear_of(base());
+    client.stage.change("cyclopedia-choice.character-page", "titles".into());
+    assert_eq!(client.step(), asked(&[ProfilePage::Titles]));
+    let title = |number, name: &str, is_permanent, is_unlocked| Title {
+        number,
+        name: name.into(),
+        about: String::new(),
+        is_permanent,
+        is_unlocked,
+    };
+    let all = vec![title(3, "trolltrasher", true, true), title(1, "Apex", true, false), title(2, "Bane", false, false)];
+    client.hear_of(Profile::Titles { shown: 2, all });
+    let names = |client: &Client| {
+        let lines = client.stage.value("cyclopedia.titles.lines");
+        ["0", "1", "2"].map(|place| lines.get(place).map(|line| seen(line, "name").clone()))
+    };
+    assert_eq!(names(&client), ["Apex", "Bane", "trolltrasher"].map(|name| Some(name.into())));
+    let page = client.stage.value("cyclopedia.titles");
+    assert_eq!((seen(&page, "worn"), seen(&page, "is-waiting")), (&"Bane".into(), &true.into()));
+
+    client.stage.change("cyclopedia-choice.titles.filter", "permanent".into());
+    client.stage.change("cyclopedia-choice.titles.search", "TROLL".into());
+    client.stage.change("cyclopedia-choice.titles.line", 3.into());
+    client.step();
+    assert_eq!(names(&client), [Some("trolltrasher".into()), None, None]);
+    assert_eq!(seen(&client.stage.value("cyclopedia.titles"), "lines.0.can-be-chosen"), &true.into());
+
+    let mut choose = |number: u32| {
+        client.stage.change("cyclopedia-choice.title", number.into());
+        client.step()
+    };
+    let base = Order::Profile { player: 0, page: ProfilePage::Base };
+    assert_eq!(choose(3), [Order::ShowTitle(3), base.clone()]);
+    assert_eq!(choose(0), [Order::ShowTitle(0), base]);
+    // What is locked for good, what is not there and what is already shown ask for nothing.
+    assert_eq!((choose(1), choose(200), choose(2)), (vec![], vec![], vec![]));
 }

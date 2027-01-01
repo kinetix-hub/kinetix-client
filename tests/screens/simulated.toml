@@ -426,6 +426,16 @@ lines = [
     { name = "Warrior", look = { outfit = 134, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = false },
 ]
 
+[cyclopedia.titles]
+worn = "Gold Hoarder"
+is-waiting = false
+lines = [
+    { number = 1, name = "Apex Predator", about = "Unlocked by an example.", permanent = "yes", unlocked = "no", is-worn = false, is-chosen = false, can-be-chosen = false },
+    { number = 2, name = "Bane of Examples", about = "Unlocked by an example.", permanent = "no", unlocked = "no", is-worn = false, is-chosen = true, can-be-chosen = true },
+    { number = 3, name = "Gold Hoarder", about = "Unlocked by an example.", permanent = "yes", unlocked = "yes", is-worn = true, is-chosen = false, can-be-chosen = false },
+    { number = 4, name = "Trolltrasher", about = "Unlocked by an example.", permanent = "yes", unlocked = "yes", is-worn = false, is-chosen = false, can-be-chosen = false },
+]
+
 [cyclopedia.character]
 page = "general"
 is-known = true
@@ -442,9 +452,25 @@ menu = [
     { name = "achievements", to = "achievements", is-chosen = false, is-closed = false, inside = [] },
     { name = "belongings", to = "belongings", is-chosen = false, is-closed = false, inside = [] },
     { name = "looks", to = "looks", is-chosen = false, is-closed = false, inside = [] },
+    { name = "bought", to = "bought", is-chosen = false, is-closed = false, inside = [] },
+    { name = "titles", to = "titles", is-chosen = false, is-closed = false, inside = [] },
 ]
 deaths = { page = 1, pages = 3, is-first = true, is-last = false, lines = [{ at = "2026-12-30, 21:14:05", text = "Died at Level 119 by a dragon lord." }, { at = "2026-12-12, 08:02:41", text = "Killed at Level 118 by an elder beholder and a giant spider." }] }
 kills = { page = 1, pages = 1, is-first = true, is-last = true, lines = [{ at = "2026-12-29, 20:10:00", text = "Killed Example Mage.", kind = "justified" }, { at = "2026-12-28, 19:10:00", text = "Killed Example Druid.", kind = "unjustified" }, { at = "2026-12-27, 18:10:00", text = "Killed Example Paladin.", kind = "guild-war" }] }
+
+[cyclopedia.character.bought]
+store-boost = "00:45"
+daily-boost = "01:00"
+blessings = [{ name = "Twist of Fate", count = 1 }, { name = "Wisdom of Solitude", count = 2 }, { name = "Spark of the Phoenix", count = 1 }]
+prey-places = 1
+prey-cards = 12
+weekly-tasks = "yes"
+instant-rewards = 3
+charm-expansion = "no"
+hirelings = 1
+jobs = ["banker", "cook", "steward"]
+dresses = [{ name = "Banker Dress", count = 1 }, { name = "Cook Dress", count = 1 }]
+house-items = [{ thing = { id = 3031 }, name = "Example Statue", count = 1 }, { thing = { id = 3043 }, name = "Example of a Long Name of a Decoration", count = 2 }, { thing = { id = 3035 }, name = "Example Carpet", count = 12 }]
 
 [cyclopedia.character.offence]
 has-critical = true
@@ -856,6 +882,7 @@ grade = 2
 has-premium = true
 
 [cyclopedia-choice]
+titles = { filter = "all", search = "" }
 archive = { tab = "combat", chosen = 2, search = "", filters = false, filter = { knight = true, druid = true, all-vocations = false } }
 items = { kind = "swords", search = "", class = "all", chosen = "3280:0", source = "npc", own = "", is-listed = true, deal = "buyerHaroun" }
 bosses = { bane = true, archfoe = true, nemesis = true, no-kills = true, few-kills = true, prowess = true, expertise = true, mastery = false }

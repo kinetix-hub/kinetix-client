@@ -19,6 +19,7 @@ icon-button:disabled > .dim { display: flex; }
 
 icon-button > .icon.add { width: 12px; height: 12px; background-image: url(components/button/add.png); }
 icon-button:disabled > .icon.add { opacity: 0.4; }
+icon-button > .icon.edit { width: 8px; height: 8px; background-image: url(components/button/edit.png); }
 icon-button > .icon.erase { width: 10px; height: 10px; background-image: url(components/button/erase.png); }
 icon-button:disabled > .icon.erase { background-image: url(components/button/erase-disabled.png); }
 icon-button > .icon.less { width: 6px; height: 9px; background-image: url(components/button/less.png); }

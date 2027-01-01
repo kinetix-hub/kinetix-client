@@ -30,6 +30,11 @@ pub fn left_short(seconds: u32) -> String {
     }
 }
 
+/// Hours and minutes, as in a clock.
+pub fn hours(seconds: u32) -> String {
+    format!("{:02}:{:02}", seconds / 3600, seconds / 60 % 60)
+}
+
 pub fn left(seconds: u32) -> String {
     let (minutes, hours, days) = (seconds / 60, seconds / 3600, seconds / 86_400);
     match seconds {

@@ -10,7 +10,7 @@ beside it.
 |---|---|---|
 | `button` | a button | `text` |
 | `get-coins` | the green button of the coins; it opens the page `get-coins` of `config/client.toml` | |
-| `icon-button` | a small button with a picture | `icon`: `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom`; `covers`: it is covered when it is disabled |
+| `icon-button` | a small button with a picture | `icon`: `add`, `edit`, `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom`; `covers`: it is covered when it is disabled |
 | `checkbox` | something to mark | `text`, `value`: path |
 | `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |

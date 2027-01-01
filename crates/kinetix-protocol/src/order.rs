@@ -142,6 +142,8 @@ pub enum Order {
     TurnWhenBlocked(bool),
     /// Whether every player can look closely at the character.
     LetEveryoneInspect(bool),
+    /// The title that the character shows, by its number, or none with 0.
+    ShowTitle(u8),
     Say(Voice, String),
     /// Says the words of a spell.
     Cast {
@@ -438,6 +440,7 @@ impl Order {
             Self::Turn(Direction::South) => code(0x71),
             Self::Turn(Direction::West) => code(0x72),
             Self::TurnWhenBlocked(turns) => code(0x2E).u8(0).u8((*turns).into()),
+            Self::ShowTitle(title) => code(0x81).u8(14).u8(*title),
             Self::LetEveryoneInspect(lets) => code(0xCE).u8(if *lets { 6 } else { 7 }),
             Self::Say(voice, text) => {
                 let mode = match voice {
