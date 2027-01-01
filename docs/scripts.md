@@ -84,7 +84,7 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `analysers` | what a hunt adds up. `hunt`: `time`, `raw`, `gained`, `loot`, `supplies`, `balance`, `damage`, `healing`, some with `...-for-an-hour`, and `killed` and `looted`, each with `name` and `count`; `loot` and `supplies`: `total`, `for-an-hour` and `items`; `damage` and `healing`: `total`, `for-a-second`, `most`, `record` and `kinds`; `received`: `total`, `most`, `kinds` and `sources`; `experience`: `gained`, `for-an-hour`, `missing` and `next-level`; `party`: `time`, `loot`, `supplies`, `balance` and `hunters`. An empty list is `nil` | `read.player` |
 | `bot` | what plays by itself: `state`: `on`, `off`, `idle` when nothing of it is turned on, `died` or `lost` when it stopped because of that; `last`, what it did; `target`, the name of who is attacked; `hunt`, the route that it walks: `state`, or `nil` when it does not hunt, `point` and `count`, and `recording`; `details.problems`, a list of texts, or `nil` | `read.player` |
 | `containers` | those that are open, by number, as `containers.0`: `name`, `items` with the same as in `inventory`, `page`, `pages` and `filters` | `read.player` |
-| `chat.tabs` | the open channels: `id`, `kind`, `name` and `state` | `read.chat` |
+| `chat.tabs` | the open channels: `id`, `kind`, `name`, `state`, `is-guild` and `has-visits` | `read.chat` |
 | `chat.shown` | the `id` of the channel in front | `read.chat` |
 | `chat.lines` | what was said in it: `number`, `text` and `color` | `read.chat` |
 | `npc` | the talk with NPCs: `names`; `look`, of who talks, when it is only one; `words`, each with `text`, or `nil`; `lines`, as in the chat | `read.chat` |
@@ -122,6 +122,8 @@ They need the permission `act.chat`, and work once for each click or key.
 | `chat.show_next()` | the next one |
 | `chat.show_previous()` | the one before |
 | `chat.close(id)` | closes a channel |
+| `chat.clear(id)` | takes away what was written in it |
+| `chat.edit_guild_message()` | asks for the message of the guild, in the window where it is written |
 | `chat.open_private(name)` | opens a private conversation |
 | `chat.say_to_npcs(text)` | says something to the NPCs that the character talks with |
 | `chat.ask_channels()` | asks the server for the channels, in the window of the client |

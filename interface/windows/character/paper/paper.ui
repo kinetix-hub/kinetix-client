@@ -1,8 +1,8 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- A book, a letter, a sign or a list of names. -->
+<!-- A book, a letter, a sign, a list of names or the message of the guild. -->
 <dialog id="paper" modal="" title="{tr('paper.title.' + paper.title)}">
-  <row class="about">
+  <row class="about" if="{paper.about}">
     <item of="{paper.item}" if="{paper.item}" />
     <box class="list" if="{!paper.item}" />
     <column class="words">

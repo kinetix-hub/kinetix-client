@@ -10,6 +10,7 @@ mod voices;
 
 use std::time::Instant;
 
+use kinetix_audio::Chat as Group;
 use kinetix_protocol::{Message, Order, Speech, Voice};
 use kinetix_render::Rect;
 use kinetix_script::ChatCommand;
@@ -20,6 +21,7 @@ use kinetix_ui::{Interface, Value};
 use crate::map::MapView;
 use crate::options::{Log, OverMap};
 use crate::session::Session;
+use crate::sound::group_of;
 use crate::stage::{Over, Stage};
 use notices::Notices;
 use npcs::NpcLines;
@@ -162,6 +164,9 @@ impl Talk {
 
     /// Whether the player wants it in the chat.
     fn is_kept(&self, message: &Message) -> bool {
+        if let Message::ChannelVisit { channel, .. } = message {
+            return self.log.visits || !has_visits(*channel);
+        }
         let (Message::Text { mode, .. } | Message::Amount { mode, .. }) = message else { return true };
         match texts::topic(*mode) {
             Topic::Info => self.log.info,
@@ -212,6 +217,15 @@ impl Talk {
                 {
                     session.ask(Order::CloseChannel(number));
                 }
+            }
+            ChatCommand::Clear(id) => {
+                if let Some(tab) = self.find(&id) {
+                    self.chat.clear(&tab);
+                    self.given = None;
+                }
+            }
+            ChatCommand::EditGuildMessage => {
+                session.ask(Order::AskGuildMessage);
             }
             ChatCommand::AskChannels => self.waits_channels = session.ask(Order::AskChannels),
             ChatCommand::OpenChannel(number) => {
@@ -364,6 +378,8 @@ impl Talk {
                 ("kind", Value::Text(kind.into())),
                 ("name", Value::Text(channel.name.clone())),
                 ("state", Value::Text(state.into())),
+                ("is-guild", matches!(channel.tab, Tab::Channel(number) if group_of(number) == Group::Guild).into()),
+                ("has-visits", matches!(channel.tab, Tab::Channel(number) if has_visits(number)).into()),
             ])
         });
         stage.change("chat.tabs", Value::List(tabs.collect()));
@@ -390,6 +406,11 @@ impl Talk {
         }
         self.given = Some((channel.tab.clone(), last));
     }
+}
+
+/// Where the player may choose not to read who comes and who goes.
+fn has_visits(channel: u16) -> bool {
+    matches!(group_of(channel), Group::Guild | Group::TeamFinder)
 }
 
 /// Of the computer, as the official client shows.

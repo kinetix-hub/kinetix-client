@@ -19,6 +19,8 @@ use kinetix_ui::Value;
 use crate::stage::Stage;
 use crate::talk::Talk;
 
+pub use chat::group_of;
+
 const DATA: &str = "sound";
 const MASTER: &str = "options.sound.master";
 /// When the volume was already zero and nobody knows how it was.

@@ -38,7 +38,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x98 => &[Bytes(5)],
         0x9D => &[Bytes(4)],
         0x9E => &[Few(&[Bytes(1)])],
-        0xAE => &[Text],
         0xB0 => {
             const NAMES: Part = Many(&[Text]);
             &[Bytes(12), NAMES, NAMES, NAMES, Bytes(12), NAMES, NAMES, NAMES]

@@ -213,6 +213,9 @@ pub enum Order {
         number: u32,
         text: String,
     },
+    /// Asks for the message of the guild, to write another.
+    AskGuildMessage,
+    WriteGuildMessage(String),
     /// Shows the offers of a page of the market, and whether the kind of thing has tiers.
     SeeOffers(OfferPage, bool),
     MakeOffer {
@@ -433,6 +436,8 @@ impl Order {
             Self::TakeFromStash { id, amount } => code(0x28).u8(3).u16(*id).u32(*amount),
             Self::LeaveMarket => code(0xF4),
             Self::WritePaper { number, text } => code(0x89).u32(*number).text(text),
+            Self::AskGuildMessage => code(0x9B),
+            Self::WriteGuildMessage(text) => code(0x9C).text(text),
             Self::WriteNames { kind, number, text } => code(0x8A).u8(*kind).u32(*number).text(text),
             Self::SeeOffers(OfferPage::History, _) => code(0xF5).u8(1),
             Self::SeeOffers(OfferPage::Own, _) => code(0xF5).u8(2),

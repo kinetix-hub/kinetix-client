@@ -64,6 +64,8 @@ events = true
 status = true
 status-of-others = true
 private-tabs = false
+# In the menu of the tabs of the chat. ASSUMED(15.40): on at first.
+visits = true
 times = true
 seconds = false
 levels = true

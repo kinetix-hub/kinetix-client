@@ -1,7 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The window where a book, a letter or a sign is read and written, and the lists of names of a house.
+//! The window where a book, a letter or a sign is read and written, the lists of names of a house and the message of a
+//! guild.
 
 use std::time::Instant;
 
@@ -18,6 +19,7 @@ const DATA: &str = "paper";
 const TEXT: &str = "paper-text";
 /// The server does not say how long a list can be.
 const MOST_IN_LIST: u32 = 1999;
+const MOST_IN_GUILD_MESSAGE: u32 = 255;
 /// ASSUMED(15.40): a letter that was sent. The official warns of it, and its program does not show the number.
 const SENT_LETTER: u16 = 3506;
 
@@ -26,6 +28,7 @@ const SENT_LETTER: u16 = 3506;
 enum Sheet {
     Paper(Box<Paper>),
     Names { kind: u8, number: u32, text: String },
+    Guild(String),
 }
 
 #[derive(Default)]
@@ -42,6 +45,7 @@ impl Papers {
             Message::NameList { kind, number, text } => {
                 Sheet::Names { kind: *kind, number: *number, text: text.clone() }
             }
+            Message::GuildMessage(text) => Sheet::Guild(text.clone()),
             _ => return,
         };
         (self.sheet, self.is_new) = (Some(sheet), true);
@@ -67,6 +71,7 @@ impl Papers {
         Some(match sheet {
             Sheet::Paper(paper) => Order::WritePaper { number: paper.number, text },
             Sheet::Names { kind, number, .. } => Order::WriteNames { kind, number, text },
+            Sheet::Guild(_) => Order::WriteGuildMessage(text),
         })
     }
 
@@ -89,6 +94,12 @@ impl Papers {
                 let parts = [("title", "edit-list".into()), ("about", "one-per-line".into())];
                 let more = [("writable", true.into()), ("most", MOST_IN_LIST.into())];
                 (text, Value::map(parts.into_iter().chain(more)))
+            }
+            Sheet::Guild(text) => {
+                self.can_write = true;
+                // The official says nothing over this one.
+                let parts = [("title", "edit-text".into()), ("writable", true.into())];
+                (text, Value::map(parts.into_iter().chain([("most", MOST_IN_GUILD_MESSAGE.into())])))
             }
         };
         // An old text may end its lines with two letters.

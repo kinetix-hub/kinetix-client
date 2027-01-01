@@ -20,11 +20,15 @@ pub enum ChatCommand {
     ShowNext,
     ShowPrevious,
     Close(String),
+    /// Takes away what was written in a tab.
+    Clear(String),
     /// Asks the server which channels there are; they come in the window that opens them.
     AskChannels,
     OpenChannel(u16),
     /// Opens a tab to talk with one player, if the server knows the name.
     OpenPrivate(String),
+    /// Asks the server for the message of the guild, which comes in a window to be written.
+    EditGuildMessage,
     /// Answers the NPCs that the character talks with.
     SayToNpcs(String),
 }
@@ -54,6 +58,7 @@ pub fn add_functions(
         ("show_next", ChatCommand::ShowNext),
         ("show_previous", ChatCommand::ShowPrevious),
         ("ask_channels", ChatCommand::AskChannels),
+        ("edit_guild_message", ChatCommand::EditGuildMessage),
     ] {
         let command = command.clone();
         chat.set(name, lua.create_function(move |_, _: mlua::MultiValue| ask(made.clone(), &command))?)?;
@@ -61,6 +66,7 @@ pub fn add_functions(
     for (name, make) in [
         ("show", ChatCommand::Show as fn(String) -> ChatCommand),
         ("close", ChatCommand::Close as fn(String) -> ChatCommand),
+        ("clear", ChatCommand::Clear as fn(String) -> ChatCommand),
         ("open_private", ChatCommand::OpenPrivate as fn(String) -> ChatCommand),
         ("say_to_npcs", ChatCommand::SayToNpcs as fn(String) -> ChatCommand),
     ] {

@@ -163,6 +163,12 @@ impl Chat {
         matches!(gone.tab, Tab::Channel(_)) && !gone.is_closed
     }
 
+    pub fn clear(&mut self, tab: &Tab) {
+        if let Some(channel) = self.channel_mut(tab) {
+            channel.lines.clear();
+        }
+    }
+
     /// Writes a line in a tab, or in another when it is not open.
     pub fn write(&mut self, tab: &Tab, otherwise: &Tab, time: Time, tint: Tint, words: Words) {
         let tab = if self.channel(tab).is_some() { tab } else { otherwise };

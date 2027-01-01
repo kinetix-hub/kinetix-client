@@ -300,6 +300,7 @@ impl State {
             | Message::Goods(_)
             | Message::Paper(_)
             | Message::NameList { .. }
+            | Message::GuildMessage(_)
             | Message::Market { .. }
             | Message::MarketClosed
             | Message::MarketDetails(_)

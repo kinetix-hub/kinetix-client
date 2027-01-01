@@ -136,6 +136,8 @@ fn a_fight_is_told_by_the_number_of_the_creature() {
         (Order::LeaveMarket, &[0xF4]),
         (Order::WritePaper { number: 7, text: "a\nb".into() }, &[0x89, 7, 0, 0, 0, 3, 0, b'a', b'\n', b'b']),
         (Order::WriteNames { kind: 1, number: 7, text: "A".into() }, &[0x8A, 1, 7, 0, 0, 0, 1, 0, b'A']),
+        (Order::AskGuildMessage, &[0x9B]),
+        (Order::WriteGuildMessage("A".into()), &[0x9C, 1, 0, b'A']),
         (Order::SeeOffers(OfferPage::History, false), &[0xF5, 1]),
         (Order::SeeOffers(OfferPage::Own, false), &[0xF5, 2]),
         (Order::SeeOffers(OfferPage::Of { id: 9, tier: 0 }, false), &[0xF5, 3, 9, 0]),

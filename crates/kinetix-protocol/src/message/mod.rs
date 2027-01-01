@@ -303,6 +303,8 @@ pub enum Message {
         number: u32,
         text: String,
     },
+    /// What the guild says to its members, to be written again.
+    GuildMessage(String),
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
     /// How much there is of something that is only a number, such as the gold in the bank.
@@ -496,6 +498,7 @@ impl<T: ItemTypes> Messages<'_, T> {
                 }
                 opened
             }
+            0xAE => Message::GuildMessage(input.text()?),
             0xAD => Message::PrivateOpened(input.text()?),
             0xB3 => Message::ChannelClosed(input.u16()?),
             0xB4 => input.game_text()?,

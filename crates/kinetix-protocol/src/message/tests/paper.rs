@@ -25,3 +25,8 @@ fn a_list_of_names_goes_back_with_its_numbers() {
     let out = Output::default().u8(0x97).u8(2).u32(9).text("Ana\nBob");
     assert_eq!(one(out), Message::NameList { kind: 2, number: 9, text: "Ana\nBob".into() });
 }
+
+#[test]
+fn the_message_of_the_guild_is_only_a_text() {
+    assert_eq!(one(Output::default().u8(0xAE).text("Meet at noon")), Message::GuildMessage("Meet at noon".into()));
+}

@@ -260,3 +260,21 @@ fn lines_are_written_again_when_the_player_wants_them_in_another_way() {
     player.hear(&private);
     assert!(player.shows("Ana"));
 }
+
+#[test]
+fn the_menu_of_a_tab_clears_it_and_hides_who_comes_and_goes() {
+    let mut player = Player::new("en");
+    player.hear(&Message::ChannelOpened { channel: 0, name: "Knights".into() });
+    let tab = Tab::Channel(0);
+    let visit = Message::ChannelVisit { channel: 0, who: "Bob".into(), event: 0 };
+    let lines = |player: &Player| player.talk.chat.channel(&tab).unwrap().lines.len();
+    player.hear(&visit);
+    player.talk.follow(Log { visits: false, ..Log::default() }, OverMap::default());
+    player.hear(&visit);
+    assert_eq!(lines(&player), 1);
+    // Only of the channels whose menu has it.
+    assert!(player.talk.is_kept(&Message::ChannelVisit { channel: 12, who: "Bob".into(), event: 0 }));
+    assert_eq!(player.stage.text("chat.tabs.2.is-guild"), "true");
+    player.talk.chat.clear(&tab);
+    assert_eq!(lines(&player), 0);
+}

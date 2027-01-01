@@ -51,6 +51,8 @@ pub struct Log {
     pub status: bool,
     pub status_of_others: bool,
     pub private_tabs: bool,
+    /// Who comes to a channel and who goes.
+    pub visits: bool,
     pub times: bool,
     pub seconds: bool,
     pub levels: bool,
@@ -199,6 +201,7 @@ impl Choices {
                 status: is("log.status"),
                 status_of_others: is("log.status-of-others"),
                 private_tabs: is("log.private-tabs"),
+                visits: is("log.visits"),
                 times: is("log.times"),
                 seconds: is("log.seconds"),
                 levels: is("log.levels"),

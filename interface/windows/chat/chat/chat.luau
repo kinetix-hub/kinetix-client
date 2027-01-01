@@ -4,6 +4,7 @@
 local window = ui.window("chat")
 
 local MOST_KEPT = 1000
+local VISITS = "options.log.visits"
 local LOUDER = { say = "yell", yell = "whisper", whisper = "say" }
 
 -- What the player wrote before, and which of them is in the field; one more than there are for a new text.
@@ -72,6 +73,34 @@ end)
 
 window:on("click", ".tab", function(event)
     chat.show(event.item.id)
+end)
+
+-- In the order of the official client.
+window:on("right-click", ".tab", function(event)
+    local tab = event.item
+    local reads_visits = state.get(VISITS) == true
+    local entries = { { id = "clear", tr = "context-menu.clear-chat" } }
+    if tab.kind ~= "local" and tab.kind ~= "log" then
+        table.insert(entries, { id = "close", tr = "context-menu.close-chat" })
+    end
+    if tab["is-guild"] then
+        table.insert(entries, { id = "guild", tr = "context-menu.edit-guild-message" })
+    end
+    if tab["has-visits"] then
+        local name = if reads_visits then "hide-visits" else "show-visits"
+        table.insert(entries, { id = "visits", tr = "context-menu." .. name })
+    end
+    ui.menu(entries, function(id)
+        if id == "clear" then
+            chat.clear(tab.id)
+        elseif id == "close" then
+            chat.close(tab.id)
+        elseif id == "guild" then
+            chat.edit_guild_message()
+        else
+            state.set(VISITS, not reads_visits)
+        end
+    end)
 end)
 
 window:on("click", "#close", function()

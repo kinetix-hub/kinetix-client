@@ -146,6 +146,20 @@ fn a_list_of_names_has_one_in_each_line() {
 }
 
 #[test]
+fn the_message_of_the_guild_has_its_limit_and_may_be_empty() {
+    let mut ana = Reading::new();
+    ana.papers.hear(&Message::GuildMessage("Meet at noon".into()));
+    ana.step();
+    assert!(ana.stage.interface.area("#paper .about").is_none());
+    ana.write(&"x".repeat(300));
+    assert_eq!(ana.text().chars().count(), 255);
+    assert!(matches!(&ana.click("#paper #ok")[..], [Order::WriteGuildMessage(text)] if text.len() == 255));
+    ana.papers.hear(&Message::GuildMessage(String::new()));
+    ana.step();
+    assert_eq!(ana.click("#paper #ok"), [Order::WriteGuildMessage(String::new())]);
+}
+
+#[test]
 fn a_long_text_scrolls_to_where_it_is_written_and_has_a_limit() {
     let mut ana = Reading::new();
     ana.show(BOOK, &"line\n".repeat(39), "");

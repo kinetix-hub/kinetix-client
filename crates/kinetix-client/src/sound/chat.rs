@@ -33,7 +33,7 @@ pub fn heard(speech: &Speech, talk: &Talk) -> Option<Heard> {
 }
 
 /// The numbers of the channels say what they are, as in the official client.
-fn group_of(channel: u16) -> Chat {
+pub fn group_of(channel: u16) -> Chat {
     match channel {
         0 => Chat::Guild,
         1 => Chat::Party,
