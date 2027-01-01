@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where the character is, and the ways to go over the map. -->
+<component name="map-navigation">
+  <row class="map-here" if="{cyclopedia.atlas.here}">
+    <label text="{tr('map.here')}" />
+    <help text="{tr('map.speed', speed: cyclopedia.atlas.speed)}" />
+  </row>
+  <label class="map-title" text="{cyclopedia.atlas.here}" if="{cyclopedia.atlas.here}" />
+  <row class="map-ways">
+    <column class="map-rose">
+      <compass time="{minimap.time}" />
+      <row class="map-zoom">
+        <zoom-button way="out" hint="{tr('map.zoom-out')}" />
+        <zoom-button way="in" hint="{tr('map.zoom-in')}" />
+      </row>
+    </column>
+    <floor-bar pull="{cyclopedia-choice.atlas.pull}" floor="{cyclopedia.atlas.floor}" hint="{tr('map.floor')}" />
+  </row>
+</component>

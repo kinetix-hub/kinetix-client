@@ -4,6 +4,7 @@
 //! What the server tells during the game. Messages come one after the other without their sizes, so every one has to
 //! be known: after one that is not, there is no way to find where the next begins.
 
+mod atlas;
 mod beasts;
 mod bosses;
 mod charms;
@@ -39,6 +40,7 @@ use kinetix_core::{Direction, ItemParts, Position};
 use crate::bytes::Input;
 use crate::login::Greeting;
 
+pub use atlas::{AreaShare, AtlasNews, Donated, Dweller, Occurrence};
 pub use beasts::{
     BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength,
     FollowedBeast,
@@ -352,6 +354,7 @@ pub enum Message {
     Quests(Vec<Quest>),
     /// The window where the player chooses how somebody looks.
     Wardrobe(Box<Wardrobe>),
+    Atlas(AtlasNews),
     /// The missions of one of them, as far as the character got.
     Missions {
         quest: u16,
@@ -541,10 +544,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xF5 => input.belongings()?,
             0xDD => match input.u8()? {
                 0 => Message::MapMark { at: input.position()?, icon: input.u8()?, text: input.text()? },
-                kind => {
-                    input.world_map(kind)?;
-                    Message::Later(code)
-                }
+                kind => input.atlas(kind)?,
             },
             0xEF => Message::WorldTime(input.u8()?, input.u8()?),
             _ => match input.store(code)? {

@@ -1,6 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+use kinetix_core::Position;
+
 use super::*;
 use crate::message::{Outfit, StoreLink, StoreTarget};
 
@@ -298,5 +300,17 @@ fn what_somebody_wears_is_written_for_each_one() {
     ];
     for (request, message) in orders {
         assert_eq!(Order::Wardrobe(request.clone()).write(), message, "{request:?}");
+    }
+}
+
+#[test]
+fn the_map_of_the_cyclopedia_is_asked_for_points_and_given_gold() {
+    let orders: [(AtlasRequest, &[u8]); 3] = [
+        (AtlasRequest::ResetPoints(28), &[0xDB, 0, 28, 0]),
+        (AtlasRequest::Donate { area: 24, gold: 258 }, &[0xDB, 1, 24, 0, 2, 1, 0, 0]),
+        (AtlasRequest::ShowPoints(28), &[0xDB, 2, 28, 0]),
+    ];
+    for (request, message) in orders {
+        assert_eq!(Order::Atlas(request).write(), message, "{request:?}");
     }
 }

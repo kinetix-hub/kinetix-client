@@ -17,6 +17,7 @@ mod sounds;
 mod spells;
 mod trade;
 pub mod wire;
+mod world;
 
 pub use achievements::{Achievement, Achievements};
 pub use appearances::{Appearance, Appearances, FirstAction, Look, Writing};
@@ -30,3 +31,4 @@ pub use sheet::Sprite;
 pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};
 pub use spells::{Parameter, Rune, Scale, Source, Spell, SpellGroup, Spells, Vocation};
 pub use trade::{Deal, Market, Trade};
+pub use world::{Ground, Mask, Person, Picture, Piece, Region, WorldMap};

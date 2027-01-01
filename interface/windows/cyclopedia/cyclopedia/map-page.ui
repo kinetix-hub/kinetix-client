@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The whole world, and at its side how it is seen, where to go and what is known of the place that was picked. -->
+<component name="map-page">
+  <row class="map-page">
+    <box class="map-side">
+      <box class="map-list">
+        <column class="map-panels">
+          <folding-frame caption="{tr('map.display')}" open="{cyclopedia-choice.atlas.open.display}"><map-display /></folding-frame>
+          <folding-frame caption="{tr('map.navigation')}" open="{cyclopedia-choice.atlas.open.navigation}"><map-navigation /></folding-frame>
+          <folding-frame class="map-picked" if="{cyclopedia.atlas.picked}" reveal="{cyclopedia.atlas.reveals}"
+            caption="{tr('map.kinds.' + cyclopedia.atlas.picked.kind)}" open="{cyclopedia-choice.atlas.open.picked}">
+            <map-place of="{cyclopedia.atlas.picked}" />
+          </folding-frame>
+        </column>
+      </box>
+    </box>
+    <box class="map-room">
+      <picture class="atlas" of="atlas">
+        <map-name for="name in cyclopedia.atlas.names" of="{name}" style="left: {name.x}px; top: {name.y}px; opacity: {name.opacity}" />
+        <box class="pointed" if="{cyclopedia.atlas.pointed}" hint="{cyclopedia.atlas.pointed.text}"
+          style="left: {cyclopedia.atlas.pointed.x}px; top: {cyclopedia.atlas.pointed.y}px; width: {cyclopedia.atlas.pointed.width}px; height: {cyclopedia.atlas.pointed.height}px" />
+      </picture>
+    </box>
+  </row>
+</component>

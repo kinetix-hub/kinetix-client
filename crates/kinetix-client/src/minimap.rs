@@ -20,8 +20,12 @@ use kinetix_render::Point;
 use kinetix_script::GameCommand;
 use kinetix_state::State;
 use kinetix_ui::Value;
+use winit::keyboard::KeyCode;
 
+use crate::atlas::{self, Around, Atlas};
+use crate::game::Game;
 use crate::hands::Button;
+use crate::layouts::Layouts;
 use crate::stage::{Asker, Stage};
 pub use journey::Journey;
 use marks::Notes;
@@ -38,8 +42,6 @@ const REACH: u16 = 110;
 /// Wide as the image of the day, which has the night in its middle, and the edge of the compass.
 const DAY: f64 = 124.0;
 const EDGE: f64 = 6.0;
-/// Between the marks of two floors.
-const FLOOR: u32 = 4;
 const MINUTES: f64 = 24.0 * 60.0;
 
 /// Calls the window from another thread.
@@ -68,6 +70,8 @@ pub struct Minimap {
     journey: Journey,
     notes: Notes,
     press: Option<Press>,
+    /// The map of the whole world, with the same marks.
+    atlas: Atlas,
     /// What the picture was made of.
     drawn: Option<(View, u64)>,
     crosshair: Option<(i32, i32, bool)>,
@@ -85,6 +89,7 @@ impl Minimap {
             journey: Journey::default(),
             notes: Notes::default(),
             press: None,
+            atlas: Atlas::default(),
             drawn: None,
             crosshair: None,
             time: None,
@@ -105,6 +110,7 @@ impl Minimap {
     pub fn close(&mut self, stage: &mut Stage) {
         stage.close(WINDOW);
         Notes::close(stage);
+        self.atlas.close(stage);
         stage.change(DATA, Value::Nil);
         *self = Self::new(self.folder.clone(), self.wake.clone());
     }
@@ -116,6 +122,7 @@ impl Minimap {
                     self.notes.put(*at, *icon, text, marks, explored, now);
                 }
             }
+            Message::Atlas(news) => self.atlas.hear(news),
             // ASSUMED(15.40): who finds someone in the way stops, and does not look for another way.
             Message::StepRefused(_) => self.journey.give_up(),
             _ => {}
@@ -130,9 +137,9 @@ impl Minimap {
     }
 
     /// Returns whether there is something new to draw.
-    pub fn update(&mut self, now: Instant, state: &State, stage: &mut Stage) -> bool {
+    pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> bool {
         let Some(Seen { explored, marks }) = &mut self.seen else { return false };
-        let Some(own) = state.map().center() else { return false };
+        let Some(own) = game.state.map().center() else { return false };
         if self.own.replace(own) != Some(own) {
             self.view.center_on(own);
         }
@@ -150,7 +157,6 @@ impl Minimap {
         if is_new {
             if self.drawn.is_none_or(|(view, _)| view.floor != self.view.floor) {
                 stage.change("minimap.floor", u32::from(self.view.floor).into());
-                stage.change("minimap.floor-top", (u32::from(self.view.floor) * FLOOR).into());
             }
             stage.images.draw(PICTURE, WIDTH, HEIGHT, self.view.picture(explored));
             self.drawn = Some(made_of);
@@ -168,16 +174,22 @@ impl Minimap {
             });
             stage.change("minimap.crosshair", shown);
         }
-        let time = state.world_time();
+        let time = game.state.world_time();
         if self.time.replace(time) != Some(time) {
             stage.change("minimap.time", Value::Number(-day_offset(time)));
         }
-        is_new
+        let around = Around { game, explored, marks, own: Some(own), layouts };
+        self.atlas.update(now, around, &self.wake, stage) || is_new
+    }
+
+    /// What to ask the server for.
+    pub fn take_orders(&mut self) -> Vec<Order> {
+        self.atlas.take_orders()
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
         let explored = self.seen.as_ref().and_then(|seen| seen.explored.wake_at());
-        explored.into_iter().chain(self.notes.wake_at()).min()
+        explored.into_iter().chain(self.notes.wake_at()).chain(self.atlas.wake_at()).min()
     }
 
     /// Goes to this tile, one part of the way after the other.
@@ -203,12 +215,19 @@ impl Minimap {
 
     /// Before the interface knows of it, so that a press that closes a menu does nothing else.
     pub fn press(&mut self, button: Button, at: Point, stage: &Stage) {
-        let is_over = stage.interface.picture_under().is_some_and(|pointed| pointed.name == PICTURE);
-        let is_free = !stage.interface.has_popup();
+        let pointed = stage.interface.picture_under().filter(|_| !stage.interface.has_popup());
+        let is_free = pointed.is_some();
+        let pointed = pointed.map(|pointed| pointed.name).unwrap_or_default();
+        if pointed == atlas::PICTURE && button == Button::Left {
+            self.atlas.press(at);
+        }
+        let is_over = pointed == PICTURE;
         self.press = (is_over && is_free).then_some(Press { from: at, last: at, button, is_drag: false });
     }
 
     pub fn moved(&mut self, at: Point, stage: &Stage) {
+        let inside = stage.interface.picture_under().filter(|pointed| pointed.name == atlas::PICTURE);
+        self.atlas.moved(at, stage.interface.letters().1.max(f32::EPSILON), inside.map(|pointed| pointed.at));
         let Some(press) = self.press.as_mut().filter(|press| press.button == Button::Left) else { return };
         let scale = stage.interface.letters().1.max(f32::EPSILON);
         press.is_drag |= (at.x - press.from.x).hypot(at.y - press.from.y) >= DRAGGED * scale;
@@ -220,6 +239,16 @@ impl Minimap {
     }
 
     pub fn release(&mut self, button: Button, stage: &mut Stage) {
+        let inside = stage.interface.picture_under().filter(|pointed| pointed.name == atlas::PICTURE);
+        let inside = inside.map(|pointed| pointed.at);
+        if button == Button::Left {
+            if let Some(to) = self.atlas.release(inside, stage) {
+                self.go(to);
+            }
+        } else if let (Some(at), Some(Seen { marks, .. })) = (inside.and_then(|at| self.atlas.tile_at(at)), &self.seen)
+        {
+            self.notes.open_menu(at, marks, stage);
+        }
         let Some(press) = self.press.take_if(|press| press.button == button) else { return };
         let pointed = stage.interface.picture_under().filter(|pointed| pointed.name == PICTURE);
         let (Some(pointed), Some(Seen { marks, .. })) = (pointed.filter(|_| !press.is_drag), &self.seen) else {
@@ -247,6 +276,26 @@ impl Minimap {
             }
             _ => return false,
         }
+        true
+    }
+
+    /// Whether the map of the world is under the pointer and took the key.
+    pub fn key(&mut self, code: KeyCode, has_ctrl: bool, stage: &mut Stage) -> bool {
+        let way = |x: i32, y: i32| ("way", Value::map([("x", number(x)), ("y", number(y))]));
+        let (name, value) = match code {
+            _ if !self.atlas.is_pointed() => return false,
+            KeyCode::ArrowUp => way(0, -1),
+            KeyCode::ArrowDown => way(0, 1),
+            KeyCode::ArrowLeft => way(-1, 0),
+            KeyCode::ArrowRight => way(1, 0),
+            KeyCode::PageUp => ("floors", number(-1)),
+            KeyCode::PageDown => ("floors", number(1)),
+            KeyCode::End => ("zoom", number(1)),
+            KeyCode::KeyE if has_ctrl => ("zoom", number(1)),
+            KeyCode::Home => ("zoom", number(-1)),
+            _ => return false,
+        };
+        stage.change(&format!("{}.{name}", atlas::CHOICE), value);
         true
     }
 

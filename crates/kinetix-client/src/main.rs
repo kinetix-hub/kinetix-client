@@ -8,6 +8,7 @@ mod action_bars;
 mod addons;
 mod analysers;
 mod arguments;
+mod atlas;
 mod barter;
 mod battle;
 mod books;
@@ -168,7 +169,7 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
                 talk = Some(talked);
                 let game = &session.game;
                 minimap.look(&game.state, &game.appearances);
-                minimap.update(start + last, &game.state, &mut stage);
+                minimap.update(start + last, game, &mut stage, &layouts);
                 inventory.update(start + last, &game.state, &game.appearances, &mut stage, &layouts);
                 let mut containers = Containers::default();
                 containers.open(&mut stage, &layouts);

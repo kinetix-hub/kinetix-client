@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Which marks are seen on the map, and with which pictures it is made. -->
+<component name="map-display">
+  <label class="map-title" text="{tr('map.filter')}" />
+  <column class="map-box">
+    <row class="map-filters">
+      <row class="map-marks">
+        <box class="map-filter" for="mark in cyclopedia.atlas.filters.marks" set="{cyclopedia-choice.atlas.flip}" to="{mark.icon}"
+          checked="{mark.is-on}" hint="{tr('map.filters.mark')}"><map-mark-icon icon="{mark.icon}" new="{false}" /></box>
+      </row>
+      <column class="map-others">
+        <box class="map-filter" set="{cyclopedia-choice.atlas.flip}" to="people" checked="{cyclopedia.atlas.filters.people}"
+          hint="{tr('map.filters.people')}"><box class="people" through="" /></box>
+        <box class="map-filter" set="{cyclopedia-choice.atlas.flip}" to="passages" checked="{cyclopedia.atlas.filters.passages}"
+          hint="{tr('map.filters.passages')}"><box class="passages" through="" /></box>
+        <box class="map-filter" set="{cyclopedia-choice.atlas.flip}" to="houses" checked="{cyclopedia.atlas.filters.houses}"
+          hint="{tr('map.filters.houses')}"><box class="houses" through="" /></box>
+      </column>
+    </row>
+    <checkbox text="{tr('map.show-all')}" value="{cyclopedia-choice.atlas.all}" />
+  </column>
+  <label class="map-title" text="{tr('map.views')}" />
+  <column class="map-box">
+    <radio text="{tr('map.seen')}" value="{cyclopedia-choice.atlas.ground}" option="seen" disabled="{cyclopedia.atlas.is-below}" />
+    <radio text="{tr('map.drawn')}" value="{cyclopedia-choice.atlas.ground}" option="drawn" disabled="{cyclopedia.atlas.is-below}" />
+    <label class="map-separator" text="{tr('map.separator')}" disabled="{cyclopedia.atlas.is-below}" />
+    <slider value="{cyclopedia-choice.atlas.separator}" disabled="{cyclopedia.atlas.is-below}" />
+  </column>
+</component>

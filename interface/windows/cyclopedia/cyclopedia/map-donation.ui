@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How much an area got for its creatures to come back sooner, and the field to give more. -->
+<component name="map-donation" props="of">
+  <label class="map-title folds" text="{tr('map.respawn')}" hint="{of.overview}" />
+  <box class="map-given" hint="{tr('map.given', given: of.given, price: of.price)}">
+    <large-bar percent="{of.percent}" text="" />
+    <row class="over" through=""><label text="{number(of.given)}" /><box class="map-gold" /></row>
+  </box>
+  <row class="map-gift">
+    <box class="map-amount">
+      <input value="{cyclopedia-choice.atlas.amount}" most="9" limits="0 999999999" prompt="{tr('map.amount')}" />
+      <box class="map-gold" through="" />
+    </box>
+    <button set="{cyclopedia-choice.atlas.gives}" to="{true}" disabled="{!cyclopedia.atlas.can-give}" text="{tr('map.give')}" />
+  </row>
+</component>

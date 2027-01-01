@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is known of an area, of a subarea or of where a passage leads to. -->
+<component name="map-place" props="of">
+  <label class="map-title" text="{of.area}" if="{of.area}" />
+  <large-bar percent="{of.percent}" text="{of.percent + '%'}" if="{!(of.percent == none)}" />
+  <map-donation of="{of.donation}" if="{of.donation}" />
+  <label class="map-title" text="{of.name}" if="{of.name}" />
+  <label class="map-title folds" text="{tr('map.closed')}" if="{of.state == 'closed'}" />
+  <large-bar percent="{of.found-percent}" text="{of.found + '/' + of.total}" if="{of.state == 'found'}" />
+  <large-bar percent="{100}" text="{tr('map.done')}" if="{of.state == 'done'}" />
+  <button class="blue map-reset" set="{cyclopedia-choice.atlas.resets}" to="{true}" text="{tr('map.reset')}" if="{of.can-reset}" />
+  <column class="map-creatures" for="place in of.places">
+    <label class="map-title" text="{place.name}" if="{of.kind == 'passage'}" />
+    <column class="map-creatures" for="group in place.groups">
+      <label text="{tr('map.creatures.' + group.kind)}" />
+      <row class="map-races">
+        <box class="map-race" for="creature in group.creatures">
+          <box class="map-beast" set="{cyclopedia-choice.beast}" to="{creature.number}" hint="{creature.name}" if="{creature.is-known}">
+            <item class="beast" through="" of="{creature.look}" />
+          </box>
+          <box class="map-beast" disabled="{true}" hint="{tr('bestiary.unknown')}" if="{!creature.is-known}">
+            <item class="beast" through="" of="{creature.look}" />
+          </box>
+        </box>
+      </row>
+    </column>
+  </column>
+</component>

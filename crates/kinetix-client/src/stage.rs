@@ -181,7 +181,7 @@ impl Stage {
     /// The scripts of the client. The ones of addons are started when their files are added.
     fn start_scripts(&mut self, library: &Library) {
         self.scripts.clear();
-        for (_, path) in library.scripts() {
+        for path in library.scripts() {
             let name = path.strip_prefix(&self.root).unwrap_or(path).to_string_lossy().replace('\\', "/");
             let source = match std::fs::read_to_string(path) {
                 Ok(source) => source,

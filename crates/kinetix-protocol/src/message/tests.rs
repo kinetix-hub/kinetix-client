@@ -281,11 +281,7 @@ fn spells_their_waits_and_what_is_carried_are_kept() {
 fn messages_nobody_uses_yet_are_read_to_the_end() {
     let start = |code: u8| Output::default().u8(code);
     let prey = start(0xE8).u8(0).u8(3).u8(2).text("Rat").u16(21).bytes(&[0; 5]).text("Item").u16(0).u16(100);
-    let all = [
-        prey.u32(0).u8(0),
-        start(0x75).u8(9).u16(128).text("Citizen").u8(0),
-        start(0xDD).u8(7).u8(1).u16(5).u8(2).bytes(&[0; 8]),
-    ];
+    let all = [prey.u32(0).u8(0), start(0x75).u8(9).u16(128).text("Citizen").u8(0)];
     for message in all {
         let message = message.done();
         let next = [&message[..], &[0x82, 1, 2]].concat();

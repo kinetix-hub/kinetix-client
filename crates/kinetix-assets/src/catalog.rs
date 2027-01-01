@@ -36,6 +36,8 @@ pub struct Catalog {
     pub(crate) folder: PathBuf,
     appearances: Box<str>,
     races: Option<Box<str>>,
+    world: Option<Box<str>>,
+    chart: Option<Box<str>>,
     sheets: Vec<SheetFile>,
 }
 
@@ -49,21 +51,24 @@ impl Catalog {
 
     fn read(folder: &Path, text: &[u8]) -> Result<Self, String> {
         let entries: Vec<Entry> = serde_json::from_slice(text).map_err(|error| error.to_string())?;
-        let (mut appearances, mut races) = (None, None);
+        let (mut appearances, mut races, mut world, mut chart) = (None, None, None, None);
         let mut sheets = Vec::new();
         for entry in entries {
-            if !matches!(entry.kind.as_str(), "appearances" | "staticdata" | "sprite") {
+            if !matches!(entry.kind.as_str(), "appearances" | "staticdata" | "sprite" | "map" | "fullmap") {
                 continue;
             }
-            if entry.file.contains(['/', '\\', ':']) || entry.file.contains("..") {
+            if !is_name(&entry.file) {
                 return Err(format!("'{}' is not the name of a file of this folder", entry.file));
             }
-            if entry.kind == "appearances" {
-                appearances = Some(entry.file.into_boxed_str());
-                continue;
-            }
-            if entry.kind == "staticdata" {
-                races = Some(entry.file.into_boxed_str());
+            let only = match entry.kind.as_str() {
+                "appearances" => Some(&mut appearances),
+                "staticdata" => Some(&mut races),
+                "map" => Some(&mut world),
+                "fullmap" => Some(&mut chart),
+                _ => None,
+            };
+            if let Some(only) = only {
+                *only = Some(entry.file.into_boxed_str());
                 continue;
             }
             // ASSUMED(15.40): the client knows larger shapes, but no file of this version uses them.
@@ -78,7 +83,8 @@ impl Catalog {
         }
         sheets.sort_unstable_by_key(|sheet| sheet.first);
         sheets.shrink_to_fit();
-        Ok(Self { folder: folder.to_owned(), appearances: appearances.ok_or("it has no appearances")?, races, sheets })
+        let appearances = appearances.ok_or("it has no appearances")?;
+        Ok(Self { folder: folder.to_owned(), appearances, races, world, chart, sheets })
     }
 
     pub(crate) fn appearances(&self) -> PathBuf {
@@ -90,6 +96,16 @@ impl Catalog {
         self.races.as_ref().map(|file| self.folder.join(&**file))
     }
 
+    /// The file that says what there is on the map of the world, if there is one.
+    pub(crate) fn world(&self) -> Option<PathBuf> {
+        self.world.as_ref().map(|file| self.folder.join(&**file))
+    }
+
+    /// The picture of the whole world, as if drawn on old paper.
+    pub fn chart(&self) -> Option<PathBuf> {
+        self.chart.as_ref().map(|file| self.folder.join(&**file))
+    }
+
     /// Position of the sheet that has the sprite.
     pub(crate) fn sheet_of(&self, sprite: u32) -> Option<usize> {
         let index = self.sheets.partition_point(|sheet| sheet.first <= sprite).checked_sub(1)?;
@@ -99,6 +115,11 @@ impl Catalog {
     pub(crate) fn sheet(&self, index: usize) -> Option<&SheetFile> {
         self.sheets.get(index)
     }
+}
+
+/// Whether it is a file of the folder itself.
+pub(crate) fn is_name(file: &str) -> bool {
+    !file.contains(['/', '\\', ':']) && !file.contains("..")
 }
 
 #[cfg(test)]

@@ -1,0 +1,56 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+display = "Exibição"
+navigation = "Navegação"
+filter = "Filtrar marcas"
+show-all = "Mostrar todas"
+views = "Visões"
+seen = "Superfície"
+drawn = "Mapa"
+separator = "Separar andares"
+here = "Área atual:"
+speed = "Uma área descoberta por inteiro faz você andar mais rápido em todas as áreas assim. Quanto mais delas você tiver, mais rápido fica.\n\nSeu bônus de velocidade agora é {speed}."
+zoom-in = "Aproximar"
+zoom-out = "Afastar"
+floor = "Mudar de andar"
+closed = "Não pode ser descoberta."
+done = "Completa"
+reset = "Trocar os pontos"
+respawn = "Renascimento mais rápido"
+improved = "As criaturas renascem mais rápido."
+donations = "Doações:"
+no-donations = "Nenhuma doação ainda."
+donated = "{name}: {gold}"
+given = "{given} de {price} de ouro doados.\nSó uma área que recebeu pelo menos {price} de ouro dos jogadores\ndeste mundo pode ganhar o renascimento mais rápido."
+amount = "Valor"
+give = "Doar"
+passage-to = "Passagem para: {names}"
+point = "Ponto de interesse descoberto"
+raid = "Invasão acontecendo"
+own = "Posição do personagem"
+
+[raids]
+one = "{name} tem {count} invasão chegando"
+other = "{name} tem {count} invasões chegando"
+
+[kinds]
+area = "Área"
+subarea = "Subárea"
+passage = "Passagem"
+
+[filters]
+mark = "Mostrar ou esconder este tipo de marca"
+people = "Mostrar ou esconder NPCs (só nas áreas descobertas)"
+passages = "Mostrar ou esconder passagens (só nas áreas descobertas)"
+houses = "Mostrar ou esconder casas"
+
+[creatures]
+common = "Comuns:"
+rare = "Raras:"
+varying = "Variáveis:"
+
+[questions]
+title = "Informação"
+donate = "Quer mesmo doar {gold} de ouro para {name}?"
+reset = "Quer mesmo trocar os pontos de interesse de {name}? Você perde todos os pontos que já descobriu nesta subárea."

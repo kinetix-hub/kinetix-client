@@ -169,46 +169,6 @@ impl Input<'_> {
         self.skip(after)
     }
 
-    /// What the map of the Cyclopedia shows. The first kind, a mark, was already read.
-    pub(super) fn world_map(&mut self, kind: u8) -> Result<()> {
-        const POSITION: usize = 5;
-        match kind {
-            // Areas, and the parts that were discovered and that can be.
-            1 => {
-                self.list(4)?;
-                self.list(2)?;
-                self.list(2)
-            }
-            2 => self.skip(POSITION + 1),
-            3 | 4 | 8 => self.skip(3),
-            5 => {
-                self.skip(4)?;
-                let points = self.u8()?;
-                self.skip(usize::from(points) * (POSITION + 1))
-            }
-            6 => {
-                self.skip(POSITION)?;
-                let parts = self.u8()?;
-                self.skip(usize::from(parts) * 2)
-            }
-            7 => {
-                for _part in 0..self.u8()? {
-                    self.skip(2)?;
-                    let creatures = self.u8()?;
-                    self.skip(usize::from(creatures) * 4)?;
-                }
-                Ok(())
-            }
-            9 => {
-                self.skip(8)?;
-                let areas = self.u8()?;
-                self.skip(usize::from(areas) * 11)
-            }
-            10 | 11 => self.skip(2),
-            value => Err(MessageProblem::Value { what: "the kind of a map message", value: value.into() }),
-        }
-    }
-
     fn forge_prices(&mut self) -> Result<()> {
         for _class in 0..self.u8()? {
             self.skip(1)?;

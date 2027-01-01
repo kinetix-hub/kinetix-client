@@ -29,17 +29,7 @@ pub(crate) struct Sheet {
 
 impl Sheet {
     pub fn read(file: &[u8]) -> Result<Self, String> {
-        let mut picture = Limited(Vec::with_capacity(MOST_BYTES));
-        // The size in the header is the one of the compressed data, which is of no use; the data says where it ends.
-        let options = Options {
-            unpacked_size: UnpackedSize::ReadHeaderButUseProvided(None),
-            memlimit: Some(DICTIONARY),
-            allow_incomplete: false,
-        };
-        let mut compressed = io::BufReader::new(skip_header(file).ok_or("its header is wrong")?);
-        lzma_rs::lzma_decompress_with_options(&mut compressed, &mut picture, &options)
-            .map_err(|error| format!("{error:?}"))?;
-        let bytes = picture.0;
+        let bytes = unpack(file, MOST_BYTES)?;
         let start = bytes.get(10..14).and_then(|bytes| bytes.try_into().ok()).map(u32::from_le_bytes);
         let start = start.ok_or("the picture is empty")? as usize;
         if start.checked_add(PIXELS).is_none_or(|end| end > bytes.len()) {
@@ -70,23 +60,42 @@ impl Sheet {
     }
 }
 
-/// Zeros, five fixed bytes and a size written in groups of seven bits come before the compressed data.
-fn skip_header(file: &[u8]) -> Option<&[u8]> {
-    let fixed = file.iter().position(|&byte| byte != 0)?;
-    let size = file.get(fixed + 5..)?;
-    let end = size.iter().position(|byte| byte & 0x80 == 0)?;
-    size.get(end + 1..)
+/// The picture inside a file of the game, which has at most so many bytes.
+pub(crate) fn unpack(file: &[u8], most: usize) -> Result<Vec<u8>, String> {
+    let mut picture = Limited { bytes: Vec::with_capacity(most.min(MOST_BYTES)), most };
+    // The size in the header is the one of the compressed data, which is of no use; the data says where it ends.
+    let options = Options {
+        unpacked_size: UnpackedSize::ReadHeaderButUseProvided(None),
+        memlimit: Some(DICTIONARY),
+        allow_incomplete: false,
+    };
+    let mut compressed = io::BufReader::new(skip_header(file).ok_or("its header is wrong")?);
+    lzma_rs::lzma_decompress_with_options(&mut compressed, &mut picture, &options)
+        .map_err(|error| format!("{error:?}"))?;
+    Ok(picture.bytes)
 }
 
-/// Refuses more than a sheet, so that a bad file cannot fill the memory.
-struct Limited(Vec<u8>);
+/// Zeros, two fixed bytes and two sizes written in groups of seven bits come before the compressed data.
+fn skip_header(file: &[u8]) -> Option<&[u8]> {
+    let fixed = file.iter().position(|&byte| byte != 0)?;
+    let after_size = |bytes: &'_ [u8]| bytes.iter().position(|byte| byte & 0x80 == 0).map(|end| end + 1);
+    let sizes = file.get(fixed + 2..)?;
+    let packed = sizes.get(after_size(sizes)?..)?;
+    packed.get(after_size(packed)?..)
+}
+
+/// Refuses more than it should have, so that a bad file cannot fill the memory.
+struct Limited {
+    bytes: Vec<u8>,
+    most: usize,
+}
 
 impl Write for Limited {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        if self.0.len() + bytes.len() > MOST_BYTES {
-            return Err(io::Error::other("the picture is larger than a sheet"));
+        if self.bytes.len() + bytes.len() > self.most {
+            return Err(io::Error::other("the picture is too large"));
         }
-        self.0.extend_from_slice(bytes);
+        self.bytes.extend_from_slice(bytes);
         Ok(bytes.len())
     }
 

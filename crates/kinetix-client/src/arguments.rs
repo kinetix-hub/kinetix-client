@@ -3,11 +3,12 @@
 
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 
-use kinetix_assets::{Achievements, Appearances, Catalog, Races};
+use kinetix_assets::{Achievements, Appearances, Catalog, Races, WorldMap};
 use kinetix_core::Way;
 
 use crate::configuration::Configuration;
@@ -221,10 +222,14 @@ impl Arguments {
             eprintln!("the achievements have no names: {error}");
             Achievements::default()
         });
+        let world = WorldMap::open(&catalog).unwrap_or_else(|error| {
+            eprintln!("the map of the world is not seen: {error}");
+            WorldMap::default()
+        });
         let mut view = MapView::open(catalog, appearances.clone())?;
         view.open_mark(&self.root.join("assets/images"));
         let mut game = Game::new(appearances);
-        (game.races, game.achievements) = (races, achievements);
+        (game.races, game.achievements, game.world) = (races, achievements, Arc::new(world));
         Ok((view, game))
     }
 

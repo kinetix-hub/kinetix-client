@@ -21,7 +21,7 @@ pub struct Library {
     pub(crate) components: HashMap<String, Component>,
     pub(crate) windows: BTreeMap<String, Element>,
     pub(crate) sheet: Sheet,
-    scripts: Vec<(String, PathBuf)>,
+    scripts: Vec<PathBuf>,
     pub(crate) locales: BTreeMap<String, Arc<Locale>>,
     /// The addon of each window that is not of the client.
     pub(crate) owners: BTreeMap<String, Arc<Owner>>,
@@ -63,9 +63,7 @@ impl Library {
             };
             let window = depth.map(|depth| name.split('/').nth(depth).unwrap_or_default().to_owned());
             if extension == "luau" {
-                if let Some(window) = window {
-                    self.scripts.push((window, path));
-                }
+                self.scripts.push(path);
                 continue;
             }
             if !matches!(extension, "ui" | "css") {
@@ -150,8 +148,8 @@ impl Library {
         self.locales.get(language).or_else(|| self.locales.get(BASE_LANGUAGE)).cloned().unwrap_or_default()
     }
 
-    /// Window and file of each script.
-    pub fn scripts(&self) -> &[(String, PathBuf)] {
+    /// The files of the windows, and of the components that do the same in every window.
+    pub fn scripts(&self) -> &[PathBuf] {
         &self.scripts
     }
 }

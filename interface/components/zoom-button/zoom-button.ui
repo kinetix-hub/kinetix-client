@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Makes a map larger or smaller: `in` or `out`. The window says what it does, by the classes `zoom-in` and `zoom-out`. -->
+<component name="zoom-button" props="way">
+  <box class="{'zoom-' + way}" />
+</component>

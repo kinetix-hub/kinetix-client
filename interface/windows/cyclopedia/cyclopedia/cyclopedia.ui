@@ -7,6 +7,7 @@
     <items-page if="{cyclopedia-choice.tab == 'items'}" />
     <bestiary-page if="{cyclopedia-choice.tab == 'bestiary'}" />
     <charms-page if="{cyclopedia-choice.tab == 'charms'}" />
+    <map-page if="{cyclopedia-choice.tab == 'map'}" />
     <character-page of="{cyclopedia.character}" if="{cyclopedia-choice.tab == 'character'}" />
     <bosstiary-page if="{cyclopedia-choice.tab == 'bosstiary'}" />
     <boss-slots-page if="{cyclopedia-choice.tab == 'boss-slots'}" />

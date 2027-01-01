@@ -12,29 +12,13 @@
       </picture>
     </box>
     <box class="controls">
-      <box class="day" style="background-position: {minimap.time}px 0px" />
-      <box class="compass" hint="{tr('minimap.scroll')}">
-        <box class="way nw"><box class="light" through="" style="left: 0px; top: 0px" /></box>
-        <box class="way n"><box class="light" through="" style="left: -15px; top: 0px" /></box>
-        <box class="way ne"><box class="light" through="" style="left: -29px; top: 0px" /></box>
-        <box class="way w"><box class="light" through="" style="left: 0px; top: -15px" /></box>
-        <box class="way c" />
-        <box class="way e"><box class="light" through="" style="left: -29px; top: -15px" /></box>
-        <box class="way sw"><box class="light" through="" style="left: 0px; top: -29px" /></box>
-        <box class="way s"><box class="light" through="" style="left: -15px; top: -29px" /></box>
-        <box class="way se"><box class="light" through="" style="left: -29px; top: -29px" /></box>
-        <box class="glass" through="" />
-      </box>
+      <compass time="{minimap.time}" hint="{tr('minimap.scroll')}" />
       <column class="buttons">
-        <box class="zoom-out" hint="{tr('minimap.zoom-out')}" />
-        <box class="zoom-in" hint="{tr('minimap.zoom-in')}" />
-        <box class="cyclopedia" hint="{tr('minimap.cyclopedia')}" disabled="{true}" />
+        <zoom-button way="out" hint="{tr('minimap.zoom-out')}" />
+        <zoom-button way="in" hint="{tr('minimap.zoom-in')}" />
+        <box class="cyclopedia" hint="{tr('minimap.cyclopedia')}" />
       </column>
-      <box class="floors" pull="{minimap.pull}" hint="{tr('minimap.floor')}">
-        <box class="all" cell="{minimap.floor}" through="" />
-        <vertical-separator through="" />
-        <box class="floor" through="" style="top: {minimap.floor-top}px" />
-      </box>
+      <floor-bar pull="{minimap.pull}" floor="{minimap.floor}" hint="{tr('minimap.floor')}" />
     </box>
   </row>
 </column>

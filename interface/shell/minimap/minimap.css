@@ -11,41 +11,9 @@
 .crosshair.dark-true { background-image: url(shell/minimap/crosshair-dark.png); }
 
 /* The compass goes one pixel over the edge. */
+.controls > compass { position: absolute; left: 0; top: 0; }
 .controls { width: 42px; height: 111px; }
-/* The image goes on forever, and the compass covers its ends. */
-.day { position: absolute; left: 0; top: 6px; width: 43px; height: 31px; background-image: url(shell/minimap/day.png); background-repeat: repeat; }
-.compass { position: absolute; left: 0; top: 0; width: 43px; height: 43px; background-image: url(shell/minimap/compass.png); }
-.glass, .light { position: absolute; width: 43px; height: 43px; }
-.glass { left: 0; top: 0; background-image: url(shell/minimap/glass.png); }
-.way { position: absolute; }
-.nw { left: 0px; top: 0px; width: 15px; height: 15px; }
-.n { left: 15px; top: 0px; width: 14px; height: 15px; }
-.ne { left: 29px; top: 0px; width: 14px; height: 15px; }
-.w { left: 0px; top: 15px; width: 15px; height: 14px; }
-.c { left: 15px; top: 15px; width: 14px; height: 14px; }
-.e { left: 29px; top: 15px; width: 14px; height: 14px; }
-.sw { left: 0px; top: 29px; width: 15px; height: 14px; }
-.s { left: 15px; top: 29px; width: 14px; height: 14px; }
-.se { left: 29px; top: 29px; width: 14px; height: 14px; }
-.nw:hover > .light { background-image: url(shell/minimap/compass-nw.png); }
-.n:hover > .light { background-image: url(shell/minimap/compass-n.png); }
-.ne:hover > .light { background-image: url(shell/minimap/compass-ne.png); }
-.w:hover > .light { background-image: url(shell/minimap/compass-w.png); }
-.e:hover > .light { background-image: url(shell/minimap/compass-e.png); }
-.sw:hover > .light { background-image: url(shell/minimap/compass-sw.png); }
-.s:hover > .light { background-image: url(shell/minimap/compass-s.png); }
-.se:hover > .light { background-image: url(shell/minimap/compass-se.png); }
-
 .buttons { position: absolute; left: 0; bottom: 0; }
-.zoom-out, .zoom-in, .cyclopedia { width: 20px; height: 20px; }
-.zoom-out, .zoom-in { click-sounds: var(--button-sounds); }
-.zoom-out { background-image: url(shell/minimap/zoom-out.png); }
-.zoom-out:active { background-image: url(shell/minimap/zoom-out-pressed.png); }
-.zoom-in { background-image: url(shell/minimap/zoom-in.png); }
-.zoom-in:active { background-image: url(shell/minimap/zoom-in-pressed.png); }
-.cyclopedia { background-image: url(shell/minimap/cyclopedia.png); }
-
-.floors { position: absolute; left: 22px; top: 44px; width: 20px; height: 67px; }
-.all { position: absolute; left: 0; top: 0; width: 14px; height: 67px; background-image: url(shell/minimap/floors.png); }
-.floors > vertical-separator { position: absolute; right: 2px; top: 3px; height: 61px; }
-.floor { position: absolute; right: 0; width: 6px; height: 7px; background-image: url(shell/minimap/floor.png); }
+.cyclopedia { width: 20px; height: 20px; click-sounds: var(--button-sounds); background-image: url(shell/minimap/cyclopedia.png); }
+.cyclopedia:active { background-image: url(shell/minimap/cyclopedia-pressed.png); }
+.controls > floor-bar { position: absolute; left: 22px; top: 44px; }

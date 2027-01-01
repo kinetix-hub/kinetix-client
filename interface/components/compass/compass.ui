@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where the map goes to: a place to press for each side, of the classes `nw`, `n`, `ne`, `w`, `c`, `e`, `sw`, `s` and `se`.
+     In the middle, the time of the day. -->
+<component name="compass" props="time">
+  <box class="day" style="background-position: {time}px 0px" />
+  <box class="ring">
+    <box class="way nw"><box class="light" through="" style="left: 0px; top: 0px" /></box>
+    <box class="way n"><box class="light" through="" style="left: -15px; top: 0px" /></box>
+    <box class="way ne"><box class="light" through="" style="left: -29px; top: 0px" /></box>
+    <box class="way w"><box class="light" through="" style="left: 0px; top: -15px" /></box>
+    <box class="way c" />
+    <box class="way e"><box class="light" through="" style="left: -29px; top: -15px" /></box>
+    <box class="way sw"><box class="light" through="" style="left: 0px; top: -29px" /></box>
+    <box class="way s"><box class="light" through="" style="left: -15px; top: -29px" /></box>
+    <box class="way se"><box class="light" through="" style="left: -29px; top: -29px" /></box>
+    <box class="glass" through="" />
+  </box>
+</component>

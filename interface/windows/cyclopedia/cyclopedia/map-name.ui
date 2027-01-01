@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The name of a region over the map, with its middle in the place that the window gives. -->
+<component name="map-name" props="of">
+  <row class="around" through="">
+    <label class="name {of.state}" text="{of.name}" set="{cyclopedia-choice.atlas.region}" to="{of.number}" />
+    <box class="raids" if="{of.raids}" hint="{tr('map.raids', count: of.raids, name: of.name)}" />
+    <box class="improved" if="{of.is-improved}" hint="{tr('map.improved')}" />
+  </row>
+</component>

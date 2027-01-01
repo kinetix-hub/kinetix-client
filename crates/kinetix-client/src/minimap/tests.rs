@@ -3,6 +3,8 @@
 
 //! The small map in its real window, over a small piece of the world.
 
+use std::rc::Rc;
+
 use kinetix_core::{Direction, Way};
 use kinetix_protocol::{Creature, Greeting, Item, Kind, Outfit, Thing, Tile};
 use kinetix_script::Command;
@@ -57,8 +59,7 @@ fn someone(id: u32) -> Thing {
 
 struct Player {
     stage: Stage,
-    state: State,
-    files: Appearances,
+    game: Game,
     map: Minimap,
 }
 
@@ -68,7 +69,7 @@ impl Player {
         let given = ["--root", PROJECT, "--open", "splitter"].map(str::to_owned);
         let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
         stage.set_view(1366, 768, 1.0);
-        let mut new = Self { stage, state: State::default(), files: files(), map: Minimap::new(None, Arc::new(|| {})) };
+        let mut new = Self { stage, game: Game::new(Rc::new(files())), map: Minimap::new(None, Arc::new(|| {})) };
         let greeting = Greeting {
             player: OWN,
             beat: 50,
@@ -95,9 +96,9 @@ impl Player {
     }
 
     fn hear(&mut self, message: &Message) {
-        self.state.apply(message, &|_| false).unwrap();
+        self.game.state.apply(message, &|_| false).unwrap();
         self.map.hear(message, Instant::now());
-        self.map.look(&self.state, &self.files);
+        self.map.look(&self.game.state, &self.game.appearances);
     }
 
     /// Returns what the server is asked for.
@@ -113,11 +114,11 @@ impl Player {
                     assert!(self.map.obey(command, now, &mut self.stage), "{command:?}");
                 }
             }
-            self.map.look(&self.state, &self.files);
-            self.map.update(now, &self.state, &mut self.stage);
+            self.map.look(&self.game.state, &self.game.appearances);
+            self.map.update(now, &self.game, &mut self.stage, &Layouts::default());
         }
         self.stage.update();
-        self.map.travel(&self.state, &self.files)
+        self.map.travel(&self.game.state, &self.game.appearances)
     }
 
     fn click(&mut self, part: &str) -> (Option<Order>, Option<&'static str>) {
@@ -191,7 +192,11 @@ fn what_is_remembered_is_what_stays() {
     let explored = &player.map.seen.as_ref().unwrap().explored;
     let known = |x, y| {
         let at = HOME.moved(x, y, 0).unwrap();
-        (explored.color(at), explored.cost(at), seen::cost(&player.state, &player.files, explored, at, false))
+        (
+            explored.color(at),
+            explored.cost(at),
+            seen::cost(&player.game.state, &player.game.appearances, explored, at, false),
+        )
     };
     assert_eq!(known(2, 2), (24, 100, 100));
     assert_eq!(known(1, 0), (86, 255, 255));
@@ -258,7 +263,7 @@ fn floors_change_by_the_bar() {
     player.stage.interface.pointer_moved(area.x + 5.0, area.y + 5.0);
     player.stage.interface.wheel(1.0);
     player.step();
-    assert_eq!((floor(&player), player.stage.number("minimap.floor-top")), (Some(14.0), Some(56.0)));
+    assert_eq!(floor(&player), Some(14.0));
     assert!(player.stage.value("minimap.crosshair") == Value::Nil);
     player.click(".way.c");
     assert_eq!(floor(&player), Some(7.0), "back to the character");

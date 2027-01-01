@@ -402,6 +402,7 @@ impl Script {
             table.set("id", id)?;
             table.set("item", to_script(&self.lua, &item)?)?;
             table.set("word", Some(&*event.word).filter(|word| !word.is_empty()))?;
+            table.set("shift", event.shift)?;
             Ok(table)
         };
         make().map_err(|error: mlua::Error| ScriptError { script: self.name.clone(), message: error.to_string() })

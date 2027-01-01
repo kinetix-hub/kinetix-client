@@ -1,0 +1,62 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CyclopediaMapDialog.qml. */
+.map-page { height: 415px; gap: var(--margin-related); }
+.map-side { width: 170px; height: 415px; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.map-list { position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.map-panels {
+  position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px;
+  gap: var(--margin-related); overflow-y: auto; scrollbar-images: var(--scrollbar);
+}
+.map-room { width: 493px; height: 415px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.atlas { position: absolute; left: 1px; top: 1px; width: 491px; height: 413px; overflow: hidden; }
+.pointed { position: absolute; }
+.picture.map { background-image: url(windows/cyclopedia/cyclopedia/tab-map.png); }
+
+/* Nothing of its own, so that its middle is where it is put. */
+map-name { position: absolute; width: 0; height: 0; }
+map-name > .around { position: absolute; left: -100px; top: -50px; width: 200px; height: 100px; align-items: center; justify-content: center; gap: var(--margin-related); }
+map-name .name { max-width: 70px; text-align: center; white-space: normal; text-outline: #000000; color: #ffffff; }
+map-name .name.chosen { color: #ffd015; }
+map-name .name.done { color: #66ff5e; }
+map-name .name.current { color: #cc3391; }
+map-name .name.closed { color: #8f8f8f; }
+map-name .raids { width: 18px; height: 19px; flex-shrink: 0; background-image: url(windows/cyclopedia/cyclopedia/map-raids.png); }
+map-name .improved { width: 24px; height: 24px; flex-shrink: 0; background-image: url(windows/cyclopedia/cyclopedia/map-improved.png); }
+
+.map-title { width: 100%; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.map-title.folds { white-space: normal; text-overflow: clip; }
+.map-box { padding: var(--margin-related); gap: var(--margin-related); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.map-filters { justify-content: space-between; }
+.map-marks { width: 105px; flex-wrap: wrap; gap: var(--margin-related); }
+.map-others { width: 16px; gap: var(--margin-related); }
+.map-filter { width: 16px; height: 16px; flex-shrink: 0; align-items: center; justify-content: center; background-image: url(windows/cyclopedia/cyclopedia/map-filter.png); click-sounds: var(--button-sounds); }
+.map-filter:active, .map-filter:checked { background-image: url(windows/cyclopedia/cyclopedia/map-filter-pressed.png); }
+.people { position: absolute; left: 1px; top: -1px; width: 24px; height: 24px; background-image: url(windows/cyclopedia/cyclopedia/map-person.png); }
+.passages { width: 16px; height: 16px; background-image: url(windows/cyclopedia/cyclopedia/map-passage.png); }
+.houses { width: 12px; height: 12px; background-image: url(windows/cyclopedia/cyclopedia/map-house.png); }
+.map-box > slider { width: 100%; }
+.map-separator:disabled { color: var(--text-disabled); }
+
+.map-here { justify-content: center; }
+.map-here > help { position: absolute; left: 0; top: 0; }
+.map-ways { justify-content: center; gap: var(--margin-related); }
+.map-rose { width: 43px; gap: var(--margin-related); }
+.map-zoom { justify-content: space-between; }
+
+.map-picked large-bar { width: 100%; }
+.map-given > .over { position: absolute; left: 0; top: 0; width: 100%; height: 20px; align-items: center; justify-content: center; gap: var(--margin-related); }
+.map-gold { width: 9px; height: 9px; flex-shrink: 0; background-image: url(windows/cyclopedia/cyclopedia/map-gold.png); }
+.map-gift { gap: var(--margin-related); }
+.map-gift > button { width: 50px; flex-shrink: 0; }
+.map-amount { flex: 1; min-width: 0; }
+.map-amount > .map-gold { position: absolute; right: 2px; top: 5px; }
+.map-reset { width: 100%; }
+.map-creatures { gap: var(--margin-related); }
+/* Four to a line, which with the 34 of the official client only fit without the scroll bar. */
+.map-races { flex-wrap: wrap; }
+.map-race { width: 33px; height: 34px; }
+.map-beast { width: 32px; height: 32px; border-image-source: url(components/button/normal.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
+.map-beast:active { border-image-source: url(components/button/pressed.png); }
+.map-beast > .beast { position: absolute; left: 1px; top: 1px; width: 30px; height: 30px; }

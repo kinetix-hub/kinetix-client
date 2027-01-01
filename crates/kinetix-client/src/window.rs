@@ -513,7 +513,7 @@ impl ApplicationHandler<Signal> for App {
         }
         if let Some((_, Shown::Session(session))) = &self.map {
             let game = &session.game;
-            changed |= self.minimap.update(Instant::now(), &game.state, &mut self.stage);
+            changed |= self.minimap.update(Instant::now(), game, &mut self.stage, &self.layouts);
             self.character.update(&game.state, &mut self.stage, &self.layouts);
             self.inventory.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let mut orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
@@ -522,6 +522,7 @@ impl ApplicationHandler<Signal> for App {
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
             orders.extend(self.books.update(Instant::now(), game, &mut self.stage, &self.layouts));
+            orders.extend(self.minimap.take_orders());
             orders.extend(self.trades.update(game, &mut self.stage, &self.layouts));
             let found =
                 self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);

@@ -39,6 +39,7 @@ pub(super) struct Pointer {
     turned: f32,
     /// What the steps of the sliders are multiplied by.
     stride: Option<f64>,
+    shift: bool,
 }
 
 #[derive(Clone)]
@@ -168,6 +169,7 @@ impl Interface {
     /// The keys that are held change how far the buttons of a slider go.
     /// ASSUMED(15.40): ten and a hundred; the numbers of the official client are not in its files.
     pub fn hold(&mut self, shift: bool, ctrl: bool) {
+        self.pointer.shift = shift;
         self.pointer.stride = Some(if shift { 10.0 } else { 1.0 } * if ctrl { 100.0 } else { 1.0 });
     }
 
@@ -466,7 +468,7 @@ impl Interface {
         if self.events.len() < MOST_EVENTS {
             let own = &self.nodes[node].window;
             let window = if is_copy(own) { file_name(own).into() } else { own.clone() };
-            self.events.push(Event { name, window, word: String::new(), node });
+            self.events.push(Event { name, window, word: String::new(), shift: self.pointer.shift, node });
         }
     }
 

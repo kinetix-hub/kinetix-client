@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before gold is given to an area, and before the points that were found in a subarea are lost. -->
+<dialog id="map-question" modal="" title="{tr('map.questions.title')}">
+  <label class="map-asked" text="{tr('map.questions.' + map-question.about, name: map-question.name, gold: map-question.gold)}" />
+  <separator />
+  <row class="map-answers">
+    <button id="yes" set="{cyclopedia-choice.atlas.agreed}" to="{true}" text="{tr('common.yes')}" />
+    <button id="no" text="{tr('common.no')}" />
+  </row>
+</dialog>

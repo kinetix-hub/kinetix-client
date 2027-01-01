@@ -74,6 +74,8 @@ pub struct Event {
     pub window: Rc<str>,
     /// The word that was pressed, in lines that have them.
     pub word: String,
+    /// Shift was held.
+    pub shift: bool,
     node: usize,
 }
 

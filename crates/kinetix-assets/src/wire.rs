@@ -13,8 +13,7 @@ pub enum Field<'a> {
     Number(u64),
     Bytes(&'a [u8]),
     Float(f32),
-    /// Larger numbers of a fixed size, which these files do not use.
-    Other,
+    Double(f64),
 }
 
 impl<'a> Field<'a> {
@@ -33,6 +32,7 @@ impl<'a> Field<'a> {
     pub fn float(self) -> Result<f32> {
         match self {
             Self::Float(number) => Ok(number),
+            Self::Double(number) => Ok(number as f32),
             _ => Err("expected a number with a fraction"),
         }
     }
@@ -87,7 +87,7 @@ impl<'a> Fields<'a> {
         let key = self.varint()?;
         let field = match key & 7 {
             0 => Field::Number(self.varint()?),
-            1 => self.take(8).map(|_| Field::Other)?,
+            1 => Field::Double(f64::from_le_bytes(self.take(8)?.try_into().map_err(|_| CUT)?)),
             2 => {
                 let size = usize::try_from(self.varint()?).map_err(|_| CUT)?;
                 Field::Bytes(self.take(size)?)

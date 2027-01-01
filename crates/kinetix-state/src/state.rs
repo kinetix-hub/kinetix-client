@@ -297,6 +297,7 @@ impl State {
             | Message::ChannelVisit { .. }
             | Message::PrivateOpened(_)
             | Message::MapMark { .. }
+            | Message::Atlas(_)
             | Message::Passive(_)
             | Message::Tactics(_)
             | Message::TargetLost

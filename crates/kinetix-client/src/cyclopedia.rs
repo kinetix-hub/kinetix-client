@@ -5,7 +5,7 @@
 
 mod archive;
 mod beast_page;
-mod bestiary;
+pub mod bestiary;
 mod boss_slots;
 mod boss_waits;
 mod bosses;
@@ -41,13 +41,15 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 7] = [ITEMS, BESTIARY, "charms", CHARACTER, BOSSTIARY, BOSS_SLOTS, ARCHIVE];
+const TABS: [&str; 8] = [ITEMS, BESTIARY, "charms", MAP, CHARACTER, BOSSTIARY, BOSS_SLOTS, ARCHIVE];
 const ITEMS: &str = "items";
 const BESTIARY: &str = "bestiary";
 const BOSSTIARY: &str = "bosstiary";
 const BOSS_SLOTS: &str = "boss-slots";
 const ARCHIVE: &str = "archive";
 const CHARACTER: &str = "character";
+/// Its page is of the small map, which knows what was seen of the world.
+const MAP: &str = "map";
 /// How often the waits are counted while one of them is in sight.
 const TICK: Duration = Duration::from_secs(1);
 /// How the server numbers the charm points and the echoes: what is left, and then all of them.
@@ -186,6 +188,10 @@ impl Cyclopedia {
             stage.change(&format!("{CHOICE}.tab"), ITEMS.into());
             stage.open_window(WINDOW);
         }
+        if take(stage, "map").is_some() {
+            stage.change(&format!("{CHOICE}.tab"), MAP.into());
+            stage.open_window(WINDOW);
+        }
         let spell = taken(stage, "spell");
         if spell.is_some() {
             stage.change(&format!("{CHOICE}.tab"), ARCHIVE.into());
@@ -258,7 +264,7 @@ impl Cyclopedia {
             put(stage, &format!("{DATA}.can-back"), can_back.into());
             let has_gold = ![ITEMS, BOSSTIARY, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-gold"), has_gold.into());
-            let has_points = ![ITEMS, BOSSTIARY, BOSS_SLOTS, ARCHIVE].contains(&self.tab.as_str());
+            let has_points = ![ITEMS, MAP, BOSSTIARY, BOSS_SLOTS, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-points"), has_points.into());
         }
         orders.extend(requests.into_iter().map(Order::Beasts));

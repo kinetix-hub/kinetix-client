@@ -1,0 +1,56 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+display = "Display"
+navigation = "Navigation"
+filter = "Filter Marks"
+show-all = "Show All"
+views = "Views"
+seen = "Surface View"
+drawn = "Map View"
+separator = "Level Separator"
+here = "Current area:"
+speed = "An area that you discovered completely makes you walk faster in every area like it. The more of them you have, the faster you get.\n\nYour speed bonus is {speed} now."
+zoom-in = "Zoom in"
+zoom-out = "Zoom out"
+floor = "Change layer"
+closed = "Not discoverable."
+done = "Complete"
+reset = "Reset Points of Interest"
+respawn = "Improved Respawn Rate"
+improved = "Improved respawn rate."
+donations = "Donation Overview:"
+no-donations = "No donations yet."
+donated = "{name}: {gold}"
+given = "{given} of {price} gold donated.\nOnly an area that got at least {price} gold from the players\nof this world can win the improved respawn rate."
+amount = "Amount"
+give = "Donate"
+passage-to = "Passage to: {names}"
+point = "Discovered point of interest"
+raid = "Active raid"
+own = "Character position"
+
+[raids]
+one = "{name} has {count} imminent raid"
+other = "{name} has {count} imminent raids"
+
+[kinds]
+area = "Area"
+subarea = "Subarea"
+passage = "Passage"
+
+[filters]
+mark = "Show or hide this kind of mark"
+people = "Show or hide NPCs (only for discovered areas)"
+passages = "Show or hide passages (only for discovered areas)"
+houses = "Show or hide houses"
+
+[creatures]
+common = "Common:"
+rare = "Rare:"
+varying = "Varying:"
+
+[questions]
+title = "Information"
+donate = "Do you really want to donate {gold} gold for {name}?"
+reset = "Do you really want to reset the points of interest for {name}? You will lose every point that you have already discovered in this subarea."

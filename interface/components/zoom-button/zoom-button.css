@@ -1,0 +1,9 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+zoom-button { width: 20px; height: 20px; flex-shrink: 0; }
+zoom-button > .zoom-out, zoom-button > .zoom-in { width: 20px; height: 20px; click-sounds: var(--button-sounds); }
+zoom-button > .zoom-out { background-image: url(components/zoom-button/out.png); }
+zoom-button > .zoom-out:active { background-image: url(components/zoom-button/out-pressed.png); }
+zoom-button > .zoom-in { background-image: url(components/zoom-button/in.png); }
+zoom-button > .zoom-in:active { background-image: url(components/zoom-button/in-pressed.png); }

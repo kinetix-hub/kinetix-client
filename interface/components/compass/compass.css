@@ -1,0 +1,29 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TibiaMinimapRose.qml. */
+compass { width: 43px; height: 43px; flex-shrink: 0; }
+/* The image goes on forever, and the compass covers its ends. */
+compass > .day { position: absolute; left: 0; top: 6px; width: 43px; height: 31px; background-image: url(components/compass/day.png); background-repeat: repeat; }
+compass > .ring { position: absolute; left: 0; top: 0; width: 43px; height: 43px; background-image: url(components/compass/ring.png); }
+compass .glass, compass .light { position: absolute; width: 43px; height: 43px; }
+compass .glass { left: 0; top: 0; background-image: url(components/compass/glass.png); }
+compass .way { position: absolute; }
+compass .nw { left: 0px; top: 0px; width: 15px; height: 15px; }
+compass .n { left: 15px; top: 0px; width: 14px; height: 15px; }
+compass .ne { left: 29px; top: 0px; width: 14px; height: 15px; }
+compass .w { left: 0px; top: 15px; width: 15px; height: 14px; }
+compass .c { left: 15px; top: 15px; width: 14px; height: 14px; }
+compass .e { left: 29px; top: 15px; width: 14px; height: 14px; }
+compass .sw { left: 0px; top: 29px; width: 15px; height: 14px; }
+compass .s { left: 15px; top: 29px; width: 14px; height: 14px; }
+compass .se { left: 29px; top: 29px; width: 14px; height: 14px; }
+compass .nw:hover > .light { background-image: url(components/compass/nw.png); }
+compass .n:hover > .light { background-image: url(components/compass/n.png); }
+compass .ne:hover > .light { background-image: url(components/compass/ne.png); }
+compass .w:hover > .light { background-image: url(components/compass/w.png); }
+compass .e:hover > .light { background-image: url(components/compass/e.png); }
+compass .sw:hover > .light { background-image: url(components/compass/sw.png); }
+compass .s:hover > .light { background-image: url(components/compass/s.png); }
+compass .se:hover > .light { background-image: url(components/compass/se.png); }
+
