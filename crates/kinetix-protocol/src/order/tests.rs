@@ -1,0 +1,178 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+use super::*;
+
+#[test]
+fn each_order_has_its_code() {
+    let steps: Vec<u8> = Way::ALL.into_iter().flat_map(|way| Order::Step(way).write()).collect();
+    assert_eq!(steps, [0x65, 0x66, 0x67, 0x68, 0x6A, 0x6B, 0x6C, 0x6D]);
+    assert_eq!(Order::Path(Way::ALL.to_vec()).write(), [0x64, 8, 3, 1, 7, 5, 2, 8, 6, 4]);
+    assert_eq!(Order::Path(vec![Way::East; 500]).write().len(), 2 + MOST_STEPS);
+    let others = [
+        Order::StopWalking,
+        Order::Turn(Direction::West),
+        Order::AskChannels,
+        Order::AskBlessings,
+        Order::Leave,
+        Order::Stop,
+        Order::ComeBack,
+    ];
+    assert_eq!(others.map(|order| order.write()), [[0x69], [0x72], [0x97], [0xCF], [0x14], [0xBE], [0x0F]]);
+}
+
+#[test]
+fn a_thing_is_told_by_where_it_is() {
+    let tile = Spot::Tile { at: Position { x: 0x0102, y: 0x0304, z: 7 }, index: 2 };
+    let coin = Target { spot: tile, id: 0x0BD7 };
+    let worn = Target { spot: Spot::Worn(3), id: 0x0B26 };
+    let inside = Target { spot: Spot::Inside { container: 2, slot: 5 }, id: 9 };
+    for (order, message) in [
+        (Order::TurnWhenBlocked(true), &[0x2E, 0, 1][..]),
+        (Order::LetEveryoneInspect(false), &[0xCE, 7]),
+        (Order::Look(coin), &[0x8C, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2][..]),
+        (Order::Use { what: worn, window: 1 }, &[0x82, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 1]),
+        (Order::UseWith(inside, coin), &[0x83, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2]),
+        (Order::UseOn { what: worn, creature: 8 }, &[0x84, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 8, 0, 0, 0]),
+        (
+            Order::Move { what: coin, to: worn.spot, amount: 50 },
+            &[0x78, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2, 0xFF, 0xFF, 3, 0, 0, 50, 0],
+        ),
+        (Order::Rotate(coin), &[0x85, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2]),
+        (Order::Pack(coin), &[0x8B, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+}
+
+#[test]
+fn the_hunt_of_a_party_is_told() {
+    for (order, message) in [
+        (Order::ResetPartyHunt, &[0x2B, 0][..]),
+        (Order::PriceByLeader(true), &[0x2B, 1, 1]),
+        (Order::TellPrices(vec![(9, 300)]), &[0x2B, 2, 1, 0, 9, 0, 0x2C, 1, 0, 0, 0, 0, 0, 0]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+    assert_eq!(Order::TellPrices(vec![(9, 300); 9000]).write().len(), 4 + MOST_PRICES * 10);
+}
+
+#[test]
+fn a_container_is_told_by_its_window() {
+    for (order, message) in [
+        (Order::CloseContainer(3), &[0x87, 3][..]),
+        (Order::OpenParent(3), &[0x88, 3]),
+        (Order::TurnPage { window: 1, first: 0x0114, filter: 2 }, &[0xCC, 1, 0x14, 1, 2]),
+        (Order::Sort { window: 1, by: 7, containers_first: true, nested: false }, &[0x75, 1, 0, 7, 1, 0]),
+        (Order::Distribute { window: 1, nested: true }, &[0x75, 1, 1, 1]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+}
+
+#[test]
+fn loot_is_told_by_what_is_done_with_it() {
+    let corpse = Target { spot: Spot::Tile { at: Position { x: 0x0102, y: 0x0304, z: 7 }, index: 2 }, id: 9 };
+    let bag = Target { spot: Spot::Worn(3), id: 5 };
+    let (loot, obtain) = (LootSide::Loot, LootSide::Obtain);
+    for (order, message) in [
+        (Order::Loot { what: corpse, with_others: false }, &[0x8F, 0, 2, 1, 4, 3, 7, 9, 0, 2][..]),
+        (Order::Loot { what: corpse, with_others: true }, &[0x8F, 1, 2, 1, 4, 3, 7, 9, 0, 2]),
+        (Order::LootNearby, &[0x8F, 2]),
+        (Order::CollectReward(corpse), &[0xFF, 2, 1, 4, 3, 7, 9, 0, 2]),
+        (
+            Order::KeepLootIn { kind: 30, side: loot, container: Some(bag) },
+            &[0x90, 0, 30, 0xFF, 0xFF, 3, 0, 0, 5, 0, 0],
+        ),
+        (
+            Order::KeepLootIn { kind: 30, side: obtain, container: Some(bag) },
+            &[0x90, 4, 30, 0xFF, 0xFF, 3, 0, 0, 5, 0, 0],
+        ),
+        (Order::KeepLootIn { kind: 30, side: loot, container: None }, &[0x90, 1, 30]),
+        (Order::KeepLootIn { kind: 30, side: obtain, container: None }, &[0x90, 5, 30]),
+        (Order::OpenLootPlace { kind: 2, side: loot }, &[0x90, 2, 2]),
+        (Order::OpenLootPlace { kind: 2, side: obtain }, &[0x90, 6, 2]),
+        (Order::KeepLootInMain(true), &[0x90, 3, 1]),
+        (Order::LootList { accepts: true, things: vec![3031, 5] }, &[0x91, 1, 2, 0, 0xD7, 0x0B, 5, 0]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+    let long = Order::LootList { accepts: false, things: vec![1; 5000] };
+    assert_eq!(long.write().len(), 4 + 2 * MOST_IN_LOOT_LIST);
+}
+
+#[test]
+fn a_fight_is_told_by_the_number_of_the_creature() {
+    for (order, message) in [
+        (Order::Attack { creature: 0x0102, count: 3 }, &[0xA1, 2, 1, 0, 0, 3, 0, 0, 0][..]),
+        (Order::Follow { creature: 0, count: 4 }, &[0xA2, 0, 0, 0, 0, 4, 0, 0, 0]),
+        (Order::LookAt(9), &[0x8D, 9, 0, 0, 0]),
+        (Order::Greet(9), &[0xEE, 9, 0, 0, 0]),
+        (Order::SayToNpcs("hi".into()), &[0x96, 12, 2, 0, b'h', b'i', 0]),
+        (Order::LeaveNpcs, &[0x9E]),
+        (Order::LookInShop(0x0102, 5), &[0x79, 2, 1, 5]),
+        (
+            Order::Buy { ware: (0x0102, 0), amount: 300, ignores_capacity: true, in_bags: false },
+            &[0x7A, 2, 1, 0, 44, 1, 1, 0],
+        ),
+        (Order::Sell { ware: (0x0102, 5), amount: 1, keeps_worn: true }, &[0x7B, 2, 1, 5, 1, 0, 1]),
+        (Order::CloseShop, &[0x7C]),
+        (
+            Order::OfferTrade { what: Target { spot: Spot::Worn(3), id: 0x0B26 }, to: 8 },
+            &[0x7D, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 8, 0, 0, 0],
+        ),
+        (Order::LookInTrade { is_theirs: true, place: 4 }, &[0x7E, 1, 4]),
+        (Order::AcceptTrade, &[0x7F]),
+        (Order::RejectTrade, &[0x80]),
+        (Order::Tactics(Tactics { chases: true, is_secure: false, pvp: 2 }), &[0xA0, 1, 0, 2]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+}
+
+#[test]
+fn a_party_is_asked_for_by_the_number_of_the_player() {
+    for (order, message) in [
+        (Order::InviteToParty(0x0102), &[0xA3, 2, 1, 0, 0][..]),
+        (Order::JoinParty(9), &[0xA4, 9, 0, 0, 0]),
+        (Order::RevokeInvitation(9), &[0xA5, 9, 0, 0, 0]),
+        (Order::PassLeadership(9), &[0xA6, 9, 0, 0, 0]),
+        (Order::LeaveParty, &[0xA7]),
+        (Order::ShareExperience(true), &[0xA8, 1]),
+        (Order::JoinFight(9), &[0x8E, 9, 0, 0, 0]),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+}
+
+#[test]
+fn a_spell_says_where_it_goes() {
+    let at = Position { x: 0x0102, y: 0x0304, z: 7 };
+    for (aim, end) in [
+        (Aim::Ahead, &[0][..]),
+        (Aim::Chosen(at), &[1, 2, 1, 4, 3, 7]),
+        (Aim::Pointed(at), &[2, 2, 1, 4, 3, 7]),
+        (Aim::Target, &[3]),
+        (Aim::Own, &[4]),
+    ] {
+        let message = [&[0x96, 1, 2, 0, b'e', b'x'][..], end].concat();
+        assert_eq!(Order::Cast { words: "ex".into(), aim }.write(), message);
+    }
+}
+
+#[test]
+fn what_is_said_goes_with_who_hears_it() {
+    let text = || "é".to_owned();
+    for (order, message) in [
+        (Order::Say(Voice::Yell, text()), &[0x96, 3, 1, 0, 0xE9, 0][..]),
+        (Order::SayTo { name: "Bo".into(), text: text() }, &[0x96, 5, 2, 0, b'B', b'o', 1, 0, 0xE9, 0]),
+        (Order::SayIn { channel: 3, text: text() }, &[0x96, 7, 3, 0, 1, 0, 0xE9, 0]),
+        (Order::OpenChannel(0x0102), &[0x98, 2, 1]),
+        (Order::Equip { id: 5, tier: None }, &[0x77, 5, 0]),
+        (Order::Equip { id: 5, tier: Some(3) }, &[0x77, 5, 0, 3]),
+        (Order::CloseChannel(7), &[0x99, 7, 0]),
+        (Order::OpenPrivate("Bo".into()), &[0x9A, 2, 0, b'B', b'o']),
+    ] {
+        assert_eq!(order.write(), message, "{order:?}");
+    }
+}

@@ -30,6 +30,8 @@ pub enum Act {
     /// Takes it to the container that this one is in.
     MoveUp(Found),
     Rotate(Found),
+    /// Waits for the player to point at who it is offered to.
+    Trade(Found),
     Pack(Found),
     /// Takes only this.
     Loot(Found),
@@ -82,11 +84,17 @@ pub fn of(
             entries.add("unwrap", "", Act::Pack(found));
         }
     }
+    // ASSUMED(15.40): where it is among the others.
+    if let Some(found) = reach.to_use(place)
+        && reach.object(found).is_some_and(|object| object.flags.has(Flags::TAKEN))
+    {
+        entries.separate();
+        entries.add("trade", "", Act::Trade(found));
+    }
     if let Place::Inside(container, slot) = place
         && reach.state.containers().get(container).is_some_and(|container| container.has_parent)
         && let Some(found) = reach.inside(container, slot)
     {
-        entries.separate();
         entries.add("move-up", "", Act::MoveUp(found));
     }
     add_loot(&mut entries, place, reach, preset, listed);

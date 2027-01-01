@@ -257,6 +257,13 @@ pub enum Message {
     /// Who the character talks to. With nobody, the talk is over.
     NpcTalk(NpcTalk),
     Shop(Box<Shop>),
+    /// What one of two players gives the other. The own side comes first.
+    TradeOffer {
+        is_theirs: bool,
+        name: String,
+        items: Vec<Item>,
+    },
+    TradeClosed,
     ShopClosed,
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
@@ -392,6 +399,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x7A => input.shop()?,
             0x7B => input.goods()?,
             0x7C => Message::ShopClosed,
+            0x7D | 0x7E => self.trade_offer(code == 0x7E)?,
+            0x7F => Message::TradeClosed,
             0xEE => input.resource()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

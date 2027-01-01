@@ -1,0 +1,14 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Trade"
+accept = "Accept"
+accept-hint = "Accept offer"
+wait-waiting = "Please wait for a\ncounteroffer"
+wait-agreed = "Please wait for\nyour partner to accept."
+reject-waiting = "Cancel"
+reject-offered = "Reject"
+reject-agreed = "Reject"
+reject-hint-waiting = "Cancel offer"
+reject-hint-offered = "Reject offer"
+reject-hint-agreed = "Reject offer"

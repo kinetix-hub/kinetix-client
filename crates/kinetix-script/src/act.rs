@@ -84,6 +84,13 @@ pub enum GameCommand {
     LeaveNpcs,
     /// Something of the shop, by its number and what it is full of.
     LookInShop(u16, u8),
+    /// Something of the trade with a player, by its place from zero.
+    LookInTrade {
+        is_theirs: bool,
+        place: u8,
+    },
+    AcceptTrade,
+    RejectTrade,
     Buy {
         ware: (u16, u8),
         amount: u16,
@@ -357,7 +364,7 @@ pub fn add_functions(
     let run = act.clone();
     game.set("loot_nearby", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LootNearby))?)?;
     add_analysers(lua, &game, &act, matches!(access, Access::Client(_)))?;
-    trade::add_functions(lua, &game, &act)?;
+    trade::add_functions(lua, &game, &act, matches!(access, Access::Client(_)))?;
     let distribute = move |_: &Lua, (window, nested): (u8, Option<bool>)| {
         act(GameCommand::Distribute { window, nested: nested.unwrap_or_default() })
     };

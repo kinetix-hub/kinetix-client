@@ -28,10 +28,8 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x73 => &[Many(&[Bytes(11)])],
         0x74 => FRIENDS,
         0x76 => &[Kind(&[(&[0], &[Bytes(5), Few(&[SEEN])]), (&[1], &[Bytes(5), WORN])])],
-        // Trade between two players.
-        0x7D | 0x7E => &[Text, Few(&[Item])],
         // These only close something.
-        0x7F | 0x89 | 0x9A | 0xBC | 0xC9 | 0xE3 | 0xEC | 0xF7 => &[],
+        0x89 | 0x9A | 0xBC | 0xC9 | 0xE3 | 0xEC | 0xF7 => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
         0x87 => FORGE,

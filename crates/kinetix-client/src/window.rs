@@ -27,6 +27,7 @@ use crate::account::Entrance;
 use crate::action_bars::ActionBars;
 use crate::analysers::Analysers;
 use crate::arguments::Arguments;
+use crate::barter::Barter;
 use crate::battle::Battle;
 use crate::bot::Runner;
 use crate::button_bar::ButtonBar;
@@ -158,6 +159,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         death: Death::default(),
         pvp: Pvp::default(),
         npcs: Npcs::default(),
+        barter: Barter::default(),
         analysers: Analysers::default(),
         bot: Runner::new(spells),
         walking: BTreeMap::new(),
@@ -285,6 +287,7 @@ struct App {
     death: Death,
     pvp: Pvp,
     npcs: Npcs,
+    barter: Barter,
     analysers: Analysers,
     bot: Runner,
     /// Keys that walk while they are held, chosen by the player.
@@ -512,12 +515,13 @@ impl ApplicationHandler<Signal> for App {
             changed |= self.minimap.update(Instant::now(), &game.state, &mut self.stage);
             self.character.update(&game.state, &mut self.stage, &self.layouts);
             self.inventory.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
-            let orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
+            let mut orders = self.containers.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             let refusal = self.battle.update(&game.state, &game.fight, game.now(), &mut self.stage, &self.layouts);
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
             self.npcs.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
+            orders.extend(self.barter.update(&game.appearances, &mut self.stage));
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);

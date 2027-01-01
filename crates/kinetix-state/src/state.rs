@@ -271,6 +271,8 @@ impl State {
             | Message::NpcTalk(_)
             | Message::Shop(_)
             | Message::ShopClosed
+            | Message::TradeOffer { .. }
+            | Message::TradeClosed
             | Message::Goods(_)
             | Message::Later(_) => {}
         }

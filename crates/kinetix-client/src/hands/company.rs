@@ -6,13 +6,14 @@
 use kinetix_protocol::{Kind, Order, Spot};
 
 use super::preset::Deed;
-use super::{Hands, Place, Reach};
+use super::{Found, Hands, Place, Reach};
 use crate::fight::Mark;
 use crate::stage::Stage;
 
 /// How far one can be from who is greeted. The official client does not even ask from farther.
 const TALKING: i32 = 3;
 const TOO_FAR: &str = "You are too far away.";
+const NO_PLAYER: &str = "Select a player to trade with.";
 
 impl Reach<'_> {
     /// The creature of a place, even if it is the player.
@@ -54,6 +55,17 @@ impl Hands {
             self.orders.push(Order::Greet(creature));
         } else {
             self.refusal = Some(TOO_FAR);
+        }
+    }
+
+    /// Begins a trade, or answers the one that this player began.
+    pub(super) fn offer(&mut self, what: Found, place: Place, reach: &Reach<'_>) {
+        let is_player = |id: &u32| {
+            reach.state.creatures().get(*id).is_some_and(|creature| matches!(creature.kind, Kind::Player(_)))
+        };
+        match reach.someone(place).filter(is_player) {
+            Some(to) => self.orders.push(Order::OfferTrade { what: what.target, to }),
+            None => self.refusal = Some(NO_PLAYER),
         }
     }
 

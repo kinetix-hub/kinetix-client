@@ -7,6 +7,7 @@ use kinetix_protocol::{CREATURE, Container, Creature, Greeting, Item, Kind, Mess
 use kinetix_render::Rect;
 
 mod looting;
+mod trading;
 
 use super::*;
 use crate::arguments::Arguments;

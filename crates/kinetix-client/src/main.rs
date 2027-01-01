@@ -8,6 +8,7 @@ mod action_bars;
 mod addons;
 mod analysers;
 mod arguments;
+mod barter;
 mod battle;
 mod bot;
 mod button_bar;

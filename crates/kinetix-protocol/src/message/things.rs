@@ -131,6 +131,12 @@ impl<T: ItemTypes> Messages<'_, T> {
         Ok(Message::Turned { place, creature: input.u32()?, direction: input.direction()?, blocks: input.flag()? })
     }
 
+    pub(super) fn trade_offer(&mut self, is_theirs: bool) -> Result<Message> {
+        let name = self.input.text()?;
+        let items = (0..self.input.u8()?).map(|_| self.item()).collect::<Result<_>>()?;
+        Ok(Message::TradeOffer { is_theirs, name, items })
+    }
+
     pub(super) fn item(&mut self) -> Result<Item> {
         let id = self.input.u16()?;
         self.item_of(id)

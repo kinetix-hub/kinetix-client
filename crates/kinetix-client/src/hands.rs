@@ -217,6 +217,8 @@ impl Reach<'_> {
 pub enum Aimed {
     /// Is used with it.
     Thing(Found),
+    /// Is shown to the player who is there.
+    Trade(Found),
     /// Is cast there, by its words.
     Spell(String),
     /// This one only wants to know what it is.
@@ -389,6 +391,7 @@ impl Hands {
     fn point_at(&mut self, aimed: Aimed, place: Place, reach: &Reach<'_>) {
         match aimed {
             Aimed::Thing(found) => self.use_with(found, place, reach),
+            Aimed::Trade(found) => self.offer(found, place, reach),
             Aimed::Spell(words) => {
                 self.orders.extend(reach.position(place).map(|at| Order::Cast { words, aim: Aim::Chosen(at) }));
             }
@@ -447,6 +450,7 @@ impl Hands {
                         self.orders.push(Order::Move { what: found.target, to, amount });
                     }
                 }
+                Act::Trade(found) => self.aimed = Some(Aimed::Trade(found)),
                 Act::Rotate(found) => self.orders.push(Order::Rotate(found.target)),
                 Act::Pack(found) => self.orders.push(Order::Pack(found.target)),
                 Act::Loot(found) => self.orders.push(Order::Loot { what: found.target, with_others: false }),

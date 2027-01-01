@@ -55,6 +55,7 @@ impl Permission {
                 "minimap",
                 "pvp",
                 "shop",
+                "player-trade",
                 "blessings",
                 "analysers",
                 "bot",

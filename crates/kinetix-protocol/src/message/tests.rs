@@ -444,3 +444,13 @@ fn what_a_fight_between_players_costs_is_read() {
     };
     assert_eq!(*read, expected);
 }
+
+#[test]
+fn a_trade_has_the_things_of_each_side() {
+    let items = vec![Item { id: 100, ..Item::default() }, Item { id: 100, ..Item::default() }];
+    for (code, is_theirs) in [(0x7D, false), (0x7E, true)] {
+        let out = Output::default().u8(code).text("Ana").u8(2).u16(100).u16(100);
+        assert_eq!(one(out), Message::TradeOffer { is_theirs, name: "Ana".into(), items: items.clone() });
+    }
+    assert_eq!(one(Output::default().u8(0x7F)), Message::TradeClosed);
+}

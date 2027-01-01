@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! What scripts can do in a talk with an NPC: trade, look at what is traded and leave.
+//! What scripts can do in a talk with an NPC and in a trade with a player.
 
 use mlua::{Lua, Table};
 
@@ -15,9 +15,23 @@ pub fn add_functions(
     lua: &Lua,
     game: &Table,
     act: &(impl Fn(GameCommand) -> mlua::Result<()> + Clone + 'static),
+    is_client: bool,
 ) -> mlua::Result<()> {
     let run = act.clone();
     game.set("leave_npcs", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LeaveNpcs))?)?;
+    let run = act.clone();
+    game.set("reject_trade", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::RejectTrade))?)?;
+    if is_client {
+        // What an addon could give away with one click of the player would not come back.
+        let run = act.clone();
+        game.set("accept_trade", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::AcceptTrade))?)?;
+    }
+    let run = act.clone();
+    let look = move |_: &Lua, (is_theirs, place): (bool, u8)| {
+        let place = place.checked_sub(1).ok_or_else(|| mlua::Error::runtime("the things are counted from 1"))?;
+        run(GameCommand::LookInTrade { is_theirs, place })
+    };
+    game.set("look_in_trade", lua.create_function(look)?)?;
     let run = act.clone();
     let look =
         move |_: &Lua, (item, fluid): (u16, Option<u8>)| run(GameCommand::LookInShop(item, fluid.unwrap_or_default()));

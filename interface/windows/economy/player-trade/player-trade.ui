@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character and another player give each other. The client opens it when a trade begins. -->
+<side-panel id="player-trade" title="{tr('player-trade.title')}" dock="right">
+  <row class="names">
+    <label class="name" text="{player-trade.own.name}" hint="{player-trade.own.name}" />
+    <label class="name" text="{player-trade.theirs.name}" hint="{player-trade.theirs.name}" />
+  </row>
+  <separator />
+  <column class="sides">
+    <row class="both">
+      <row class="side own"><item-slot for="thing in player-trade.own.items" of="{thing}" /></row>
+      <vertical-separator />
+      <row class="side theirs"><item-slot for="thing in player-trade.theirs.items" of="{thing}" /></row>
+    </row>
+  </column>
+  <separator />
+  <row class="answers">
+    <box class="before" if="{player-trade.state == 'offered'}" />
+    <button class="accept" text="{tr('player-trade.accept')}" hint="{tr('player-trade.accept-hint')}" if="{player-trade.state == 'offered'}" />
+    <label class="wait" text="{tr('player-trade.wait-' + player-trade.state)}" if="{!(player-trade.state == 'offered')}" />
+    <button class="reject" text="{tr('player-trade.reject-' + player-trade.state)}" hint="{tr('player-trade.reject-hint-' + player-trade.state)}" />
+  </row>
+</side-panel>

@@ -1,0 +1,14 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Troca"
+accept = "Aceitar"
+accept-hint = "Aceitar a oferta"
+wait-waiting = "Espere a oferta\ndo outro jogador"
+wait-agreed = "Espere o outro\njogador aceitar."
+reject-waiting = "Cancelar"
+reject-offered = "Recusar"
+reject-agreed = "Recusar"
+reject-hint-waiting = "Cancelar a oferta"
+reject-hint-offered = "Recusar a oferta"
+reject-hint-agreed = "Recusar a oferta"

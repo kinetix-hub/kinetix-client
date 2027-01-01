@@ -89,6 +89,7 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `chat.lines` | what was said in it: `number`, `text` and `color` | `read.chat` |
 | `npc` | the talk with NPCs: `names`; `look`, of who talks, when it is only one; `words`, each with `text`, or `nil`; `lines`, as in the chat | `read.chat` |
 | `shop` | what an NPC trades, in the side that is seen: `side`, `buy` or `sell`; `wares`, each with `number`, `fluid`, `name`, `price`, `weight` in ounces, `item` and `state`, which is `missing` when it cannot be traded; `currency-name`; `balance`, `cash` and `bank`. `nil` without a shop | `read.player` |
+| `player-trade` | the trade with a player: `own` and `theirs`, each with `name` and `items`, as in `inventory` with `place`, and `nil` until it is offered; `state`: `waiting`, `offered` or `agreed`. `nil` without a trade | `read.player` |
 | `messages` | what is written over the map: `center`, `notice`, `private` and `status` | `read.chat` |
 
 What there is in `player`. A `...-percent` goes from 0 to 100, and a `...-state` or `...-change` is a word, as `better`,
@@ -154,6 +155,8 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.look_in_shop(number, fluid)` | looks at something of `shop`. `fluid` is what it is full of, and can be left out |
 | `game.buy(number, amount, how)` | buys from the NPC, up to 10000. In `how`, which can be left out: `fluid`, `ignores_capacity` and `in_bags` |
 | `game.sell(number, amount, how)` | sells to it. In `how`: `fluid` and `keeps_worn`, which does not sell what the character wears |
+| `game.look_in_trade(theirs, place)` | looks at something of the trade with a player, by its `place`; `theirs` is whether the other one gives it |
+| `game.reject_trade()` | gives up that trade. Only the player accepts one |
 | `game.loot_nearby()` | loots the corpses around the character |
 | `game.reset_analyser(name)` | forgets what one of them added up: `"hunt"`, `"loot"`, `"supplies"`, `"impact"`, `"received"` or `"experience"` |
 | `game.forget_records()` | forgets the greatest hit and the greatest healing of the character |
