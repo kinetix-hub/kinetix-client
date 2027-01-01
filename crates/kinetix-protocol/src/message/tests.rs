@@ -18,6 +18,7 @@ mod quests;
 mod rewards;
 mod store;
 mod tasks;
+mod vips;
 mod wardrobe;
 mod wheel;
 
@@ -291,8 +292,8 @@ fn spells_their_waits_and_what_is_carried_are_kept() {
 #[test]
 fn messages_nobody_uses_yet_are_read_to_the_end() {
     let start = |code: u8| Output::default().u8(code);
-    let friend = start(0xD3).u32(1).u8(1);
-    let all = [friend, start(0x75).u8(9).u16(128).text("Citizen").u8(0)];
+    let advice = start(0x15).text("Rest.");
+    let all = [advice, start(0x75).u8(9).u16(128).text("Citizen").u8(0)];
     for message in all {
         let message = message.done();
         let next = [&message[..], &[0x82, 1, 2]].concat();

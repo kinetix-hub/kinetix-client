@@ -10,7 +10,7 @@ use super::{
     Followed, ForgeNews, Found, GuildAnswer, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice,
     Mission, Monk, News, NpcTalk, Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, ProficiencyNews,
     Profile, Quest, Seen, Shop, Shrine, Skills, Speech, SpellChange, Standing, StoreNews, Stored, TaskNews, Thing,
-    Toll, Unjust, Wardrobe, WheelNews, Worn, WornImbuements,
+    Toll, Unjust, VipNews, Wardrobe, WheelNews, Worn, WornImbuements,
 };
 use crate::login::Greeting;
 
@@ -284,6 +284,8 @@ pub enum Message {
     Tasks(Box<TaskNews>),
     /// The wall of the daily rewards.
     Daily(Box<DailyNews>),
+    /// The characters that the player wants to know about.
+    Vips(Box<VipNews>),
     /// It opens the calendar of the anniversary, or shows it again.
     Calendar(Box<Calendar>),
     Forge(Box<ForgeNews>),

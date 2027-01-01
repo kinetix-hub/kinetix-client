@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The characters that the player wants to know about, all together or in groups. -->
+<side-panel id="vip-list" dock="right" title="{tr('vips.title')}" menu="{true}" menu-hint="{tr('vips.configure')}">
+  <column class="part" for="part in vips.parts">
+    <column class="group" if="{part.title}">
+      <label class="group-name" text="{part.title}" />
+      <separator />
+    </column>
+    <column class="rows">
+      <row class="vip" for="vip in part.rows" hint="{vip.hint}">
+        <box class="icon-of-vip" cell="{vip.icon}" through="" />
+        <label class="{'vip-name ' + vip.state}" text="{vip.name}" />
+      </row>
+    </column>
+  </column>
+</side-panel>

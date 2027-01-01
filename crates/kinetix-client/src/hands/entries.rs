@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::{Closeness, InspectRequest, Kind, OfferPage, Order, Stow, WardrobeRequest};
+use kinetix_protocol::{Closeness, InspectRequest, Kind, OfferPage, Order, Stow, VipRequest, WardrobeRequest};
 use kinetix_script::entry_of;
 use kinetix_state::State;
 use kinetix_ui::{Interface, Value};
@@ -100,6 +100,10 @@ pub fn of(
         if matches!(creature.kind, Kind::Player(_)) {
             let text = interface.translate("context-menu.message-to", &[("name", creature.name.as_str().into())]);
             entries.add_text(&text, "", Act::Message(creature.name.clone()));
+            if !reach.state.vips().is_listed(&creature.name) {
+                let text = interface.translate("context-menu.add-vip", &[("name", creature.name.as_str().into())]);
+                entries.add_text(&text, "", Act::Ask(Order::Vip(VipRequest::Add(creature.name.clone()))));
+            }
         }
     }
     if let Some((id, creature)) = reach.anyone(place).and_then(|id| Some((id, reach.state.creatures().get(id)?))) {

@@ -37,6 +37,7 @@ mod rewards;
 mod store;
 mod tasks;
 mod things;
+mod vips;
 mod wardrobe;
 mod wheel;
 mod windows;
@@ -101,6 +102,7 @@ pub use tasks::{
     TaskWare, WeeklyDelivery, WeeklyKill, WeeklyTasks,
 };
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
+pub use vips::{Vip, VipGroup, VipNews, VipState};
 pub use wardrobe::{Dressed, Garment, Source, Wardrobe};
 pub use wheel::{SLICES, VESSELS, Wheel, WheelAccess, WheelGem, WheelNews};
 
@@ -238,6 +240,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x8A => self.forge_result()?,
             0xDE | 0xE2..=0xE5 => input.daily(code)?,
             0x5A => input.calendar()?,
+            0xD2..=0xD4 => input.vips(code)?,
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,
             0xED => input.outcome()?,

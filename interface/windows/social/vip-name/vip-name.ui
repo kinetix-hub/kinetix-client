@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Asks for the name of a character or of a group, or tells that there can be no more groups. The client opens it. -->
+<dialog id="vip-name" modal="" title="{tr('vips.ask.' + vip-name.about + '-title', free: vip-name.free)}">
+  <column class="what">
+    <label class="asked" text="{tr('vips.ask.' + vip-name.about)}" />
+    <input id="name" value="{vip-name.text}" most="{30}" if="{vip-name.writes}" />
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{vip-choice.agreed}" to="{true}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" if="{vip-name.writes}" />
+  </row>
+</dialog>

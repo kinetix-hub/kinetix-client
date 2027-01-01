@@ -5,12 +5,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kinetix_core::{Direction, Position};
 use kinetix_protocol::{
-    Blessed, Found, Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing,
-    Thing as Told, Tile, Unjust,
+    Blessed, Found, Greeting, Item, LootPlaces, Message, Monk, Order, Place, Player, Skills, SpellChange, SpellPart,
+    Standing, Thing as Told, Tile, Unjust,
 };
 
 use crate::map::creature_of;
-use crate::{Containers, Creatures, Map, Mismatch, Thing};
+use crate::{Containers, Creatures, Map, Mismatch, Thing, Vips};
 
 /// Things of a tile that are kept. The server counts on it.
 const MOST_THINGS: usize = 10;
@@ -75,6 +75,7 @@ pub struct State {
     transferable_coins: u32,
     world_light: (u8, u8),
     world_time: (u8, u8),
+    vips: Vips,
     has_ended: bool,
 }
 
@@ -102,6 +103,17 @@ impl State {
 
     pub fn standing(&self) -> Standing {
         self.standing
+    }
+
+    pub fn vips(&self) -> &Vips {
+        &self.vips
+    }
+
+    /// What the player asked for and the server does not answer.
+    pub fn asked(&mut self, order: &Order) {
+        if let Order::Vip(request) = order {
+            self.vips.asked(request);
+        }
     }
 
     pub fn conditions(&self) -> &Conditions {
@@ -286,6 +298,7 @@ impl State {
             Message::Resource { kind, amount } => {
                 self.resources.insert(*kind, *amount);
             }
+            Message::Vips(news) => self.vips.apply(news),
             Message::Ended(_) => self.has_ended = true,
             Message::InWorld
             | Message::Effects(_)

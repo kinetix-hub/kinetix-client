@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine, the forge, the wheel, the weapons and the daily rewards.
+//! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards and the VIPs.
 
 use std::time::Instant;
 
@@ -24,6 +24,7 @@ use crate::quests::Quests;
 use crate::rewards::Rewards;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
+use crate::vips::Vips;
 use crate::wardrobe::Dressing;
 use crate::wheel::Destiny;
 
@@ -42,6 +43,7 @@ pub struct Books {
     destiny: Destiny,
     masteries: Masteries,
     rewards: Rewards,
+    vips: Vips,
 }
 
 impl Books {
@@ -59,6 +61,7 @@ impl Books {
         self.destiny.hear(message);
         self.masteries.hear(message);
         self.rewards.hear(message, now);
+        self.vips.hear(message, now);
     }
 
     /// Reads what this character chose.
@@ -69,6 +72,7 @@ impl Books {
         self.dressing.open(layouts);
         self.imbuing.open(layouts);
         self.destiny.open(layouts);
+        self.vips.open(layouts);
     }
 
     /// Nothing of who played stays for the next character.
@@ -85,6 +89,7 @@ impl Books {
         self.destiny.close(stage);
         self.masteries.close(stage);
         self.rewards.close(stage);
+        self.vips.close(stage);
         self.guilds.close(stage);
     }
 
@@ -115,7 +120,13 @@ impl Books {
         orders.extend(self.destiny.update(now, game, stage, layouts));
         orders.extend(self.masteries.update(now, game, stage));
         orders.extend(self.rewards.update(now, game, stage));
+        orders.extend(self.vips.update(now, &game.state, stage, layouts));
         orders
+    }
+
+    /// What the player has to know, as when the server tells it.
+    pub fn take_told(&mut self) -> Vec<String> {
+        self.vips.take_told()
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
@@ -131,6 +142,7 @@ impl Books {
             self.destiny.wake_at(),
             self.masteries.wake_at(),
             self.rewards.wake_at(),
+            self.vips.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

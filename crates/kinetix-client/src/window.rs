@@ -529,8 +529,7 @@ impl ApplicationHandler<Signal> for App {
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
             self.ask(orders.into_iter().chain(looting).collect());
-            self.refuse(refusal.or(full));
-            self.tell_found(found);
+            self.tell(refusal.or(full), found);
             self.run_bot();
         }
         self.split.update(Instant::now(), &mut self.stage, &self.layouts);

@@ -84,6 +84,7 @@ impl Permission {
                 "perk-shape",
                 "perk-reshape",
                 "perk-options",
+                "vips",
                 "wheel",
                 "wheel-question",
                 "wheel-preset",

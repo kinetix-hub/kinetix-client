@@ -26,7 +26,8 @@ impl Interface {
         std::mem::take(&mut self.asked.sounds)
     }
 
-    fn sound(&mut self, sound: u32) {
+    /// It is heard with the next ones.
+    pub fn sound(&mut self, sound: u32) {
         if self.asked.sounds.len() < MOST_SOUNDS && !self.asked.sounds.contains(&sound) {
             self.asked.sounds.push(sound);
         }

@@ -1,0 +1,44 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "VIP"
+configure = "Clique aqui para configurar a lista VIP."
+no-group = "Sem grupo"
+online = "Conectado"
+offline = "Desconectado"
+pending = "Pendente"
+training = "Treinando no boneco"
+hint = "Nome: {name}\nEstado: {status}"
+came = "{name} entrou no jogo."
+
+[menu]
+add = "Adicionar VIP"
+add-group = "Criar grupo"
+edit = "Editar {name}"
+remove = "Remover {name}"
+name-group = "Editar o grupo {name}"
+remove-group = "Remover o grupo {name}"
+by-name = "Ordenar por nome"
+by-type = "Ordenar por tipo"
+by-status = "Ordenar por estado"
+hide-away = "Esconder VIPs desconectados"
+show-away = "Mostrar VIPs desconectados"
+hide-groups = "Esconder grupos"
+show-groups = "Mostrar grupos"
+
+[edit]
+title = "Editar VIP"
+type = "Escolha um tipo:"
+about = "Escreva uma descrição curta:"
+tells = "Avisar quando entrar"
+groups = "Faz parte destes grupos:"
+
+[ask]
+vip-title = "Adicionar à lista VIP"
+vip = "Escreva o nome do personagem:"
+group-title = "Criar grupo VIP (ainda pode criar: {free})"
+group = "Escreva o nome do grupo:"
+group-name-title = "Editar grupo VIP"
+group-name = "Escreva o nome do grupo:"
+full-title = "Limite de grupos atingido"
+full = "Você já criou todos os grupos que pode."

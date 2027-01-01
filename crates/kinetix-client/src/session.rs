@@ -262,6 +262,7 @@ impl Session {
         let is_asked = self.is_on() && self.actions.ask(asker, order.clone(), self.game.now());
         if is_asked {
             self.game.fight.asked(&order);
+            self.game.state.asked(&order);
         }
         is_asked
     }

@@ -67,6 +67,7 @@ mod talk;
 mod tasks;
 mod trades;
 mod typing;
+mod vips;
 mod walks;
 mod wardrobe;
 mod wares;

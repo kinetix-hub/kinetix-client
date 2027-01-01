@@ -14,6 +14,7 @@ mod rewards;
 mod store;
 mod target;
 mod tasks;
+mod vips;
 mod wardrobe;
 mod wheel;
 
@@ -36,6 +37,7 @@ pub use rewards::RewardRequest;
 pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
 pub use tasks::TaskRequest;
+pub use vips::VipRequest;
 pub use wardrobe::WardrobeRequest;
 pub use wheel::{GemRequest, WheelRequest};
 
@@ -189,6 +191,7 @@ pub enum Order {
     Imbuing(ImbuingRequest),
     Forge(ForgeRequest),
     Reward(RewardRequest),
+    Vip(VipRequest),
     Proficiency(ProficiencyRequest),
     /// What a weapon is like, for the window of what is learned about it.
     LookCloserAtWeapon(u16),
@@ -476,6 +479,7 @@ impl Order {
             Self::Imbuing(request) => request.write(),
             Self::Forge(request) => request.write(),
             Self::Reward(request) => request.write(),
+            Self::Vip(request) => request.write(),
             Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),

@@ -99,6 +99,7 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `perk-shape`, `perk-reshape`, `perk-options`, `proficiency-question` | the perk that is shaped, what it may become, and what is asked before something is spent or lost | `read.player` |
 | `rewards`, `reward-question` | the daily rewards, the streak, what was taken before, and what is asked before one is taken | `read.player` |
 | `reward-calendar` | the days of the calendar of the anniversary, with the gifts of each one | `read.player` |
+| `vips` | the VIP list: `parts`, each with `title`, or `nil` for everyone together, and `rows`, each with `number`, `name`, `icon` and `state`, which is `online`, `offline`, `pending`, `training` or, for a moment, `lit` | `read.player` |
 | `imbuement-tracker` | `rows`, each with `item`, its `slot` and its `places`, with `state` (`empty`, `gone`, `used` or `lasting`), `picture`, `left` and `hint` | `read.player` |
 | `quest-tracker` | `rows`, the missions that stay at the side, each with `number`, `quest`, `name`, `text`, `is-done`, `is-pinned` and `is-new`, whether it changed a moment ago | `read.player` |
 | `blessings` | what the server told about them when it was asked: `all`, each with `name`, `icon`, `charges` and `from-store`; `premium`, `status` and `promotion`; `costs`, what a death takes, each with `kind`, `first` and `second`; `past`, each with `at`, `text` and `kind`: `gain` or `loss` | `read.player` |

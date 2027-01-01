@@ -199,9 +199,10 @@ impl App {
         }
     }
 
-    /// Says why something is not done, as when the server says it.
-    /// What creatures left that the player waited for.
-    pub(super) fn tell_found(&mut self, found: Vec<String>) {
+    /// Why something is not done, what creatures left that the player waited for, and what the windows have to say.
+    pub(super) fn tell(&mut self, refusal: Option<&str>, found: Vec<String>) {
+        self.refuse(refusal);
+        self.books.take_told().iter().for_each(|text| self.refuse(Some(text)));
         let Some(talk) = &mut self.talk else { return };
         for text in found {
             let found = Message::Text { mode: VALUABLE, channel: None, text };
@@ -209,6 +210,7 @@ impl App {
         }
     }
 
+    /// As when the server says it.
     pub(super) fn refuse(&mut self, reason: Option<&str>) {
         if let (Some(reason), Some(talk)) = (reason, &mut self.talk) {
             let refusal = Message::Text { mode: REFUSAL, channel: None, text: reason.into() };

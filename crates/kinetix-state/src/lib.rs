@@ -10,6 +10,7 @@ mod error;
 mod map;
 mod state;
 pub mod texts;
+mod vips;
 
 pub use chat::{Channel, Chat, Line, Tab, Time, Words};
 pub use containers::{Containers, MOST_CONTAINERS, UNCOUNTED};
@@ -18,3 +19,4 @@ pub use error::Mismatch;
 pub use map::{Map, Thing};
 pub use state::{Conditions, ItemOrder, State};
 pub use texts::Tint;
+pub use vips::Vips;

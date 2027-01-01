@@ -65,7 +65,7 @@ fn each_button_does_what_a_key_does() {
     client.stage.change("guild.is-on", true.into());
     client.update();
     let buttons = names(&client.stage.value(SHOWN));
-    assert_eq!(buttons.len(), 23);
+    assert_eq!(buttons.len(), 24);
     for button in &buttons {
         client.asked();
         client.click(&format!("#button-bar .{button}"));

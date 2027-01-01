@@ -33,24 +33,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                     }
                 }
             }
-            // Friends.
-            0xD2 => {
-                input.skip(4)?;
-                input.text()?;
-                input.text()?;
-                input.skip(6)?;
-                let groups = input.u8()?;
-                input.skip(groups.into())?;
-            }
-            0xD3 => input.skip(5)?,
-            0xD4 => {
-                for _ in 0..input.u8()? {
-                    input.skip(1)?;
-                    input.text()?;
-                    input.skip(1)?;
-                }
-                input.skip(1)?;
-            }
             0x63 => {
                 let size = input.u32()?;
                 input.skip(size as usize)?;

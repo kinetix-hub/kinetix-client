@@ -1,0 +1,44 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "VIP"
+configure = "Click here to configure the VIP list."
+no-group = "No Group"
+online = "Online"
+offline = "Offline"
+pending = "Pending"
+training = "Exercise Dummy Training"
+hint = "Name: {name}\nStatus: {status}"
+came = "{name} has logged in."
+
+[menu]
+add = "Add new VIP"
+add-group = "Add new group"
+edit = "Edit {name}"
+remove = "Remove {name}"
+name-group = "Edit group {name}"
+remove-group = "Remove group {name}"
+by-name = "Sort by name"
+by-type = "Sort by type"
+by-status = "Sort by status"
+hide-away = "Hide offline VIPs"
+show-away = "Show offline VIPs"
+hide-groups = "Hide groups"
+show-groups = "Show groups"
+
+[edit]
+title = "Edit VIP"
+type = "Select a type:"
+about = "Enter a short description:"
+tells = "Notify on login"
+groups = "Member of the following groups:"
+
+[ask]
+vip-title = "Add to VIP list"
+vip = "Please enter a character name:"
+group-title = "Add VIP group (User-Created groups left: {free})"
+group = "Please enter a group name:"
+group-name-title = "Edit VIP group"
+group-name = "Please enter a group name:"
+full-title = "Maximum of User-Created Groups Reached"
+full = "You have already reached the maximum of groups you can create yourself."

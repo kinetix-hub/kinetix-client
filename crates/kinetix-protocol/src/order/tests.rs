@@ -438,3 +438,15 @@ fn perks_are_picked_and_shaped() {
     assert_eq!(bytes(work(PerkWork::Clear)), [0xB3, 9, 0x2C, 1, 2, 1]);
     assert_eq!(Order::LookCloserAtWeapon(300).write(), [0xCD, 4, 0x2C, 1, 1]);
 }
+
+#[test]
+fn what_is_asked_about_the_vips_is_written() {
+    let bytes = |request| Order::Vip(request).write();
+    assert_eq!(bytes(VipRequest::Add("Bo".into())), [0xDC, 2, 0, b'B', b'o']);
+    assert_eq!(bytes(VipRequest::Remove(7)), [0xDD, 7, 0, 0, 0]);
+    let change = VipRequest::Change { number: 7, about: "x".into(), icon: 3, tells: true, groups: vec![1, 4] };
+    assert_eq!(bytes(change), [0xDE, 7, 0, 0, 0, 1, 0, b'x', 3, 0, 0, 0, 1, 2, 1, 4]);
+    assert_eq!(bytes(VipRequest::AddGroup("x".into())), [0xDF, 1, 1, 0, b'x']);
+    assert_eq!(bytes(VipRequest::NameGroup(4, "x".into())), [0xDF, 2, 4, 1, 0, b'x']);
+    assert_eq!(bytes(VipRequest::RemoveGroup(4)), [0xDF, 3, 4]);
+}

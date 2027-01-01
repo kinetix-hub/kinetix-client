@@ -37,14 +37,14 @@ pub use message::{
     StoreLink, StoreLook, StoreMark, StoreNews, StorePage, StorePart, StoreProduct, StoreQuestion, StoreSection,
     StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored, Streak, Tactics, TalismanGift, TaskNews, TaskOffer,
     TaskOfferState, TaskWare, Tenancy, Thing, Tile, Title, Toll, Trail, Unjust, Unjustified, Unseen, VESSELS, Victory,
-    VictoryKind, WarOffer, Wardrobe, Ware, WeaponSkill, WeeklyDelivery, WeeklyKill, WeeklyTasks, Wheel, WheelAccess,
-    WheelGem, WheelNews, Worn, WornImbuements, WornThing,
+    VictoryKind, Vip, VipGroup, VipNews, VipState, WarOffer, Wardrobe, Ware, WeaponSkill, WeeklyDelivery, WeeklyKill,
+    WeeklyTasks, Wheel, WheelAccess, WheelGem, WheelNews, Worn, WornImbuements, WornThing,
 };
 pub use order::{
     Aim, AtlasRequest, BeastRequest, CREATURE, ForgeRequest, GemRequest, GuildRequest, HouseRequest, ImbuingRequest,
     InspectRequest, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, PerkWork, PreyRequest, ProficiencyRequest,
-    ProfilePage, RewardRequest, Spot, StoreAnswer, StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest,
-    WheelRequest,
+    ProfilePage, RewardRequest, Spot, StoreAnswer, StoreRequest, Stow, Target, TaskRequest, VipRequest, Voice,
+    WardrobeRequest, WheelRequest,
 };
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};

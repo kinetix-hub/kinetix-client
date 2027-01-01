@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the player says about one of the characters of its list. The client opens it. -->
+<dialog id="vip-edit" modal="" title="{tr('vips.edit.title')}">
+  <column class="part">
+    <label class="who" text="{vip-edit.name}" />
+    <separator />
+  </column>
+  <column class="part">
+    <label text="{tr('vips.edit.type')}" />
+    <row class="icons">
+      <box class="icon" for="icon in vip-edit.icons" set="{vip-edit.icon}" to="{icon}" checked="{vip-edit.icon == icon}"><box class="figure" cell="{icon}" through="" /></box>
+    </row>
+  </column>
+  <column class="part">
+    <label text="{tr('vips.edit.about')}" />
+    <text-edit value="{vip-edit.about}" most="{128}" />
+  </column>
+  <option text="{tr('vips.edit.tells')}" value="{vip-edit.tells}" />
+  <separator />
+  <column class="part">
+    <label text="{tr('vips.edit.groups')}" />
+    <column class="groups"><checkbox for="group in vip-edit.groups" text="{group.name}" value="{group.is-in}" /></column>
+  </column>
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{vip-choice.agreed}" to="{true}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

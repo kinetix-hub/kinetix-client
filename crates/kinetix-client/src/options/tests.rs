@@ -192,6 +192,7 @@ fn the_order_of_the_buttons_is_remembered() {
             "unjust-points",
             "skills",
             "spell-list",
+            "vip-list",
             "party-list",
             "quest-log",
             "guild",

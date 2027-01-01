@@ -13,7 +13,7 @@ use crate::settings::{Kept, file_named};
 use crate::stage::Stage;
 
 /// What a layout is made of, by the name of each part in the files.
-const PARTS: [&str; 14] = [
+const PARTS: [&str; 15] = [
     "layout",
     "panels",
     "skills",
@@ -26,6 +26,7 @@ const PARTS: [&str; 14] = [
     "analysers",
     "shop",
     "stash",
+    "vips",
     LOOT,
     ACTIONS,
 ];

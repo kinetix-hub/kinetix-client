@@ -1155,6 +1155,35 @@ slot-charm = "Bless"
 charm-search = ""
 search = ""
 
+[vips]
+parts = [
+    { title = "Enemies", rows = [{ number = 1, name = "Dorn the Unkind", icon = 10, state = "offline", is-online = false, hint = "Name: Dorn the Unkind\nStatus: Offline" }] },
+    { title = "Hunt", own = 4, rows = [
+        { number = 2, name = "Ana Ironheart", icon = 1, state = "online", is-online = true, hint = "Name: Ana Ironheart\nStatus: Online" },
+        { number = 3, name = "Caio", icon = 0, state = "lit", is-online = true, hint = "Name: Caio\nStatus: Online" },
+        { number = 4, name = "Bento of the Very Long Name Here", icon = 7, state = "training", is-online = false, hint = "Name: Bento\nStatus: Exercise Dummy Training" },
+    ] },
+    { title = "No Group", rows = [{ number = 5, name = "Eva Brightwood", icon = 3, state = "pending", is-online = false, hint = "Name: Eva Brightwood\nStatus: Pending" }] },
+]
+
+[layout.vips]
+hides-away = false
+shows-groups = true
+
+[vip-edit]
+name = "Ana Ironheart"
+icons = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+icon = 1
+about = "Healer of the team, plays at night"
+tells = true
+groups = [{ number = 1, name = "Enemies", is-in = false }, { number = 2, name = "Friends", is-in = true }, { number = 4, name = "Hunt", is-in = true }, { number = 3, name = "Trading Partners", is-in = false }]
+
+[vip-name]
+about = "group"
+text = ""
+writes = true
+free = 4
+
 [bestiary-tracker]
 rows = [
     { number = 1, name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, kills = { done = 620, is-done = false, parts = [{ filled = 100, goal = 50 }, { filled = 100, goal = 500 }, { filled = 24.0, goal = 1000 }] } },

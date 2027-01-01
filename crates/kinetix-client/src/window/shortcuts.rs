@@ -30,6 +30,7 @@ use crate::session::Session;
 use crate::talk::Channel;
 use crate::tasks::{self, Tasks};
 use crate::typing::edit;
+use crate::vips;
 use crate::wheel;
 
 const MODE: &str = "chat-input.mode";
@@ -197,6 +198,7 @@ impl App {
             Deed::ToggleParty => self.battle.toggle_party(&mut self.stage),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
+            Deed::ToggleVips => self.toggle_window(vips::WINDOW),
             Deed::ToggleGuild => self.toggle_window("guild"),
             Deed::ToggleCyclopedia => self.toggle_window("cyclopedia"),
             Deed::OpenItems => self.open_cyclopedia("items"),
