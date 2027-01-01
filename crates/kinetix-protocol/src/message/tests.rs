@@ -8,6 +8,7 @@ use crate::bytes::Output;
 
 mod forge;
 mod guild;
+mod highscores;
 mod houses;
 mod imbuing;
 mod market;

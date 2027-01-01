@@ -13,6 +13,7 @@ mod container;
 mod depot;
 mod forge;
 mod guild;
+mod highscores;
 mod houses;
 mod hunt;
 mod imbuing;
@@ -68,6 +69,7 @@ pub use guild::{
     Candidate, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage,
     GuildRank, GuildWar, Joined, Member, OwnGuild, PastWar, RankGoal, RankLevel, WarOffer,
 };
+pub use highscores::{Highscores, Measure, Ranked};
 pub use houses::{BestBid, HouseLimits, HouseListing, HouseNews, HouseOutcome, HousePlans, HouseState, Tenancy};
 pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use imbuing::{Imbued, Imbuement, Ingredient, Lasting, OnShrine, Shrine, WornImbuements};
@@ -240,6 +242,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x8A => self.forge_result()?,
             0xDE | 0xE2..=0xE5 => input.daily(code)?,
             0x5A => input.calendar()?,
+            0xB1 => input.highscores()?,
             0xD2..=0xD4 => input.vips(code)?,
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,

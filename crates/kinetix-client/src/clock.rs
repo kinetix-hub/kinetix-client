@@ -12,6 +12,11 @@ const BERLIN: &str = "Europe/Berlin";
 const SERVER_SAVE: i8 = 10;
 
 /// Seconds since 1970.
+pub fn now() -> u32 {
+    Timestamp::now().as_second().try_into().unwrap_or(u32::MAX)
+}
+
+/// Seconds since 1970.
 pub fn moment(at: i64) -> String {
     written(at, "%Y-%m-%d, %H:%M:%S")
 }

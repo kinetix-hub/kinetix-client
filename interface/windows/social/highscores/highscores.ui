@@ -1,0 +1,79 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who is the best at each thing. -->
+<dialog id="highscores" escapes="" title="{tr('highscores.title')}">
+  <frame class="filters" caption="{tr('highscores.filters')}" if="{highscores.has-any}">
+    <column class="names">
+      <label class="name" text="{tr('highscores.world')}" />
+      <label class="name" text="{tr('highscores.vocation')}" />
+      <label class="kind-name" text="{tr('highscores.kind')}" />
+    </column>
+    <column class="choices">
+      <row class="pairs">
+        <column class="selects">
+          <select id="world" value="{highscore-choice.world}" items="{highscores.worlds}" none="{tr('highscores.every-world')}" disabled="{highscores.is-waiting}" />
+          <select id="vocation" value="{highscore-choice.vocation}" items="{highscores.vocations}" disabled="{highscores.is-waiting}" />
+        </column>
+        <column class="names">
+          <label class="name" text="{tr('highscores.protection')}" />
+          <label class="name" text="{tr('highscores.category')}" />
+        </column>
+        <column class="selects">
+          <select id="protection" value="{highscore-choice.protection}" items="{highscores.protections}" texts="highscores.protections" disabled="{highscores.is-waiting}" />
+          <select id="category" value="{highscore-choice.category}" items="{highscores.categories}" disabled="{highscores.is-waiting}" />
+        </column>
+      </row>
+      <row class="kinds">
+        <column class="kind">
+          <checkbox text="{tr('characters.rules.open')}" value="{highscore-choice.kinds.open}" disabled="{highscores.is-waiting}" />
+          <checkbox text="{tr('characters.rules.retro-open')}" value="{highscore-choice.kinds.retro-open}" disabled="{highscores.is-waiting}" />
+        </column>
+        <column class="kind">
+          <checkbox text="{tr('characters.rules.optional')}" value="{highscore-choice.kinds.optional}" disabled="{highscores.is-waiting}" />
+          <checkbox text="{tr('characters.rules.retro-hardcore')}" value="{highscore-choice.kinds.retro-hardcore}" disabled="{highscores.is-waiting}" />
+        </column>
+        <column class="kind">
+          <checkbox text="{tr('characters.rules.hardcore')}" value="{highscore-choice.kinds.hardcore}" disabled="{highscores.is-waiting}" />
+        </column>
+        <row class="send"><button id="submit" set="{highscore-choice.turn}" to="submit" text="{tr('highscores.submit')}" disabled="{highscores.is-waiting}" /></row>
+      </row>
+    </column>
+  </frame>
+  <box class="ranks titles-{highscores.has-titles}">
+    <label class="nobody" if="{!highscores.has-any}" text="{tr('highscores.nothing')}" />
+    <box class="wait" if="{highscores.is-waiting}" />
+    <table if="{highscores.has-any == !highscores.is-waiting}">
+      <table-head>
+        <table-title class="rank" text="{tr('highscores.rank')}" />
+        <table-title class="who" text="{tr('highscores.character')}" />
+        <table-title class="calling" text="{tr('highscores.vocation-title')}" />
+        <table-title class="home" text="{tr('highscores.world-title')}" />
+        <table-title class="level" text="{tr('highscores.level')}" />
+        <table-title class="loyalty" if="{highscores.has-titles}" text="{tr('highscores.loyalty')}" />
+        <table-title class="score" text="{tr('highscores.measures.' + highscores.measure)}" />
+      </table-head>
+      <table-rows>
+        <table-row for="one in highscores.rows" class="own-{one.is-own}" checked="{one.is-chosen}">
+          <table-cell class="rank" text="{one.rank}" />
+          <table-cell class="who" text="{one.name}" />
+          <table-cell class="calling" text="{one.vocation}" />
+          <table-cell class="home" text="{one.world}" />
+          <table-cell class="level" text="{one.level}" />
+          <table-cell class="loyalty" if="{highscores.has-titles}" text="{one.title}" />
+          <table-cell class="score" text="{one.points}" />
+        </table-row>
+      </table-rows>
+    </table>
+  </box>
+  <row class="turns" if="{highscores.has-any}">
+    <button id="own" set="{highscore-choice.turn}" to="own" text="{tr('highscores.own')}" disabled="{highscores.is-waiting}" />
+    <icon-button icon="first" set="{highscore-choice.turn}" to="first" disabled="{highscores.is-first}" />
+    <icon-button icon="less" set="{highscore-choice.turn}" to="less" disabled="{highscores.is-first}" />
+    <label class="page" text="{highscores.page} / {highscores.pages}" />
+    <icon-button icon="more" set="{highscore-choice.turn}" to="more" disabled="{highscores.is-last}" />
+    <icon-button icon="last" set="{highscore-choice.turn}" to="last" disabled="{highscores.is-last}" />
+    <label class="made" text="{highscores.made}" />
+  </row>
+  <separator />
+  <row class="answers"><button id="close" text="{tr('common.close')}" /></row>
+</dialog>

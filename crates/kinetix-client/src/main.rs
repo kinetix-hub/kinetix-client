@@ -29,6 +29,7 @@ mod game;
 mod guild;
 mod hands;
 mod headless;
+mod highscores;
 mod hotkeys;
 mod imbuing;
 mod inspect;

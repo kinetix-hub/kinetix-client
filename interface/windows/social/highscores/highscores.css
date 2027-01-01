@@ -1,0 +1,45 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#highscores { width: 700px; }
+#highscores > .content { gap: 3px; }
+
+.filters > .content { flex-direction: row; gap: var(--margin-unrelated); padding: var(--margin-related) var(--margin-related) 7px var(--margin-related); }
+.names { gap: var(--margin-related); padding: 0 0 0 3px; }
+.name { height: 20px; padding: 3px 0 0 0; white-space: nowrap; }
+.kind-name { margin-top: var(--margin-related); white-space: nowrap; }
+.pairs { gap: var(--margin-unrelated); }
+.selects { gap: var(--margin-related); }
+.selects select { width: 235px; }
+.kinds { height: 34px; margin-top: var(--margin-unrelated); align-items: end; }
+.kind { flex: 1; flex-basis: 0; min-width: 0; height: 34px; }
+.kind checkbox { height: 17px; }
+/* Room for a wider button than the one that is there. */
+.send { width: var(--button-wide); justify-content: end; }
+
+.ranks { height: 342px; flex-shrink: 0; padding: var(--margin-tight) 0; }
+.nobody, .wait { position: absolute; }
+.nobody { left: 0; right: 0; top: 164px; text-align: center; }
+.wait { left: 318px; top: 155px; width: 32px; height: 32px; background-image: url(windows/social/highscores/loading.png); }
+.ranks table { flex: 1; }
+.ranks table-head { margin-right: 0; }
+.ranks table-rows { overflow-y: visible; }
+.rank, .level { width: 42px; }
+.who { width: 227px; }
+.titles-true .who { width: 152px; }
+.calling { width: 118px; }
+.home { width: 86px; }
+.loyalty { width: 142px; }
+.score { flex: 1; min-width: 0; }
+.calling, .home, .level, .loyalty { justify-content: center; }
+.score { justify-content: end; }
+/* Here the last column has its line too, under the titles. */
+table-cell.score { border-image-source: url(components/table/line.png); }
+.ranks table-row:checked { color: var(--text-dialog); }
+.ranks table-row.own-true, .ranks table-row.own-true:checked { color: var(--text-online); }
+
+.turns { justify-content: center; align-items: center; gap: var(--margin-related); }
+#own { width: 100px; }
+.page { width: 80px; text-align: center; }
+.made { width: 200px; color: var(--text-caption); }
+.answers { margin-top: 7px; justify-content: end; }

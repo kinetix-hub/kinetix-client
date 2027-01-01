@@ -1,0 +1,67 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Highscores"
+filters = "Highscores Filter"
+world = "Game World:"
+vocation = "Vocation:"
+protection = "BattlEye:"
+category = "Category:"
+kind = "World Type:"
+every-world = "All Game Worlds"
+submit = "Submit"
+nothing = "No highscores available."
+rank = "Rank"
+character = "Character"
+vocation-title = "Vocation"
+world-title = "Game World"
+level = "Level"
+loyalty = "Loyalty Title"
+own = "Show Own Rank"
+made-seconds = { one = "Last Update: {count} second ago", other = "Last Update: {count} seconds ago" }
+made-minutes = { one = "Last Update: {count} minute ago", other = "Last Update: {count} minutes ago" }
+
+[measures]
+points = "Points"
+level = "Skill Level"
+score = "Score"
+
+[protections]
+any = "All Game Worlds"
+none = "Not Protected"
+protected = "Protected"
+since-start = "Initially Protected"
+
+[vocations]
+all = "(all)"
+none = "None"
+sorcerer = "Sorcerer"
+druid = "Druid"
+paladin = "Paladin"
+knight = "Knight"
+monk = "Monk"
+master-sorcerer = "Master Sorcerer"
+elder-druid = "Elder Druid"
+royal-paladin = "Royal Paladin"
+elite-knight = "Elite Knight"
+exalted-monk = "Exalted Monk"
+
+[categories]
+experience = "Experience Points"
+fist = "Fist Fighting"
+club = "Club Fighting"
+sword = "Sword Fighting"
+axe = "Axe Fighting"
+distance = "Distance Fighting"
+shielding = "Shielding"
+fishing = "Fishing"
+magic = "Magic Level"
+loyalty = "Loyalty Points"
+achievements = "Achievement Points"
+charms = "Charm Points"
+drome = "Drome Score"
+taint = "Goshnar's Taint"
+bosses = "Boss Points"
+bounty = "Bounty Points earned"
+weekly = "Weekly Tasks completed"
+phosphorus = "Phosphorus Record"

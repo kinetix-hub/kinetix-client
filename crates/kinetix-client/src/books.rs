@@ -2,18 +2,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards and the VIPs.
+//! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards, the VIPs and the
+//! highscores.
 
 use std::time::Instant;
 
 use kinetix_protocol::{Message, Order};
 use kinetix_script::GameCommand;
 
+use crate::clock;
 use crate::cyclopedia::Cyclopedia;
 use crate::forge::Forge;
 use crate::game::Game;
 use crate::guild::Guilds;
 use crate::hands::Hands;
+use crate::highscores::Ranks;
 use crate::imbuing::Imbuing;
 use crate::inspect::Inspections;
 use crate::layouts::Layouts;
@@ -44,6 +47,7 @@ pub struct Books {
     masteries: Masteries,
     rewards: Rewards,
     vips: Vips,
+    ranks: Ranks,
 }
 
 impl Books {
@@ -62,6 +66,7 @@ impl Books {
         self.masteries.hear(message);
         self.rewards.hear(message, now);
         self.vips.hear(message, now);
+        self.ranks.hear(message);
     }
 
     /// Reads what this character chose.
@@ -90,6 +95,7 @@ impl Books {
         self.masteries.close(stage);
         self.rewards.close(stage);
         self.vips.close(stage);
+        self.ranks.close(stage);
         self.guilds.close(stage);
     }
 
@@ -121,6 +127,7 @@ impl Books {
         orders.extend(self.masteries.update(now, game, stage));
         orders.extend(self.rewards.update(now, game, stage));
         orders.extend(self.vips.update(now, &game.state, stage, layouts));
+        orders.extend(self.ranks.update(clock::now(), stage));
         orders
     }
 

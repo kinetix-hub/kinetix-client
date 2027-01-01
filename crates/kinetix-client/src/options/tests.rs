@@ -198,6 +198,7 @@ fn the_order_of_the_buttons_is_remembered() {
             "guild",
             "quest-tracker",
             "cyclopedia",
+            "highscores",
             "bestiary-tracker",
             "task-board",
             "bosstiary",

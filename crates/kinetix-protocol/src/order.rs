@@ -5,6 +5,7 @@ mod atlas;
 mod beasts;
 mod forge;
 mod guild;
+mod highscores;
 mod houses;
 mod imbuing;
 mod prey;
@@ -28,6 +29,7 @@ pub use atlas::AtlasRequest;
 pub use beasts::BeastRequest;
 pub use forge::ForgeRequest;
 pub use guild::GuildRequest;
+pub use highscores::HighscoreRequest;
 pub use houses::HouseRequest;
 pub use imbuing::ImbuingRequest;
 pub use prey::PreyRequest;
@@ -192,6 +194,7 @@ pub enum Order {
     Forge(ForgeRequest),
     Reward(RewardRequest),
     Vip(VipRequest),
+    Highscores(HighscoreRequest),
     Proficiency(ProficiencyRequest),
     /// What a weapon is like, for the window of what is learned about it.
     LookCloserAtWeapon(u16),
@@ -480,6 +483,7 @@ impl Order {
             Self::Forge(request) => request.write(),
             Self::Reward(request) => request.write(),
             Self::Vip(request) => request.write(),
+            Self::Highscores(request) => request.write(),
             Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),

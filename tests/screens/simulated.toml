@@ -2231,3 +2231,26 @@ days = [{ place = 0, caption = "December 01", widest = "+3.5%", rows = [{ amount
 about = "access"
 text = "Remember that the reward is always free at a reward shrine!\n\nYou have 5x Instant Reward Access. Do you want to claim the reward now with one of them?"
 answers = "ok-cancel"
+
+[highscores]
+has-any = true
+is-waiting = false
+worlds = ["", "Kinetix"]
+protections = ["any", "none", "protected", "since-start"]
+vocations = ["(all)", "None", "Knight", "Paladin", "Sorcerer", "Druid", "Monk"]
+categories = ["Experience Points", "Fist Fighting", "Club Fighting", "Sword Fighting", "Axe Fighting", "Distance Fighting", "Shielding", "Fishing", "Magic Level", "Boss Points", "Phosphorus Record"]
+has-titles = false
+measure = "points"
+page = 1
+pages = 50
+is-first = true
+is-last = false
+made = "Last Update: 12 minutes ago"
+rows = [{ rank = "1", name = "Ana da Silva", vocation = "Elite Knight", world = "Kinetix", level = "812", title = "Veteran of Tibia", points = "8,930,114,820", is-own = false, is-chosen = false }, { rank = "2", name = "Dorn", vocation = "Royal Paladin", world = "Kinetix", level = "789", title = "", points = "8,628,881,703", is-own = false, is-chosen = false }, { rank = "3", name = "Bento", vocation = "Master Sorcerer", world = "Kinetix", level = "766", title = "", points = "8,327,648,586", is-own = false, is-chosen = false }, { rank = "4", name = "Caio", vocation = "Elder Druid", world = "Kinetix", level = "743", title = "", points = "8,026,415,469", is-own = true, is-chosen = true }, { rank = "5", name = "Eldra of the Northern Woods", vocation = "Exalted Monk", world = "Kinetix", level = "720", title = "Veteran of Tibia", points = "7,725,182,352", is-own = false, is-chosen = false }, { rank = "6", name = "Falk", vocation = "Elite Knight", world = "Kinetix", level = "697", title = "", points = "7,423,949,235", is-own = false, is-chosen = false }, { rank = "7", name = "Gisa", vocation = "Royal Paladin", world = "Kinetix", level = "674", title = "", points = "7,122,716,118", is-own = false, is-chosen = false }, { rank = "8", name = "Hako", vocation = "Master Sorcerer", world = "Kinetix", level = "651", title = "", points = "6,821,483,001", is-own = false, is-chosen = false }, { rank = "9", name = "Ivo", vocation = "Elder Druid", world = "Kinetix", level = "628", title = "Veteran of Tibia", points = "6,520,249,884", is-own = false, is-chosen = false }, { rank = "10", name = "Jana", vocation = "Exalted Monk", world = "Kinetix", level = "605", title = "", points = "6,219,016,767", is-own = false, is-chosen = false }, { rank = "11", name = "Kai", vocation = "Elite Knight", world = "Kinetix", level = "582", title = "", points = "5,917,783,650", is-own = false, is-chosen = false }, { rank = "12", name = "Lena", vocation = "Royal Paladin", world = "Kinetix", level = "559", title = "", points = "5,616,550,533", is-own = false, is-chosen = false }, { rank = "13", name = "Milo", vocation = "Master Sorcerer", world = "Kinetix", level = "536", title = "Veteran of Tibia", points = "5,315,317,416", is-own = false, is-chosen = false }, { rank = "14", name = "Nara", vocation = "Elder Druid", world = "Kinetix", level = "513", title = "", points = "5,014,084,299", is-own = false, is-chosen = false }, { rank = "15", name = "Otto", vocation = "Exalted Monk", world = "Kinetix", level = "490", title = "", points = "4,712,851,182", is-own = false, is-chosen = false }, { rank = "16", name = "Pia", vocation = "Elite Knight", world = "Kinetix", level = "467", title = "", points = "4,411,618,065", is-own = false, is-chosen = false }, { rank = "17", name = "Quim", vocation = "Royal Paladin", world = "Kinetix", level = "444", title = "Veteran of Tibia", points = "4,110,384,948", is-own = false, is-chosen = false }, { rank = "18", name = "Rosa", vocation = "Master Sorcerer", world = "Kinetix", level = "421", title = "", points = "3,809,151,831", is-own = false, is-chosen = false }, { rank = "19", name = "Sven", vocation = "Elder Druid", world = "Kinetix", level = "398", title = "", points = "3,507,918,714", is-own = false, is-chosen = false }, { rank = "20", name = "Tilda", vocation = "Exalted Monk", world = "Kinetix", level = "375", title = "", points = "3,206,685,597", is-own = false, is-chosen = false }]
+
+[highscore-choice]
+world = "Kinetix"
+protection = "any"
+vocation = "(all)"
+category = "Experience Points"
+kinds = { open = true, optional = true, hardcore = false, retro-open = false, retro-hardcore = false }

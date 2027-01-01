@@ -321,6 +321,7 @@ impl State {
             | Message::Tasks(_)
             | Message::Forge(_)
             | Message::Daily(_)
+            | Message::Highscores(_)
             | Message::Calendar(_)
             | Message::Proficiency(_)
             | Message::Wheel(_)

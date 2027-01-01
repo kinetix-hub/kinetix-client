@@ -1,0 +1,67 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Ranking"
+filters = "Filtro do ranking"
+world = "Mundo:"
+vocation = "Vocação:"
+protection = "BattlEye:"
+category = "Categoria:"
+kind = "Tipo:"
+every-world = "Todos os mundos"
+submit = "Buscar"
+nothing = "O ranking não está disponível."
+rank = "Pos."
+character = "Personagem"
+vocation-title = "Vocação"
+world-title = "Mundo"
+level = "Nível"
+loyalty = "Título de lealdade"
+own = "Minha posição"
+made-seconds = { one = "Atualizado há {count} segundo", other = "Atualizado há {count} segundos" }
+made-minutes = { one = "Atualizado há {count} minuto", other = "Atualizado há {count} minutos" }
+
+[measures]
+points = "Pontos"
+level = "Habilidade"
+score = "Pontuação"
+
+[protections]
+any = "Todos os mundos"
+none = "Sem proteção"
+protected = "Protegidos"
+since-start = "Protegidos desde o início"
+
+[vocations]
+all = "(todas)"
+none = "Nenhuma"
+sorcerer = "Sorcerer"
+druid = "Druid"
+paladin = "Paladin"
+knight = "Knight"
+monk = "Monk"
+master-sorcerer = "Master Sorcerer"
+elder-druid = "Elder Druid"
+royal-paladin = "Royal Paladin"
+elite-knight = "Elite Knight"
+exalted-monk = "Exalted Monk"
+
+[categories]
+experience = "Pontos de experiência"
+fist = "Punho"
+club = "Porrete"
+sword = "Espada"
+axe = "Machado"
+distance = "Distância"
+shielding = "Defesa"
+fishing = "Pesca"
+magic = "Nível de magia"
+loyalty = "Pontos de lealdade"
+achievements = "Pontos de conquistas"
+charms = "Pontos de charms"
+drome = "Pontuação da Drome"
+taint = "Goshnar's Taint"
+bosses = "Pontos de boss"
+bounty = "Bounty Points ganhos"
+weekly = "Tarefas semanais concluídas"
+phosphorus = "Recorde contra Phosphorus"

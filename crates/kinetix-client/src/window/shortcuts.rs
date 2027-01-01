@@ -21,6 +21,7 @@ use crate::bot::{self, Runner};
 use crate::cyclopedia::Cyclopedia;
 use crate::forge;
 use crate::hands::Held;
+use crate::highscores;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
 use crate::prey::{self, Preys};
@@ -198,6 +199,7 @@ impl App {
             Deed::ToggleParty => self.battle.toggle_party(&mut self.stage),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
+            Deed::OpenHighscores => self.toggle_window(highscores::WINDOW),
             Deed::ToggleVips => self.toggle_window(vips::WINDOW),
             Deed::ToggleGuild => self.toggle_window("guild"),
             Deed::ToggleCyclopedia => self.toggle_window("cyclopedia"),

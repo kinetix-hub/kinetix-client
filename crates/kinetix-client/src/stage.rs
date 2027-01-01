@@ -69,6 +69,7 @@ const WRITABLE: &[&str] = &[
     "forge-choice",
     "proficiency-choice",
     "reward-choice",
+    "highscore-choice",
     "vip-choice",
     "vip-edit",
     "vip-name",

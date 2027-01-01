@@ -24,7 +24,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             const NAMES: Part = Many(&[Text]);
             &[Bytes(12), NAMES, NAMES, NAMES, Bytes(12), NAMES, NAMES, NAMES]
         }
-        0xB1 => HIGHSCORES,
         0xB6 => &[Bytes(2)],
         0xBA => &[Many(&[Bytes(2)])],
         // A podium for a creature, or for a boss, which come with their looks.
@@ -66,22 +65,6 @@ const CHARACTER_SALE: &[Part] = &[Kind(&[
     (&[3], &[Few(&[Bytes(1), Text, Many(&[Bytes(2), Text])])]),
     (&[4], &[Bytes(2), Few(&[Text])]),
 ])];
-
-const HIGHSCORES: &[Part] = &[Kind(&[(
-    &[0],
-    &[
-        Few(&[Text]),
-        Text,
-        Few(&[Bytes(1)]),
-        Bytes(1),
-        Few(&[Bytes(4), Text]),
-        Bytes(4),
-        Few(&[Bytes(1), Text]),
-        Bytes(5),
-        Few(&[Bytes(4), Text, Text, Bytes(1), Text, Bytes(11)]),
-        Bytes(7),
-    ],
-)])];
 
 #[cfg(test)]
 mod tests {

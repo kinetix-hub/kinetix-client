@@ -450,3 +450,20 @@ fn what_is_asked_about_the_vips_is_written() {
     assert_eq!(bytes(VipRequest::NameGroup(4, "x".into())), [0xDF, 2, 4, 1, 0, b'x']);
     assert_eq!(bytes(VipRequest::RemoveGroup(4)), [0xDF, 3, 4]);
 }
+
+#[test]
+fn what_is_asked_about_the_highscores_is_written() {
+    let all = HighscoreRequest {
+        page: Some(2),
+        category: 8,
+        vocation: -1,
+        world: "A".into(),
+        kinds: vec![0, 4],
+        protection: -1,
+        rows: 20,
+    };
+    let of_all = [0xB1, 0, 8, 255, 255, 255, 255, 1, 0, b'A', 2, 0, 4, 255, 2, 0, 20];
+    assert_eq!(Order::Highscores(all.clone()).write(), of_all);
+    let own = HighscoreRequest { page: None, kinds: vec![], ..all };
+    assert_eq!(Order::Highscores(own).write(), [0xB1, 1, 8, 255, 255, 255, 255, 1, 0, b'A', 0, 255, 20]);
+}
