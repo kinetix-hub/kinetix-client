@@ -19,5 +19,6 @@
     <coin of="dust" />
     <coin of="slivers" />
     <coin of="exalted-cores" />
+    <coin of="lunar-orbs" />
   </row>
 </component>

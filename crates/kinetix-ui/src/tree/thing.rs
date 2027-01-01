@@ -186,6 +186,7 @@ impl Interface {
             shift: Point::default(),
             is_stretched: false,
             is_shape,
+            is_grey: false,
             is_light: false,
             tint,
         };

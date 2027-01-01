@@ -20,7 +20,7 @@ mod tracker;
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use kinetix_protocol::{BeastNews, BeastRequest, BossNews, Message, Order};
+use kinetix_protocol::{BeastNews, BeastRequest, BossNews, CloserWindow, Message, Order};
 use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
@@ -138,7 +138,7 @@ impl Cyclopedia {
         self.archive.hear(message);
         self.character.hear(message);
         self.houses.hear(message);
-        if let Message::Closer { in_cyclopedia: true, things } = message {
+        if let Message::Closer { window: CloserWindow::Cyclopedia, things } = message {
             self.items.hear(things);
         }
         if let Message::Beasts(news) = message {

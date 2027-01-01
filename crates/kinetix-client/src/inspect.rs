@@ -8,7 +8,7 @@ mod person;
 mod tests;
 
 use kinetix_assets::Appearances;
-use kinetix_protocol::{Message, Seen};
+use kinetix_protocol::{CloserWindow, Message, Seen};
 use kinetix_ui::Value;
 
 use crate::hands::copy;
@@ -41,7 +41,7 @@ impl Inspections {
             Message::CloserPlayer { player, worn } => {
                 (self.person, self.player, self.is_new_person) = (Some(Person::new(worn)), *player, true);
             }
-            Message::Closer { in_cyclopedia: false, things } if !things.is_empty() => {
+            Message::Closer { window: CloserWindow::Inspection, things } if !things.is_empty() => {
                 (self.things, self.has_new_things) = (things.clone(), true);
             }
             _ => {}
@@ -59,13 +59,15 @@ impl Inspections {
         *self = Self::default();
     }
 
-    pub fn update(&mut self, files: &Appearances, stage: &mut Stage) {
+    /// Only the weapons of the character, whose number is `own`, lead to what it learned.
+    pub fn update(&mut self, files: &Appearances, own: Option<u32>, stage: &mut Stage) {
         let is_new = std::mem::take(&mut self.is_new_person);
         if let Some(person) = &mut self.person {
             let has_changed = person.choose(CHOICE, false, stage);
             if is_new || has_changed {
                 stage.change(&format!("{DATA}.character"), person.shown(files));
                 stage.change(&format!("{DATA}.character.id"), f64::from(self.player).into());
+                stage.change(&format!("{DATA}.character.is-own"), (Some(self.player) == own).into());
             }
             if is_new {
                 stage.open_window(PLAYER);
@@ -92,7 +94,13 @@ fn about(thing: &Seen, files: &Appearances) -> Vec<(&'static str, Value)> {
         ("picture", described(&(thing.item.clone(), now), files, now, Left::All)),
         ("text", lines(&thing.about).into()),
         ("imbuements", Value::List(thing.imbuements.iter().map(|icon| imbuement(*icon)).collect())),
+        ("trains", trains(thing.item.id, files)),
     ]
+}
+
+/// The thing itself, for its button, when the character learns something with it.
+pub fn trains(id: u16, files: &Appearances) -> Value {
+    files.trade(id).training.map(|_| u32::from(id).into()).unwrap_or_default()
 }
 
 /// The picture of an imbuement. They are in two images.

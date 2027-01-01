@@ -104,6 +104,8 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `background-image` | an image or `none` |
 | `background-position` | two sizes in `px` |
 | `background-repeat` | `repeat` or `no-repeat` |
+| `background-grey` | `yes` or `no`: the image is seen without any color. Not of the web |
+| `background-scale` | a whole number from 1 to 4: how many times larger the image is seen, with sharp pixels |
 | `background-tint` | a color that the image is painted with, for white images. Not of the web |
 | `border-image-source` | the image of a frame, or `none` |
 | `border-image-slice` | one to four numbers: how much of the image is its edge |

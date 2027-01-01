@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Turns the perk that is chosen into another one, or opens the window where it is shaped. -->
+<component name="proficiency-modify" props="of">
+  <button class="proficiency-full" set="{proficiency-choice.act}" to="modify" text="" if="{!of.why}" />
+  <box class="proficiency-full" hint="{of.why}" if="{of.why}"><button class="proficiency-full" text="" disabled="{true}" /></box>
+  <row class="proficiency-face" through="">
+    <box class="{'proficiency-sign shaped-' + of.is-shaped}" through="" if="{!of.why}" />
+    <box class="{'proficiency-sign dim-' + of.is-shaped}" through="" if="{of.why}" />
+    <label class="proficiency-word" through="" text="{tr('proficiency.modify-' + of.is-shaped)}" if="{!of.why}" />
+    <label class="proficiency-word off" through="" text="{tr('proficiency.modify-' + of.is-shaped)}" if="{of.why}" />
+  </row>
+</component>

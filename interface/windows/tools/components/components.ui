@@ -24,6 +24,7 @@
       <frame caption="item-slot"><item-slot-example /></frame>
       <frame caption="large-thing"><large-thing-example /></frame>
       <frame caption="imbuement-icon"><imbuement-icon-example /></frame>
+      <frame caption="perk-icon"><perk-icon-example /></frame>
       <frame caption="inspect-turn"><inspect-turn-example /></frame>
       <frame caption="catalogue"><catalogue-example /></frame>
     </column>

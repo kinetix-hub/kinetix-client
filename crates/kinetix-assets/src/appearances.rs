@@ -6,7 +6,7 @@ use kinetix_core::ItemParts;
 use crate::flags::Flags;
 use crate::trade::Traders;
 use crate::wire::{Field, Fields};
-use crate::{AssetError, Catalog, Deal, Market, Trade};
+use crate::{AssetError, Catalog, Deal, Market, Trade, Training};
 
 type Result<T> = std::result::Result<T, &'static str>;
 
@@ -191,6 +191,11 @@ impl Appearances {
     /// What the market trades.
     pub fn marketed(&self) -> impl Iterator<Item = (u16, Market)> {
         self.traded.iter().filter_map(|(object, trade)| Some((*object, trade.market?)))
+    }
+
+    /// What a character learns something with.
+    pub fn trained(&self) -> impl Iterator<Item = (u16, Training)> {
+        self.traded.iter().filter_map(|(object, trade)| Some((*object, trade.training?)))
     }
 
     /// What has its own page in the Cyclopedia.

@@ -14,11 +14,10 @@ wheel-turner > label { flex: 1; min-width: 0; text-align: center; white-space: n
 .wheel-chosen { position: absolute; left: -3px; top: -3px; right: -3px; bottom: -3px; border-width: 2px; border-color: var(--chosen-place); }
 wheel-act.broad button { width: 64px; }
 
+/* What was not reached has no color. */
+.grade-tone-grey, .basic-tone-grey, .supreme-tone-grey { background-grey: yes; }
 /* The picture of a supreme mod goes a little beyond the middle of the one of its grade. */
 .mod-grade { width: 50px; height: 50px; flex-shrink: 0; background-image: url(windows/character/wheel/grades.png); }
-.mod-grade.grade-tone-grey { background-image: url(windows/character/wheel/grades-grey.png); }
 .mod-basic { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; background-image: url(windows/character/wheel/basic.png); }
-.mod-basic.basic-tone-grey { background-image: url(windows/character/wheel/basic-grey.png); }
 .mod-supreme { position: absolute; left: 10px; top: 5px; width: 35px; height: 35px; background-image: url(windows/character/wheel/supreme.png); }
-.mod-supreme.supreme-tone-grey { background-image: url(windows/character/wheel/supreme-grey.png); }
 .vessel-mods > wheel-mod { width: 49px; height: 50px; }

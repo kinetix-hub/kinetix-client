@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Other perks are offered in the place of the one that the weapon has. -->
+<dialog id="perk-reshape" modal="" title="{tr('proficiency.reshape.title')}">
+  <row class="reshape-main">
+    <column class="reshape-part">
+      <box class="reshape-head"><label text="{tr('proficiency.reshape.current')}" /></box>
+      <perk-card of="{perk-reshape.current}" />
+      <button class="reshape-act" set="{proficiency-choice.act}" to="keep" text="{tr('proficiency.reshape.keep')}" />
+    </column>
+    <vertical-separator />
+    <column class="reshape-part">
+      <box class="reshape-head"><label text="{tr('proficiency.reshape.offers')}" /></box>
+      <row class="reshape-offers">
+        <column class="reshape-part" for="offer in perk-reshape.offers">
+          <perk-card of="{offer.perk}" />
+          <box class="reshape-act">
+            <button class="reshape-act" set="{proficiency-choice.take}" to="{offer.number}" text="{tr('proficiency.reshape.replace')}" />
+            <box class="reshape-light" through="" />
+          </box>
+        </column>
+      </row>
+    </column>
+  </row>
+</dialog>

@@ -8,7 +8,7 @@
       <box class="fill {'life-' + player.hit-points-step}" style="width: {player.hit-points-percent}%" />
       <label class="amount" text="{player.hit-points}/{player.most-hit-points}" />
     </box>
-    <condition-bar if="{layout.status-bar.compact}" conditions="{player.conditions}" />
+    <row class="states" if="{layout.status-bar.compact}"><weapon-button of="{proficiency.held}" /><condition-bar conditions="{player.conditions}" /></row>
     <box class="vital" if="{!player.mana-shield}">
       <box class="fill mana" style="width: {player.mana-percent}%" />
       <label class="amount" text="{player.mana}/{player.most-mana}" />
@@ -23,6 +23,6 @@
       </row>
     </box>
   </row>
-  <row class="states" hint="{tr('status-bar.hint')}" if="{!layout.status-bar.compact}"><condition-bar conditions="{player.conditions}" /></row>
+  <row class="states" hint="{tr('status-bar.hint')}" if="{!layout.status-bar.compact}"><weapon-button of="{proficiency.held}" /><condition-bar conditions="{player.conditions}" /></row>
   <box class="edge" />
 </column>

@@ -16,6 +16,7 @@
   <row class="bottom">
     <box class="copy" set="{inspect-choice.copy}" to="things" hint="{tr('inspect.copy')}" />
     <box class="between" />
+    <box for="thing in inspect.things"><button class="proficiency" set="{proficiency-choice.of}" to="{thing.trains}" text="{tr('inspect.proficiency')}" hint="{tr('inspect.to-proficiency')}" if="{thing.trains}" /></box>
     <button id="close" text="{tr('common.close')}" />
   </row>
 </dialog>

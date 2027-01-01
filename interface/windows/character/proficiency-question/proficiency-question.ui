@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is asked before perks are saved, changed or lost. Enter is the first answer and Esc the last. -->
+<dialog id="proficiency-question" modal="" title="{proficiency-question.title}">
+  <label class="asked-text" text="{proficiency-question.text}" if="{proficiency-question.text}" />
+  <row class="asked-price" if="{proficiency-question.amount}">
+    <label text="{proficiency-question.before}" />
+    <label text="{proficiency-question.amount}" />
+    <coin of="{proficiency-question.coin}" />
+    <label text="{proficiency-question.after}" />
+  </row>
+  <separator />
+  <row class="asked-answers">
+    <button for="one in proficiency-question.answers" set="{proficiency-choice.answer}" to="{one.name}" text="{one.text}" />
+  </row>
+</dialog>

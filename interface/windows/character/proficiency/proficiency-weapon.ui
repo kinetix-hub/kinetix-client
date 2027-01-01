@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The weapon that is seen, and how far the character is with it. -->
+<component name="proficiency-weapon" props="of">
+  <frame caption="{of.name}">
+    <help class="proficiency-about" text="{of.about}" if="{of.id}" />
+    <box class="proficiency-picture {'mastery-' + of.level}">
+      <box class="proficiency-shine {'shine-' + of.shine + '-' + of.level}" />
+      <item class="proficiency-item" of="{of.thing}" if="{of.thing}" />
+    </box>
+    <label class="proficiency-count" text="{of.text}" />
+    <label class="proficiency-count" text="{of.left}" />
+  </frame>
+</component>

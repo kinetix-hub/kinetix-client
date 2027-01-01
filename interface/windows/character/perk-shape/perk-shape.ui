@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where a perk that was modified gets better, changes again or becomes what it was. -->
+<dialog id="perk-shape" title="{tr('proficiency.shape.title')}">
+  <row class="shape-sides">
+    <frame class="shape-perk" caption="{perk-shape.perk.name}">
+      <perk-icon of="{perk-shape.perk}" />
+      <box class="shape-text"><label text="{perk-shape.text}" /></box>
+    </frame>
+    <column class="shape-acts">
+      <box class="shape-forge">
+        <box class="shape-picture" />
+        <box class="shape-all" hint="{tr('proficiency.shape.all')}"><button set="{proficiency-choice.act}" to="options" text="" /><box class="shape-list" through="" /></box>
+      </box>
+      <column class="shape-grid">
+        <shape-act act="refine" of="{perk-shape.refine}" coin="dust" help="{perk-shape.refine-help}" />
+        <shape-act act="maximise" of="{perk-shape.maximise}" coin="lunar-orbs" help="{perk-shape.maximise-help}" />
+        <shape-act act="reshape" of="{perk-shape.reshape}" coin="dust" help="{perk-shape.reshape-help}" />
+        <row class="shape-line">
+          <button class="shape-button" set="{proficiency-choice.act}" to="clear" text="{tr('proficiency.shape.clear')}" />
+          <help text="{tr('proficiency.shape.clear-help')}" />
+        </row>
+      </column>
+    </column>
+  </row>
+  <separator />
+  <row class="shape-bottom">
+    <balance amount="{perk-shape.dust}" coin="dust" />
+    <balance class="shape-short" amount="{perk-shape.orbs}" coin="lunar-orbs" />
+    <box class="shape-between" />
+    <button class="leave" text="{tr('common.close')}" />
+  </row>
+</dialog>

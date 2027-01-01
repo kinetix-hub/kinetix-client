@@ -14,6 +14,10 @@ items-page, .items-page { flex: 1; min-height: 0; gap: var(--margin-unrelated); 
 item-page, item-deals { flex: 1; min-width: 0; }
 .item-page { gap: var(--margin-related); }
 .item-about { height: 150px; flex-shrink: 0; }
+/* It takes no place: what follows comes two spaces after the text. */
+.item-tree { height: 0; flex-shrink: 0; }
+.item-tree > button { position: absolute; top: -3px; right: 0; width: 20px; height: 20px; min-width: 20px; }
+.item-tree-sign { position: absolute; top: 1px; right: 2px; width: 15px; height: 12px; background-image: url(shell/button-bar/proficiency.png); }
 .item-deals { flex-shrink: 0; gap: var(--margin-related); }
 .item-deals-side { gap: var(--margin-related); }
 .item-shopkeepers { height: 100px; }

@@ -11,6 +11,7 @@ use kinetix_ui::Value;
 
 use super::{number, put, taken};
 use crate::game::Game;
+use crate::inspect::trains;
 use crate::layouts::Layouts;
 use crate::prices::{MOST_PRICE, Prices};
 use crate::stage::Stage;
@@ -96,7 +97,7 @@ impl Items {
         let language = stage.interface.language().to_owned();
         let given = Given { prices: stage.prices.changes, has_premium, language };
         if self.given.as_ref() != Some(&given) {
-            let page = page(item, self.told.as_deref(), has_premium, &stage.prices.clone());
+            let page = page(item, self.told.as_deref(), has_premium, trains(item, files), &stage.prices.clone());
             put(stage, &format!("{DATA}.page"), page);
             self.given = Some(given);
         }
@@ -125,7 +126,7 @@ fn written(own: u32) -> String {
     if own == 0 { String::new() } else { own.to_string() }
 }
 
-fn page(item: u16, told: Option<&str>, has_premium: bool, prices: &Prices) -> Value {
+fn page(item: u16, told: Option<&str>, has_premium: bool, trains: Value, prices: &Prices) -> Value {
     let amount = |amount: u64| Value::Number(amount as f64);
     let deals = |buys: bool| {
         let rows = prices.files.deals(item, buys).map(|deal| {
@@ -141,6 +142,7 @@ fn page(item: u16, told: Option<&str>, has_premium: bool, prices: &Prices) -> Va
         ("worth", amount(prices.of_loot(item))),
         ("grade", (prices.grade(item) as u32).into()),
         ("has-premium", has_premium.into()),
+        ("trains", trains),
     ])
 }
 

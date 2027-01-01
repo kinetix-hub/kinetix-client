@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine, the forge and the wheel.
+//! preys, the task board, the shrine, the forge, the wheel and the weapons.
 
 use std::time::Instant;
 
@@ -19,6 +19,7 @@ use crate::inspect::Inspections;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
 use crate::prey::Preys;
+use crate::proficiency::Masteries;
 use crate::quests::Quests;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
@@ -38,6 +39,7 @@ pub struct Books {
     imbuing: Imbuing,
     forge: Forge,
     destiny: Destiny,
+    masteries: Masteries,
 }
 
 impl Books {
@@ -53,6 +55,7 @@ impl Books {
         self.imbuing.hear(message, now);
         self.forge.hear(message);
         self.destiny.hear(message);
+        self.masteries.hear(message);
     }
 
     /// Reads what this character chose.
@@ -77,6 +80,7 @@ impl Books {
         self.imbuing.close(stage);
         self.forge.close(stage);
         self.destiny.close(stage);
+        self.masteries.close(stage);
         self.guilds.close(stage);
     }
 
@@ -95,7 +99,7 @@ impl Books {
         layouts: &Layouts,
     ) -> Vec<Order> {
         self.papers.update(&game.appearances, stage);
-        self.inspections.update(&game.appearances, stage);
+        self.inspections.update(&game.appearances, game.own(), stage);
         let mut orders = self.quests.update(now, stage, layouts);
         orders.extend(self.guilds.update(now, stage));
         orders.extend(self.cyclopedia.update(now, game, stage, layouts));
@@ -105,6 +109,7 @@ impl Books {
         orders.extend(self.imbuing.update(now, game, hands, stage, layouts));
         orders.extend(self.forge.update(now, game, stage));
         orders.extend(self.destiny.update(now, game, stage, layouts));
+        orders.extend(self.masteries.update(now, game, stage));
         orders
     }
 
@@ -119,6 +124,7 @@ impl Books {
             self.imbuing.wake_at(),
             self.forge.wake_at(),
             self.destiny.wake_at(),
+            self.masteries.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

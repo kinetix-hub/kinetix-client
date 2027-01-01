@@ -31,4 +31,5 @@
     <row class="worn-magic"><imbuement-icon for="icon in of.imbuements" of="{icon}" /></row>
   </row>
   <text-area text="{of.text}" />
+  <button class="worn-proficiency" set="{proficiency-choice.of}" to="{of.trains}" text="{tr('inspect.proficiency')}" hint="{tr('inspect.to-proficiency')}" if="{of.trains}" />
 </component>

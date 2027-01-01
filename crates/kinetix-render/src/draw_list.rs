@@ -19,6 +19,8 @@ const STRETCHED: f32 = 4.0;
 const SHAPE: f32 = 5.0;
 /// A part of a ring.
 const SECTOR: f32 = 6.0;
+/// An image without any color.
+const GREY: f32 = 7.0;
 /// Added to what something is when it only adds its light to what is behind.
 const LIGHT: f32 = 10.0;
 
@@ -38,6 +40,8 @@ pub struct ImageQuad {
     pub is_stretched: bool,
     /// Only its shape is seen, in the color of the tint. Not for what is stretched.
     pub is_shape: bool,
+    /// It is seen without any color. Not for what is stretched.
+    pub is_grey: bool,
     /// Its light is added to what is behind it.
     pub is_light: bool,
     pub tint: Color,
@@ -117,7 +121,11 @@ impl DrawList {
             let size = Point { x: quad.target.width, y: quad.target.height };
             self.push(quad.target, source, size, quad.tint, STRETCHED + light, 1.0);
         } else {
-            let kind = if quad.is_shape { SHAPE } else { IMAGE };
+            let kind = match (quad.is_shape, quad.is_grey) {
+                (true, _) => SHAPE,
+                (_, true) => GREY,
+                _ => IMAGE,
+            };
             self.push(quad.target, source, quad.shift, quad.tint, kind + light, quad.scale);
         }
     }

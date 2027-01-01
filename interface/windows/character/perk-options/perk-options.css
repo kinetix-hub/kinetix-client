@@ -1,0 +1,16 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official WeaponProficiencyShapeOptionsDialog.qml. */
+#perk-options { width: 600px; }
+#perk-options > .content { gap: var(--margin-unrelated); }
+.options-table { height: 450px; flex-shrink: 0; }
+.options-name { flex: 1; min-width: 0; }
+.options-effect { width: 200px; flex-shrink: 0; }
+.options-row { height: 119px; flex-shrink: 0; background-color: var(--table-row); }
+.options-row:even { background-color: var(--table-row-other); }
+.options-row > .options-name { padding: 5px 0; gap: 5px; align-items: center; }
+.options-row > .options-name > label { width: 100%; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.options-text { padding: 5px; background-color: var(--field); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.options-text > label { white-space: normal; }
+.options-bottom { justify-content: space-between; align-items: center; }

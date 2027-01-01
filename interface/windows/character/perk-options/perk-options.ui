@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Everything that a perk can become, with the least and the most that it gives. -->
+<dialog id="perk-options" title="{tr('proficiency.options.title')}">
+  <search value="{proficiency-choice.option}" />
+  <table class="options-table">
+    <table-head>
+      <table-title class="options-name" text="{tr('proficiency.options.perk')}" />
+      <table-title class="options-effect" text="{tr('proficiency.options.at-rank', rank: 0)}" />
+      <table-title class="options-effect" text="{tr('proficiency.options.at-rank', rank: 10)}" />
+      <separator />
+    </table-head>
+    <table-rows>
+      <row class="options-row" for="one in perk-options.rows">
+        <column class="options-name">
+          <label text="{one.perk.name}" />
+          <perk-icon of="{one.perk}" />
+        </column>
+        <box class="options-effect options-text"><label text="{one.least}" /></box>
+        <box class="options-effect options-text"><label text="{one.most}" /></box>
+      </row>
+    </table-rows>
+  </table>
+  <separator />
+  <row class="options-bottom">
+    <balance amount="{perk-options.dust}" coin="dust" />
+    <button class="leave" text="{tr('common.close')}" />
+  </row>
+</dialog>

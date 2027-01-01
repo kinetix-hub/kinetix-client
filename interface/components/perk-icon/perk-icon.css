@@ -1,0 +1,40 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TibiaProficiencyPerk.qml. Its pictures are twice as large as their files. */
+perk-icon { width: 96px; height: 96px; flex-shrink: 0; }
+perk-icon > .light { position: absolute; left: 8px; top: 8px; width: 80px; height: 80px; background-scale: 2; }
+perk-icon > .light-plain { background-image: url(components/perk-icon/light.png); }
+perk-icon > .light-shaped { background-image: url(components/perk-icon/light-shaped.png); }
+perk-icon > .picture { position: absolute; left: 16px; top: 16px; width: 64px; height: 64px; background-scale: 2; }
+perk-icon .grey { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-scale: 2; background-grey: yes; }
+perk-icon .tone-on { opacity: 0; }
+perk-icon > .touched:hover > .tone-off { opacity: 0.5; }
+perk-icon > .edge { position: absolute; left: 10px; top: 10px; width: 76px; height: 76px; background-scale: 2; }
+perk-icon > .edge-on { background-image: url(components/perk-icon/edge.png); }
+perk-icon > .edge-off { background-image: url(components/perk-icon/edge-off.png); }
+perk-icon > .chosen { position: absolute; left: 0; top: 0; width: 96px; height: 96px; }
+perk-icon .clamp { position: absolute; width: 7px; height: 7px; }
+perk-icon .clamp.top { left: 44px; top: -1px; background-image: url(components/perk-icon/clamp-top.png); }
+perk-icon .clamp.right { left: 90px; top: 44px; background-image: url(components/perk-icon/clamp-right.png); }
+perk-icon .clamp.bottom { left: 44px; top: 90px; background-image: url(components/perk-icon/clamp-bottom.png); }
+perk-icon .clamp.left { left: -1px; top: 44px; background-image: url(components/perk-icon/clamp-left.png); }
+perk-icon > .augment { position: absolute; left: 64px; top: 0; width: 32px; height: 32px; background-scale: 2; background-image: url(components/perk-icon/augments.png); }
+perk-icon > .augment > .grey { background-image: url(components/perk-icon/augments.png); }
+perk-icon > .lock { position: absolute; left: 39px; top: 66px; width: 18px; height: 28px; background-scale: 2; background-image: url(components/perk-icon/lock.png); }
+perk-icon > .rank { position: absolute; left: 0; top: 64px; width: 32px; height: 32px; background-scale: 2; align-items: center; justify-content: center; }
+perk-icon > .rank-on { background-image: url(components/perk-icon/rank.png); }
+perk-icon > .rank-off { background-image: url(components/perk-icon/rank-off.png); }
+
+perk-icon .sheet-plain { background-image: url(components/perk-icon/plain.png); }
+perk-icon .sheet-skill { background-image: url(components/perk-icon/skill.png); }
+perk-icon .sheet-magic { background-image: url(components/perk-icon/magic.png); }
+perk-icon .sheet-class { background-image: url(components/perk-icon/class.png); }
+perk-icon .sheet-element-chance { background-image: url(components/perk-icon/element-chance.png); }
+perk-icon .sheet-element-damage { background-image: url(components/perk-icon/element-damage.png); }
+perk-icon .sheet-attack { background-image: url(components/perk-icon/attack.png); }
+perk-icon .sheet-spells { background-image: url(components/perk-icon/spells.png); }
+perk-icon .sheet-healing { background-image: url(components/perk-icon/healing.png); }
+perk-icon .sheet-pierce { background-image: url(components/perk-icon/pierce.png); }
+perk-icon .sheet-missile { background-image: url(components/perk-icon/missile.png); }
+perk-icon .sheet-spell { background-image: url(components/spell-icon/spells.png); }

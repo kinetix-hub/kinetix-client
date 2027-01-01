@@ -24,6 +24,7 @@ use crate::hands::Held;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
 use crate::prey::{self, Preys};
+use crate::proficiency;
 use crate::pvp;
 use crate::session::Session;
 use crate::talk::Channel;
@@ -210,6 +211,7 @@ impl App {
             Deed::OpenTaskBoard => self.toggle_window(tasks::WINDOW),
             Deed::OpenForge => self.toggle_window(forge::WINDOW),
             Deed::OpenWheel => self.toggle_window(wheel::WINDOW),
+            Deed::OpenProficiency => self.toggle_window(proficiency::WINDOW),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),

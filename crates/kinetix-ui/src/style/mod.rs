@@ -26,6 +26,10 @@ pub struct Style {
     pub background_image: Option<Arc<str>>,
     pub background_position: (f32, f32),
     pub background_repeat: bool,
+    /// How many times larger than the image is.
+    pub background_scale: f32,
+    /// Its image is seen without any color.
+    pub is_grey: bool,
     /// What each point of the image is multiplied by.
     pub background_tint: Color,
     pub border_color: Color,
@@ -122,6 +126,8 @@ impl Style {
             background_image: None,
             background_position: (0.0, 0.0),
             background_repeat: true,
+            background_scale: 1.0,
+            is_grey: false,
             background_tint: Color::WHITE,
             border_color: Color::TRANSPARENT,
             border_image: None,

@@ -14,3 +14,4 @@
 .bottom > .between { flex: 1; }
 .copy { width: 20px; height: 20px; background-image: url(components/button/copy.png); click-sounds: var(--button-sounds); }
 .copy:active { background-image: url(components/button/copy-pressed.png); }
+.proficiency { width: var(--button-wide); }

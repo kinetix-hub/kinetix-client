@@ -42,7 +42,7 @@ fn a_thing_is_told_with_everything_that_is_known_of_it() {
         imbuements: vec![7, 0],
         about: vec![("Armor".into(), "10".into()), ("Weight".into(), "120.00 oz".into())],
     };
-    assert_eq!(one(package), Message::Closer { in_cyclopedia: true, things: vec![seen] });
+    assert_eq!(one(package), Message::Closer { window: CloserWindow::Cyclopedia, things: vec![seen] });
 }
 
 #[test]

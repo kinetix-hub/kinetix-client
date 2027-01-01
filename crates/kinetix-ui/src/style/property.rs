@@ -20,9 +20,11 @@ pub const NAMES: &[&str] = &[
     "align-items",
     "align-self",
     "background-color",
+    "background-grey",
     "background-image",
     "background-position",
     "background-repeat",
+    "background-scale",
     "background-tint",
     "border-color",
     "border-image-repeat",
@@ -83,6 +85,9 @@ pub const NAMES: &[&str] = &[
     "writing-mode",
     "z-index",
 ];
+
+/// How many times larger an image can be seen.
+const MOST_SCALE: f32 = 4.0;
 
 #[derive(Clone, Copy)]
 enum Length {
@@ -384,6 +389,17 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
         "background-repeat" => {
             let repeat = choice(tokens, &[("repeat", true), ("no-repeat", false)])?;
             set(move |style| style.background_repeat = repeat)
+        }
+        "background-grey" => {
+            let is_grey = choice(tokens, &[("yes", true), ("no", false)])?;
+            set(move |style| style.is_grey = is_grey)
+        }
+        "background-scale" => {
+            let scale = number(tokens)?;
+            if !(1.0..=MOST_SCALE).contains(&scale) || scale.fract() != 0.0 {
+                return Err("expected a whole number from 1 to 4".into());
+            }
+            set(move |style| style.background_scale = scale)
         }
         "scroll-padding-top" => match single(tokens)? {
             Token::Pixels(size) => {

@@ -8,6 +8,7 @@ mod guild;
 mod houses;
 mod imbuing;
 mod prey;
+mod proficiency;
 mod profile;
 mod store;
 mod target;
@@ -28,6 +29,7 @@ pub use guild::GuildRequest;
 pub use houses::HouseRequest;
 pub use imbuing::ImbuingRequest;
 pub use prey::PreyRequest;
+pub use proficiency::{PerkWork, ProficiencyRequest};
 pub use profile::{InspectRequest, ProfilePage};
 pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
@@ -184,6 +186,9 @@ pub enum Order {
     Tasks(TaskRequest),
     Imbuing(ImbuingRequest),
     Forge(ForgeRequest),
+    Proficiency(ProficiencyRequest),
+    /// What a weapon is like, for the window of what is learned about it.
+    LookCloserAtWeapon(u16),
     Wheel(Box<WheelRequest>),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
@@ -467,11 +472,14 @@ impl Order {
             Self::Tasks(request) => request.write(),
             Self::Imbuing(request) => request.write(),
             Self::Forge(request) => request.write(),
+            Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
             Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
             Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),
             Self::LookCloser(item) => code(0xCD).u8(3).u16(*item).u8(1),
+            // ASSUMED(15.40): the last byte is the amount, as for other things.
+            Self::LookCloserAtWeapon(weapon) => code(0xCD).u8(4).u16(*weapon).u8(1),
             Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
             Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),
             Self::OpenSearch => code(0x92),

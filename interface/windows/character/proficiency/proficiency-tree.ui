@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The levels of the weapon side by side: how much of each was done, its perks, and what the picked one gives. -->
+<component name="proficiency-tree" props="of">
+  <column class="proficiency-progress">
+    <row>
+      <box class="proficiency-step" for="level in of.levels" hint="{level.hint}">
+        <box class="proficiency-filled" through="" style="width: {level.share}%" />
+        <box class="proficiency-star {level.star}" through="" />
+      </box>
+      <box class="proficiency-step last" if="{of.room}" />
+    </row>
+    <box class="proficiency-whole" hint="{of.weapon.of-all}"><box class="proficiency-filled" through="" style="width: {of.weapon.share}%" /></box>
+  </column>
+  <box class="proficiency-levels">
+    <row class="proficiency-row">
+      <column class="proficiency-level" for="level in of.levels">
+        <box class="proficiency-perks">
+          <box class="proficiency-reached" style="width: {level.share}%" />
+          <column class="proficiency-choices">
+            <box class="proficiency-perk" for="perk in level.perks"><perk-icon of="{perk}" step="{of.frame}" chooses="{proficiency-choice.perk}" pressed="{true}" /></box>
+          </column>
+        </box>
+        <box class="proficiency-given">
+          <label text="{level.about}" if="{level.has-pick}" />
+          <box class="proficiency-none" if="{!level.has-pick}"><box class="proficiency-lock" /></box>
+        </box>
+      </column>
+      <column class="proficiency-level last" if="{of.room}"><box class="proficiency-perks" /><box class="proficiency-given" /></column>
+    </row>
+    <box class="proficiency-away" if="{of.weapon.is-away}"><label text="{tr('proficiency.away')}" /></box>
+  </box>
+</component>

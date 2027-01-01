@@ -29,6 +29,7 @@ mod paper;
 mod player;
 mod prey;
 mod problem;
+mod proficiency;
 mod profile;
 mod pvp;
 mod quests;
@@ -55,7 +56,7 @@ pub use beasts::{
 pub use bosses::{BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, ChosenBoss};
 pub use bosses::{Difficulty, DifficultyNews, DifficultyQuestion};
 pub use charms::{Charm, CharmBook, CharmTarget};
-pub use closer::{Closeness, Seen, Worn, WornThing};
+pub use closer::{Closeness, CloserWindow, Seen, Worn, WornThing};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
 pub use forge::{
@@ -78,6 +79,7 @@ pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use prey::{Prey, PreyBonus, PreyNews, PreyRenewal, PreyState, Quarry};
 pub use problem::{MessageError, MessageProblem};
+pub use proficiency::{ProficiencyNews, ShapedPerk, WeaponSkill};
 pub use profile::{
     Account, Achieved, Achievements, Against, Augment, Belonging, Bought, Death, Defence, ElementParts, General, Look,
     Looks, Miscellany, OfSkill, Offence, Origin, Part as ProfilePart, Profile, ProfileBase, Resistance, Title, Unseen,
@@ -221,6 +223,9 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x5D => self.worn_imbuements()?,
             0x5F => input.wheel()?,
             0xC5 => input.gem_news()?,
+            0x5C => input.held_weapon()?,
+            0xC4 => input.weapon_skill()?,
+            0xBB => input.perk_offers()?,
             0x86 => input.forge_prices()?,
             0x87 => self.forge_stock()?,
             0x88 => input.forge_past()?,

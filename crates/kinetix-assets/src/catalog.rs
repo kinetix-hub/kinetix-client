@@ -39,6 +39,7 @@ pub struct Catalog {
     world: Option<Box<str>>,
     chart: Option<Box<str>>,
     blueprints: Option<Box<str>>,
+    proficiencies: Option<Box<str>>,
     sheets: Vec<SheetFile>,
 }
 
@@ -52,13 +53,15 @@ impl Catalog {
 
     fn read(folder: &Path, text: &[u8]) -> Result<Self, String> {
         let entries: Vec<Entry> = serde_json::from_slice(text).map_err(|error| error.to_string())?;
-        let (mut appearances, mut races, mut world, mut chart, mut blueprints) = (None, None, None, None, None);
+        let (mut appearances, mut races, mut world, mut chart) = (None, None, None, None);
+        let (mut blueprints, mut proficiencies) = (None, None);
         let mut sheets = Vec::new();
         for entry in entries {
             let only = match entry.kind.as_str() {
                 "appearances" => Some(&mut appearances),
                 "staticdata" => Some(&mut races),
                 "staticmapdata" => Some(&mut blueprints),
+                "proficiencies" => Some(&mut proficiencies),
                 "map" => Some(&mut world),
                 "fullmap" => Some(&mut chart),
                 "sprite" => None,
@@ -84,7 +87,7 @@ impl Catalog {
         sheets.sort_unstable_by_key(|sheet| sheet.first);
         sheets.shrink_to_fit();
         let appearances = appearances.ok_or("it has no appearances")?;
-        Ok(Self { folder: folder.to_owned(), appearances, races, world, chart, blueprints, sheets })
+        Ok(Self { folder: folder.to_owned(), appearances, races, world, chart, blueprints, proficiencies, sheets })
     }
 
     pub(crate) fn appearances(&self) -> PathBuf {
@@ -104,6 +107,11 @@ impl Catalog {
     /// The file with what is built in each house, if there is one.
     pub fn blueprints(&self) -> Option<PathBuf> {
         self.blueprints.as_ref().map(|file| self.folder.join(&**file))
+    }
+
+    /// The file with what each weapon teaches, if there is one.
+    pub(crate) fn proficiencies(&self) -> Option<PathBuf> {
+        self.proficiencies.as_ref().map(|file| self.folder.join(&**file))
     }
 
     /// The picture of the whole world, as if drawn on old paper.

@@ -27,7 +27,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xB1 => HIGHSCORES,
         0xB6 => &[Bytes(2)],
         0xBA => &[Many(&[Bytes(2)])],
-        0xBB => &[Bytes(4), Few(&[Bytes(3)])],
         // A podium for a creature, or for a boss, which come with their looks.
         0xC2 => &[
             Figure,
@@ -35,8 +34,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             Kind(&[(&[0], &[Many(&[Bytes(2)])]), (&[1], &[Many(&[Bytes(2), Text, Figure])])]),
             Bytes(11),
         ],
-        // What came of a house: only a bid that was made tells whether it is the highest one.
-        0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
         // Daily reward.
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
         0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],

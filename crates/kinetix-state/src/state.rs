@@ -307,6 +307,7 @@ impl State {
             | Message::Prey(_)
             | Message::Tasks(_)
             | Message::Forge(_)
+            | Message::Proficiency(_)
             | Message::Wheel(_)
             | Message::Shrine(_)
             | Message::ShrineClosed

@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A perk of a weapon, twice as large as its picture. With `step`, light moves behind the ones that are picked. With `pressed`,
+     it tells what it is, and the path in `chooses` gets its `code` when it is pressed. -->
+<component name="perk-icon" props="of step chooses pressed">
+  <box class="light {'light-' + of.light}" cell="{step}" if="{step}"></box>
+  <box class="picture {'sheet-' + of.sheet}" cell="{of.cell}" if="{!pressed}">
+    <box class="grey {'sheet-' + of.sheet + ' tone-' + of.tone}" cell="{of.cell}" />
+  </box>
+  <box class="picture touched {'sheet-' + of.sheet}" cell="{of.cell}" set="{chooses}" to="{of.code}" hint="{of.hint}" soon="" if="{pressed}">
+    <box class="grey {'sheet-' + of.sheet + ' tone-' + of.tone}" cell="{of.cell}" through="" />
+  </box>
+  <box class="edge {'edge-' + of.tone}" through="" />
+  <box class="chosen" through="" if="{of.is-chosen}">
+    <box class="clamp top" through="" /><box class="clamp right" through="" /><box class="clamp bottom" through="" /><box class="clamp left" through="" />
+  </box>
+  <box class="augment" cell="{of.augment}" through="" if="{of.has-augment}"><box class="grey {'tone-' + of.tone}" cell="{of.augment}" through="" /></box>
+  <box class="lock" through="" if="{of.is-locked}" />
+  <box class="rank {'rank-' + of.tone}" through="" if="{of.is-shaped}"><label text="{of.rank}" through="" /></box>
+</component>

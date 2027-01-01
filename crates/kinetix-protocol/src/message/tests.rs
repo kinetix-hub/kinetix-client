@@ -13,6 +13,7 @@ mod imbuing;
 mod market;
 mod paper;
 mod prey;
+mod proficiency;
 mod quests;
 mod store;
 mod tasks;

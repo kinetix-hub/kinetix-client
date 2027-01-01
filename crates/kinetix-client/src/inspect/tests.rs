@@ -44,7 +44,7 @@ impl Looking {
 
     fn step(&mut self) {
         self.stage.update();
-        self.inspections.update(&self.files, &mut self.stage);
+        self.inspections.update(&self.files, Some(7), &mut self.stage);
         self.stage.update();
         self.stage.paint(|_| {});
         assert_eq!(self.stage.problem(), None);
@@ -104,11 +104,12 @@ fn in_the_page_a_second_press_goes_back_to_the_player() {
 #[test]
 fn a_thing_has_its_own_window_but_not_for_the_cyclopedia() {
     let mut bob = Looking::new();
-    bob.inspections.hear(&Message::Closer { in_cyclopedia: true, things: vec![thing(9, "blade")] });
-    bob.inspections.hear(&Message::Closer { in_cyclopedia: false, things: Vec::new() });
+    bob.inspections.hear(&Message::Closer { window: CloserWindow::Cyclopedia, things: vec![thing(9, "blade")] });
+    bob.inspections.hear(&Message::Closer { window: CloserWindow::Inspection, things: Vec::new() });
     bob.step();
     assert!(!bob.stage.interface.is_open(THING));
-    bob.inspections.hear(&Message::Closer { in_cyclopedia: false, things: vec![thing(9, "blade"), thing(8, "rope")] });
+    bob.inspections
+        .hear(&Message::Closer { window: CloserWindow::Inspection, things: vec![thing(9, "blade"), thing(8, "rope")] });
     bob.step();
     assert!(bob.stage.interface.is_open(THING));
     assert_eq!(bob.stage.text("inspect.things.1.name"), "rope");
@@ -118,4 +119,24 @@ fn a_thing_has_its_own_window_but_not_for_the_cyclopedia() {
     assert_eq!(imbuement(79), Value::map([("sheet", "second".into()), ("cell", 15.into())]));
     bob.inspections.close(&mut bob.stage);
     assert!(!bob.stage.interface.is_open(THING) && bob.stage.value("inspect") == Value::Nil);
+}
+
+#[test]
+fn a_weapon_leads_to_what_was_learned_with_it() {
+    let mut bob = Looking::new();
+    // The number of what is learned with the sword is in its flags.
+    let sword = crate::wares::tests::market(20, &[0xEA, 3, 2, 8, 9]);
+    bob.files = crate::wares::tests::files(&[(9, "blade", &sword)]);
+    bob.inspections.hear(&Message::Closer { window: CloserWindow::Inspection, things: vec![thing(9, "blade")] });
+    bob.inspections.hear(&player());
+    bob.step();
+    bob.click("#inspect-object .proficiency");
+    assert_eq!(bob.stage.text("proficiency-choice.of"), "9");
+    assert!(bob.stage.click("#inspect-character .proficiency").is_none());
+    bob.click("large-slot > .thing");
+    bob.click("#inspect-character .proficiency");
+    // Another player has nothing to show here.
+    bob.inspections.player = 8;
+    bob.click("inspect-turn > icon-button");
+    assert!(!bob.stage.is_true("inspect.character.is-own"));
 }

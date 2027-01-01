@@ -14,4 +14,4 @@ reshape-mod > label { text-align: center; white-space: normal; }
 .reshape-act { width: 150px; height: 26px; }
 .reshape-act > .text { font-size: 11px; line-height: 13px; }
 .reshape-new { width: 150px; height: 26px; }
-.reshape-light { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-image-source: url(windows/character/wheel/highlight.png); border-image-slice: 1; }
+.reshape-light { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-image-source: url(foundation/highlight.png); border-image-slice: 1; }

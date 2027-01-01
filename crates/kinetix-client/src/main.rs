@@ -51,6 +51,7 @@ mod party;
 mod pictures;
 mod prey;
 mod prices;
+mod proficiency;
 mod pvp;
 mod quests;
 mod session;

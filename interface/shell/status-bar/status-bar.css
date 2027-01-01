@@ -14,7 +14,8 @@
   border-image-slice: 27 9 0 9;
 }
 .compact-true > .back { height: 20px; border-image-slice: 20 9 0 9; }
-.states { height: 16px; justify-content: center; padding: 0 0 2px 0; }
+.states { height: 16px; justify-content: center; padding: 0 0 2px 0; gap: var(--margin-related); }
+.vitals > .states { height: 14px; padding: 0; }
 .edge { height: 2px; margin: 0; border-image-source: url(shell/status-bar/edge.png); border-image-slice: 0 2; }
 .compact-true > .edge { margin: 0 7px; }
 
@@ -42,3 +43,18 @@
 
 .amount { position: absolute; left: 0; top: 0; width: 100%; color: var(--text-bar); text-align: center; justify-content: center; align-items: center; }
 .icon { width: 9px; height: 9px; background-image: url(shell/status-bar/shield-icon.png); }
+
+/* Sizes of the official StatusBarHealthMana.qml. What was done goes around the button, from its first corner. */
+weapon-button { width: 15px; height: 14px; flex-shrink: 0; background-image: url(foundation/background-dark.png); }
+.weapon-around { position: absolute; left: 0; top: 0; width: 15px; height: 14px; }
+.weapon-side { position: absolute; background-color: #00b9b1; }
+.weapon-side.top { left: 0; top: 0; height: 1px; }
+.weapon-side.right { right: 0; top: 0; width: 1px; }
+.weapon-side.bottom { right: 0; bottom: 0; height: 1px; }
+.weapon-side.left { left: 0; bottom: 0; width: 1px; }
+.weapon-face, .weapon-calls { position: absolute; left: 0; top: 0; width: 15px; height: 14px; }
+.weapon-face { align-items: center; justify-content: center; border-image-source: url(components/button/normal.png); border-image-slice: 1; }
+.weapon-face.within-true { left: 1px; top: 1px; width: 13px; height: 12px; }
+.weapon-calls { left: -1px; top: -1px; width: 17px; height: 16px; border-image-source: url(foundation/highlight.png); border-image-slice: 1; }
+.weapon-calls.within-true { left: 0; top: 0; width: 15px; height: 14px; }
+.weapon-open { width: 9px; height: 6px; top: -1px; background-image: url(shell/status-bar/proficiency.png); }

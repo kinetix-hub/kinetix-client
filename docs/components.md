@@ -24,6 +24,8 @@ beside it.
 | `large-thing` | a thing of the game twice as large, with the mark of its tier | `of`: path of the thing, with `large-tier` (from 0) beside its `tier` |
 | `imbuement-icon` | the picture of the magic that was put in a thing | `of`: path of `{sheet, cell}`, as in `inspect` |
 | `inspect-turn` | goes from what a player wears to its outfit, and back | `shows-outfit`: which one is seen now; `value`: made true when it is pressed |
+| `perk-icon` | a perk of a weapon, which is grey until it is picked | `of`: path, as one of `proficiency.levels`; `step`: of the light that moves behind the picked ones, from 0 to 26; `pressed`: it can be chosen; `chooses`: path that gets its `code` then |
+| `weapon-button` | opens what is learned with the weapon in the hand, with how much of the level was done around it | `of`: path of `proficiency.held` |
 | `show-wheel` | opens the Wheel of Destiny of a player | `of`: the number of the player, or 0 for the own one |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty; `valued`: whether it also shows what its loot is worth, as the player chose in the options |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |

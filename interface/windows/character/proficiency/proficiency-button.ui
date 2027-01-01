@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A button below the perks, which tells why it cannot be used. -->
+<component name="proficiency-button" props="act text about why can">
+  <box class="proficiency-blocked" hint="{why}" if="{!can}"><button text="{text}" disabled="{true}" /></box>
+  <button set="{proficiency-choice.act}" to="{act}" text="{text}" hint="{about}" if="{can}" />
+</component>

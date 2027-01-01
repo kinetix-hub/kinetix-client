@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the works, what it takes and what it does. -->
+<component name="shape-act" props="act of coin help">
+  <button class="shape-button {'shape-' + act}" set="{proficiency-choice.act}" to="{act}" text="{tr('proficiency.shape.' + act)}" if="{!of.why}" />
+  <box class="shape-button" hint="{of.why}" if="{of.why}"><button class="shape-button" text="{tr('proficiency.shape.' + act)}" disabled="{true}" /></box>
+  <balance class="shape-short" text="{of.price.text}" short="{of.price.short}" coin="{coin}" if="{of.price}" />
+  <box class="shape-short" if="{!of.price}" />
+  <help text="{help}" />
+</component>

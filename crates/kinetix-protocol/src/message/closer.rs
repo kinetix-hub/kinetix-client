@@ -43,6 +43,14 @@ pub struct Closeness {
     pub is_allowed: bool,
 }
 
+/// The window where things that were asked about are told.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CloserWindow {
+    Inspection,
+    Cyclopedia,
+    Proficiency,
+}
+
 impl Input<'_> {
     pub(super) fn closeness(&mut self) -> Result<Closeness> {
         let state = self.u8()?;
@@ -60,14 +68,18 @@ impl<T: ItemTypes> Messages<'_, T> {
     pub(super) fn closer(&mut self) -> Result<Message> {
         // About things, or about a player with everything that is worn.
         let is_player = self.input.flag()?;
-        let in_cyclopedia = self.input.flag()?;
+        let window = match self.input.u8()? {
+            1 => CloserWindow::Cyclopedia,
+            2 => CloserWindow::Proficiency,
+            _ => CloserWindow::Inspection,
+        };
         let player = self.input.u32()?;
         if is_player {
             return Ok(Message::CloserPlayer { player, worn: Box::new(self.worn()?) });
         }
         let count = self.input.u8()?;
         let things = (0..count).map(|_| self.seen()).collect::<Result<_>>()?;
-        Ok(Message::Closer { in_cyclopedia, things })
+        Ok(Message::Closer { window, things })
     }
 
     pub(super) fn worn(&mut self) -> Result<Worn> {

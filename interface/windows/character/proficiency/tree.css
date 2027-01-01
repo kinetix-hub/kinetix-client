@@ -1,0 +1,59 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The levels of the official WeaponProficiencyDialog.qml: seven places of the same width, where the last one has what is left. */
+proficiency-tree { flex: 1; min-width: 0; gap: var(--margin-unrelated); }
+.proficiency-progress { gap: var(--margin-related); flex-shrink: 0; }
+.proficiency-step, .proficiency-level { width: 108px; flex-shrink: 0; }
+.proficiency-step:last, .proficiency-level:last { flex: 1; flex-shrink: 1; min-width: 0; }
+.proficiency-step {
+  height: 20px;
+  padding: 1px;
+  background-image: url(windows/character/proficiency/bar-empty.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+  align-items: center;
+  justify-content: center;
+}
+.proficiency-filled { position: absolute; left: 0; top: 0; height: 100%; }
+.proficiency-step > .proficiency-filled { background-image: url(windows/character/proficiency/bar.png); }
+.proficiency-star { width: 9px; height: 10px; }
+.proficiency-star.active { background-image: url(windows/character/proficiency/star-active.png); }
+.proficiency-star.silver { background-image: url(windows/character/proficiency/star-silver.png); }
+.proficiency-star.dark { background-image: url(windows/character/proficiency/star-dark.png); }
+.proficiency-whole {
+  height: 14px;
+  padding: 1px;
+  background-image: url(windows/character/proficiency/whole-empty.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.proficiency-whole > .proficiency-filled { background-image: url(windows/character/proficiency/whole.png); }
+
+.proficiency-levels { flex: 1; min-height: 0; }
+.proficiency-row { flex: 1; min-height: 0; }
+.proficiency-level { gap: var(--margin-unrelated); }
+.proficiency-perks {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  background-image: url(foundation/backdrop.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.proficiency-reached { position: absolute; left: 0; top: 0; height: 100%; background-color: #00746f80; }
+.proficiency-choices { flex: 1; min-height: 0; }
+.proficiency-perk { flex: 1; flex-basis: 0; min-height: 0; align-items: center; justify-content: center; }
+.proficiency-given {
+  height: 77px;
+  flex-shrink: 0;
+  padding: 5px;
+  background-color: var(--field);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.proficiency-given > label { white-space: normal; }
+.proficiency-none { flex: 1; align-items: center; justify-content: center; }
+.proficiency-lock { width: 9px; height: 14px; background-image: url(components/perk-icon/lock.png); }
+.proficiency-away { position: absolute; left: 1px; top: 1px; right: 1px; height: 17px; align-items: center; justify-content: center; background-color: var(--text-worse); }
+.proficiency-away > label { color: var(--text-highlight); text-outline: var(--speech-outline); }

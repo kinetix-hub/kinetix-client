@@ -113,6 +113,12 @@ fn painted(pixel: Pixel) -> vec4<f32> {
     if kind < 1.5 {
         return image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w) * tint;
     }
+    if kind > 6.5 {
+        let color = image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w);
+        let highest = max(max(color.r, color.g), color.b);
+        let lowest = min(min(color.r, color.g), color.b);
+        return vec4<f32>(vec3<f32>((highest + lowest) / 2.0), color.a) * tint;
+    }
     if kind > 5.5 {
         return tint * sector_coverage(pixel.source, pixel.inside - pixel.shape.xy, pixel.shape.w);
     }

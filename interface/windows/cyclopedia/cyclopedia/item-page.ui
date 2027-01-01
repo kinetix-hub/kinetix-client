@@ -6,6 +6,10 @@
     <label text="{tr('items.details')}" />
     <text-area class="item-about" text="{of.about}" if="{of.about}" />
     <text-area class="item-about" text="{tr('items.loading')}" if="{!of.about}" />
+    <box class="item-tree">
+      <button if="{of.trains}" set="{proficiency-choice.of}" to="{of.trains}" hint="{tr('button-bar.hint.proficiency-false')}" />
+      <box class="item-tree-sign" through="" if="{of.trains}" />
+    </box>
     <row class="item-deals">
       <item-deals title="{tr('items.sell-to')}" deals="{of.buyers}" side="buyer" />
       <item-deals title="{tr('items.buy-from')}" deals="{of.sellers}" side="seller" />

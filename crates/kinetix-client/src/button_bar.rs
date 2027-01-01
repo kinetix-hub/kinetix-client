@@ -16,6 +16,8 @@ const DATA: &str = "button-bar";
 const PART: &str = "button-bar";
 /// A server without guilds has no button for them, and the button calls while something waits for an answer.
 const GUILD: &str = "guild";
+/// It shines while a perk of the weapon in the hand may be picked.
+const WEAPONS: &str = "proficiency";
 const IS_OPEN: &str = "layout.button-bar.open";
 /// The part of the options with both lists.
 const OPTION: &str = "button-bar";
@@ -45,7 +47,13 @@ impl ButtonBar {
         let button = |name: String| {
             let is_open = stage.interface.is_open(&window_of(&name, battle));
             let calls = name == GUILD && stage.is_true("guild.calls");
-            Value::map([("name", name.into()), ("is-open", is_open.into()), ("calls", calls.into())])
+            let shines = name == WEAPONS && stage.is_true("proficiency.held.may-pick");
+            Value::map([
+                ("name", name.into()),
+                ("is-open", is_open.into()),
+                ("calls", calls.into()),
+                ("shines", shines.into()),
+            ])
         };
         let buttons = shown.into_iter().map(button).collect();
         stage.change(&format!("{DATA}.buttons"), Value::List(buttons));

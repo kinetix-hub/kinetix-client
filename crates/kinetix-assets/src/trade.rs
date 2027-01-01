@@ -7,6 +7,9 @@ use std::collections::HashMap;
 
 use crate::wire::Fields;
 
+/// The number of the kind of a weapon.
+const CROSSBOW: u32 = 6;
+
 type Result<T> = std::result::Result<T, &'static str>;
 
 /// How the market knows a thing. What it does not trade has none.
@@ -36,6 +39,16 @@ pub struct Trade {
     pub market: Option<Market>,
     /// The object whose page of the Cyclopedia tells about this one, which may be itself. Zero for what has none.
     pub page: u16,
+    pub training: Option<Training>,
+}
+
+/// What a character learns with a weapon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Training {
+    /// The number of its tree, in the file of them.
+    pub tree: u16,
+    /// A crossbow, which is learned faster.
+    pub is_crossbow: bool,
 }
 
 /// What a shopkeeper pays or asks for a thing.
@@ -64,6 +77,7 @@ impl Trade {
     /// From what the files say about an object, which may have no trade at all.
     pub(crate) fn read(object: u16, mut appearance: Fields<'_>, traders: &mut Traders) -> Result<Self> {
         let (mut best, mut market, mut kind) = (Self::default(), Market::default(), None);
+        let (mut tree, mut is_crossbow) = (None, false);
         while let Some((number, field)) = appearance.next_field()? {
             if number != 3 {
                 continue;
@@ -77,12 +91,15 @@ impl Trade {
                     40 => best.compare(object, field.message()?, traders)?,
                     44 => best.page = u16::try_from(first(field.message()?)?).unwrap_or_default(),
                     48 => market.class = u8::try_from(first(field.message()?)?).unwrap_or(u8::MAX),
+                    61 => tree = u16::try_from(first(field.message()?)?).ok(),
+                    64 => is_crossbow = field.number()? == CROSSBOW,
                     62 => market.vocations |= 1_u8.checked_shl(field.number()?).unwrap_or_default() & !1,
                     63 => market.level = u16::try_from(field.number()?).unwrap_or(u16::MAX),
                     _ => {}
                 }
             }
         }
+        best.training = tree.map(|tree| Training { tree, is_crossbow });
         best.market = kind.map(|(kind, id)| Market { kind, id, ..market });
         Ok(best)
     }
@@ -225,16 +242,27 @@ mod tests {
             &[24, 90, 40, 7],
             &[32, 80, 0x32, 1, 65],
         ];
-        let market =
-            [field(36, &[8, 20, 16, 102, 24, 103]), field(34, &[8, 0]), field(48, &[8, 2]), field(44, &[8, 9])]
-                .concat();
+        let market = [
+            field(36, &[8, 20, 16, 102, 24, 103]),
+            field(34, &[8, 0]),
+            field(48, &[8, 2]),
+            field(44, &[8, 9]),
+            field(61, &[8, 0xAC, 2]),
+        ]
+        .concat();
         // For knights and monks of level 55.
-        let who = [0xF0, 3, 1, 0xF0, 3, 5, 0xF8, 3, 55];
+        let who = [0xF0, 3, 1, 0xF0, 3, 5, 0xF8, 3, 55, 0x80, 4, 6];
         let flags = [offers.map(|offer| field(40, offer)).concat(), market, who.to_vec()].concat();
         let appearance = [field(3, &flags), field(4, b"potion")].concat();
         let mut traders = Traders::default();
         let market = Market { kind: 20, id: 102, level: 55, vocations: 0b10_0010, is_two_handed: true, class: 2 };
-        let trade = Trade { pays: 9, asks: 60, market: Some(market), page: 9 };
+        let trade = Trade {
+            pays: 9,
+            asks: 60,
+            market: Some(market),
+            page: 9,
+            training: Some(Training { tree: 300, is_crossbow: true }),
+        };
         assert_eq!(Trade::read(7, Fields::new(&appearance), &mut traders), Ok(trade));
         traders.finish();
         assert_eq!(traders.buyers(), ["", "Al"], "also for other things");

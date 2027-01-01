@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 
-use kinetix_assets::{Achievements, Appearances, Catalog, Houses, Races, WorldMap};
+use kinetix_assets::{Achievements, Appearances, Catalog, Houses, Proficiencies, Races, WorldMap};
 use kinetix_core::Way;
 
 use crate::configuration::Configuration;
@@ -230,12 +230,16 @@ impl Arguments {
             eprintln!("the houses are not known: {error}");
             Houses::default()
         });
+        let proficiencies = Proficiencies::open(&catalog).unwrap_or_else(|error| {
+            eprintln!("what the weapons teach is not known: {error}");
+            Proficiencies::default()
+        });
         let blueprints = catalog.blueprints();
         let mut view = MapView::open(catalog, appearances.clone())?;
         view.open_mark(&self.root.join("assets/images"));
         let mut game = Game::new(appearances);
         (game.races, game.achievements, game.world) = (races, achievements, Arc::new(world));
-        (game.houses, game.blueprints) = (houses, blueprints);
+        (game.houses, game.blueprints, game.proficiencies) = (houses, blueprints, proficiencies);
         Ok((view, game))
     }
 

@@ -15,8 +15,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x1B => {}
             // Alive or not: these come alone and are answered before this.
             0x1D | 0x1E => {}
-            // Weapon in use.
-            0x5C => input.skip(7)?,
             // Celebrates something, or takes a picture of it.
             0x75 => input.event()?,
             0x5A => input.calendar()?,

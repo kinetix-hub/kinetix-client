@@ -1,0 +1,31 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character learns with a weapon: how far it is, and the perk that it picks in each level. -->
+<dialog id="proficiency" escapes="" title="{tr('proficiency.title')}">
+  <row class="proficiency-main">
+    <column class="proficiency-side">
+      <proficiency-weapon of="{proficiency.weapon}" />
+      <row class="proficiency-work">
+        <proficiency-modify of="{proficiency.work}" />
+        <balance class="proficiency-cost" text="{proficiency.work.price.text}" short="{proficiency.work.price.short}" coin="dust" if="{proficiency.work.price}" />
+        <box class="proficiency-cost" if="{!(proficiency.work.price + proficiency.work.is-shaped)}" />
+        <help text="{proficiency.work.help}" />
+      </row>
+      <proficiency-list data="{proficiency}" choice="{proficiency-choice}" />
+    </column>
+    <proficiency-tree of="{proficiency}" />
+  </row>
+  <separator class="proficiency-line" />
+  <row class="proficiency-bottom">
+    <balance amount="{proficiency.foot.dust}" coin="dust" />
+    <box class="proficiency-between" />
+    <proficiency-button act="ok" text="{tr('common.ok')}" about="{tr('proficiency.foot.apply')}"
+      why="{tr('proficiency.foot.no-change')}" can="{proficiency.foot.is-dirty}" />
+    <proficiency-button act="apply" text="{tr('common.apply')}" about="{tr('proficiency.foot.apply')}"
+      why="{tr('proficiency.foot.no-change')}" can="{proficiency.foot.is-dirty}" />
+    <proficiency-button act="reset" text="{tr('common.reset')}" about="{tr('proficiency.foot.reset')}"
+      why="{proficiency.foot.why-not-reset}" can="{!proficiency.foot.why-not-reset}" />
+    <button set="{proficiency-choice.act}" to="close" text="{tr('common.close')}" if="{!proficiency.foot.is-dirty}" />
+    <button set="{proficiency-choice.act}" to="close" text="{tr('common.cancel')}" if="{proficiency.foot.is-dirty}" />
+  </row>
+</dialog>

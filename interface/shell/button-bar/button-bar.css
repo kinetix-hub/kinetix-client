@@ -49,6 +49,8 @@
 .bestiary-tracker > .icon { width: 15px; height: 12px; background-image: url(shell/button-bar/bestiary-tracker.png); }
 .bosstiary-tracker > .icon { width: 15px; height: 14px; background-image: url(shell/button-bar/bosstiary-tracker.png); }
 .imbuement-tracker > .icon { width: 15px; height: 14px; background-image: url(shell/button-bar/imbuement-tracker.png); }
+.proficiency > .icon { width: 15px; height: 12px; background-image: url(shell/button-bar/proficiency.png); }
+.light { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-image-source: url(foundation/highlight.png); border-image-slice: 1; }
 .wheel > .icon { width: 14px; height: 14px; background-image: url(shell/button-bar/wheel.png); }
 .prey > .icon { width: 14px; height: 13px; background-image: url(shell/button-bar/prey.png); }
 .task-board > .icon { width: 13px; height: 18px; background-image: url(shell/button-bar/task-board.png); }

@@ -414,3 +414,18 @@ fn what_is_asked_of_the_wheel_is_written() {
     assert_eq!(gem(GemRequest::Improve { is_supreme: false, number: 9 }), [0xE7, 4, 1, 9]);
     assert_eq!(gem(GemRequest::Reshape { gem: 300, place: 2 }), [0xE7, 5, 44, 1, 2]);
 }
+
+#[test]
+fn perks_are_picked_and_shaped() {
+    let bytes = |request| Order::Proficiency(request).write();
+    assert_eq!(bytes(ProficiencyRequest::Show(300)), [0xB3, 0, 0x2C, 1]);
+    assert_eq!(bytes(ProficiencyRequest::ShowAll), [0xB3, 1]);
+    let pick = |perks| ProficiencyRequest::Pick { weapon: 300, perks };
+    assert_eq!(bytes(pick(Vec::new())), [0xB3, 2, 0x2C, 1]);
+    assert_eq!(bytes(pick(vec![(0, 1), (1, 0)])), [0xB3, 3, 0x2C, 1, 2, 0, 1, 1, 0]);
+    let work = |work| ProficiencyRequest::Work { weapon: 300, perk: (2, 1), work };
+    assert_eq!(bytes(work(PerkWork::Shape)), [0xB3, 4, 0x2C, 1, 2, 1]);
+    assert_eq!(bytes(work(PerkWork::Take(2))), [0xB3, 8, 0x2C, 1, 2, 1, 2]);
+    assert_eq!(bytes(work(PerkWork::Clear)), [0xB3, 9, 0x2C, 1, 2, 1]);
+    assert_eq!(Order::LookCloserAtWeapon(300).write(), [0xCD, 4, 0x2C, 1, 1]);
+}

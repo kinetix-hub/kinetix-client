@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A perk and what it gives. -->
+<component name="perk-card" props="of">
+  <frame caption="{of.name}">
+    <perk-icon of="{of}" />
+    <box class="card-text"><label text="{of.about}" /></box>
+  </frame>
+</component>

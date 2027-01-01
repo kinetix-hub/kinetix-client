@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="perk-icon-example">
+  <row class="states">
+    <perk-icon of="{examples.perks.plain}" />
+    <perk-icon of="{examples.perks.shaped}" step="{0}" />
+    <perk-icon of="{examples.perks.chosen}" />
+  </row>
+</component>

@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
-use kinetix_assets::{Achievements, Appearances, Flags, Houses, Races, WorldMap};
+use kinetix_assets::{Achievements, Appearances, Flags, Houses, Proficiencies, Races, WorldMap};
 use kinetix_core::{Position, Way};
 use kinetix_protocol::{Message, MessageError, Reader};
 use kinetix_state::{State, Thing};
@@ -40,6 +40,8 @@ pub struct Game {
     pub races: Races,
     pub achievements: Achievements,
     pub houses: Houses,
+    /// What each weapon teaches.
+    pub proficiencies: Proficiencies,
     /// The file with what is built in the houses, which is only read when one of them is seen.
     pub blueprints: Option<PathBuf>,
     pub world: Arc<WorldMap>,
@@ -64,6 +66,7 @@ impl Game {
             races: Races::default(),
             achievements: Achievements::default(),
             houses: Houses::default(),
+            proficiencies: Proficiencies::default(),
             blueprints: None,
             world: Arc::default(),
             state: State::default(),

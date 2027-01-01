@@ -1,0 +1,33 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official WeaponProficiencyShapeDialog.qml. */
+#perk-shape { width: 500px; }
+#perk-shape > .content { gap: var(--margin-unrelated); }
+.shape-sides { gap: var(--margin-unrelated); }
+.shape-perk { flex: 1; min-width: 0; }
+.shape-perk > .content { gap: var(--margin-unrelated); align-items: center; }
+.shape-text {
+  width: 100%;
+  height: 119px;
+  padding: 4px 5px;
+  overflow: hidden;
+  background-color: var(--field);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.shape-text > label { white-space: normal; color: var(--text-field); }
+.shape-acts { width: 180px; flex-shrink: 0; padding: 7px; gap: var(--margin-unrelated); border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.shape-forge { flex: 1; min-height: 0; align-items: center; justify-content: center; }
+.shape-picture { width: 40px; height: 40px; background-scale: 2; background-image: url(windows/character/proficiency/shape.png); }
+.shape-all { position: absolute; right: 0; top: 0; width: 30px; height: 30px; }
+.shape-all > button { width: 30px; min-width: 30px; height: 30px; }
+.shape-list { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; background-image: url(windows/character/perk-shape/list.png); }
+.shape-grid { gap: var(--margin-related); flex-shrink: 0; }
+shape-act, .shape-line { flex-direction: row; height: 26px; gap: var(--margin-related); align-items: center; }
+.shape-button { flex: 1; min-width: 0; height: 26px; }
+.shape-button > .text { font-size: 11px; line-height: 13px; }
+.shape-short { width: 52px; flex-shrink: 0; }
+shape-act > .shape-short { height: 26px; }
+.shape-bottom { gap: var(--margin-unrelated); align-items: center; }
+.shape-between { flex: 1; }

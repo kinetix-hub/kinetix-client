@@ -301,6 +301,8 @@ mod tests {
         assert!(
             errors("a { background-tint: #ff0000; }").is_empty() && errors("a { background-tint: 5px; }").len() == 1
         );
+        assert!(errors("a { background-grey: yes; }").is_empty() && errors("a { background-grey: 2; }").len() == 1);
+        assert!(errors("a { background-scale: 2; }").is_empty() && errors("a { background-scale: 9; }").len() == 1);
         assert!(errors("a {} \n b }").first().unwrap().starts_with("a.css:2"));
     }
 }

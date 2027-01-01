@@ -101,7 +101,10 @@ impl Interface {
         }
         canvas.list.solid(target, style.background.faded(opacity));
         let own = &self.nodes[node];
-        let cell = (own.cell, own.rect.width.max(1.0), own.rect.height.max(1.0));
+        // In the pixels of the image, which may be seen larger than it is.
+        let larger = style.background_scale;
+        let cell = (own.cell, (own.rect.width / larger).max(1.0), (own.rect.height / larger).max(1.0));
+        let scale = self.scale * larger;
         let picture = style.background_image.as_ref().filter(|_| cell.0 != Some(None));
         if let Some((image, width, height)) = picture.and_then(|name| self.image(canvas, name)) {
             let (x, y) = match cell {
@@ -112,10 +115,11 @@ impl Interface {
                 image,
                 source: Rect::new(0.0, 0.0, width, height),
                 target,
-                scale: self.scale,
+                scale,
                 shift: Point { x: -x, y: -y },
                 is_stretched: false,
                 is_shape: false,
+                is_grey: style.is_grey,
                 is_light: style.is_light,
                 tint: style.background_tint.faded(opacity),
             };
@@ -129,10 +133,10 @@ impl Interface {
                     (height - (-y).max(0.0)).max(0.0),
                 );
                 let whole = Rect::new(
-                    target.x + (x.max(0.0) * self.scale).round(),
-                    target.y + (y.max(0.0) * self.scale).round(),
-                    (quad.source.width * self.scale).round(),
-                    (quad.source.height * self.scale).round(),
+                    target.x + (x.max(0.0) * scale).round(),
+                    target.y + (y.max(0.0) * scale).round(),
+                    (quad.source.width * scale).round(),
+                    (quad.source.height * scale).round(),
                 );
                 quad.target = whole.intersect(&target);
             }
@@ -238,6 +242,7 @@ impl Interface {
                 shift: Point::default(),
                 is_stretched: false,
                 is_shape: false,
+                is_grey: false,
                 is_light: false,
                 tint,
             };
@@ -308,6 +313,7 @@ fn paint_frame(
                 shift: Point::default(),
                 is_stretched,
                 is_shape: false,
+                is_grey: false,
                 is_light: false,
                 tint,
             };

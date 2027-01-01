@@ -1,0 +1,22 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Every weapon, with a star for each level that was reached. -->
+<component name="proficiency-list" props="data choice">
+  <row class="proficiency-filters">
+    <button toggle="{choice.level}" checked="{choice.level}" text="{tr('catalogue.level')}" hint="{tr('catalogue.level-hint')}" />
+    <button toggle="{choice.vocation}" checked="{choice.vocation}" text="{tr('catalogue.vocation')}" hint="{tr('catalogue.vocation-hint')}" />
+    <button toggle="{choice.one-handed}" checked="{choice.one-handed}" text="{tr('catalogue.one-handed')}" hint="{tr('catalogue.one-handed-hint')}" />
+    <button toggle="{choice.two-handed}" checked="{choice.two-handed}" text="{tr('catalogue.two-handed')}" hint="{tr('catalogue.two-handed-hint')}" />
+  </row>
+  <select value="{choice.kind}" items="{data.kinds}" texts="proficiency.kinds" />
+  <search value="{choice.search}" />
+  <box class="proficiency-grid">
+    <row class="proficiency-things">
+      <box class="proficiency-thing" for="one in data.things" set="{choice.weapon}" to="{one.id}" hint="{one.name}">
+        <box class="proficiency-chosen" through="" if="{one.id == data.weapon.id}" />
+        <item-slot of="{one.thing}" through="" />
+        <row class="proficiency-stars" through=""><box class="{'proficiency-tiny ' + star}" for="star in one.stars" /></row>
+      </box>
+    </row>
+  </box>
+</component>
