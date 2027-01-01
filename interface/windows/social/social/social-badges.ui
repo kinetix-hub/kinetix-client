@@ -1,0 +1,34 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The badges of the account, and which of them others see. -->
+<component name="social-badges">
+  <column class="filter raised">
+    <row class="kinds">
+      <radio value="{social-choice.badges}" option="all" text="{tr('social.badges.all')}" />
+      <radio value="{social-choice.badges}" option="locked" text="{tr('social.badges.locked')}" />
+      <radio value="{social-choice.badges}" option="unlocked" text="{tr('social.badges.unlocked')}" />
+      <radio value="{social-choice.badges}" option="displayed" text="{tr('social.badges.displayed')}" />
+      <radio value="{social-choice.badges}" option="hidden" text="{tr('social.badges.hidden')}" />
+    </row>
+  </column>
+  <table>
+    <table-head>
+      <table-title class="badge-name" text="{tr('social.badges.name')}" />
+      <table-title class="badge-about" text="{tr('social.badges.about')}" />
+      <table-title class="rest" text="{tr('social.badges.displayed')}" />
+    </table-head>
+    <table-rows>
+      <table-row class="badge-line" for="one in social-marks.badges" set="{social-choice.chosen}" to="{one.number}" checked="{social-choice.chosen == one.number}">
+        <table-cell class="badge-name">
+          <account-badge picture="{one.picture}" name="" if="{one.is-own}" /><box class="locked" if="{!one.is-own}" />
+          <label text="{server(one.name)}" />
+        </table-cell>
+        <table-cell class="badge-about"><label text="{server(one.about)}" /></table-cell>
+        <table-cell class="rest">
+          <checkbox text="{tr('social.badges.display')}" value="{one.is-shown}" if="{one.is-own}" />
+          <label class="not-yet" text="{tr('social.badges.not-yet')}" if="{!one.is-own}" />
+        </table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+</component>

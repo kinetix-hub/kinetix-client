@@ -1,0 +1,43 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is known of the account that was found, and its characters. -->
+<component name="social-account" props="of">
+  <column class="facts raised" if="{of.facts}">
+    <row>
+      <column class="lines">
+        <row><label text="{tr('social.search.status')}" /><label class="online-{of.facts.is-online}" text="{tr('character.online-' + of.facts.is-online)}" /></row>
+        <row if="{!of.facts.is-online}"><label text="{tr('social.search.last-login')}" /><label text="{of.facts.last-login}" /></row>
+        <row><label text="{tr('character.status')}" /><label text="{tr('social.search.premium-' + of.facts.has-premium)}" /></row>
+        <row if="{of.facts.loyalty}"><label text="{server(of.facts.loyalty)}" /></row>
+      </column>
+      <row class="worn-badges"><account-badge for="badge in of.facts.badges" picture="{badge.picture}" name="{badge.name}" /></row>
+    </row>
+  </column>
+  <table>
+    <table-head>
+      <table-title class="friend" text="{tr('social.search.characters')}" />
+      <table-title class="level" text="{tr('social.level')}" />
+      <table-title class="calling" text="{tr('social.vocation')}" />
+      <table-title class="calling" text="{tr('social.world')}" />
+    </table-head>
+    <table-rows>
+      <table-row class="tall" for="one in of.characters" set="{social-choice.chosen}" to="{one.number}" checked="{social-choice.chosen == one.number}">
+        <table-cell class="friend">
+          <item of="{one.look}" set="{social-choice.visit}" to="{one.number}" />
+          <column class="names" set="{social-choice.visit}" to="{one.number}">
+            <row><label class="online-name-{one.is-online}" text="{one.name}" through="" /><box class="main" if="{one.is-main}" hint="{tr('social.search.main')}" /></row>
+            <label class="title" text="{server(one.title)}" if="{one.title}" through="" />
+          </column>
+          <icon-button class="show" icon="show" set="{social-choice.visit}" to="{one.number}" />
+        </table-cell>
+        <table-cell class="level" text="{one.level}" />
+        <table-cell class="calling" text="{one.vocation}" />
+        <table-cell class="calling" text="{one.world}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="asks">
+    <box hint="{tr('social.search.only-main')}"><button set="{social-choice.invite}" to="{true}" disabled="{!of.can-ask}" text="{tr('social.search.invite')}" /></box>
+    <button set="{social-choice.block}" to="{true}" disabled="{!of.can-ask}" text="{tr('social.search.block')}" />
+  </row>
+</component>

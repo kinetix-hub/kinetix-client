@@ -320,6 +320,7 @@ impl State {
             | Message::Prey(_)
             | Message::Tasks(_)
             | Message::Soulseals(_)
+            | Message::Friends(_)
             | Message::Forge(_)
             | Message::Daily(_)
             | Message::Highscores(_)

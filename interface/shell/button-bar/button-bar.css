@@ -65,6 +65,8 @@
 .skills:active, .skills:checked { background-image: url(shell/button-bar/skills-pressed.png); }
 .forge { background-image: url(shell/button-bar/forge.png); }
 .forge:active, .forge:checked { background-image: url(shell/button-bar/forge-pressed.png); }
+.social { background-image: url(shell/button-bar/social.png); }
+.social:active { background-image: url(shell/button-bar/social-pressed.png); }
 .reward-wall { background-image: url(shell/button-bar/reward-wall.png); }
 .reward-wall:active { background-image: url(shell/button-bar/reward-wall-pressed.png); }
 .battle { background-image: url(shell/button-bar/battle.png); }

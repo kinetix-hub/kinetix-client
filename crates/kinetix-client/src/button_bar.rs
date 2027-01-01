@@ -16,8 +16,10 @@ const DATA: &str = "button-bar";
 const PART: &str = "button-bar";
 /// A server without guilds has no button for them, and the button calls while something waits for an answer.
 const GUILD: &str = "guild";
-/// What makes each button shine: a perk of the weapon in the hand that may be picked, and a reward to take.
-const SHINES: [(&str, &str); 2] = [("proficiency", "proficiency.held.may-pick"), ("reward-wall", "rewards.shines")];
+/// What makes each button shine: a perk of the weapon in the hand that may be picked, a reward to take, and
+/// an invitation or a friend that is new.
+const SHINES: [(&str, &str); 3] =
+    [("proficiency", "proficiency.held.may-pick"), ("reward-wall", "rewards.shines"), ("social", "social.shines")];
 const IS_OPEN: &str = "layout.button-bar.open";
 /// The part of the options with both lists.
 const OPTION: &str = "button-bar";

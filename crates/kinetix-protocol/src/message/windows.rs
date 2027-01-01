@@ -4,7 +4,7 @@
 //! What the messages of windows that do not exist yet are made of. When a window starts to read its own, it leaves
 //! this file.
 
-use super::layout::Part::{self, Bytes, Few, Figure, If, Kind, Many, Text, Ware};
+use super::layout::Part::{self, Bytes, Few, Figure, Kind, Many, Text, Ware};
 
 /// `None` when the message is not of a window.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
@@ -12,7 +12,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
-        0x74 => FRIENDS,
         // These only close something.
         0xBC | 0xC9 => &[],
         0x80 => CHARACTER_SALE,
@@ -33,23 +32,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
 /// Levels, vocations, places and when it starts, and then what it is for.
 const TEAM: Part = Bytes(13);
 const TEAM_GOAL: Part = Kind(&[(&[1, 3], &[Bytes(2)]), (&[2], &[Bytes(4)])]);
-
-const FRIENDS: &[Part] = &[Kind(&[
-    (&[0], &[Kind(&[(&[1], &[Text])])]),
-    (&[2], &[Many(&[Bytes(8), Text, Text, Text, Text, Bytes(2), Figure, Bytes(5)])]),
-    (&[3], &[Many(&[Bytes(5), Text, Text, Text, Bytes(4)])]),
-    (&[4], &[Many(&[Bytes(4), Text, Bytes(4)])]),
-    (
-        &[5],
-        &[
-            Bytes(6),
-            If(&[Bytes(6), Text, Few(&[Bytes(4), Text])]),
-            Few(&[Bytes(4), Text, Bytes(1), Text, Text, Text, Bytes(3), Figure]),
-        ],
-    ),
-    (&[6], &[Few(&[Bytes(4), Text, Text, Bytes(2)])]),
-    (&[8], &[Few(&[Bytes(4)])]),
-])];
 
 const CHARACTER_SALE: &[Part] = &[Kind(&[
     (&[0], &[Text, Bytes(3), Figure, Bytes(11), Few(&[Text, Bytes(1)])]),

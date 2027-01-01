@@ -3,7 +3,7 @@
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
 //! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards, the VIPs, the
-//! highscores, the podiums and the Soulpit.
+//! friends, the highscores, the podiums and the Soulpit.
 
 use std::time::Instant;
 
@@ -26,6 +26,7 @@ use crate::prey::Preys;
 use crate::proficiency::Masteries;
 use crate::quests::Quests;
 use crate::rewards::Rewards;
+use crate::social::Social;
 use crate::soulseals::Soulseals;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
@@ -49,6 +50,7 @@ pub struct Books {
     masteries: Masteries,
     rewards: Rewards,
     vips: Vips,
+    social: Social,
     ranks: Ranks,
     podiums: Podiums,
     soulpit: Soulseals,
@@ -70,6 +72,7 @@ impl Books {
         self.masteries.hear(message);
         self.rewards.hear(message, now);
         self.vips.hear(message, now);
+        self.social.hear(message);
         self.ranks.hear(message);
         self.podiums.hear(message);
         self.soulpit.hear(message);
@@ -101,6 +104,7 @@ impl Books {
         self.masteries.close(stage);
         self.rewards.close(stage);
         self.vips.close(stage);
+        self.social.close(stage);
         self.ranks.close(stage);
         self.podiums.close(stage);
         self.soulpit.close(stage);
@@ -135,6 +139,7 @@ impl Books {
         orders.extend(self.masteries.update(now, game, stage));
         orders.extend(self.rewards.update(now, game, stage));
         orders.extend(self.vips.update(now, &game.state, stage, layouts));
+        orders.extend(self.social.update(game, stage));
         orders.extend(self.ranks.update(clock::now(), stage));
         orders.extend(self.podiums.update(&game.races, stage));
         orders.extend(self.soulpit.update(game, stage));

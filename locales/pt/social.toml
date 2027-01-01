@@ -1,0 +1,95 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Social"
+no-teams = "Ainda não é possível."
+no-main-character = "Você precisa definir um personagem principal para usar isto."
+level = "Nível"
+vocation = "Vocação"
+world = "Mundo"
+
+[tabs]
+join = "Entrar em Grupo"
+assemble = "Montar Grupo"
+friends = "Lista de Amigos"
+invitations = "Convites"
+search = "Busca"
+badges = "Insígnias"
+rules = "Configurar Amigos"
+
+[hints]
+join = "Entrar em Grupo"
+assemble = "Montar Grupo"
+friends = "Lista de Amigos"
+invitations = "Convites de Amigos"
+search = "Busca de Amigos"
+badges = "Insígnias"
+rules = "Configurar Amigos"
+
+[groups]
+close = "Melhores Amigos"
+friends = "Amigos"
+contacts = "Contatos"
+others = "Outros"
+
+[friends]
+all = "Mostrar todos"
+main = "Personagem Principal"
+group = "Grupo"
+
+[invitations]
+received = "Convites Recebidos ({count})"
+sent = "Convites Enviados ({count})"
+blocked = "Lista Negra ({count})"
+by = "Convidado Por"
+at = "Data"
+since = "Desde"
+
+[search]
+character = "Buscar Personagem:"
+nothing = "Digite o nome de um personagem para saber mais sobre a conta dele."
+nobody = "Nenhum resultado."
+status = "Está no Jogo:"
+last-login = "Último Acesso:"
+premium-true = "Premium"
+premium-false = "gratuita"
+characters = "Personagens"
+main = "Este é o personagem principal da conta."
+invite = "Convidar"
+block = "Pôr na Lista Negra"
+only-main = "Só contas com um personagem principal podem ser convidadas."
+
+[badges]
+all = "Todas"
+locked = "Bloqueadas"
+unlocked = "Desbloqueadas"
+displayed = "Exibidas"
+hidden = "Escondidas"
+name = "Insígnia"
+about = "Descrição"
+display = "Exibir Insígnia"
+not-yet = "Ainda Bloqueada"
+
+[rules]
+characters = "Mostrar Personagens"
+characters-about = "Outros jogadores veem tudo o que seus personagens mostram na Cyclopedia."
+account = "Mostrar Conta"
+account-about = "Outros jogadores veem o que a sua conta mostra, como o Premium e as insígnias exibidas."
+inspection = "Permitir Inspecionar"
+inspection-about = "Outros jogadores podem inspecionar cada um dos seus personagens."
+
+[menu]
+to-contacts = "Mudar o grupo para Contatos"
+to-friends = "Mudar o grupo para Amigos"
+to-close = "Mudar o grupo para Melhores Amigos"
+unfriend = "Desfazer a amizade"
+accept-contacts = "Aceitar o Convite (Contato)"
+accept-friends = "Aceitar o Convite (Amigo)"
+accept-close = "Aceitar o Convite (Melhor Amigo)"
+decline = "Recusar o Convite"
+cancel = "Cancelar o Convite"
+unblock = "Tirar da Lista Negra"
+
+[unfriend]
+title = "Desfazer a amizade?"
+sure = "Quer mesmo desfazer a amizade com '{name}'?"

@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What each group of friends, and everyone else, may see. -->
+<component name="social-rules">
+  <frame for="rule in social-marks.rules" caption="{tr('social.groups.' + rule.name)}">
+    <checkbox text="{tr('social.rules.characters')}" value="{rule.characters}" disabled="{rule.characters-held}" hint="{tr('social.rules.characters-about')}" />
+    <checkbox text="{tr('social.rules.account')}" value="{rule.account}" disabled="{rule.account-held}" hint="{tr('social.rules.account-about')}" />
+    <checkbox text="{tr('social.rules.inspection')}" value="{rule.inspection}" disabled="{rule.inspection-held}" hint="{tr('social.rules.inspection-about')}" />
+  </frame>
+</component>

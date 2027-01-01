@@ -9,7 +9,7 @@ pub mod bestiary;
 mod boss_slots;
 mod boss_waits;
 mod bosses;
-mod character;
+pub mod character;
 mod charm_kinds;
 mod charm_slots;
 mod charms;
@@ -32,14 +32,14 @@ use bestiary::Bestiary;
 use boss_slots::BossSlots;
 use boss_waits::BossWaits;
 use bosses::{Bosses, Rules};
-use character::Character;
+pub use character::Character;
 use charms::{Around, Charms, QUESTION};
 use difficulty::BossDifficulty;
 use houses::Houses;
 use items::Items;
 use tracker::Tracker;
 
-const WINDOW: &str = "cyclopedia";
+pub const WINDOW: &str = "cyclopedia";
 const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";

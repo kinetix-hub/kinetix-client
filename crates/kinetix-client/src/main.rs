@@ -60,6 +60,7 @@ mod quests;
 mod rewards;
 mod session;
 mod settings;
+mod social;
 mod soulseals;
 mod sound;
 mod spell_list;

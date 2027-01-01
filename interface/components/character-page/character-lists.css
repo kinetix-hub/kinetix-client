@@ -1,0 +1,72 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The pages of the achievements, of the items and of the appearances. Sizes of the official CharacterInfoDialog.qml. */
+character-page character-achievements, character-page character-belongings, character-page character-looks { flex: 1; min-height: 0; gap: var(--margin-related); }
+
+character-page .achieved-sums { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+character-page .achieved-points { flex: 1; align-items: end; }
+character-page .sum { gap: var(--margin-related); align-items: center; justify-content: end; }
+character-page .sum > .own { width: 32px; height: 13px; white-space: nowrap; text-overflow: ellipsis; }
+character-page .achieved-star { width: 11px; height: 11px; background-image: url(windows/cyclopedia/cyclopedia/achievement.png); }
+character-page .achieved-filter { gap: var(--margin-related); padding: 10px 4px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+character-page .achieved-kinds { gap: var(--margin-related); align-items: end; }
+character-page .achieved-kinds select { width: 145px; }
+character-page .achieved-list {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: var(--margin-related);
+  padding: 6px 6px 13px 6px;
+  gap: var(--margin-related);
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+character-page .achieved { flex-shrink: 0; }
+character-page .achieved-about { padding: 0 0 var(--margin-related) var(--margin-related); }
+character-page .achieved-name { position: absolute; left: 0; right: 0; top: 0; height: 17px; gap: 9px; align-items: center; justify-content: center; color: var(--text-caption); }
+character-page .achieved-name > .secret { color: var(--tab-news); }
+character-page .achieved-stars { position: absolute; left: 2px; top: 3px; }
+character-page .achieved-at { position: absolute; right: 4px; top: 2px; color: var(--text-caption); }
+
+character-page .kept-in, character-page .layouts, character-page .look-kinds { flex-shrink: 0; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+character-page .kept-in { padding: 7px; gap: var(--margin-unrelated); }
+character-page .kept-in > column { flex-grow: 1; gap: var(--margin-related); }
+character-page .kept-in > .kept-search { flex-grow: 1; align-items: center; justify-content: end; }
+character-page #belongings-search { width: 120px; }
+character-page .layouts { height: 20px; align-items: center; justify-content: center; gap: 20px; }
+character-page character-belongings > table { flex: 1; }
+character-page .belonging { width: 350px; }
+character-page .amount { width: 100px; }
+character-page character-belongings .rest { flex: 1; min-width: 0; }
+character-page .belonging-line { height: 36px; }
+character-page .belonging-line > table-cell { align-items: center; }
+character-page .belonging-line .text { flex: 1; }
+character-page .belongings-grid, character-page .looks-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+character-page .belongings-grid { padding: 3px; }
+character-page .belongings-grid > row { flex-wrap: wrap; gap: 3px; flex-shrink: 0; }
+
+character-page .look-kinds { padding: 7px; gap: 20px; align-items: center; }
+character-page .look-kinds > select { flex: 1; }
+character-page .looks-grid { padding: 6px; }
+character-page .looks-grid > row { flex-wrap: wrap; gap: var(--margin-related); flex-shrink: 0; }
+character-page .look {
+  width: 152px;
+  height: 110px;
+  padding: var(--margin-related);
+  align-items: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+character-page .look:active { border-image-source: url(components/button/pressed.png); }
+character-page .look > item { width: 64px; height: 64px; flex-shrink: 0; }
+character-page .look > label { margin-top: var(--margin-unrelated); max-width: 137px; max-height: 26px; overflow: hidden; text-align: center; }
+character-page .look > .of-store { position: absolute; top: 5px; right: 5px; width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }

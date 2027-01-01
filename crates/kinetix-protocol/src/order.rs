@@ -4,6 +4,7 @@
 mod atlas;
 mod beasts;
 mod forge;
+mod friends;
 mod guild;
 mod highscores;
 mod houses;
@@ -28,6 +29,7 @@ use crate::session::LEAVE;
 pub use atlas::AtlasRequest;
 pub use beasts::BeastRequest;
 pub use forge::ForgeRequest;
+pub use friends::FriendRequest;
 pub use guild::GuildRequest;
 pub use highscores::HighscoreRequest;
 pub use houses::HouseRequest;
@@ -196,6 +198,7 @@ pub enum Order {
     Forge(ForgeRequest),
     Reward(RewardRequest),
     Vip(VipRequest),
+    Friends(FriendRequest),
     Highscores(HighscoreRequest),
     Proficiency(ProficiencyRequest),
     /// What a weapon is like, for the window of what is learned about it.
@@ -486,6 +489,7 @@ impl Order {
             Self::Forge(request) => request.write(),
             Self::Reward(request) => request.write(),
             Self::Vip(request) => request.write(),
+            Self::Friends(request) => request.write(),
             Self::Highscores(request) => request.write(),
             Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),

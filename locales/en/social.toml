@@ -1,0 +1,95 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Social"
+no-teams = "Not possible yet."
+no-main-character = "You need to set a main character to use this feature."
+level = "Level"
+vocation = "Vocation"
+world = "World"
+
+[tabs]
+join = "Join Team"
+assemble = "Assemble Team"
+friends = "Friend List"
+invitations = "Invitations"
+search = "Search"
+badges = "Badges"
+rules = "Friends Config"
+
+[hints]
+join = "Join Team"
+assemble = "Assemble Team"
+friends = "Friend List"
+invitations = "Friends Invitations"
+search = "Friends Search"
+badges = "Badges"
+rules = "Friends Config"
+
+[groups]
+close = "Close Friends"
+friends = "Friends"
+contacts = "Contacts"
+others = "Others"
+
+[friends]
+all = "Show all"
+main = "Main Character"
+group = "Friend Group"
+
+[invitations]
+received = "Received Invitations ({count})"
+sent = "Sent Invitations ({count})"
+blocked = "Blacklist ({count})"
+by = "Invited By"
+at = "Date"
+since = "Blacklisted Since"
+
+[search]
+character = "Search Character:"
+nothing = "Type in a character name to learn more about this character's account."
+nobody = "No result."
+status = "Online Status:"
+last-login = "Last Game Login:"
+premium-true = "Premium"
+premium-false = "free"
+characters = "Characters"
+main = "This character is the account's main character."
+invite = "Invite as friend"
+block = "Add to Blacklist"
+only-main = "Only accounts with a main character can be invited as friends."
+
+[badges]
+all = "All"
+locked = "Locked"
+unlocked = "Unlocked"
+displayed = "Displayed"
+hidden = "Hidden"
+name = "Badge"
+about = "Description"
+display = "Display Badge"
+not-yet = "Not Yet Unlocked"
+
+[rules]
+characters = "Show Character Info"
+characters-about = "Other players can look at everything that your characters tell in the Cyclopedia."
+account = "Show Account Info"
+account-about = "Other players can see what your account tells, as the Premium status and the badges that you display."
+inspection = "Allow Inspect"
+inspection-about = "Other players can inspect each of your characters."
+
+[menu]
+to-contacts = "Change friend group to Contacts"
+to-friends = "Change friend group to Friends"
+to-close = "Change friend group to Close Friends"
+unfriend = "Unfriend"
+accept-contacts = "Accept Invitation (Contact)"
+accept-friends = "Accept Invitation (Friend)"
+accept-close = "Accept Invitation (Close Friend)"
+decline = "Decline Invitation"
+cancel = "Cancel Invitation"
+unblock = "Remove from Blacklist"
+
+[unfriend]
+title = "Unfriend?"
+sure = "Are you sure you want to unfriend '{name}'"

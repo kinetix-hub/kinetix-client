@@ -19,8 +19,6 @@ pub(super) enum Part {
     /// Lists with their length in one and two bytes.
     Few(&'static [Part]),
     Many(&'static [Part]),
-    /// One byte, and the rest when it is not zero.
-    If(&'static [Part]),
     /// One byte that says what comes next. Nothing does after those that are not here, as in the official client.
     Kind(&'static [(&'static [u8], &'static [Part])]),
 }
@@ -46,10 +44,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 Part::Many(parts) => {
                     let count = self.input.u16()?;
                     self.repeat(count.into(), parts)?;
-                }
-                Part::If(parts) => {
-                    let is_there = self.input.flag()?;
-                    self.repeat(is_there.into(), parts)?;
                 }
                 Part::Kind(kinds) => {
                     let kind = self.input.u8()?;

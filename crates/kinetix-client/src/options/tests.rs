@@ -209,6 +209,7 @@ fn the_order_of_the_buttons_is_remembered() {
             "imbuement-tracker",
             "proficiency",
             "reward-wall",
+            "social",
             "forge",
             "wheel",
         ],

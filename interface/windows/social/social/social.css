@@ -1,0 +1,80 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SocialDialog.qml. */
+#social { width: 753px; }
+.sheet { height: 420px; margin-top: var(--margin-related); flex-shrink: 1; min-height: 0; }
+#social > .content > separator { margin-top: var(--margin-related); }
+.answers { justify-content: end; gap: var(--margin-related); margin-top: var(--margin-unrelated); }
+.picture.join { background-image: url(windows/social/social/tab-join.png); }
+.picture.assemble { background-image: url(windows/social/social/tab-assemble.png); }
+.picture.friends { background-image: url(windows/social/social/tab-friends.png); }
+.picture.invitations { background-image: url(windows/social/social/tab-invitations.png); }
+.picture.search { background-image: url(windows/social/social/tab-search.png); }
+.picture.badges { background-image: url(windows/social/social/tab-badges.png); }
+.picture.rules { background-image: url(windows/social/social/tab-rules.png); }
+
+social-friends, social-invitations, social-search, social-account, social-badges, social-rules { flex: 1; min-height: 0; gap: var(--margin-related); }
+social-friends > table, social-invitations > table, social-account > table, social-badges > table { flex: 1; }
+.raised { flex-shrink: 0; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.filter { height: 36px; justify-content: center; }
+.filter .kinds { justify-content: center; gap: 20px; }
+
+/* Each column as wide as in the official tables. */
+.friend { flex: 1; min-width: 0; }
+.level { width: 50px; }
+.calling { width: 100px; }
+.group { width: 140px; }
+.invited { width: 290px; }
+.by { width: 260px; }
+.blocked { width: 480px; }
+.rest { flex: 1; min-width: 0; }
+.badge-name { width: 270px; }
+.badge-about { width: 280px; }
+
+.tall { height: 66px; }
+.tall > table-cell, .badge-line > table-cell { align-items: center; }
+table-cell.level { justify-content: end; }
+table-cell.friend { padding: 0 7px 0 var(--margin-unrelated); }
+.friend > item { width: 64px; height: 64px; flex-shrink: 0; }
+.friend > .names { flex: 1; min-width: 0; gap: var(--margin-related); }
+.friend > .names > row { gap: var(--margin-related); align-items: center; }
+.title { color: var(--text-caption); white-space: nowrap; }
+icon-button.show { width: 20px; height: 20px; }
+icon-button .icon.show { width: 14px; height: 14px; background-image: url(windows/social/social/show.png); }
+table-cell.group > .text { flex: 1; }
+icon-button.friend-edit { width: 18px; height: 18px; }
+table-cell.invited, table-cell.blocked { gap: var(--margin-tight); }
+table-cell.invited > .text, table-cell.blocked > .text { flex: 1; }
+table-cell.invited > .title { margin-right: 2px; }
+icon-button.received-edit, icon-button.sent-edit, icon-button.blocked-edit { width: 13px; height: 13px; }
+
+.asked { height: 42px; justify-content: center; }
+.asked .kinds { justify-content: center; align-items: center; gap: var(--margin-unrelated); }
+.sought { width: 200px; height: 22px; padding: 1px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.sought > input { flex: 1; min-width: 0; height: 20px; }
+.sought > .find { width: 20px; height: 20px; margin-left: -1px; }
+icon-button .icon.find { width: 13px; height: 13px; background-image: url(windows/social/social/find.png); }
+.nothing { flex: 1; align-items: center; justify-content: center; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.nothing > .wait { width: 32px; height: 32px; background-image: url(windows/social/social/loading.png); }
+
+.facts { padding: var(--margin-unrelated); }
+.facts > row { align-items: center; gap: var(--margin-related); }
+.facts .lines { gap: var(--margin-related); }
+.facts .lines > row { gap: var(--margin-related); }
+.worn-badges { flex: 1; min-width: 0; flex-wrap: wrap; justify-content: center; gap: var(--margin-tight); }
+.online-true, .online-name-true { color: var(--text-online); }
+.online-false { color: var(--text-offline); }
+.main { width: 9px; height: 8px; background-image: url(windows/social/social/main.png); }
+.asks { justify-content: center; gap: var(--margin-unrelated); flex-shrink: 0; }
+.asks button { width: 100px; }
+
+.badge-line { height: 67px; }
+.badge-name > label, .badge-about > label { flex: 1; min-width: 0; }
+.badge-name > .locked { width: 64px; height: 64px; flex-shrink: 0; background-image: url(windows/social/social/badge-locked.png); }
+.badge-line > .rest > checkbox { margin-left: 8px; }
+.not-yet { flex: 1; text-align: center; }
+
+/* As the official TibiaPanel2PixelUpFilledWithCaption.qml. */
+social-rules { gap: var(--margin-unrelated); }
+social-rules > frame > .content { padding: var(--margin-related) var(--margin-related) 7px var(--margin-unrelated); }

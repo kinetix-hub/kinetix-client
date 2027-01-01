@@ -1,0 +1,38 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The friends, each with its main character. -->
+<component name="social-friends">
+  <column class="filter raised">
+    <row class="kinds">
+      <radio value="{social-choice.group}" option="all" text="{tr('social.friends.all')}" />
+      <radio value="{social-choice.group}" option="close" text="{tr('social.groups.close')}" />
+      <radio value="{social-choice.group}" option="friends" text="{tr('social.groups.friends')}" />
+      <radio value="{social-choice.group}" option="contacts" text="{tr('social.groups.contacts')}" />
+    </row>
+  </column>
+  <table>
+    <table-head>
+      <table-title class="friend" text="{tr('social.friends.main')}" />
+      <table-title class="level" text="{tr('social.level')}" />
+      <table-title class="calling" text="{tr('social.vocation')}" />
+      <table-title class="calling" text="{tr('social.world')}" />
+      <table-title class="group" text="{tr('social.friends.group')}" />
+    </table-head>
+    <table-rows>
+      <table-row class="tall" for="one in social.friends" set="{social-choice.chosen}" to="{one.account}" checked="{social-choice.chosen == one.account}">
+        <table-cell class="friend">
+          <item of="{one.look}" set="{social-choice.account}" to="{one.name}" />
+          <column class="names" set="{social-choice.account}" to="{one.name}">
+            <label text="{one.name}" through="" />
+            <label class="title" text="{server(one.title)}" if="{one.title}" through="" />
+          </column>
+          <icon-button class="show" icon="show" set="{social-choice.account}" to="{one.name}" />
+        </table-cell>
+        <table-cell class="level" text="{one.level}" />
+        <table-cell class="calling" text="{one.vocation}" />
+        <table-cell class="calling" text="{one.world}" />
+        <table-cell class="group" text="{tr('social.groups.' + one.group)}"><icon-button class="friend-edit" icon="edit" if="{social-choice.chosen == one.account}" /></table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+</component>

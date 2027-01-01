@@ -6,6 +6,7 @@
 use kinetix_core::Way;
 
 use super::Combo;
+use crate::social;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Deed {
@@ -72,6 +73,8 @@ pub enum Deed {
     OpenWheel,
     OpenProficiency,
     OpenRewards,
+    /// On one of its pages.
+    OpenSocial(&'static str),
     ToggleKillTracker,
     ToggleBestiaryTracker,
     ToggleImbuementTracker,
@@ -106,7 +109,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 106] = [
+const ALL: [(Deed, &str, When, &[&str]); 111] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -186,6 +189,11 @@ const ALL: [(Deed, &str, When, &[&str]); 106] = [
     (Deed::OpenWheel, "wheel", Always, &[]),
     (Deed::OpenProficiency, "proficiency", Always, &[]),
     (Deed::OpenRewards, "reward-wall", Always, &[]),
+    (Deed::OpenSocial(social::FRIENDS), "social", Always, &[]),
+    (Deed::OpenSocial(social::INVITATIONS), "social-invitations", Always, &[]),
+    (Deed::OpenSocial(social::SEARCH), "social-search", Always, &[]),
+    (Deed::OpenSocial(social::BADGES), "social-badges", Always, &[]),
+    (Deed::OpenSocial(social::RULES), "social-rules", Always, &[]),
     (Deed::ToggleKillTracker, "kill-tracker", Always, &[]),
     (Deed::ToggleBosstiaryTracker, "bosstiary-tracker", Always, &[]),
     (Deed::ToggleBossCooldowns, "boss-cooldowns", Always, &[]),

@@ -58,6 +58,8 @@ const MENU: [(&str, &[&str]); 7] = [
 
 #[derive(Default)]
 pub struct Character {
+    /// Another player has fewer pages.
+    player: u32,
     is_seen: bool,
     base: Option<ProfileBase>,
     page: &'static str,
@@ -82,8 +84,18 @@ pub struct Character {
 }
 
 impl Character {
+    /// Of another player, from the first page on.
+    pub fn of(player: u32, stage: &mut Stage) -> Self {
+        stage.change(&format!("{CHOICE}.character-page"), GENERAL.into());
+        Self { player, ..Self::default() }
+    }
+
     pub fn hear(&mut self, message: &Message) {
         let Message::Profile(profile) = message else { return };
+        // It may be of somebody whose pages are seen in another window.
+        if !self.is_seen {
+            return;
+        }
         let number = match &**profile {
             Profile::Base(base) => {
                 self.base = Some(base.clone());
@@ -195,7 +207,7 @@ impl Character {
         if let Some(why) = self.problem.take() {
             account::fail(stage, problem(why));
         }
-        orders.extend(pages.into_iter().map(|page| Order::Profile { player: OWN, page }));
+        orders.extend(pages.into_iter().map(|page| Order::Profile { player: self.player, page }));
         orders
     }
 
@@ -257,7 +269,8 @@ impl Character {
     }
 
     fn menu(&self) -> Value {
-        let parts = MENU.map(|(name, pages)| {
+        let is_told = |name: &str| self.player == OWN || ![BOUGHT, TITLES].contains(&name);
+        let parts = MENU.into_iter().filter(|(name, _)| is_told(name)).map(|(name, pages)| {
             let has_more = !pages.is_empty();
             let is_open = name == self.page || pages.contains(&self.page);
             let inside = pages
@@ -272,7 +285,7 @@ impl Character {
                 ("inside", Value::List(if is_open { inside.collect() } else { Vec::new() })),
             ])
         });
-        Value::List(parts.into())
+        Value::List(parts.collect())
     }
 }
 

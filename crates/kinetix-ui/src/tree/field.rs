@@ -312,6 +312,15 @@ impl Interface {
         front.is_some()
     }
 
+    /// Tab for the window in the front, when it is one with pages. Returns whether it is.
+    pub fn turn(&mut self, back: bool) -> bool {
+        let front =
+            self.windows().into_iter().rev().find(|&(_, node)| self.nodes[node].escapes && !self.nodes[node].hidden);
+        let Some((_, node)) = front.filter(|&(_, node)| self.nodes[node].has_pages) else { return false };
+        self.emit(if back { "previous" } else { "next" }, node);
+        true
+    }
+
     /// Returns false when the key is not for the interface.
     pub fn key(&mut self, key: Key, shift: bool) -> bool {
         if key == Key::Escape && self.close_popups(None) {

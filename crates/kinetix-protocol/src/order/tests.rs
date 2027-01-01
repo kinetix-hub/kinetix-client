@@ -4,7 +4,7 @@
 use kinetix_core::Position;
 
 use super::*;
-use crate::message::{Outfit, PreyRenewal, StoreLink, StoreTarget};
+use crate::message::{Openness, Outfit, PreyRenewal, StoreLink, StoreTarget};
 use crate::{SLICES, VESSELS};
 
 fn shown(target: StoreTarget) -> Order {
@@ -464,6 +464,38 @@ fn what_is_asked_about_the_vips_is_written() {
     assert_eq!(bytes(VipRequest::AddGroup("x".into())), [0xDF, 1, 1, 0, b'x']);
     assert_eq!(bytes(VipRequest::NameGroup(4, "x".into())), [0xDF, 2, 4, 1, 0, b'x']);
     assert_eq!(bytes(VipRequest::RemoveGroup(4)), [0xDF, 3, 4]);
+}
+
+#[test]
+fn what_is_asked_about_the_friends_is_written() {
+    let bytes = |request| Order::Friends(request).write();
+    let alone = [
+        (FriendRequest::Friends, 0),
+        (FriendRequest::Invitations, 1),
+        (FriendRequest::Blocked, 2),
+        (FriendRequest::Badges, 12),
+        (FriendRequest::Rules, 15),
+    ];
+    for (request, kind) in alone {
+        assert_eq!(bytes(request), [0x81, kind]);
+    }
+    let of_account = [
+        (FriendRequest::Invite(7), 3),
+        (FriendRequest::Decline(7), 5),
+        (FriendRequest::Cancel(7), 6),
+        (FriendRequest::Block(7), 7),
+        (FriendRequest::Unblock(7), 8),
+        (FriendRequest::Unfriend(7), 9),
+    ];
+    for (request, kind) in of_account {
+        assert_eq!(bytes(request), [0x81, kind, 7, 0, 0, 0]);
+    }
+    assert_eq!(bytes(FriendRequest::Accept { account: 7, group: 3 }), [0x81, 4, 7, 0, 0, 0, 3]);
+    assert_eq!(bytes(FriendRequest::Regroup { account: 7, group: 1 }), [0x81, 10, 7, 0, 0, 0, 1]);
+    assert_eq!(bytes(FriendRequest::Search("Bo".into())), [0x81, 11, 2, 0, b'B', b'o']);
+    assert_eq!(bytes(FriendRequest::ShowBadge { number: 5, is_shown: true }), [0x81, 13, 5, 0, 0, 0, 1]);
+    let rule = Openness { group: 2, characters: true, account: false, inspection: true };
+    assert_eq!(bytes(FriendRequest::SetRule(rule)), [0x81, 16, 2, 1, 0, 1]);
 }
 
 #[test]

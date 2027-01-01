@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- An account, found by one of its characters. -->
+<component name="social-search">
+  <column class="asked raised">
+    <row class="kinds">
+      <label text="{tr('social.search.character')}" />
+      <row class="sought">
+        <input id="social-name" value="{social-choice.name}" prompt="{tr('common.search')}" most="29" />
+        <icon-button class="find" icon="find" covers="{!social.can-search}" set="{social-choice.find}" to="{true}" disabled="{!social.can-search}" />
+      </row>
+    </row>
+  </column>
+  <box class="nothing" if="{!(social.search.step == 'found')}">
+    <label text="{tr('social.search.' + social.search.step)}" if="{!(social.search.step == 'waiting')}" />
+    <box class="wait" if="{social.search.step == 'waiting'}" />
+  </box>
+  <social-account of="{social.search}" if="{social.search.step == 'found'}" />
+</component>

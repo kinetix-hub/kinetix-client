@@ -1,0 +1,52 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who wants to be a friend, who was asked to be one, and who may not ask. -->
+<component name="social-invitations">
+  <column class="filter raised">
+    <row class="kinds">
+      <radio value="{social-choice.list}" option="received" text="{tr('social.invitations.received', count: social.counts.received)}" />
+      <radio value="{social-choice.list}" option="sent" text="{tr('social.invitations.sent', count: social.counts.sent)}" />
+      <radio value="{social-choice.list}" option="blocked" text="{tr('social.invitations.blocked', count: social.counts.blocked)}" />
+    </row>
+  </column>
+  <table if="{social-choice.list == 'received'}">
+    <table-head>
+      <table-title class="invited" text="{tr('social.friends.main')}" />
+      <table-title class="by" text="{tr('social.invitations.by')}" />
+      <table-title class="rest" text="{tr('social.invitations.at')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in social.received" set="{social-choice.chosen}" to="{one.account}" checked="{social-choice.chosen == one.account}">
+        <table-cell class="invited"><label class="title" text="{server(one.title)}" if="{one.title}" /><label class="text" text="{one.name}" /><icon-button class="received-edit" icon="edit" if="{social-choice.chosen == one.account}" /></table-cell>
+        <table-cell class="by" text="{one.by}" />
+        <table-cell class="rest" text="{one.at}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <table if="{social-choice.list == 'sent'}">
+    <table-head>
+      <table-title class="invited" text="{tr('social.friends.main')}" />
+      <table-title class="by" text="{tr('social.invitations.by')}" />
+      <table-title class="rest" text="{tr('social.invitations.at')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in social.sent" set="{social-choice.chosen}" to="{one.account}" checked="{social-choice.chosen == one.account}">
+        <table-cell class="invited"><label class="title" text="{server(one.title)}" if="{one.title}" /><label class="text" text="{one.name}" /><icon-button class="sent-edit" icon="edit" if="{social-choice.chosen == one.account}" /></table-cell>
+        <table-cell class="by" text="{one.by}" />
+        <table-cell class="rest" text="{one.at}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <table if="{social-choice.list == 'blocked'}">
+    <table-head>
+      <table-title class="blocked" text="{tr('social.friends.main')}" />
+      <table-title class="rest" text="{tr('social.invitations.since')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in social.blocked" set="{social-choice.chosen}" to="{one.account}" checked="{social-choice.chosen == one.account}">
+        <table-cell class="blocked"><label class="text" text="{one.name}" /><icon-button class="blocked-edit" icon="edit" if="{social-choice.chosen == one.account}" /></table-cell>
+        <table-cell class="rest" text="{one.at}" />
+      </table-row>
+    </table-rows>
+  </table>
+</component>

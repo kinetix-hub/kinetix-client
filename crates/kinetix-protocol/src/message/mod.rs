@@ -12,6 +12,7 @@ mod closer;
 mod container;
 mod depot;
 mod forge;
+mod friends;
 mod guild;
 mod highscores;
 mod houses;
@@ -64,6 +65,9 @@ pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
 pub use forge::{
     ForgeDeed, ForgeLuck, ForgeNews, ForgePair, ForgePast, ForgePrices, ForgeResult, ForgeStock, ForgeThing,
+};
+pub use friends::{
+    AccountCharacter, AccountFacts, Badge, Blocked, FoundAccount, Friend, FriendNews, Invitation, Openness,
 };
 pub use guild::{
     Candidate, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage,
@@ -246,6 +250,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x5A => input.calendar()?,
             0xB1 => input.highscores()?,
             0xD2..=0xD4 => input.vips(code)?,
+            0x74 => input.friends()?.unwrap_or(Message::Later(code)),
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,
             0xED => input.outcome()?,

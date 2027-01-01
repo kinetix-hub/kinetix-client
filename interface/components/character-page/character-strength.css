@@ -1,0 +1,42 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of TwoPaneFrame, in the official CharacterInfoDialog.qml, and of CharacterCombatStatBlock.qml. */
+character-page character-offence, character-page character-defence, character-page character-misc { flex: 1; min-height: 0; }
+character-page .strength {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+character-page .strength > .halves { flex-grow: 1; flex-shrink: 0; padding: var(--margin-related); gap: 4px; }
+character-page .halves > .half { flex: 1; min-width: 0; gap: var(--margin-unrelated); }
+character-page .halves > .half.near { gap: var(--margin-related); }
+character-page character-stat { gap: var(--margin-related); flex-shrink: 0; }
+character-page character-stat.inner { margin-left: var(--margin-unrelated); }
+character-page .near > character-stat { gap: 2px; }
+character-page .half .whole, character-page .half .source { gap: var(--margin-related); flex-shrink: 0; }
+character-page .half .whole { align-items: center; }
+character-page .half .what { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+character-page .half .group > label { white-space: nowrap; text-overflow: ellipsis; }
+character-page .half .total { white-space: nowrap; }
+character-page .half .total.better { color: var(--text-better); }
+character-page .half .total.worse { color: var(--text-worse); }
+
+/* As wide as "* 555.55% ", so that the numbers end in the same place. */
+character-page .half .share { width: 74px; margin-left: var(--margin-unrelated); text-align: right; white-space: nowrap; flex-shrink: 0; }
+
+character-page .half .group { gap: var(--margin-related); flex-shrink: 0; }
+character-page .augmented { gap: 2px; margin-left: var(--margin-unrelated); }
+character-page .augmented .share { margin-left: var(--margin-related); }
+character-page .drinks { flex-wrap: wrap; gap: var(--margin-related); }
+character-page .blessed > .blessings { width: 12px; height: 12px; flex-shrink: 0; click-sounds: var(--button-sounds); }
+character-page .blessings { background-image: url(windows/cyclopedia/cyclopedia/character-blessings.png); }
+character-page .blessings:active { background-image: url(windows/cyclopedia/cyclopedia/character-blessings-pressed.png); }
+character-page .blessings.gold { background-image: url(windows/cyclopedia/cyclopedia/character-blessings-gold.png); }
+character-page .blessings.gold:active { background-image: url(windows/cyclopedia/cyclopedia/character-blessings-gold-pressed.png); }
+character-page .blessings.green { background-image: url(windows/cyclopedia/cyclopedia/character-blessings-green.png); }
+character-page .blessings.green:active { background-image: url(windows/cyclopedia/cyclopedia/character-blessings-green-pressed.png); }

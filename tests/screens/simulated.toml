@@ -2311,3 +2311,63 @@ difficulty = "all"
 [soulseals-question]
 text = 'Are you sure you want to fight "Cyclops Smith" for'
 price = 30
+
+# The Social window.
+[social-choice]
+tab = "friends"
+group = "all"
+list = "received"
+badges = "all"
+name = "Dorn"
+chosen = 2
+
+[social]
+searches = false
+visits = false
+can-search = true
+tabs = [
+    { name = "join", why = "Not possible yet." },
+    { name = "assemble", why = "Not possible yet." },
+    { name = "friends" },
+    { name = "invitations", calls = true },
+    { name = "search" },
+    { name = "badges" },
+    { name = "rules" },
+]
+counts = { received = 2, sent = 1, blocked = 1 }
+friends = [
+    { account = 1, name = "Aurora Knight", title = "Gold Hoarder", vocation = "Elite Knight", world = "Kinetix", level = 1120, look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }, group = "close" },
+    { account = 2, name = "Bento of the Long Walks", vocation = "Royal Paladin", world = "Kinetix", level = 84, look = { outfit = 129, colors = [10, 50, 80, 110], addons = 0 }, group = "friends" },
+    { account = 3, name = "Dorn", vocation = "Master Sorcerer", world = "Kinetix", level = 8, look = { outfit = 130, colors = [0, 94, 30, 12], addons = 1 }, group = "contacts" },
+]
+received = [
+    { account = 2, name = "Dorn", title = "Gold Hoarder", by = "Bento of the Long Walks", at = "2027-01-01, 12:30:05" },
+    { account = 5, name = "Ana", by = "Ana", at = "2026-12-31, 08:01:59" },
+]
+sent = [{ account = 2, name = "Caio", by = "Aurora Knight", at = "2026-12-30, 21:14:00" }]
+blocked = [{ account = 2, name = "Somebody Loud", at = "2026-12-24, 18:00:00" }]
+
+[social.search]
+step = "found"
+can-ask = true
+facts = { is-online = false, last-login = "2026-12-31, 22:10:45", has-premium = true, loyalty = "Scout of Tibia", badges = [{ picture = "n1", name = "Fledgling Hero" }, { picture = "n5", name = "Veteran Hero" }, { picture = "n8", name = "Loyal Member" }] }
+characters = [
+    { number = 1, name = "Dorn", is-main = true, is-online = true, title = "Gold Hoarder", vocation = "Master Sorcerer", world = "Kinetix", level = 208, look = { outfit = 130, colors = [0, 94, 30, 12], addons = 1 } },
+    { number = 2, name = "Dorn the Second", is-main = false, is-online = false, vocation = "Elder Druid", world = "Kinetix", level = 45, look = { outfit = 144, colors = [20, 40, 60, 80], addons = 0 } },
+]
+
+[social-marks]
+badges = [
+    { number = 1, picture = "n1", name = "Fledgling Hero", about = "Earned for reaching a total of 500 levels with all the characters of the account.", is-own = true, is-shown = true },
+    { number = 2, picture = "n2", name = "Veteran Hero", about = "Earned for reaching a total of 1000 levels with all the characters of the account.", is-own = true, is-shown = false },
+    { number = 3, picture = "n3", name = "Senior Hero", about = "Earned for reaching a total of 2000 levels with all the characters of the account.", is-own = false, is-shown = false },
+]
+rules = [
+    { group = 3, name = "close", characters = true, account = true, inspection = true, characters-held = false, account-held = true, inspection-held = false },
+    { group = 2, name = "friends", characters = true, account = true, inspection = false, characters-held = false, account-held = true, inspection-held = false },
+    { group = 1, name = "contacts", characters = false, account = true, inspection = false, characters-held = false, account-held = true, inspection-held = false },
+    { group = 0, name = "others", characters = false, account = true, inspection = false, characters-held = false, account-held = false, inspection-held = false },
+]
+
+[friend-question]
+name = "Bento of the Long Walks"

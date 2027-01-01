@@ -1,0 +1,57 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The pages of the store and of the titles. Sizes of the official CharacterInfoDialog.qml. */
+character-page character-bought {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 11px 6px 6px;
+  gap: var(--margin-unrelated);
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+character-page .bought-none { margin-left: var(--margin-unrelated); }
+character-page .bought-blessings { flex-wrap: wrap; margin-left: var(--margin-unrelated); margin-right: var(--margin-related); }
+character-page .bought-jobs { flex-wrap: wrap; margin-left: var(--margin-unrelated); }
+character-page .bought-half { width: 50%; height: 15px; gap: var(--margin-related); }
+character-page .bought-dresses { margin-left: var(--margin-unrelated); gap: 2px; }
+character-page .bought-dresses > row { gap: var(--margin-related); }
+character-page .house-items { flex-wrap: wrap; }
+character-page .house-item { width: 50%; height: 78px; padding: 2px; }
+character-page .house-item > row {
+  flex: 1;
+  padding: 4px;
+  gap: var(--margin-related);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+character-page .house-item column { flex: 1; min-width: 0; }
+character-page .house-picture { width: 65px; height: 65px; flex-shrink: 0; padding: 1px 0 0 1px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+character-page .house-picture > item { width: 63px; height: 63px; }
+
+character-page character-titles { flex: 1; min-height: 0; gap: var(--margin-related); }
+character-page .title-worn { height: 20px; align-items: center; justify-content: center; }
+character-page .title-worn > label { color: var(--text-highlight); }
+character-page .title-worn.waiting-true > label { color: var(--text-caption); }
+character-page .title-worn > row { position: absolute; right: 0; top: 0; height: 20px; gap: var(--margin-related); align-items: center; }
+character-page .title-waiting { background-image: url(components/help/warning.png); }
+character-page icon-button > .icon.title-remove { width: 5px; height: 8px; background-image: url(windows/cyclopedia/cyclopedia/title-remove.png); }
+character-page .title-list { flex: 1; min-height: 0; }
+character-page .title-list > .content { flex: 1; min-height: 0; }
+character-page .title-filter { gap: var(--margin-unrelated); flex-shrink: 0; align-items: start; }
+character-page .title-filter > column { gap: var(--margin-related); }
+character-page .title-search { flex: 1; align-self: center; height: 16px; }
+character-page .title-search > input { height: 14px; padding: 0 1px 0 4px; }
+character-page .title-search > icon-button { width: 14px; height: 14px; }
+character-page .title-list table { flex: 1; }
+character-page .title-name { flex: 1; min-width: 0; }
+character-page .title-name > .text { flex: 1; }
+character-page .title-name.worn-true > .text { color: var(--text-worse); }
+character-page .title-mark { width: 80px; flex-shrink: 0; }
+character-page table-cell.title-mark { align-items: center; justify-content: center; }
+character-page .title-edit { width: 14px; height: 14px; }
+character-page .title-yes, character-page .title-no { width: 12px; height: 9px; background-image: url(windows/cyclopedia/cyclopedia/title-yes.png); }
+character-page .title-no { background-image: url(windows/cyclopedia/cyclopedia/title-no.png); }
+character-page .title-mark > help { position: absolute; right: 2px; top: 2px; }

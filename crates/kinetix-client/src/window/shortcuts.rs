@@ -28,6 +28,7 @@ use crate::prey::{self, Preys};
 use crate::proficiency;
 use crate::pvp;
 use crate::session::Session;
+use crate::social;
 use crate::soulseals::Soulseals;
 use crate::talk::Channel;
 use crate::tasks::{self, Tasks};
@@ -100,6 +101,9 @@ impl App {
             return true;
         }
         if is_free && code == KeyCode::Escape && self.stage.interface.escape() {
+            return true;
+        }
+        if is_free && code == KeyCode::Tab && !keys.ctrl && !keys.alt && self.stage.interface.turn(keys.shift) {
             return true;
         }
         if is_free && self.turns() {
@@ -221,6 +225,7 @@ impl App {
             Deed::OpenProficiency => self.toggle_window(proficiency::WINDOW),
             // The server opens it.
             Deed::OpenRewards => self.stage.change("reward-choice.open", true.into()),
+            Deed::OpenSocial(page) => self.open_social(page),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),
@@ -245,6 +250,16 @@ impl App {
                 }
             }
         }
+    }
+
+    /// The same key closes it again.
+    fn open_social(&mut self, page: &'static str) {
+        if self.stage.interface.is_open(social::WINDOW) && self.stage.text(social::TAB) == page {
+            self.stage.close(social::WINDOW);
+            return;
+        }
+        self.stage.change(social::TAB, page.into());
+        self.stage.open_window(social::WINDOW);
     }
 
     fn open_cyclopedia(&mut self, tab: &str) {

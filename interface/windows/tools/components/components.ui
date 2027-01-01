@@ -73,6 +73,7 @@
       <frame caption="element-icon"><element-icon-example /></frame>
       <frame caption="condition-icon"><condition-icon-example /></frame>
       <frame caption="condition-bar"><condition-bar-example /></frame>
+      <frame caption="character-page"><character-page-example /></frame>
     </column>
   </column>
   <separator />

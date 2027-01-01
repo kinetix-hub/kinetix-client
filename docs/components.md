@@ -57,6 +57,7 @@ beside it.
 | `condition-bar` | the frame with an image for each one, and what each means | `conditions` |
 | `combat-controls` | how the character fights, beside the inventory | `small`: in one line |
 | `account-badge` | what an account got in the game | `picture`: from `n1` to `n27`; `name` |
+| `character-page` | everything that is told of a character: who it is, a menu, and the page that was chosen. Only one window can have it at a time, because what is chosen in it has one place, `cyclopedia-choice`. Its parts are `character-section` of the menu, the pages `character-general`, `character-offence`, `character-defence`, `character-misc`, `character-history`, `character-achievements`, `character-belongings`, `character-looks`, `character-bought`, `character-titles` and `character-worn`, and `character-stat` and `worn-slot` inside them | `of`: path, as `cyclopedia.character`. The history has `cause`, when it also tells it; the slot has `name` and `chosen` |
 | `character-lines` | the numbers of a character, from its level to its training | `of`: path of them, as `player`; `hidden`: path of what is not shown, by the names of the bars; it is always given, and may have nothing |
 | `ability-lines` | the eight skills of a character | `of`: path of them, as `player.skills`; `hidden`: as above |
 | `ability-line` | one skill | `name`: as `sword`; `of`: path of it; `less`: whether it has no bar |

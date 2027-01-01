@@ -255,6 +255,8 @@ pub struct Node {
     pub beside: String,
     /// Escape is for this window while it is in the front, also when nobody types in it.
     pub escapes: bool,
+    /// The key Tab goes through its pages, also while the keyboard is of the game.
+    pub has_pages: bool,
     /// Only for a window: opens where the pointer is, and closes with a press anywhere else.
     pub popup: bool,
     pub pin: Option<Pin>,
@@ -326,6 +328,7 @@ impl Node {
             modal: false,
             beside: String::new(),
             escapes: false,
+            has_pages: false,
             popup: false,
             pin: None,
             hint: String::new(),

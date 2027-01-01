@@ -16,7 +16,7 @@ use crate::value::{Store, Value};
 /// Of an `item`.
 const MOST_ZOOM: f32 = 8.0;
 
-pub(super) const ATTRIBUTES: [&str; 45] = [
+pub(super) const ATTRIBUTES: [&str; 46] = [
     "text",
     "class",
     "style",
@@ -37,6 +37,7 @@ pub(super) const ATTRIBUTES: [&str; 45] = [
     "secret",
     "most",
     "escapes",
+    "pages",
     "modal",
     "beside",
     "reveal",
@@ -174,6 +175,10 @@ impl Interface {
             }
             "behind" => {
                 self.nodes[node].behind = true;
+                return Ok(());
+            }
+            "pages" => {
+                self.nodes[node].has_pages = true;
                 return Ok(());
             }
             "escapes" => {

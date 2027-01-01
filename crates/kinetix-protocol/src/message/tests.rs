@@ -7,6 +7,7 @@ use super::*;
 use crate::bytes::Output;
 
 mod forge;
+mod friends;
 mod guild;
 mod highscores;
 mod houses;
