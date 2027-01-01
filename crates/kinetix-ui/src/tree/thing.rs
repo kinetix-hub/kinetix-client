@@ -23,10 +23,23 @@ pub trait Things {
     /// The same for someone, still and seen from the front.
     fn creature(&mut self, images: &mut Images, look: Look) -> Option<ImageId>;
 
+    /// The mark of what a thing is worth. `None` when it is worth nothing, or the player does not want to see it.
+    fn worth(&self, _: u16) -> Option<Worth> {
+        None
+    }
+
     /// A picture that does not come with the game, by its name.
     fn remote(&mut self, _: &mut Images, _: &str) -> Option<ImageId> {
         None
     }
+}
+
+/// What says how much a thing is worth: an image of the interface, as large as the thing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Worth {
+    pub image: &'static str,
+    /// Over the thing, and not behind it.
+    pub is_over: bool,
 }
 
 /// Where the pointer is in a `picture`, in interface pixels from its corner.
@@ -119,7 +132,15 @@ impl Interface {
             canvas.things.creature(canvas.images, look)
         } else {
             let Some(id) = number("id").filter(|&id| id > 0) else { return };
-            canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1))
+            let worth = self.nodes[node].is_valued.then(|| canvas.things.worth(id)).flatten();
+            let mark = worth.and_then(|worth| Some((canvas.images.load(worth.image).ok()?, worth.is_over)));
+            let picture = canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1));
+            let below = mark.filter(|(_, is_over)| !is_over).map(|(image, _)| image);
+            let above = mark.filter(|(_, is_over)| *is_over).map(|(image, _)| image);
+            for image in below.into_iter().chain(picture).chain(above) {
+                self.paint_zoomed(canvas, place, image, tint, most);
+            }
+            return;
         };
         if let Some(image) = image {
             self.paint_zoomed(canvas, place, image, tint, most);

@@ -13,7 +13,7 @@ use crate::markup::{Attribute, Element};
 use crate::style::State;
 use crate::value::{Store, Value};
 
-pub(super) const ATTRIBUTES: [&str; 39] = [
+pub(super) const ATTRIBUTES: [&str; 40] = [
     "text",
     "class",
     "style",
@@ -38,6 +38,7 @@ pub(super) const ATTRIBUTES: [&str; 39] = [
     "main",
     "through",
     "of",
+    "valued",
     "pull",
     "behind",
     "hint",
@@ -193,6 +194,8 @@ impl Interface {
                 }
                 return Ok(());
             }
+            "valued" if self.nodes[node].tag != "item" => return Err("only an item has it".into()),
+            "valued" => Target::Valued,
             "hint" => Target::Hint,
             "reveal" => Target::Reveal,
             "cell" => {

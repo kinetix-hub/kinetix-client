@@ -74,9 +74,13 @@ pub fn vocation(number: u8) -> u8 {
 
 /// The names of all the kinds, as they are read in this language.
 // ASSUMED(15.40): by name.
-pub fn kinds(stage: &Stage) -> Vec<&'static str> {
+pub fn kinds(has_everything: bool, stage: &Stage) -> Vec<&'static str> {
     let text = |name: &str| stage.interface.translate(&format!("container.kinds.{name}"), &[]);
-    let known = KINDS.into_iter().filter(|name| !["unknown", "gold", "unassigned"].contains(name));
+    let known = KINDS.into_iter().filter(|name| match *name {
+        "unknown" => false,
+        "gold" | "unassigned" => has_everything,
+        _ => true,
+    });
     let mut kinds: Vec<_> = known.chain([WEAPONS]).collect();
     kinds.sort_by_cached_key(|name| text(name));
     kinds
@@ -88,9 +92,9 @@ pub fn listed(names: impl IntoIterator<Item = impl Into<String>>) -> Value {
 
 /// Who buys something, by name, after the choice of nobody.
 pub fn buyers(files: &Appearances) -> Value {
-    let mut names = files.buyers().to_vec();
+    let mut names = files.buyers();
     names.sort_unstable();
-    listed([String::new()].into_iter().chain(names))
+    listed([""].into_iter().chain(names))
 }
 
 /// As much as fits in the place of a thing.

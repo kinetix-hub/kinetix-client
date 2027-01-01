@@ -13,9 +13,11 @@ use anyhow::{Context as _, Result};
 use kinetix_assets::{Appearances, Sprite, SpriteLoader};
 use kinetix_core::{Position, outfit_color};
 use kinetix_render::{ImageId, Images};
-use kinetix_ui::{Look, Things};
+use kinetix_ui::{Look, Things, Worth};
 
 use crate::map::Figure;
+use crate::options::LootColor;
+use crate::prices::Prices;
 use remote::Remote;
 
 /// The next look at what was asked for.
@@ -30,8 +32,24 @@ const PICTURE: u32 = 32;
 /// Far from the numbers of the sprites of the files.
 const FIRST_LOOK: u32 = 0x8000_0000;
 
+/// What says how much a thing is worth, by its grade.
+const FRAMES: [&str; 5] = [
+    "components/item-slot/worth-frame-1.png",
+    "components/item-slot/worth-frame-2.png",
+    "components/item-slot/worth-frame-3.png",
+    "components/item-slot/worth-frame-4.png",
+    "components/item-slot/worth-frame-5.png",
+];
+const CORNERS: [&str; 5] = [
+    "components/item-slot/worth-corners-1.png",
+    "components/item-slot/worth-corners-2.png",
+    "components/item-slot/worth-corners-3.png",
+    "components/item-slot/worth-corners-4.png",
+    "components/item-slot/worth-corners-5.png",
+];
+
 pub struct ItemPictures {
-    files: Rc<Appearances>,
+    pub files: Rc<Appearances>,
     loader: SpriteLoader,
     /// Sprites that were not there when they were painted.
     wanted: Vec<u32>,
@@ -49,6 +67,9 @@ pub struct ItemPictures {
     pub remote: Remote,
     /// When one of them changes.
     next: Option<Instant>,
+    /// What things are worth, and how the player wants to see it.
+    prices: Rc<Prices>,
+    loot_color: LootColor,
 }
 
 impl ItemPictures {
@@ -68,7 +89,13 @@ impl ItemPictures {
             pieces: HashMap::new(),
             remote: Remote::default(),
             next: None,
+            prices: Rc::default(),
+            loot_color: LootColor::None,
         })
+    }
+
+    pub fn follow(&mut self, prices: &Rc<Prices>, loot_color: LootColor) {
+        (self.prices, self.loot_color) = (prices.clone(), loot_color);
     }
 
     /// Before everything is painted again: keeps what is ready.
@@ -184,6 +211,16 @@ impl Things for ItemPictures {
         let place = Place::of(&whole, figure.thing.front);
         let whole = look.quarter.map_or_else(|| fitted(&whole, place), |quarter| part(&whole, place, quarter.into()));
         images.keep_picture(key, whole.width, whole.height, whole.pixels)
+    }
+
+    fn worth(&self, id: u16) -> Option<Worth> {
+        let (images, is_over) = match self.loot_color {
+            LootColor::None => return None,
+            LootColor::Frames => (&FRAMES, false),
+            LootColor::Corners => (&CORNERS, true),
+        };
+        let image = images.get(self.prices.grade(id).checked_sub(1)?)?;
+        Some(Worth { image, is_over })
     }
 
     fn remote(&mut self, images: &mut Images, name: &str) -> Option<ImageId> {

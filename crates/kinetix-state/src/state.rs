@@ -315,6 +315,7 @@ impl State {
             | Message::Guild(_)
             | Message::Store(_)
             | Message::Beasts(_)
+            | Message::Closer { .. }
             | Message::Quests(_)
             | Message::Missions { .. }
             | Message::Followed { .. }

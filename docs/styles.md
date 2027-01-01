@@ -87,7 +87,7 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 |---|---|
 | `color` | a color |
 | `text-outline` | the color of a line around the letters |
-| `text-mark` | the color of what is between two `*`, which are not seen then, and of the words to press of `lines`. Without it they are letters as the others |
+| `text-mark` | the color of what is between two `*`, which are not seen then, and of the words to press of `lines`. Without it they are letters as the others. With `own`, the words say it: `{#f0f000|these}` are yellow |
 | `font-family` | names, separated by commas |
 | `font-size`, `line-height` | a size in `px` |
 | `font-weight` | `normal`, `bold` or a number |

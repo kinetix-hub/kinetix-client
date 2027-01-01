@@ -20,7 +20,7 @@ beside it.
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
 | `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends, or up to `1000` with Shift and Ctrl held |
-| `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
+| `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty; `valued`: whether it also shows what its loot is worth, as the player chose in the options |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `pager` | the buttons that turn the pages of a list | `value`: path of the page, from 0 to `last`; `page` and `pages`: what is read between the buttons |
 | `search` | a field with a button that erases it | `value`: path |
@@ -34,7 +34,7 @@ beside it.
 | `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
-| `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it |
+| `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it; `plain`: whether what the character has does not matter, as in the Cyclopedia |
 | `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable`, `cosmetic-token`, `charm-points` or `charm-echoes`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |

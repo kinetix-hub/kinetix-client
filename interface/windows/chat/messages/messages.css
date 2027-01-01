@@ -22,3 +22,6 @@
 .red { color: var(--speech-red); }
 .green { color: var(--speech-green); }
 .light-blue { color: var(--speech-light-blue); }
+
+/* What was found: each thing says its own color. */
+.colored { color: var(--speech-white); text-mark: own; }

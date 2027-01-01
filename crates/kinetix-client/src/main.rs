@@ -43,6 +43,7 @@ mod panels;
 mod paper;
 mod party;
 mod pictures;
+mod prices;
 mod pvp;
 mod quests;
 mod session;
@@ -136,7 +137,7 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
         let (mut view, game) = arguments.open_game()?;
         view.look_at(arguments.look.0, arguments.look.1);
         view.follow(&stage.choices);
-        stage.pictures = Some(view.pictures()?);
+        stage.see_things(view.pictures()?);
         let empty = Scene::default();
         let land: &dyn Land = match (&scene, &arguments.replay) {
             (None, Some(recording)) => {
@@ -194,7 +195,7 @@ fn snapshot(arguments: &Arguments, path: &Path) -> Result<()> {
         println!("{} sprites drawn, {} on the card", view.world.len(), view.world.sprites.len());
         map = Some(view);
     } else if arguments.things.is_some() {
-        stage.pictures = Some(arguments.open_game()?.0.pictures()?);
+        stage.see_things(arguments.open_game()?.0.pictures()?);
     }
     stage.update();
     Split::default().update(Instant::now(), &mut stage, &Layouts::default());

@@ -21,10 +21,10 @@
     </row>
     <column class="stored">
       <row class="stash" if="{locker-choice.place == 'stash'}">
-        <item-slot class="of-stash" of="{locker.found.stash}" />
+        <item-slot class="of-stash" of="{locker.found.stash}" valued="{true}" />
         <button class="retrieve" text="{tr('move-amount.title-retrieve')}" />
       </row>
-      <row class="slots" if="{!(locker-choice.place == 'stash')}"><item-slot for="thing in locker.items" of="{thing}" /></row>
+      <row class="slots" if="{!(locker-choice.place == 'stash')}"><item-slot for="thing in locker.items" of="{thing}" valued="{true}" /></row>
     </column>
     <box class="taking">
       <box class="taker" hint="{tr('locker.no-containers')}" if="{locker.found.is-container}">

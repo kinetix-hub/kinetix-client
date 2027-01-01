@@ -10,7 +10,6 @@ use kinetix_script::GameCommand;
 use kinetix_state::State;
 use kinetix_ui::Value;
 
-use crate::analysers::Prices;
 use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
@@ -112,8 +111,8 @@ impl Locker {
     }
 
     /// Returns what to ask the server for.
-    pub fn update(&mut self, game: &Game, prices: &Prices, stage: &mut Stage, layouts: &Layouts) -> Option<Order> {
-        self.stash.update(&game.appearances, prices, stage, layouts);
+    pub fn update(&mut self, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Option<Order> {
+        self.stash.update(&game.appearances, stage, layouts);
         self.update_search(&game.state, &game.appearances, stage)
     }
 

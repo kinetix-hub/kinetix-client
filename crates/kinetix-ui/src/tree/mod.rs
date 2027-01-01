@@ -42,7 +42,7 @@ use input::Pointer;
 use inspect::Inspector;
 use node::{Nodes, Pin};
 use sounds::Asked;
-pub use thing::{Look, NoThings, Pointed, Things};
+pub use thing::{Look, NoThings, Pointed, Things, Worth};
 
 /// Mistakes found while running are kept up to this many, each once.
 const MOST_PROBLEMS: usize = 50;

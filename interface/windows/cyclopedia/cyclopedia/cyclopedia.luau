@@ -7,6 +7,10 @@ window:on("click", "#tracker", function()
     client.act("bestiary-tracker")
 end)
 
+window:on("click", "#manage-loot", function()
+    ui.window("manage-containers"):open()
+end)
+
 window:on("click", "#close", function()
     window:close()
 end)

@@ -3,6 +3,7 @@
 
 //! Everything that is said: the chat, the texts over the map and what the player answers.
 
+mod loot;
 mod notices;
 mod npcs;
 mod spread;
@@ -396,12 +397,12 @@ impl Talk {
             Some((tab, given)) if *tab == channel.tab => {
                 let new = channel.lines.iter().rev().take_while(|line| line.number > *given).count();
                 for line in channel.lines.iter().skip(channel.lines.len() - new) {
-                    let line = written(line, &self.log, &stage.interface);
+                    let line = written(line, &self.log, stage);
                     stage.push("chat.lines", line, MOST_LINES);
                 }
             }
             _ => {
-                let lines = channel.lines.iter().map(|line| written(line, &self.log, &stage.interface)).collect();
+                let lines = channel.lines.iter().map(|line| written(line, &self.log, stage)).collect();
                 stage.change("chat.lines", Value::List(lines));
             }
         }
@@ -430,11 +431,18 @@ fn id_of(tab: &Tab) -> String {
 }
 
 /// A line as it is read.
-fn written(line: &Line, log: &Log, interface: &Interface) -> Value {
+fn written(line: &Line, log: &Log, stage: &Stage) -> Value {
+    let interface = &stage.interface;
+    let mut is_colored = false;
     let of = |key: &str, name: &str| interface.translate(key, &[("name", Value::Text(name.to_owned()))]);
     let words = match &line.words {
         // Only the game says these, never a player.
         Words::Text(text) => interface.server_text(text),
+        Words::Loot(text) => {
+            let (text, has_colors) = stage.loot_text(&interface.server_text(text));
+            is_colored = has_colors;
+            text
+        }
         // Who is not a player has no level.
         Words::Said { who, level, text } if *level > 0 && log.levels => format!("{who} [{level}]: {text}"),
         Words::Said { who, text, .. } => format!("{who}: {text}"),
@@ -451,7 +459,8 @@ fn written(line: &Line, log: &Log, interface: &Interface) -> Value {
     Value::map([
         ("number", Value::Number(line.number as f64)),
         ("text", Value::Text(text)),
-        ("color", Value::Text(format!("var(--speech-{})", line.tint.name()))),
+        ("color", Value::Text(format!("var(--speech-{})", if is_colored { "white" } else { line.tint.name() }))),
+        ("colored", is_colored.into()),
     ])
 }
 

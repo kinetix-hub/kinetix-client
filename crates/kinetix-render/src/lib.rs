@@ -21,5 +21,5 @@ pub use geometry::{Color, Point, Rect, Size};
 pub use gpu::{Frame, Gpu, Screen, Snapshot};
 pub use images::{ImageId, Images, read_image, read_png};
 pub use sprites::{SpritePlace, Sprites};
-pub use text::{Fonts, TextBlock, TextStyle};
+pub use text::{Colored, Fonts, Marks, TextBlock, TextStyle};
 pub use world::{LightMap, PALETTE, Paint, Smoothing, World};

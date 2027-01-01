@@ -22,6 +22,6 @@ pub use locale::Locale;
 pub use style::Cursor;
 pub use tree::{
     Corner, EVENTS, Event, Interface, Key, Keyboard, Look, MOST_BARS, NoThings, PanelPlace, Pointed, Side, Things,
-    copy_of,
+    Worth, copy_of,
 };
 pub use value::{Store, Value, overlap};

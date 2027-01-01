@@ -25,4 +25,4 @@ pub use races::{Race, Races};
 pub use sheet::Sprite;
 pub use sounds::{Ambience, Music, MusicKind, SoundEffect, SoundKind, Sounds, ThingSound};
 pub use spells::{Parameter, Rune, Spell, SpellGroup, Spells, Vocation};
-pub use trade::{Market, Trade};
+pub use trade::{Deal, Market, Trade};

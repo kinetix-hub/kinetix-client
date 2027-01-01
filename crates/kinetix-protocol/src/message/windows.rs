@@ -16,7 +16,8 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,
         0x74 => FRIENDS,
-        0x76 => &[Kind(&[(&[0], &[Bytes(5), Few(&[SEEN])]), (&[1], &[Bytes(5), WORN])])],
+        // A player who is looked at closely. The things are read in `closer`.
+        0x76 => &[Kind(&[(&[1], &[Bytes(5), WORN])])],
         // These only close something.
         0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC => &[],
         0x80 => CHARACTER_SALE,

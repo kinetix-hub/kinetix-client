@@ -8,7 +8,7 @@
       <row class="slots">
         <box class="slot used-{slot.is-used}" for="slot in group.slots">
           <box class="secret" hint="{tr('bestiary.loot-secret-' + slot.is-event)}" if="{slot.is-used}"><box class="question" through="" if="{!slot.thing}" /></box>
-          <item class="thing" of="{slot.thing}" hint="{slot.name}" if="{slot.thing}">
+          <item class="thing" of="{slot.thing}" valued="{true}" set="{cyclopedia-choice.item}" to="{slot.thing.id}" hint="{slot.name}" if="{slot.thing}">
             <label class="how-many" through="" text="1+" if="{slot.many}" /><label class="how-many" through="" text="1" if="{!slot.many}" />
           </item>
           <box class="only-event" hint="{tr('bestiary.loot-event', name: slot.name)}" if="{slot.is-event}" through="" />

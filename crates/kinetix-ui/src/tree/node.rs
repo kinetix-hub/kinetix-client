@@ -41,6 +41,8 @@ pub enum Target {
     Reveal,
     /// What an `item` shows.
     Thing,
+    /// Whether an `item` also shows what it is worth.
+    Valued,
     /// Which square of its image is shown.
     Cell,
 }
@@ -68,6 +70,7 @@ impl Target {
             Self::Hint => "hint",
             Self::Reveal => "reveal",
             Self::Thing => "of",
+            Self::Valued => "valued",
             Self::Cell => "cell",
         }
     }
@@ -233,6 +236,8 @@ pub struct Node {
     pub log: Option<Log>,
     /// Only for an `item`: where in the data is what it shows.
     pub thing: Option<String>,
+    /// The thing is seen with the mark of what it is worth.
+    pub is_valued: bool,
     /// Of a `picture`: which one of those that the client draws.
     pub drawn: Option<String>,
     /// Only for a `plot`: where in the data are its numbers, from 0 to 1.
@@ -298,6 +303,7 @@ impl Node {
             field: None,
             log: None,
             thing: None,
+            is_valued: false,
             drawn: None,
             plot: None,
             modal: false,

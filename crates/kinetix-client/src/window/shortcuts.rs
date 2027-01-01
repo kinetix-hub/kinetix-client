@@ -185,6 +185,7 @@ impl App {
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::ToggleGuild => self.toggle_window("guild"),
             Deed::ToggleCyclopedia => self.toggle_window("cyclopedia"),
+            Deed::OpenItems => self.open_cyclopedia("items"),
             Deed::OpenBestiary => self.open_cyclopedia("bestiary"),
             Deed::OpenCharms => self.open_cyclopedia("charms"),
             Deed::OpenBosstiary => self.open_cyclopedia("bosstiary"),

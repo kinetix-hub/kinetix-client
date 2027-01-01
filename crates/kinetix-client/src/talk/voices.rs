@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use kinetix_core::Position;
 use kinetix_protocol::{Message, Speech};
-use kinetix_render::{Color, DrawList, Fonts, Point, Rect, TextBlock, TextStyle};
+use kinetix_render::{Color, DrawList, Fonts, Marks, Point, Rect, TextBlock, TextStyle};
 use kinetix_state::texts;
 use kinetix_ui::{Interface, Value};
 
@@ -161,7 +161,7 @@ impl Voices {
                     weight: 700,
                     wrap: true,
                     ellipsis: false,
-                    marks: false,
+                    marks: Marks::None,
                 };
                 let block = fonts.layout(&lines.join("\n"), &style, Some((WIDEST * scale).min(place.width)));
                 said.block = Some((block.aligned(0.5), scale));

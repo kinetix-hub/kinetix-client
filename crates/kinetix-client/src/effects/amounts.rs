@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 use kinetix_core::Position;
-use kinetix_render::{Color, Point, Rect, TextBlock, TextStyle};
+use kinetix_render::{Color, Marks, Point, Rect, TextBlock, TextStyle};
 
 use super::Number;
 use crate::stage::Over;
@@ -57,7 +57,7 @@ impl Amounts {
                     weight: 700,
                     wrap: false,
                     ellipsis: false,
-                    marks: false,
+                    marks: Marks::None,
                 };
                 over.fonts.layout(&number.amount.to_string(), &style, None)
             });

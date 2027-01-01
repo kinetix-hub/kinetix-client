@@ -40,7 +40,8 @@ fn each_thing_goes_to_its_tab() {
     assert_eq!((text(&chat, &HELP), last(&chat, &HELP).0), ("found".into(), Tint::Yellow));
     chat.apply(&said(13, None, "maintenance"), NOON);
     chat.apply(&Message::Text { mode: 31, channel: None, text: "Loot: {3031|gold}".into() }, NOON);
-    assert_eq!((text(&chat, &Tab::Log), last(&chat, &Tab::Log).0), ("Loot: gold".into(), Tint::Green));
+    // Its items keep their numbers, which say the color of each name.
+    assert_eq!(last(&chat, &Tab::Log), (Tint::Green, Words::Loot("Loot: {3031|gold}".into())));
     // A failure is only seen on the screen, and a bark only heard.
     assert!(!chat.apply(&Message::Text { mode: 21, channel: None, text: "Sorry.".into() }, NOON));
     assert!(!chat.apply(&said(36, None, "Meep!"), NOON));

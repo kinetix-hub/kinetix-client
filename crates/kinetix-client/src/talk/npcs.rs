@@ -48,7 +48,7 @@ impl NpcLines {
 
     pub fn show(&mut self, log: &Log, stage: &mut Stage) {
         for (line, has_links) in self.new.drain(..) {
-            let mut line = written(&line, log, &stage.interface);
+            let mut line = written(&line, log, stage);
             if let Value::Map(parts) = &mut line {
                 parts.insert("links".into(), Value::Bool(has_links));
             }

@@ -20,6 +20,7 @@ use crate::arguments::Arguments;
 use crate::map;
 use crate::options::{self, Choices};
 use crate::pictures::ItemPictures;
+use crate::prices::Prices;
 pub use menu::Asker;
 use menu::Menu;
 
@@ -112,6 +113,8 @@ pub struct Stage {
     chosen: Option<(Asker, usize)>,
     /// The items of the game. Nothing without its files.
     pub pictures: Option<ItemPictures>,
+    /// What they are worth.
+    pub prices: Rc<Prices>,
     pub taken: Taken,
     /// The options, and how many times something of them changed.
     pub choices: Choices,
@@ -143,6 +146,7 @@ impl Stage {
             menu: Menu::default(),
             chosen: None,
             pictures: None,
+            prices: Rc::default(),
             taken: Taken::default(),
             choices: Choices::default(),
             option_changes: 0,
@@ -345,11 +349,18 @@ impl Stage {
         Some(())
     }
 
+    /// From now on the windows show the items of these files.
+    pub fn see_things(&mut self, pictures: ItemPictures) {
+        Rc::make_mut(&mut self.prices).files = pictures.files.clone();
+        self.pictures = Some(pictures);
+    }
+
     /// Paints the interface over what `below` paints over the world.
     pub fn paint(&mut self, below: impl FnOnce(Over<'_>)) {
         self.list.clear();
         self.images.next_frame();
         if let Some(pictures) = &mut self.pictures {
+            pictures.follow(&self.prices, self.choices.loot_color);
             pictures.begin(&mut self.images);
         }
         self.interface.paint_behind(&mut self.list, &mut self.images, &mut self.fonts);

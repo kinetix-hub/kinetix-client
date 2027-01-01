@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The shopkeepers who buy an item, or who sell it. -->
+<component name="item-deals" props="title deals side">
+  <column class="item-deals-side">
+    <label text="{title}" />
+    <table class="item-shopkeepers">
+      <table-rows class="untitled">
+        <table-row class="item-deal" for="deal in deals" set="{cyclopedia-choice.items.deal}" to="{side + deal.name}" checked="{side + deal.name == cyclopedia-choice.items.deal}">
+          <table-cell class="item-deal-text" text="{tr('items.deal', price: deal.price, name: deal.name, place: deal.place)}" />
+        </table-row>
+      </table-rows>
+    </table>
+  </column>
+</component>

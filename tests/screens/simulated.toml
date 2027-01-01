@@ -383,8 +383,9 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }]
+tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }]
 has-points = true
+has-gold = true
 can-back = false
 follows = true
 is-full = false
@@ -584,7 +585,46 @@ price = 1900000
 is-short = true
 is-inactive = false
 
+[cyclopedia.items]
+number = 3280
+kinds = ["ammunition", "amulets", "armors", "axes", "boots", "clubs", "containers", "creature-products", "swords", "unassigned"]
+classes = ["all", "0", "1", "2", "3", "4"]
+has-arms = true
+picked = { id = 3280, amount = 0 }
+picked-name = "fire sword"
+is-list-full = false
+things = [
+    { key = "3264:0", number = 3264, name = "sword", tier = 0, units = 0, is-empty = true, thing = { id = 3264, amount = 0 } },
+    { key = "3265:0", number = 3265, name = "two handed sword", tier = 0, units = 0, is-empty = true, thing = { id = 3265, amount = 0 } },
+    { key = "3266:0", number = 3266, name = "battle axe", tier = 0, units = 0, is-empty = true, thing = { id = 3266, amount = 0 } },
+    { key = "3267:0", number = 3267, name = "dagger", tier = 0, units = 0, is-empty = true, thing = { id = 3267, amount = 0 } },
+    { key = "3271:0", number = 3271, name = "spike sword", tier = 0, units = 0, is-empty = true, thing = { id = 3271, amount = 0 } },
+    { key = "3280:0", number = 3280, name = "fire sword", tier = 0, units = 0, is-empty = true, thing = { id = 3280, amount = 0 } },
+    { key = "3281:0", number = 3281, name = "giant sword", tier = 0, units = 0, is-empty = true, thing = { id = 3281, amount = 0 } },
+    { key = "3288:0", number = 3288, name = "magic sword", tier = 0, units = 0, is-empty = true, thing = { id = 3288, amount = 0 } },
+    { key = "3295:0", number = 3295, name = "bright sword", tier = 0, units = 0, is-empty = true, thing = { id = 3295, amount = 0 } },
+    { key = "3296:0", number = 3296, name = "warlord sword", tier = 0, units = 0, is-empty = true, thing = { id = 3296, amount = 0 } },
+    { key = "3301:0", number = 3301, name = "broadsword", tier = 0, units = 0, is-empty = true, thing = { id = 3301, amount = 0 } },
+    { key = "7405:0", number = 7405, name = "havoc blade", tier = 0, units = 0, is-empty = true, thing = { id = 7405, amount = 0 } },
+]
+
+[cyclopedia.items.page]
+about = "Description: The blade is a magic flame.\nAttack: 24 physical + 11 fire\nDefence: 20 +1\nImbuement Slots: 2\nClassification: 2\nTier: 0\nProfessions: knights\nRequired Level: 30\nWeight: 23.00 oz\nWeapon Type: sword\nTradeable In Market: yes\nAugments: none"
+buyers = [
+    { name = "H.L.", place = "Outlaw Camp", price = 335 },
+    { name = "Nah'Bob", place = "Ashta'daramai", price = 8000 },
+    { name = "Haroun", place = "Ashta'daramai", price = 8000 },
+    { name = "Baltim", place = "Port Hope", price = 1000 },
+    { name = "Willard", place = "Edron", price = 1000 },
+]
+sellers = [{ name = "Baltim", place = "Port Hope", price = 1250 }]
+market = 3990
+worth = 8000
+grade = 2
+has-premium = true
+
 [cyclopedia-choice]
+items = { kind = "swords", search = "", class = "all", chosen = "3280:0", source = "npc", own = "", is-listed = true, deal = "buyerHaroun" }
 bosses = { bane = true, archfoe = true, nemesis = true, no-kills = true, few-kills = true, prowess = true, expertise = true, mastery = false }
 boss-search = ""
 boss-search-1 = ""

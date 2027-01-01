@@ -51,6 +51,8 @@ pub type Time = (u8, u8, u8);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Words {
     Text(String),
+    /// What a creature left, with the number of each item: `{3031|gold coin}`.
+    Loot(String),
     Said {
         who: String,
         level: u16,
@@ -208,7 +210,11 @@ impl Chat {
                     return false;
                 }
                 let tab = channel.map_or(Tab::Log, Tab::Channel);
-                self.write(&tab, &Tab::Log, time, look.tint, Words::Text(texts::without_codes(text)));
+                let words = match *mode {
+                    texts::LOOT => Words::Loot(text.clone()),
+                    _ => Words::Text(texts::without_codes(text)),
+                };
+                self.write(&tab, &Tab::Log, time, look.tint, words);
             }
             Message::Amount { mode, text, .. } if !text.is_empty() => {
                 let look = texts::game_text(*mode);

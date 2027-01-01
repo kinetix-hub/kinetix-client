@@ -3,7 +3,7 @@
 
 //! A field on the screen: its letters, what is chosen and the cursor.
 
-use kinetix_render::{Fonts, Point, Rect, TextStyle};
+use kinetix_render::{Fonts, Marks, Point, Rect, TextStyle};
 
 use super::Field;
 use crate::style::Style;
@@ -24,7 +24,7 @@ impl Field {
     }
 
     fn written(&self, style: &Style, scale: f32) -> TextStyle {
-        TextStyle { wrap: self.has_lines, ellipsis: false, marks: false, ..text_style(style, scale) }
+        TextStyle { wrap: self.has_lines, ellipsis: false, marks: Marks::None, ..text_style(style, scale) }
     }
 
     fn measure(&mut self, text: &mut TextBox, style: &TextStyle, fonts: &mut Fonts, room: f32) {
@@ -70,14 +70,15 @@ impl Interface {
         let caret = Rect { width: caret_width(scale), height: line, ..inside };
         field.measure(text, &style, canvas.fonts, inside.width - caret.width);
         let (place, length) = (field.place(field.cursor), field.place(usize::MAX).x);
-        let free = (inside.width - length - caret.width).max(0.0);
+        // The cursor after a text at the right stands in the space around it, and never moves the text.
+        let free = (inside.width - length).max(0.0);
         let seen = first_seen(field.shift, place.x, length, inside.width - caret.width);
         field.shift = match (field.has_lines, is_focused) {
             (true, _) => 0.0,
             (false, true) => seen - (free * own.style.text.align).round(),
             (false, false) => -(free * own.style.text.align).round(),
         };
-        canvas.list.push_clip(inside);
+        canvas.list.push_clip(Rect { width: inside.width + caret.width, ..inside });
         let corner = Point { x: inside.x - field.shift, y: inside.y };
         if is_focused {
             let color = own.style.selection.faded(opacity);
@@ -91,7 +92,9 @@ impl Interface {
                 *block = Some((scale, canvas.fonts.layout(prompt, &style, None)));
             }
             if let Some((_, block)) = block {
-                canvas.list.text(canvas.fonts, block, corner, own.style.prompt.faded(opacity));
+                let free = (inside.width - block.width).max(0.0) * own.style.text.align;
+                let at = Point { x: inside.x + free.round(), ..corner };
+                canvas.list.text(canvas.fonts, block, at, own.style.prompt.faded(opacity));
             }
         }
         let color = own.style.text.color.faded(opacity);

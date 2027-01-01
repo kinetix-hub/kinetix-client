@@ -11,7 +11,6 @@ mod gains;
 mod growth;
 mod hits;
 mod hunt;
-mod prices;
 mod received;
 mod recent;
 mod shown;
@@ -30,10 +29,10 @@ use self::gains::Gains;
 use self::growth::Gained;
 use self::hits::Hits;
 use self::hunt::Hunt;
-pub use self::prices::Prices;
 use self::received::Received;
 use self::shown::Timetable;
 use crate::layouts::Layouts;
+use crate::prices::Prices;
 use crate::stage::Stage;
 
 const DATA: &str = "analysers";
@@ -67,7 +66,8 @@ pub struct Analysers {
     party: Option<PartyHunt>,
     /// The hunt of a party does not always come with them.
     names: BTreeMap<u32, String>,
-    prices: Prices,
+    /// The change of the prices that the sums were made with.
+    prices_seen: u32,
     records: Records,
     kept_records: Records,
     choices: Choices,
@@ -92,7 +92,7 @@ impl Default for Analysers {
             gained: Gained::default(),
             party: None,
             names: BTreeMap::new(),
-            prices: Prices::default(),
+            prices_seen: 0,
             records: Records::default(),
             kept_records: Records::default(),
             choices: Choices::default(),
@@ -104,11 +104,6 @@ impl Default for Analysers {
 }
 
 impl Analysers {
-    /// What things are worth, as the server told it.
-    pub fn prices(&self) -> &Prices {
-        &self.prices
-    }
-
     /// Shows what this player wants to see.
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
         self.choices = Choices::open(stage, layouts);
@@ -147,10 +142,7 @@ impl Analysers {
                 self.raw.add(second, *raw);
                 self.gained.add(second, *total);
             }
-            Message::MarketPrices(prices) => {
-                self.prices.learn(prices);
-                self.timetable.soon();
-            }
+            Message::MarketPrices(_) => self.timetable.soon(),
             Message::PartyHunt(party) => {
                 self.learn_party(party);
                 self.timetable.soon();
@@ -196,7 +188,8 @@ impl Analysers {
     }
 
     pub fn update(&mut self, now: Instant, state: &State, files: &Appearances, stage: &mut Stage, layouts: &Layouts) {
-        if self.choices.follow(stage, layouts) {
+        let prices_seen = std::mem::replace(&mut self.prices_seen, stage.prices.changes);
+        if self.choices.follow(stage, layouts) || prices_seen != self.prices_seen {
             self.timetable.everything();
         }
         for (then, mut what) in std::mem::take(&mut self.found) {
@@ -229,7 +222,6 @@ impl Analysers {
         &mut self,
         step: AnalyserStep,
         state: &State,
-        files: &Appearances,
         stage: &Stage,
         layouts: &Layouts,
     ) -> (Vec<Order>, Option<String>) {
@@ -245,10 +237,10 @@ impl Analysers {
                 if !self::shown::leads(state) {
                     return (Vec::new(), None);
                 }
-                let prices = is_by_leader.then(|| Order::TellPrices(self.own_prices(files)));
+                let prices = is_by_leader.then(|| Order::TellPrices(self.own_prices(&stage.prices)));
                 return (prices.into_iter().chain([Order::PriceByLeader(is_by_leader)]).collect(), None);
             }
-            AnalyserStep::SaveHunt { as_json } => return (Vec::new(), Some(self.save(as_json, files, stage, layouts))),
+            AnalyserStep::SaveHunt { as_json } => return (Vec::new(), Some(self.save(as_json, stage, layouts))),
         }
         (Vec::new(), None)
     }
@@ -265,14 +257,13 @@ impl Analysers {
     }
 
     /// What was found and used counts first, and then what is worth the most: not everything fits.
-    // ASSUMED(15.40): the official client tells the prices that the player chose in the Cyclopedia, which is still
-    // missing here.
-    fn own_prices(&self, files: &Appearances) -> Vec<(u16, u64)> {
+    // ASSUMED(15.40): what is not worth its loot value, as a potion, goes with what it costs.
+    fn own_prices(&self, prices: &Prices) -> Vec<(u16, u64)> {
         let mut known: Vec<u16> = self.loot.items().chain(self.supplies.items()).collect();
         known.sort_unstable();
         known.dedup();
-        let price = |item: u16| (item, self.prices.of_loot(item, files).max(self.prices.of_supply(item, files)));
-        let mut others: Vec<_> = files.traded().map(price).collect();
+        let price = |item: u16| (item, prices.of_loot(item).max(prices.of_supply(item)));
+        let mut others: Vec<_> = prices.files.traded().map(price).collect();
         others.retain(|(item, price)| *price > 0 && known.binary_search(item).is_err());
         others.sort_unstable_by_key(|(_, price)| std::cmp::Reverse(*price));
         let mut prices: Vec<_> = known.into_iter().map(price).filter(|(_, price)| *price > 0).chain(others).collect();
@@ -281,9 +272,9 @@ impl Analysers {
     }
 
     /// Says where the file is.
-    fn save(&self, as_json: bool, files: &Appearances, stage: &Stage, layouts: &Layouts) -> String {
+    fn save(&self, as_json: bool, stage: &Stage, layouts: &Layouts) -> String {
         let now = self.milliseconds(Instant::now());
-        let totals = self.hunt.totals(&self.prices, files);
+        let totals = self.hunt.totals(&stage.prices);
         let (kind, text) = match as_json {
             true => ("json", self.hunt.json(&totals, now)),
             false => ("txt", self.hunt.text(&totals, now)),

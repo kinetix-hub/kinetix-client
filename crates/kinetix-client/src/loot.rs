@@ -13,6 +13,7 @@ use kinetix_ui::Value;
 use toml::{Table, Value as Kind};
 
 use crate::containers::KINDS;
+use crate::cyclopedia::items::{LIST_IS_FULL, LISTED};
 use crate::hands::Hands;
 use crate::layouts::Layouts;
 use crate::stage::{Asker, Stage};
@@ -59,6 +60,8 @@ pub struct Loot {
     wanted: Option<Wanted>,
     given: Option<Given>,
     is_new: bool,
+    /// The thing that the Cyclopedia shows, and whether it is in the list.
+    looked: Option<(u16, bool)>,
     orders: Vec<Order>,
     /// Why something was not done.
     refusal: Option<&'static str>,
@@ -140,6 +143,31 @@ impl Loot {
         self.change_list(stage, layouts, |list| list.push(id));
     }
 
+    /// The page of a thing in the Cyclopedia also says whether it is in the list, and puts it there.
+    fn follow_page(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        let [shown, listed] = LISTED;
+        let Some(id) = stage.number(shown).map(|id| id as u16) else {
+            self.looked = None;
+            return;
+        };
+        let is_listed = self.list().contains(&id);
+        if self.looked == Some((id, is_listed)) && stage.is_true(listed) != is_listed {
+            if is_listed {
+                self.change_list(stage, layouts, |list| list.retain(|&own| own != id));
+            } else {
+                self.add(id, stage, layouts);
+            }
+        }
+        let is_listed = self.list().contains(&id);
+        let is_full = !is_listed && self.list().len() >= MOST_IN_LOOT_LIST;
+        for (path, value) in [(listed, is_listed), (LIST_IS_FULL, is_full)] {
+            if stage.value(path) != Value::Bool(value) {
+                stage.change(path, value.into());
+            }
+        }
+        self.looked = Some((id, is_listed));
+    }
+
     /// What was pressed in the window.
     pub fn obey(&mut self, step: LootStep, hands: &mut Hands, stage: &mut Stage, layouts: &Layouts) {
         if !self.is_ready {
@@ -187,6 +215,7 @@ impl Loot {
                 self.add(id, stage, layouts);
             }
         }
+        self.follow_page(stage, layouts);
         if self.told.as_ref() != Some(state.loot_places()) {
             self.uses_main = state.loot_places().uses_main;
             self.told = Some(state.loot_places().clone());

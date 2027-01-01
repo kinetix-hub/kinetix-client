@@ -11,8 +11,11 @@ use cosmic_text::{
     SwashCache, SwashContent, Weight, Wrap, fontdb,
 };
 
+mod colored;
+
+pub use self::colored::Colored;
 use crate::atlas::Atlas;
-use crate::geometry::{Point, Rect};
+use crate::geometry::{Color, Point, Rect};
 use crate::letter::Fitting;
 
 /// Side of the texture of letters: 1 MB on the graphics card.
@@ -35,15 +38,26 @@ pub struct TextStyle {
     pub wrap: bool,
     /// Ends with "..." what does not fit in the width.
     pub ellipsis: bool,
-    /// What is between two `*` is marked, and the `*` are not seen.
-    pub marks: bool,
+    pub marks: Marks,
+}
+
+/// How some words of a text are told apart. The marks around them are not seen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Marks {
+    #[default]
+    None,
+    /// What is between two `*`.
+    Stars,
+    /// What says its color, as in `{#f0f000|these words}`.
+    Colors,
 }
 
 pub(crate) struct PlacedGlyph {
     pub key: CacheKey,
     pub x: i32,
     pub y: i32,
-    pub is_marked: bool,
+    /// Which marked part it belongs to.
+    pub mark: Option<usize>,
 }
 
 /// A text ready to be drawn, in screen pixels.
@@ -57,9 +71,16 @@ pub struct TextBlock {
     lines: Vec<(usize, f32)>,
     /// Where each marked part is, by its order. One that was broken has a place in each line.
     marks: Vec<(usize, Rect)>,
+    /// The color of each marked part, when they have their own.
+    pub(crate) colors: Vec<Color>,
 }
 
 impl TextBlock {
+    /// Gives each marked part its own color.
+    pub fn colored(self, colors: &[Color]) -> Self {
+        Self { colors: colors.to_vec(), ..self }
+    }
+
     /// The marked part at this point, counted from the corner of the text.
     pub fn mark_at(&self, at: Point) -> Option<usize> {
         self.marks.iter().find(|(_, place)| place.contains(at)).map(|(mark, _)| *mark)
@@ -121,8 +142,13 @@ impl Fonts {
     }
 
     pub fn layout(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> TextBlock {
-        if !style.marks {
-            return self.layout_marked(text, &[], style, width);
+        match style.marks {
+            Marks::None => return self.layout_marked(text, &[], style, width),
+            Marks::Colors => {
+                let Colored { text, places, colors } = Colored::read(text);
+                return self.layout_marked(&text, &places, style, width).colored(&colors);
+            }
+            Marks::Stars => {}
         }
         let (mut plain, mut marks) = (String::with_capacity(text.len()), Vec::new());
         for (place, part) in text.split('*').enumerate() {
@@ -287,6 +313,7 @@ impl Fonts {
             second: None,
             lines: Vec::new(),
             marks: Vec::new(),
+            colors: Vec::new(),
         };
         for (index, run) in buffer.layout_runs().enumerate() {
             if index == 1 && run.line_i == 0 {
@@ -315,7 +342,7 @@ impl Fonts {
                     key: placed.cache_key,
                     x: placed.x,
                     y: placed.y,
-                    is_marked: glyph.metadata > 0,
+                    mark: glyph.metadata.checked_sub(1),
                 });
             }
             block.marks.extend(marked);

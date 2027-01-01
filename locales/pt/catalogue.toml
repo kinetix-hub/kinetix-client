@@ -1,6 +1,7 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
+kinds = "Categorias:"
 level = "Nível"
 level-hint = "Mostra só o que serve para o seu nível"
 vocation = "Voc."

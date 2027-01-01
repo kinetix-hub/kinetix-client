@@ -3,9 +3,11 @@
 
 title = "Cyclopedia"
 back = "Back"
+manage-containers = "Manage Containers"
 tracker = "Bestiary Tracker"
 
 [tabs]
+items = "Items"
 bestiary = "Bestiary"
 charms = "Charms"
 bosstiary = "Bosstiary"

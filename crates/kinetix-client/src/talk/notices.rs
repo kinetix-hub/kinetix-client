@@ -97,7 +97,8 @@ impl Notices {
             Message::Text { mode, text, .. } if !text.is_empty() => {
                 let look = texts::game_text(*mode);
                 let Some(spot) = look.spot else { return };
-                (*mode, spot, look.tint, true, text, texts::without_codes(text))
+                let shown = if *mode == texts::LOOT { text.clone() } else { texts::without_codes(text) };
+                (*mode, spot, look.tint, true, text, shown)
             }
             _ => return,
         };
@@ -131,9 +132,13 @@ impl Notices {
             place.update(now);
             if std::mem::take(&mut place.has_changed) {
                 let shown = place.shown.as_ref().map(|(text, _)| {
-                    let words =
-                        if text.is_of_game { stage.interface.server_text(&text.text) } else { text.text.clone() };
-                    Value::map([("text", Value::Text(words)), ("tint", Value::Text(text.tint.name().into()))])
+                    let words = match text.is_of_game {
+                        true => stage.interface.server_text(&text.text),
+                        false => text.text.clone(),
+                    };
+                    let (words, is_colored) = if text.is_of_game { stage.loot_text(&words) } else { (words, false) };
+                    let tint = if is_colored { "colored" } else { text.tint.name() };
+                    Value::map([("text", Value::Text(words)), ("tint", tint.into())])
                 });
                 stage.change(path, shown.unwrap_or_default());
             }

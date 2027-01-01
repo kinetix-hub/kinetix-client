@@ -109,7 +109,7 @@ impl Analysers {
         }
         if now >= self.timetable.slow {
             self.timetable.slow = now + SLOW;
-            self.show_hunt(now, files, stage);
+            self.show_hunt(now, stage);
             self.show_gains(now, files, stage);
             self.show_experience(now, state, stage);
             self.show_party(state, stage);
@@ -171,9 +171,9 @@ impl Analysers {
         }
     }
 
-    fn show_hunt(&mut self, now: u64, files: &Appearances, stage: &mut Stage) {
+    fn show_hunt(&mut self, now: u64, stage: &mut Stage) {
         self.hunt.reach(now);
-        let totals = self.hunt.totals(&self.prices, files);
+        let totals = self.hunt.totals(&stage.prices);
         let named = |list: &BTreeMap<String, u64>| {
             let row = |(name, count): (&String, &u64)| {
                 Value::map([("name", name.as_str().into()), ("count", (*count as f64).into())])
@@ -202,9 +202,9 @@ impl Analysers {
 
     fn show_gains(&mut self, now: u64, files: &Appearances, stage: &mut Stage) {
         let second = now / 1000;
-        let prices = &self.prices;
-        let loot = |item: u16| prices.of_loot(item, files);
-        let supply = |item: u16| prices.of_supply(item, files);
+        let prices = stage.prices.clone();
+        let loot = |item: u16| prices.of_loot(item);
+        let supply = |item: u16| prices.of_supply(item);
         let both: [(_, _, _, &dyn Fn(u16) -> u64); 2] = [
             ("loot", "loot-analyser", self.loot.summary(second, loot), &loot),
             ("supplies", "supply-analyser", self.supplies.summary(second, supply), &supply),

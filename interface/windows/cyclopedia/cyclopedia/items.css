@@ -1,0 +1,38 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ItemInfoDialog.qml. */
+items-page, .items-page { flex: 1; min-height: 0; gap: var(--margin-unrelated); }
+.items-choice { width: 160px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
+.items-choice > catalogue { width: 160px; flex-grow: 0; flex-shrink: 0; flex-basis: 350px; }
+/* As in the official, the place of the trader stays empty. */
+.items-choice .kinds { margin-bottom: 25px; }
+.items-choice .filters > select { flex-grow: 0; flex-shrink: 0; flex-basis: 77px; }
+.items-source { gap: var(--margin-related); }
+.items-none { flex: 1; min-width: 0; }
+
+item-page, item-deals { flex: 1; min-width: 0; }
+.item-page { gap: var(--margin-related); }
+.item-about { height: 150px; flex-shrink: 0; }
+.item-deals { flex-shrink: 0; gap: var(--margin-related); }
+.item-deals-side { gap: var(--margin-related); }
+.item-shopkeepers { height: 100px; }
+.item-deal { height: 28px; }
+.item-deal-text { flex: 1; min-width: 0; }
+
+/* The empty parts of 10 before and after, with the space around them. */
+.item-values { margin-top: 15px; margin-bottom: 15px; flex-shrink: 0; }
+.item-value { height: 20px; align-items: center; justify-content: space-between; }
+.item-own { gap: var(--margin-related); }
+.item-premium, .item-premium > button { width: 26px; height: 20px; }
+.item-store-sign { position: absolute; left: 5px; top: 5px; width: 16px; height: 10px; background-image: url(windows/cyclopedia/cyclopedia/charms-store.png); }
+/* 12 at the right from outside, with the edge of 1, so that its digits end where the ones with a coin do. */
+#item-own-value { width: 104px; height: 20px; padding: 3px 11px 0 4px; text-align: right; }
+.item-worth { position: absolute; left: 1px; top: 1px; width: 102px; height: 18px; border-image-slice: 7; }
+.item-worth.worth-1 { border-image-source: url(components/item-slot/worth-frame-1.png); }
+.item-worth.worth-2 { border-image-source: url(components/item-slot/worth-frame-2.png); }
+.item-worth.worth-3 { border-image-source: url(components/item-slot/worth-frame-3.png); }
+.item-worth.worth-4 { border-image-source: url(components/item-slot/worth-frame-4.png); }
+.item-worth.worth-5 { border-image-source: url(components/item-slot/worth-frame-5.png); }
+.item-listed { align-items: center; justify-content: end; gap: var(--margin-related); flex-shrink: 0; }
+.item-full { background-image: url(components/help/danger.png); }

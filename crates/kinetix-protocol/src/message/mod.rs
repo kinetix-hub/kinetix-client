@@ -7,6 +7,7 @@
 mod beasts;
 mod bosses;
 mod charms;
+mod closer;
 mod container;
 mod depot;
 mod guild;
@@ -43,6 +44,7 @@ pub use beasts::{
 pub use bosses::{BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, ChosenBoss};
 pub use bosses::{Difficulty, DifficultyNews, DifficultyQuestion};
 pub use charms::{Charm, CharmBook, CharmTarget};
+pub use closer::Seen;
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
 pub use guild::{
@@ -57,7 +59,7 @@ pub use news::{Effect, News, Speech, Trail};
 pub use npc::{NpcTalk, Shop, Ware};
 pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
-pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
+pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Toll, Unjust, Unjustified};
 pub use quests::{Followed, Mission, Quest};
 pub use store::{
     StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage,
@@ -106,17 +108,6 @@ pub struct Tile {
 pub enum Place {
     Tile { at: Position, index: u8 },
     Creature(u32),
-}
-
-/// What a death takes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Toll {
-    /// How much of the usual, in hundredths. It is less after an unfair fight.
-    Part(u8),
-    /// Nothing, because of the Adventurer's Blessing.
-    Blessed,
-    /// Nothing, because of where it was.
-    Free,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -331,6 +322,11 @@ pub enum Message {
     Guild(Box<GuildAnswer>),
     Store(Box<StoreNews>),
     Beasts(Box<BeastNews>),
+    /// Things that the player wants to know everything about.
+    Closer {
+        in_cyclopedia: bool,
+        things: Vec<Seen>,
+    },
     /// Every quest that the character began.
     Quests(Vec<Quest>),
     /// The missions of one of them, as far as the character got.
@@ -450,15 +446,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xD1 => self.killed()?,
             0x17 => Message::Greeting(Greeting::read(input)?),
             0x18 => Message::Ended(input.u8()?),
-            0x28 => {
-                let toll = match input.u8()? {
-                    0 => Toll::Part(input.u8()?),
-                    1 => Toll::Blessed,
-                    2 => Toll::Free,
-                    value => return Err(MessageProblem::Value { what: "the kind of a death", value: value.into() }),
-                };
-                Message::Died { toll, can_redeem: input.u8()? != 0 }
-            }
+            0x28 => Message::Died { toll: input.toll()?, can_redeem: input.u8()? != 0 },
             0x64 => {
                 let center = input.position()?;
                 self.reader.center = Some(center);
@@ -500,6 +488,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xDF => input.coins()?,
             0xEE => input.resource()?,
             0x2F | 0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
+            0x76 if input.left().starts_with(&[closer::THINGS]) => self.closer()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The items: the list at the left, and at the right what is known of the one that is chosen. -->
+<component name="items-page">
+  <row class="items-page">
+    <column class="items-choice">
+      <catalogue data="{cyclopedia.items}" choice="{cyclopedia-choice.items}" plain="{true}" />
+      <column class="items-source" if="{cyclopedia.items.number}">
+        <label text="{tr('items.source')}" />
+        <radio value="{cyclopedia-choice.items.source}" option="npc" text="{tr('items.npc-value')}" />
+        <radio value="{cyclopedia-choice.items.source}" option="market" text="{tr('items.market-value')}" />
+      </column>
+    </column>
+    <vertical-separator />
+    <label class="items-none" text="{tr('items.none')}" if="{!cyclopedia.items.number}" />
+    <item-page of="{cyclopedia.items.page}" if="{cyclopedia.items.number}" />
+  </row>
+</component>

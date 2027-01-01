@@ -9,6 +9,17 @@ use crate::bytes::Input;
 /// Everything is lost.
 const WHOLE: u8 = 255;
 
+/// What a death takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Toll {
+    /// How much of the usual, in hundredths. It is less after an unfair fight.
+    Part(u8),
+    /// Nothing, because of the Adventurer's Blessing.
+    Blessed,
+    /// Nothing, because of where it was.
+    Free,
+}
+
 /// The kills that were not justified in a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Unjustified {
@@ -85,6 +96,15 @@ pub struct Blessings {
 }
 
 impl Input<'_> {
+    pub(super) fn toll(&mut self) -> Result<Toll> {
+        Ok(match self.u8()? {
+            0 => Toll::Part(self.u8()?),
+            1 => Toll::Blessed,
+            2 => Toll::Free,
+            value => return Err(MessageProblem::Value { what: "the kind of a death", value: value.into() }),
+        })
+    }
+
     pub(super) fn unjust(&mut self) -> Result<Message> {
         let mut unjust = Unjust::default();
         for time in &mut unjust.times {

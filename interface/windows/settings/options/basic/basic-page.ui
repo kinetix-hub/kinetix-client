@@ -18,7 +18,7 @@
       <help text="{tr('options.help.hud')}" />
     </row>
     <shown-bars if="{options.action-bars}" />
-    <option-choice text="{tr('options.interface.loot')}" disabled="{true}"
+    <option-choice text="{tr('options.interface.loot')}"
       help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
     <language-lines />
   </frame>

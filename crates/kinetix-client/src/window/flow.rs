@@ -3,9 +3,10 @@
 
 //! What the window does with the account and the session.
 
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use kinetix_protocol::Order;
+use kinetix_protocol::{Message, Order};
 use kinetix_script::{Command, GameCommand};
 use winit::event_loop::ActiveEventLoop;
 
@@ -51,6 +52,9 @@ impl App {
             self.pvp.hear(message);
             self.trades.hear(message);
             self.books.hear(message, now);
+            if let Message::MarketPrices(prices) = message {
+                Rc::make_mut(&mut self.stage.prices).learn(prices);
+            }
             self.analysers.hear(message, now);
             self.bot.hear(message);
         });
@@ -155,6 +159,7 @@ impl App {
         self.loot.close(&mut self.stage);
         self.hands.let_go(&mut self.stage);
         self.stage.pictures = None;
+        self.stage.prices = Rc::default();
         self.layouts.leave(&mut self.stage);
         self.session_at = None;
         self.left_at = None;
@@ -204,8 +209,8 @@ impl App {
                 }
                 Command::Game(GameCommand::Analyser(step)) => {
                     let Some((_, Shown::Session(session))) = &self.map else { continue };
-                    let (state, files) = (&session.game.state, &session.game.appearances);
-                    let (orders, told) = self.analysers.obey(*step, state, files, &self.stage, &self.layouts);
+                    let state = &session.game.state;
+                    let (orders, told) = self.analysers.obey(*step, state, &self.stage, &self.layouts);
                     self.ask(orders);
                     self.refuse(told.as_deref());
                 }
@@ -246,8 +251,10 @@ impl App {
         };
         match result {
             Ok((view, session)) => {
-                self.stage.pictures =
-                    view.pictures().inspect_err(|error| eprintln!("the items are not seen: {error:#}")).ok();
+                match view.pictures() {
+                    Ok(pictures) => self.stage.see_things(pictures),
+                    Err(error) => eprintln!("the items are not seen: {error:#}"),
+                }
                 self.map = Some((view, Shown::Session(Box::new(session))));
                 self.talk = Some(Talk::new(&mut self.stage));
                 self.forget_followed();
@@ -302,6 +309,7 @@ impl App {
         self.battle.open(&mut self.stage, &self.layouts);
         self.containers.open(&mut self.stage, &self.layouts);
         self.loot.open(&mut self.stage, &self.layouts);
+        Rc::make_mut(&mut self.stage.prices).open(&self.layouts);
         self.analysers.open(&mut self.stage, &self.layouts);
         self.trades.open(&mut self.stage, &self.layouts);
         self.books.open(&mut self.stage, &self.layouts);

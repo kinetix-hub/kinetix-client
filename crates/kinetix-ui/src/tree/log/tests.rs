@@ -1,6 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+use kinetix_render::Marks;
+
 use super::*;
 
 fn style() -> TextStyle {
@@ -11,7 +13,7 @@ fn style() -> TextStyle {
         weight: 400,
         wrap: true,
         ellipsis: false,
-        marks: false,
+        marks: Marks::None,
     }
 }
 

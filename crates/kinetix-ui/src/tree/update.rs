@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use kinetix_render::{Fonts, Point, Rect, Size, TextStyle};
+use kinetix_render::{Fonts, Marks, Point, Rect, Size, TextStyle};
 use taffy::{AvailableSpace, Display, FlexDirection, Overflow, Position, compute_leaf_layout};
 
 use super::Interface;
@@ -141,6 +141,10 @@ impl Interface {
                     }
                 }
                 Target::Thing => self.repaint = true,
+                Target::Valued => {
+                    self.nodes[node].is_valued = value.is_true();
+                    self.repaint = true;
+                }
                 Target::Cell => {
                     let cell =
                         value.number().filter(|&cell| (0.0..=MOST_CELLS).contains(&cell)).map(|cell| cell as u32);
@@ -402,14 +406,18 @@ fn same_shape(old: &Style, new: &Style) -> bool {
     look.color = new.text.color;
     look.outline = new.text.outline;
     // Having one hides the marks, which take room.
-    if has_marks(old) == has_marks(new) {
+    if marks(old) == marks(new) {
         look.mark = new.text.mark;
     }
     look == new.text && old.ellipsis == new.ellipsis
 }
 
-fn has_marks(style: &Style) -> bool {
-    style.text.mark.alpha > 0
+fn marks(style: &Style) -> Marks {
+    match style.text.mark.alpha {
+        _ if style.text.has_colors => Marks::Colors,
+        0 => Marks::None,
+        _ => Marks::Stars,
+    }
 }
 
 pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
@@ -420,7 +428,7 @@ pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
         weight: style.text.weight,
         wrap: style.text.wrap && !style.text.is_turned,
         ellipsis: style.ellipsis && !style.text.is_turned,
-        marks: has_marks(style),
+        marks: marks(style),
     }
 }
 

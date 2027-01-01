@@ -147,6 +147,7 @@ pub struct Choices {
     pub status_bar: bool,
     pub waiting_bar: bool,
     pub native_pointer: bool,
+    pub loot_color: LootColor,
     pub target: TargetLook,
     /// The tile and what is on it, under the pointer.
     pub marks_pointed: bool,
@@ -160,6 +161,15 @@ pub struct Choices {
 /// What is used without anything else, as when a file of it is bad.
 const DELAY: u32 = 250;
 const FRAMES: u32 = 60;
+
+/// How it is seen what things are worth.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LootColor {
+    #[default]
+    None,
+    Corners,
+    Frames,
+}
 
 impl Choices {
     pub fn read(options: &Value) -> Self {
@@ -259,6 +269,11 @@ impl Choices {
             status_bar: is("status-bar"),
             waiting_bar: is("waiting-bar"),
             native_pointer: is("native-pointer"),
+            loot_color: match find("loot-color") {
+                Some(Value::Text(name)) if name == "corners" => LootColor::Corners,
+                Some(Value::Text(name)) if name == "frames" => LootColor::Frames,
+                _ => LootColor::None,
+            },
             target: match find("target-look") {
                 Some(Value::Text(name)) if name == "none" => TargetLook { frame: false, color: false },
                 Some(Value::Text(name)) if name == "frame" => TargetLook { frame: true, color: false },

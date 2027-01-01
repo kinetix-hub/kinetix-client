@@ -1,0 +1,35 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is known of an item, who deals with it, and what its loot is worth. -->
+<component name="item-page" props="of">
+  <column class="item-page">
+    <label text="{tr('items.details')}" />
+    <text-area class="item-about" text="{of.about}" if="{of.about}" />
+    <text-area class="item-about" text="{tr('items.loading')}" if="{!of.about}" />
+    <row class="item-deals">
+      <item-deals title="{tr('items.sell-to')}" deals="{of.buyers}" side="buyer" />
+      <item-deals title="{tr('items.buy-from')}" deals="{of.sellers}" side="seller" />
+    </row>
+    <column class="item-values">
+      <row class="item-value"><label text="{tr('items.market-value') + ':'}" /><balance amount="{of.market}" coin="gold" /></row>
+      <row class="item-value">
+        <label text="{tr('items.own-value')}" />
+        <row class="item-own">
+          <box class="item-premium" if="{!of.has-premium}">
+            <button class="blue" set="{store-choice.open}" to="premium" hint="{tr('items.needs-premium')}" />
+            <box class="item-store-sign" through="" />
+          </box>
+          <input id="item-own-value" value="{cyclopedia-choice.items.own}" most="9" prompt="{tr('items.type-to-set')}" disabled="{!of.has-premium}" />
+        </row>
+      </row>
+      <row class="item-value">
+        <label text="{tr('items.result')}" />
+        <box><balance amount="{of.worth}" coin="gold" /><box class="item-worth worth-{of.grade}" through="" /></box>
+      </row>
+    </column>
+    <row class="item-listed">
+      <help class="item-full" text="{tr('items.list-is-full')}" if="{cyclopedia.items.is-list-full}" />
+      <checkbox value="{cyclopedia-choice.items.is-listed}" text="{tr('items.' + loot.filter)}" disabled="{cyclopedia.items.is-list-full}" />
+    </row>
+  </column>
+</component>

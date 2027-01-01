@@ -343,6 +343,9 @@ fn track(token: &Token) -> Result<GridTemplateComponent<String>, String> {
 fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
     match name {
         "color" => color(tokens).and_then(|color| set(move |style| style.text.color = color)),
+        "text-mark" if matches!(tokens, [Token::Word(word)] if word == "own") => {
+            set(|style| style.text.has_colors = true)
+        }
         "text-mark" => color(tokens).and_then(|color| set(move |style| style.text.mark = color)),
         "text-outline" => color(tokens).and_then(|color| set(move |style| style.text.outline = color)),
         "background-color" => color(tokens).and_then(|color| set(move |style| style.background = color)),

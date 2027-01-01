@@ -8,7 +8,7 @@
   <option id="waiting-bar" text="{tr('options.interface.waiting-bar')}"
     help="{tr('options.help.waiting-bar')}" value="{options.waiting-bar}" />
   <column class="part">
-    <option-choice class="short" text="{tr('options.interface.loot')}" disabled="{true}"
+    <option-choice class="short" text="{tr('options.interface.loot')}"
       help="{tr('options.help.loot')}" value="{options.loot-color}" items="{choices.loot-color}" texts="options.interface.loot-choice" />
     <option text="{tr('options.interface.expiry-inventory')}"
       help="{tr('options.help.expiry-inventory')}" value="{options.expiry.inventory}" />

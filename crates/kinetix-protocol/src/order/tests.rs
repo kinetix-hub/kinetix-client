@@ -168,6 +168,7 @@ fn a_fight_is_told_by_the_number_of_the_creature() {
         (Order::Beasts(BeastRequest::FightBoss { question: 9, level: 258 }), &[0xC2, 9, 0, 0, 0, 0, 2, 1]),
         (Order::Beasts(BeastRequest::LeaveBoss(9)), &[0xC2, 9, 0, 0, 0, 1]),
         (Order::Beasts(BeastRequest::ChooseDifficulty { question: 9, level: 3 }), &[0xC2, 9, 0, 0, 0, 2, 3, 0]),
+        (Order::LookCloser(258), &[0xCD, 3, 2, 1, 1]),
         (Order::AskMissions(258), &[0xF1, 2, 1]),
         (Order::FollowMissions { missions: vec![1058, 3], new: true, lets_go: false }, &[0xD0, 2, 34, 4, 3, 0, 1, 0]),
         (Order::SeeOffers(OfferPage::History, false), &[0xF5, 1]),

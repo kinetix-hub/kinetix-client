@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+source = "Loot Value Source:"
+npc-value = "NPC Value"
+market-value = "Market Value"
+details = "Basic Item Details:"
+none = "Please select an item from the list to see its details here."
+loading = "Loading, please wait..."
+sell-to = "Sell To:"
+buy-from = "Buy From:"
+deal = "{price} gp, {name}\nResidence: {place}"
+own-value = "Prefer Own Loot Value:"
+type-to-set = "Type to set"
+needs-premium = "With a Premium account you can say yourself what this item is worth, instead of the NPC or the Market Value."
+result = "Resulting Value:"
+accepted = "Loot when Quick Looting"
+skipped = "Skip when Quick Looting"
+list-is-full = "The Loot List is full. Remove another item before you add this one."

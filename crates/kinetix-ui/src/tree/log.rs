@@ -7,7 +7,7 @@
 use std::collections::VecDeque;
 use std::ops::Range;
 
-use kinetix_render::{Color, Fonts, Point, TextBlock, TextStyle};
+use kinetix_render::{Color, Colored, Fonts, Point, TextBlock, TextStyle};
 
 use super::Interface;
 use super::paint::Canvas;
@@ -25,11 +25,20 @@ struct Line {
     text: String,
     /// Words that can be pressed, in bytes of the text.
     links: Vec<Range<usize>>,
+    /// Words that only have a color of their own.
+    words: Colored,
     /// The one of the element when the line does not say.
     color: Option<Color>,
     /// In screen pixels, once it was measured.
     height: Option<f32>,
     block: Option<TextBlock>,
+}
+
+impl Line {
+    fn layout(&self, style: &TextStyle, width: f32, indent: f32, fonts: &mut Fonts) -> TextBlock {
+        let places = if self.links.is_empty() { &self.words.places } else { &self.links };
+        fonts.layout_hanging(&self.text, places, style, width, indent).colored(&self.words.colors)
+    }
 }
 
 #[derive(Default)]
@@ -65,9 +74,12 @@ impl Log {
                 _ => None,
             });
             let told = text(value, "text");
-            let has_links = part(value, "links").is_some_and(Value::is_true);
-            let (text, links) = if has_links { apart(&told) } else { (told.clone(), Vec::new()) };
-            self.lines.push_back(Line { number: number(value), told, text, links, color, height: None, block: None });
+            let is = |name: &str| part(value, name).is_some_and(Value::is_true);
+            let (text, links) = if is("links") { apart(&told) } else { (told.clone(), Vec::new()) };
+            let mut words = if is("colored") { Colored::read(&told) } else { Colored::default() };
+            let text = if is("colored") { std::mem::take(&mut words.text) } else { text };
+            let number = number(value);
+            self.lines.push_back(Line { number, told, text, links, words, color, height: None, block: None });
         }
     }
 
@@ -82,7 +94,7 @@ impl Log {
             self.made_for = Some((width, style.clone()));
         }
         for line in self.lines.iter_mut().filter(|line| line.height.is_none()) {
-            let block = fonts.layout_hanging(&line.text, &line.links, style, width, indent);
+            let block = line.layout(style, width, indent, fonts);
             line.height = Some(block.height.max(style.line_height));
             line.block = Some(block);
         }
@@ -201,9 +213,10 @@ impl Interface {
         for line in &mut log.lines {
             let height = line.height.unwrap_or_default();
             if y + height > view.y && y < view.bottom() {
-                let block = line.block.get_or_insert_with(|| {
-                    canvas.fonts.layout_hanging(&line.text, &line.links, style, *width, INDENT * scale)
-                });
+                if line.block.is_none() {
+                    line.block = Some(line.layout(style, *width, INDENT * scale, canvas.fonts));
+                }
+                let Some(block) = &line.block else { continue };
                 let color = line.color.unwrap_or(color);
                 let colors = [color, link.unwrap_or(color)].map(|color| color.faded(opacity));
                 let at = Point { x: view.x, y };

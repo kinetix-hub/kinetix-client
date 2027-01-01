@@ -8,7 +8,6 @@ use std::time::Instant;
 use kinetix_protocol::{Message, Order};
 use kinetix_script::GameCommand;
 
-use crate::analysers::Prices;
 use crate::barter::Barter;
 use crate::game::Game;
 use crate::layouts::Layouts;
@@ -63,10 +62,10 @@ impl Trades {
     }
 
     /// Returns what to ask the server for.
-    pub fn update(&mut self, game: &Game, prices: &Prices, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
+    pub fn update(&mut self, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
         self.npcs.update(&game.state, &game.appearances, stage, layouts);
         let barter = self.barter.update(&game.appearances, stage);
-        let locker = self.locker.update(game, prices, stage, layouts);
+        let locker = self.locker.update(game, stage, layouts);
         let market = self.market.update(&game.state, &game.appearances, stage);
         let store = self.store.update(Instant::now(), &game.state, stage);
         barter.into_iter().chain(locker).chain(market).chain(store).collect()

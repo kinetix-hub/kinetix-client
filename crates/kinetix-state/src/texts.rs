@@ -138,9 +138,16 @@ pub fn as_heard(mode: u8, text: &str) -> String {
     }
 }
 
+/// What is told when a creature leaves something, which says the number of each item.
+pub const LOOT: u8 = 31;
+
 /// The text without the numbers that name its items: `{3031|gold coin}` is `gold coin`.
-/// ASSUMED(15.40): the color that each item has by its value is not shown yet.
 pub fn without_codes(text: &str) -> String {
+    with_items(text, |_, name| name.to_owned())
+}
+
+/// The text with each item written as `write` says, which is given its number and its name.
+pub fn with_items(text: &str, write: impl Fn(u16, &str) -> String) -> String {
     let mut clean = String::with_capacity(text.len());
     let mut rest = text;
     while let Some((before, inside)) = rest.split_once('{') {
@@ -148,7 +155,7 @@ pub fn without_codes(text: &str) -> String {
         let item = inside.split_once('}').and_then(|(item, after)| Some((item.split_once('|')?, after)));
         match item {
             Some(((number, name), after)) if number.bytes().all(|digit| digit.is_ascii_digit()) => {
-                clean.push_str(name);
+                clean.push_str(&write(number.parse().unwrap_or_default(), name));
                 rest = after;
             }
             _ => {
@@ -171,6 +178,8 @@ mod tests {
             without_codes("Loot of a rat: {3031|2 gold coins}, {3607|cheese}."),
             "Loot of a rat: 2 gold coins, cheese."
         );
+        let numbered = with_items("{3031|gold}, {99999|x}", |id, name| format!("{name} ({id})"));
+        assert_eq!(numbered, "gold (3031), x (0)");
         for text in ["{", "a {b} c", "{x|y}", "{1|", "}{", ""] {
             assert_eq!(without_codes(text), text);
         }

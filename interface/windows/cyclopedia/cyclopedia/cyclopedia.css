@@ -7,7 +7,9 @@
 .bottom { align-items: center; gap: var(--margin-related); margin-top: var(--margin-unrelated); flex-shrink: 0; }
 .bottom > .wide { width: 130px; }
 .between { flex: 1; }
-#tracker { width: var(--button-wider); }
+#tracker { width: 86px; }
+#manage-loot { width: 128px; }
+.picture.items { background-image: url(windows/cyclopedia/cyclopedia/tab-items.png); }
 .picture.bestiary { background-image: url(windows/cyclopedia/cyclopedia/tab-bestiary.png); }
 .picture.bosstiary { background-image: url(windows/cyclopedia/cyclopedia/tab-bosstiary.png); }
 .picture.boss-slots { background-image: url(windows/cyclopedia/cyclopedia/tab-boss-slots.png); }

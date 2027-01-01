@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use kinetix_protocol::{Hunter, Item, MarketPrice, Outfit};
 use kinetix_script::{Command, GameCommand};
@@ -44,6 +45,7 @@ impl Hunting {
         let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
         stage.set_view(1366, 1400, 1.0);
         stage.change(DATA, Value::Nil);
+        Rc::make_mut(&mut stage.prices).files = Rc::new(files());
         let mut layouts = Layouts::new(kept);
         layouts.enter("Ana", &mut stage);
         let (analysers, state) = (Analysers::default(), State::default());
@@ -55,6 +57,9 @@ impl Hunting {
     }
 
     fn hear(&mut self, message: Message) {
+        if let Message::MarketPrices(prices) = &message {
+            Rc::make_mut(&mut self.stage.prices).learn(prices);
+        }
         self.analysers.hear(&message, self.now);
     }
 
@@ -64,7 +69,7 @@ impl Hunting {
         let (mut orders, mut told) = (Vec::new(), Vec::new());
         for request in std::mem::take(&mut self.stage.requests) {
             if let Command::Game(GameCommand::Analyser(step)) = request {
-                let (asked, said) = self.analysers.obey(step, &self.state, &self.files, &self.stage, &self.layouts);
+                let (asked, said) = self.analysers.obey(step, &self.state, &self.stage, &self.layouts);
                 orders.extend(asked);
                 told.extend(said);
             }
@@ -128,9 +133,12 @@ fn a_hunt_is_added_up() {
         assert!(texts.contains(part), "{part} in {texts}");
     }
     assert_eq!([hunting.number("loot.total"), hunting.number("supplies.total")], [180.0, 60.0]);
-    // What nobody pays for is worth what the market says.
+    // What nobody pays for is worth nothing, until the player wants to sell it in the market.
     let price = MarketPrice { item: VIAL, tier: None, price: 1000 };
     hunting.hear(Message::MarketPrices(vec![price]));
+    hunting.step(0);
+    assert_eq!(hunting.number("loot.total"), 180.0);
+    Rc::make_mut(&mut hunting.stage.prices).choose_market(VIAL, true, &hunting.layouts);
     hunting.step(0);
     assert_eq!([hunting.number("loot.total"), hunting.number("supplies.total")], [1180.0, 60.0]);
     // Each window forgets only what is its own.
@@ -227,9 +235,9 @@ fn the_hunt_of_a_party_keeps_the_names() {
     hunting.choose("party-hunt", "Reset Data of Last Session");
     assert!(!hunting.texts().contains("Bruno"));
     let step = AnalyserStep::PriceByLeader(true);
-    let (orders, _) = hunting.analysers.obey(step, &hunting.state, &hunting.files, &hunting.stage, &hunting.layouts);
+    let (orders, _) = hunting.analysers.obey(step, &hunting.state, &hunting.stage, &hunting.layouts);
     assert_eq!(orders, []);
-    assert_eq!(hunting.analysers.own_prices(&hunting.files), [(VIAL, 60), (COIN, 9)]);
+    assert_eq!(hunting.analysers.own_prices(&hunting.stage.prices), [(VIAL, 60), (COIN, 9)]);
 
     hunting.stage.click("#analytics-selector button").unwrap();
     hunting.step(0);

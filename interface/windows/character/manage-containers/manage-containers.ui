@@ -52,7 +52,7 @@
       <column class="rows">
         <row class="line" for="thing in loot.things">
           <label class="name" text="{thing.name}" />
-          <item-slot of="{thing.thing}" />
+          <item-slot of="{thing.thing}" valued="{true}" />
           <box class="clear" id="remove" hint="{tr('loot.remove-' + loot.filter)}" />
         </row>
         <label class="hidden" text="{tr('loot.hidden', count: loot.hidden)}" if="{loot.hidden}" />

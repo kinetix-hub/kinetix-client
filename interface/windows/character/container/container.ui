@@ -8,7 +8,7 @@
   <item class="inside" of="{container.any}">
     <box class="places">
       <row class="slots">
-        <item-slot for="thing in container.items" of="{thing}" />
+        <item-slot for="thing in container.items" of="{thing}" valued="{true}" />
       </row>
       <box class="marker" through="" if="{container.marker}"
         style="left: {container.marker.left}px; top: {container.marker.top}px" />

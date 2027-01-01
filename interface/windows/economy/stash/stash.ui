@@ -16,7 +16,7 @@
   </column>
   <column class="things">
     <row class="slots">
-      <item-slot for="one in stash.things" of="{one.thing}" hint="{one.about}" />
+      <item-slot for="one in stash.things" of="{one.thing}" valued="{true}" hint="{one.about}" />
     </row>
     <label class="hidden" text="{tr('stash.hidden', count: stash.hidden)}" if="{stash.hidden}" />
   </column>

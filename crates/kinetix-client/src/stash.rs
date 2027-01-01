@@ -9,7 +9,6 @@ use kinetix_assets::Appearances;
 use kinetix_ui::Value;
 use toml::{Table, Value as Kind};
 
-use crate::analysers::Prices;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 use crate::wares::{self, Filter};
@@ -87,7 +86,7 @@ impl Stash {
         self.things.iter().find(|(own, _)| *own == id).map_or(0, |(_, amount)| *amount)
     }
 
-    pub fn update(&mut self, files: &Appearances, prices: &Prices, stage: &mut Stage, layouts: &Layouts) {
+    pub fn update(&mut self, files: &Appearances, stage: &mut Stage, layouts: &Layouts) {
         let is_told = std::mem::take(&mut self.is_told);
         if !stage.interface.is_open(WINDOW) {
             if !is_told {
@@ -111,13 +110,13 @@ impl Stash {
         };
         if self.given.as_ref().is_none_or(|before| before.language != given.language) {
             stage.change("stash.orders", wares::listed(ORDERS));
-            stage.change("stash.kinds", wares::listed([wares::ALL].into_iter().chain(wares::kinds(stage))));
+            stage.change("stash.kinds", wares::listed([wares::ALL].into_iter().chain(wares::kinds(false, stage))));
             stage.change("stash.buyers", wares::buyers(files));
         }
         if !is_told && self.given.as_ref() == Some(&given) {
             return;
         }
-        self.show(&given, files, prices, stage);
+        self.show(&given, files, stage);
         if self.given.as_ref().is_some_and(|before| before.order != given.order) {
             let kept = Kind::Table(Table::from_iter([("order".to_owned(), Kind::String(given.order.clone()))]));
             layouts.keep(PART, Some(kept.clone()));
@@ -126,7 +125,7 @@ impl Stash {
         self.given = Some(given);
     }
 
-    fn show(&self, given: &Given, files: &Appearances, prices: &Prices, stage: &mut Stage) {
+    fn show(&self, given: &Given, files: &Appearances, stage: &mut Stage) {
         let seen = self.things.iter().filter(|(id, amount)| *amount > 0 && given.filter.allows(*id, files));
         let mut rows: Vec<_> = seen
             .map(|&(id, amount)| Row {
@@ -134,7 +133,7 @@ impl Stash {
                 amount,
                 name: files.name(id),
                 npc: files.trade(id).pays.into(),
-                market: prices.in_market(id),
+                market: stage.prices.in_market(id),
             })
             .collect();
         sort(&mut rows, &given.order);

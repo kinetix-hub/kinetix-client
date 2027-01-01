@@ -1,6 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::rc::Rc;
+
 use kinetix_protocol::MarketPrice;
 use kinetix_script::{Command, GameCommand};
 
@@ -13,7 +15,6 @@ const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 struct Visit {
     stage: Stage,
     files: Appearances,
-    prices: Prices,
     layouts: Layouts,
     stash: Stash,
 }
@@ -24,12 +25,10 @@ impl Visit {
         let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
         stage.set_view(1366, 768, 1.0);
         let gem = market(15, &[0xC2, 2, 6, 10, 2, b'A', b'l', 32, 9]);
-        let mut prices = Prices::default();
-        prices.learn(&[MarketPrice { item: 2, tier: None, price: 70 }]);
+        Rc::make_mut(&mut stage.prices).learn(&[MarketPrice { item: 2, tier: None, price: 70 }]);
         let mut new = Self {
             stage,
             files: files(&[(1, "Blue gem", &gem), (2, "apple", &market(6, &[])), (3, "cheese", &market(6, &[]))]),
-            prices,
             layouts: Layouts::default(),
             stash: Stash::default(),
         };
@@ -40,7 +39,7 @@ impl Visit {
     fn step(&mut self) -> Vec<Command> {
         self.stage.update();
         let asked = std::mem::take(&mut self.stage.requests);
-        self.stash.update(&self.files, &self.prices, &mut self.stage, &self.layouts);
+        self.stash.update(&self.files, &mut self.stage, &self.layouts);
         self.stage.update();
         self.stage.paint(|_| {});
         assert_eq!(self.stage.problem(), None);

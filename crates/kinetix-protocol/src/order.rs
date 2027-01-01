@@ -230,6 +230,8 @@ pub enum Order {
     AskGuild(GuildRequest),
     Store(StoreRequest),
     Beasts(BeastRequest),
+    /// Everything about a kind of thing, for its page in the Cyclopedia.
+    LookCloser(u16),
     AskQuests,
     /// Asks for the missions of a quest.
     AskMissions(u16),
@@ -492,6 +494,7 @@ impl Order {
             }
             Self::Store(request) => request.write(),
             Self::Beasts(request) => request.write(),
+            Self::LookCloser(item) => code(0xCD).u8(3).u16(*item).u8(1),
             Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
             Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),
             Self::OpenSearch => code(0x92),

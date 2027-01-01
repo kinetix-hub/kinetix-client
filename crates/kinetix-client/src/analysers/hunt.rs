@@ -7,11 +7,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use jiff::Zoned;
-use kinetix_assets::Appearances;
 use kinetix_protocol::Hunted;
 
 use super::growth::Gained;
-use super::prices::Prices;
+use crate::prices::Prices;
 
 /// Different names, or things, in one hunt.
 const MOST_NAMES: usize = 1000;
@@ -80,7 +79,7 @@ impl Hunt {
     }
 
     /// By the prices of now.
-    pub fn totals(&self, prices: &Prices, files: &Appearances) -> Totals {
+    pub fn totals(&self, prices: &Prices) -> Totals {
         let worth = |things: &BTreeMap<u16, u64>, price: &dyn Fn(u16) -> u64| {
             things.iter().fold(0_u64, |sum, (item, count)| sum.saturating_add(price(*item).saturating_mul(*count)))
         };
@@ -89,8 +88,8 @@ impl Hunt {
             experience: self.gained.total,
             raw_for_an_hour: self.raw.for_an_hour(),
             for_an_hour: self.gained.for_an_hour(),
-            loot: worth(&self.loot, &|item| prices.of_loot(item, files)),
-            supplies: worth(&self.supplies, &|item| prices.of_supply(item, files)),
+            loot: worth(&self.loot, &|item| prices.of_loot(item)),
+            supplies: worth(&self.supplies, &|item| prices.of_supply(item)),
             damage: self.damage,
             healing: self.healing,
         }

@@ -12,6 +12,7 @@ mod charm_kinds;
 mod charm_slots;
 mod charms;
 mod difficulty;
+pub mod items;
 mod tracker;
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -28,6 +29,7 @@ use boss_waits::BossWaits;
 use bosses::{Bosses, Rules};
 use charms::{Around, Charms, QUESTION};
 use difficulty::BossDifficulty;
+use items::Items;
 use tracker::Tracker;
 
 const WINDOW: &str = "cyclopedia";
@@ -35,7 +37,9 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 4] = ["bestiary", "charms", BOSSTIARY, BOSS_SLOTS];
+const TABS: [&str; 5] = [ITEMS, BESTIARY, "charms", BOSSTIARY, BOSS_SLOTS];
+const ITEMS: &str = "items";
+const BESTIARY: &str = "bestiary";
 const BOSSTIARY: &str = "bosstiary";
 const BOSS_SLOTS: &str = "boss-slots";
 /// How often the waits are counted while one of them is in sight.
@@ -54,6 +58,9 @@ struct Purse {
 }
 
 pub struct Cyclopedia {
+    items: Items,
+    /// The page where the item was chosen, which the player can go back to.
+    came_from: Option<String>,
     bestiary: Bestiary,
     charms: Charms,
     tracker: Tracker,
@@ -73,6 +80,8 @@ pub struct Cyclopedia {
 impl Default for Cyclopedia {
     fn default() -> Self {
         Self {
+            items: Items::default(),
+            came_from: None,
             bestiary: Bestiary::default(),
             charms: Charms::default(),
             tracker: Tracker::of_beasts(),
@@ -92,6 +101,9 @@ impl Default for Cyclopedia {
 
 impl Cyclopedia {
     pub fn hear(&mut self, message: &Message) {
+        if let Message::Closer { in_cyclopedia: true, things } = message {
+            self.items.hear(things);
+        }
         if let Message::Beasts(news) = message {
             self.tracker.hear(news);
             self.boss_tracker.hear(news);
@@ -147,12 +159,19 @@ impl Cyclopedia {
         let mut requests = Vec::new();
         let shown = taken(stage, "beast");
         if shown.is_some() {
-            stage.change(&format!("{CHOICE}.tab"), "bestiary".into());
+            stage.change(&format!("{CHOICE}.tab"), BESTIARY.into());
             stage.open_window(WINDOW);
         }
         let boss = taken(stage, "boss");
         if boss.is_some() {
             stage.change(&format!("{CHOICE}.tab"), BOSSTIARY.into());
+            stage.open_window(WINDOW);
+        }
+        let item = items::wanted(stage);
+        if item.is_some() {
+            let tab = stage.text(&format!("{CHOICE}.tab"));
+            self.came_from = (self.is_open && tab != ITEMS).then_some(tab);
+            stage.change(&format!("{CHOICE}.tab"), ITEMS.into());
             stage.open_window(WINDOW);
         }
         let is_open = stage.interface.is_open(WINDOW);
@@ -166,11 +185,13 @@ impl Cyclopedia {
                 Value::List(TABS.map(|name| Value::map([("name", name.into())])).into()),
             );
             if !TABS.contains(&stage.text(&format!("{CHOICE}.tab")).as_str()) {
-                stage.change(&format!("{CHOICE}.tab"), "bestiary".into());
+                stage.change(&format!("{CHOICE}.tab"), BESTIARY.into());
             }
         } else if self.is_open && !is_open {
             (self.bestiary, self.charms) = (Bestiary::default(), Charms::default());
             (self.bosses, self.boss_slots) = (Bosses::default(), BossSlots::default());
+            self.items = Items::default();
+            self.came_from = None;
             self.tab.clear();
             stage.close(QUESTION);
             for path in [DATA, CHOICE, QUESTION] {
@@ -183,7 +204,12 @@ impl Cyclopedia {
         for tracker in [&mut self.tracker, &mut self.boss_tracker] {
             requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
         }
+        let mut orders = Vec::new();
         if is_open {
+            if let Some(item) = item {
+                self.items.look_at(item, &game.appearances, stage);
+            }
+            orders.extend(self.show_items(game, stage, layouts));
             requests.extend(shown.map(|race| self.bestiary.look_at(race)));
             let purse = show_purse(game, stage);
             requests.extend(self.bestiary.update(&game.races, &self.tracker, stage));
@@ -200,12 +226,31 @@ impl Cyclopedia {
             requests.extend(self.turn_to(stage.text(&format!("{CHOICE}.tab"))));
             requests.extend(self.bosses.update(&game.races, &self.rules, &self.boss_tracker, stage));
             requests.extend(self.boss_slots.update(&game.races, &self.rules, purse.gold, stage));
-            let can_back = stage.text(&format!("{CHOICE}.tab")) == "bestiary" && self.bestiary.can_go_back();
+            let can_back = match self.tab.as_str() {
+                BESTIARY => self.bestiary.can_go_back(),
+                ITEMS => self.came_from.is_some(),
+                _ => false,
+            };
             put(stage, &format!("{DATA}.can-back"), can_back.into());
-            let has_points = ![BOSSTIARY, BOSS_SLOTS].contains(&self.tab.as_str());
+            let has_gold = ![ITEMS, BOSSTIARY].contains(&self.tab.as_str());
+            put(stage, &format!("{DATA}.has-gold"), has_gold.into());
+            let has_points = ![ITEMS, BOSSTIARY, BOSS_SLOTS].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-points"), has_points.into());
         }
-        requests.into_iter().map(Order::Beasts).collect()
+        orders.extend(requests.into_iter().map(Order::Beasts));
+        orders
+    }
+
+    fn show_items(&mut self, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Option<Order> {
+        if stage.text(&format!("{CHOICE}.tab")) != ITEMS {
+            self.came_from = None;
+            return None;
+        }
+        let order = self.items.update(game, stage, layouts);
+        if self.came_from.is_some() && take(stage, "back").is_some() {
+            stage.change(&format!("{CHOICE}.tab"), self.came_from.take().unwrap_or_default().into());
+        }
+        order
     }
 
     /// The bosses are asked for each time that their pages are seen, and when something new is known of one.

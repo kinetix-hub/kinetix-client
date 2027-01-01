@@ -16,6 +16,7 @@ use crate::arguments::Arguments;
 
 mod bosses;
 mod difficulty;
+mod items;
 
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 const TRACKER: &str = "bestiary-tracker";

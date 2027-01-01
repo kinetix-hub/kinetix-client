@@ -6,7 +6,7 @@ use kinetix_core::ItemParts;
 use crate::flags::Flags;
 use crate::trade::Traders;
 use crate::wire::{Field, Fields};
-use crate::{AssetError, Catalog, Market, Trade};
+use crate::{AssetError, Catalog, Deal, Market, Trade};
 
 type Result<T> = std::result::Result<T, &'static str>;
 
@@ -193,9 +193,19 @@ impl Appearances {
         self.traded.iter().filter_map(|(object, trade)| Some((*object, trade.market?)))
     }
 
+    /// What has its own page in the Cyclopedia.
+    pub fn with_page(&self) -> impl Iterator<Item = u16> {
+        self.traded.iter().filter(|(object, trade)| trade.page == *object).map(|(object, _)| *object)
+    }
+
+    /// The shopkeepers who buy an object from the players for gold, or who sell it.
+    pub fn deals(&self, object: u16, buys: bool) -> impl Iterator<Item = Deal<'_>> {
+        self.traders.deals(object, buys)
+    }
+
     /// Who buys something from the players.
-    pub fn buyers(&self) -> &[String] {
-        self.traders.names()
+    pub fn buyers(&self) -> Vec<&str> {
+        self.traders.buyers()
     }
 
     pub fn is_bought_by(&self, object: u16, buyer: &str) -> bool {

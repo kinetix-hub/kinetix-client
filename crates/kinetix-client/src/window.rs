@@ -110,11 +110,11 @@ pub fn run(arguments: Arguments) -> Result<()> {
     let mut talk = None;
     if let Some(scene) = arguments.open_scene()? {
         let view = arguments.open_game()?.0;
-        stage.pictures = Some(view.pictures()?);
+        stage.see_things(view.pictures()?);
         map = Some((view, Shown::Scene(scene)));
     } else if arguments.connect.is_some() || arguments.replay.is_some() {
         let (view, game) = arguments.open_game()?;
-        stage.pictures = Some(view.pictures()?);
+        stage.see_things(view.pictures()?);
         let wake = waker(&events.create_proxy());
         let session = match (&arguments.connect, &arguments.replay) {
             (None, Some(recording)) => Session::replay(recording, game)?,
@@ -522,7 +522,7 @@ impl ApplicationHandler<Signal> for App {
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
             orders.extend(self.books.update(Instant::now(), game, &mut self.stage, &self.layouts));
-            orders.extend(self.trades.update(game, self.analysers.prices(), &mut self.stage, &self.layouts));
+            orders.extend(self.trades.update(game, &mut self.stage, &self.layouts));
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);

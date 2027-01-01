@@ -7,7 +7,7 @@ icon-tabs {
   height: 36px;
   flex-shrink: 0;
   padding: 1px;
-  background-image: url(foundation/background-dark.png);
+  background-image: url(foundation/backdrop.png);
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }
