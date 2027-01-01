@@ -333,6 +333,11 @@ fn sorry(stage: &mut Stage, about: &str, text: &str) {
     notice(stage, "sorry", about, text, false);
 }
 
+/// Tells the player why something of a window could not be seen.
+pub fn fail(stage: &mut Stage, about: &str) {
+    notice(stage, "error", about, "", false);
+}
+
 /// Always over the other windows, so it is opened again when it was already there.
 fn notice(stage: &mut Stage, title: &str, about: &str, text: &str, waiting: bool) {
     stage.close("notice");

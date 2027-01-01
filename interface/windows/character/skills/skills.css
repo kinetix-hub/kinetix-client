@@ -3,51 +3,14 @@
 
 /* As high as in the official client the first time. */
 side-panel { height: 219px; }
-side-panel > .content, .group > column { gap: 1px; }
-separator { margin: 4px 0; }
+side-panel > .content, character-lines, ability-lines, .group > column { gap: 1px; }
+.content > separator { margin: 4px 0; }
 .group > separator { margin: 5px 0; }
 
-.boost { height: 16px; align-items: center; }
-.boost > separator { flex: 1; margin: 0; }
-.buy {
-  width: 78px;
-  height: 14px;
-  background-image: url(windows/character/skills/boost.png);
-  click-sounds: var(--button-sounds);
-}
-.buy:active { background-image: url(windows/character/skills/boost-pressed.png); }
-
 side-panel > .header > .icon { background-image: url(windows/character/skills/icon.png); }
-
-.names > .text { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
-.names > .value { white-space: nowrap; }
-.value.better { color: var(--text-better); }
-.value.worse { color: var(--text-worse); }
-.value.short { color: var(--text-short); }
 
 .stat { align-items: center; }
 .stat > .text { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 .stat > .value { white-space: nowrap; }
 .stat.inner { padding: 0 0 0 var(--margin-unrelated); }
 .stat > element-icon { margin-left: var(--margin-related); }
-
-.progress { align-items: center; gap: var(--margin-related); margin-bottom: 2px; }
-.progress > progress-bar { flex: 1; }
-progress-bar.experience > .fill { background-color: var(--bar-experience); }
-
-/* The nine icons are side by side in one image. */
-.progress > .icon {
-  width: 9px;
-  height: 9px;
-  background-image: url(windows/character/skills/skills.png);
-  background-repeat: no-repeat;
-}
-
-.fist { background-position: 0 0; }
-.distance { background-position: -18px 0; }
-.magic { background-position: -27px 0; }
-.sword { background-position: -36px 0; }
-.club { background-position: -45px 0; }
-.axe { background-position: -54px 0; }
-.shielding { background-position: -63px 0; }
-.fishing { background-position: -72px 0; }

@@ -1,0 +1,32 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* By their numbers. */
+account-badge > .badge { width: 64px; height: 64px; }
+account-badge > .n1 { background-image: url(components/account-badge/1.png); }
+account-badge > .n2 { background-image: url(components/account-badge/2.png); }
+account-badge > .n3 { background-image: url(components/account-badge/3.png); }
+account-badge > .n4 { background-image: url(components/account-badge/4.png); }
+account-badge > .n5 { background-image: url(components/account-badge/5.png); }
+account-badge > .n6 { background-image: url(components/account-badge/6.png); }
+account-badge > .n7 { background-image: url(components/account-badge/7.png); }
+account-badge > .n8 { background-image: url(components/account-badge/8.png); }
+account-badge > .n9 { background-image: url(components/account-badge/9.png); }
+account-badge > .n10 { background-image: url(components/account-badge/10.png); }
+account-badge > .n11 { background-image: url(components/account-badge/11.png); }
+account-badge > .n12 { background-image: url(components/account-badge/12.png); }
+account-badge > .n13 { background-image: url(components/account-badge/13.png); }
+account-badge > .n14 { background-image: url(components/account-badge/14.png); }
+account-badge > .n15 { background-image: url(components/account-badge/15.png); }
+account-badge > .n16 { background-image: url(components/account-badge/16.png); }
+account-badge > .n17 { background-image: url(components/account-badge/17.png); }
+account-badge > .n18 { background-image: url(components/account-badge/18.png); }
+account-badge > .n19 { background-image: url(components/account-badge/19.png); }
+account-badge > .n20 { background-image: url(components/account-badge/20.png); }
+account-badge > .n21 { background-image: url(components/account-badge/21.png); }
+account-badge > .n22 { background-image: url(components/account-badge/22.png); }
+account-badge > .n23 { background-image: url(components/account-badge/23.png); }
+account-badge > .n24 { background-image: url(components/account-badge/24.png); }
+account-badge > .n25 { background-image: url(components/account-badge/25.png); }
+account-badge > .n26 { background-image: url(components/account-badge/26.png); }
+account-badge > .n27 { background-image: url(components/account-badge/27.png); }

@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A part of the menu, and its pages while one of them is seen. -->
+<component name="character-section" props="of">
+  <box class="entry" set="{cyclopedia-choice.character-page}" to="{of.to}" checked="{of.is-chosen}">
+    <box class="picture {of.name}" through="" /><label through="" text="{tr('character.menu.' + of.name)}" />
+    <box class="arrow" through="" if="{of.is-chosen}" /><box class="arrow closed" through="" if="{of.is-closed}" />
+  </box>
+  <box class="entry" for="page in of.inside" set="{cyclopedia-choice.character-page}" to="{page.name}" checked="{page.is-chosen}">
+    <box class="picture {page.name}" through="" /><label through="" text="{tr('character.menu.' + page.name)}" />
+    <box class="arrow" through="" if="{page.is-chosen}" />
+  </box>
+</component>

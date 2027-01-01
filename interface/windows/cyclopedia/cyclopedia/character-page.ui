@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The character: who it is, the menu of what is told of it, and the page that was chosen. -->
+<component name="character-page" props="of">
+  <column class="character-side">
+    <frame class="character-box" caption="{tr('character.caption-' + of.is-known, name: of.name)}">
+      <label class="character-title" text="{server(of.title)}" if="{of.title}" />
+      <box class="character-look">
+        <item of="{of.look}" if="{of.look}" /><box class="unknown" if="{!of.look}" />
+      </box>
+      <box class="character-line"><label text="{tr('character.level', level: of.level)}" if="{of.name}" /></box>
+      <box class="character-line"><label text="{server(of.vocation)}" if="{of.name}" /></box>
+    </frame>
+    <column class="character-menu">
+      <character-section for="section in of.menu" of="{section}" />
+    </column>
+  </column>
+  <column class="character-area">
+    <column class="character-waiting" if="{of.is-loading}">
+      <label text="{tr('character.loading')}" /><box class="wait" />
+    </column>
+    <column class="character-shown" if="{!of.is-loading}">
+      <character-general of="{of}" if="{of.page == 'general'}" />
+      <character-history of="{of.deaths}" cause="{true}" if="{of.page == 'deaths'}" />
+      <character-history of="{of.kills}" if="{of.page == 'kills'}" />
+    </column>
+  </column>
+</component>

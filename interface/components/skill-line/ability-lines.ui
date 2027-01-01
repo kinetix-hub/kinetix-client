@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The eight skills. The bars of `hidden` are not there. -->
+<component name="ability-lines" props="of hidden">
+  <ability-line name="magic" of="{of.magic}" less="{hidden.magic}" />
+  <ability-line name="fist" of="{of.fist}" less="{hidden.fist}" />
+  <ability-line name="club" of="{of.club}" less="{hidden.club}" />
+  <ability-line name="sword" of="{of.sword}" less="{hidden.sword}" />
+  <ability-line name="axe" of="{of.axe}" less="{hidden.axe}" />
+  <ability-line name="distance" of="{of.distance}" less="{hidden.distance}" />
+  <ability-line name="shielding" of="{of.shielding}" less="{hidden.shielding}" />
+  <ability-line name="fishing" of="{of.fishing}" less="{hidden.fishing}" />
+</component>

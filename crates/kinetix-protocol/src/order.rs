@@ -3,6 +3,7 @@
 
 mod beasts;
 mod guild;
+mod profile;
 mod store;
 
 use kinetix_core::{Direction, Position, Way};
@@ -13,6 +14,7 @@ use crate::session::LEAVE;
 
 pub use beasts::BeastRequest;
 pub use guild::GuildRequest;
+pub use profile::{InspectRequest, ProfilePage};
 pub use store::{StoreAnswer, StoreRequest};
 
 /// How far something said in the open is heard.
@@ -230,6 +232,12 @@ pub enum Order {
     AskGuild(GuildRequest),
     Store(StoreRequest),
     Beasts(BeastRequest),
+    /// A page of a player in the Cyclopedia. Zero is the character itself.
+    Profile {
+        player: u32,
+        page: ProfilePage,
+    },
+    Inspect(InspectRequest),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
     AskQuests,
@@ -494,6 +502,8 @@ impl Order {
             }
             Self::Store(request) => request.write(),
             Self::Beasts(request) => request.write(),
+            Self::Profile { player, page } => page.write(*player),
+            Self::Inspect(request) => request.write(),
             Self::LookCloser(item) => code(0xCD).u8(3).u16(*item).u8(1),
             Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
             Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),

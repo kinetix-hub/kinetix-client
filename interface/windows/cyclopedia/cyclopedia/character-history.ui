@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The last deaths, with their `cause`, or the last players that were killed, with the kind of each kill. -->
+<component name="character-history" props="of cause">
+  <table>
+    <table-head>
+      <table-title class="at" text="{tr('character.date')}" />
+      <table-title class="cause" text="{tr('character.cause')}" if="{cause}" />
+      <table-title class="about" text="{tr('character.about')}" if="{!cause}" />
+      <table-title class="kind" text="{tr('character.kind')}" if="{!cause}" />
+      <table-title class="rest" text="" />
+    </table-head>
+    <table-rows>
+      <table-row for="line in of.lines">
+        <table-cell class="at" text="{line.at}" />
+        <table-cell class="cause" text="{server(line.text)}" if="{cause}" />
+        <table-cell class="about" text="{server(line.text)}" if="{!cause}" />
+        <table-cell class="kind {line.kind}" text="{tr('character.kinds.' + line.kind)}" if="{!cause}" />
+        <table-cell class="rest" text="" />
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="turning-history">
+    <button set="{cyclopedia-choice.character-turn}" to="{-1}" disabled="{of.is-first}" text="{tr('character.previous')}" />
+    <label text="{tr('character.page', page: of.page, pages: of.pages)}" />
+    <button set="{cyclopedia-choice.character-turn}" to="{1}" disabled="{of.is-last}" text="{tr('character.next')}" />
+  </row>
+</component>

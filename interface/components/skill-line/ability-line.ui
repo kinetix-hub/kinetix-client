@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the eight skills: `name` is its name, and `of` what the character has of it. -->
+<component name="ability-line" props="name of less">
+  <skill-line text="{tr('skills.' + name)}" value="{number(of.level)}" change="{of.change}" percent="{of.percent}" icon="{name}" less="{less}"
+    hint="{tr('skills.base-' + of.change, base: of.base, difference: of.difference) + tr('skills.to-go-' + of.state, percent: of.to-go)}" />
+</component>

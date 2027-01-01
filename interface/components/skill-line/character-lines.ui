@@ -1,0 +1,34 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The numbers of a character, from its level to its training. The bars of `hidden` are not there. -->
+<component name="character-lines" props="of hidden">
+  <skill-line text="{tr('skills.level')}" value="{number(of.level)}" percent="{of.level-percent}" kind="experience"
+    less="{hidden.level}" hint="{tr('skills.to-go-' + of.level-state, percent: of.level-to-go)}" />
+  <skill-line text="{tr('skills.experience')}" value="{number(of.experience)}"
+    hint="{tr('skills.to-go-' + of.level-state, percent: of.level-to-go)}" />
+  <skill-line text="{tr('skills.rate')}" value="{number(of.rate.percent)}%" change="{of.rate.change}"
+    hint="{tr('skills.rate-hint', all: of.rate.percent, base: of.rate.base)
+      + tr('skills.rate-low-level-' + of.rate.low-level-state, percent: of.rate.low-level)
+      + tr('skills.rate-store-' + of.rate.store.state, percent: of.rate.store.percent, time: of.rate.store.time)
+      + tr('skills.rate-daily-' + of.rate.daily.state, percent: of.rate.daily.percent, time: of.rate.daily.time)
+      + tr('skills.rate-calendar-' + of.rate.calendar-state, percent: of.rate.calendar)
+      + tr('skills.rate-stamina-' + of.rate.stamina-state, factor: of.rate.stamina)}" />
+  <separator if="{!of.rate.is-sold}" />
+  <row class="boost" if="{of.rate.is-sold}">
+    <separator />
+    <box class="buy" hint="{tr('skills.boost-hint')}" set="{store-choice.open}" to="boosts" />
+    <separator />
+  </row>
+  <skill-line text="{tr('skills.hit-points')}" value="{number(of.hit-points)}" />
+  <skill-line text="{tr('skills.mana')}" value="{number(of.mana)}" />
+  <skill-line text="{tr('skills.soul')}" value="{number(of.soul)}" />
+  <skill-line text="{tr('skills.capacity')}" value="{number(of.capacity)}" change="{of.capacity-change}"
+    hint="{tr('skills.capacity-hint', free: of.capacity, all: of.most-capacity)}" />
+  <skill-line text="{tr('skills.speed')}" value="{number(of.speed)}" change="{of.speed-change}"
+    hint="{tr('skills.speed-hint', base: of.base-speed)}" />
+  <skill-line text="{tr('skills.food')}" value="{of.food}" hint="{tr('skills.food-' + of.food-state)}" />
+  <skill-line text="{tr('skills.stamina')}" value="{of.stamina}" percent="{of.stamina-percent}"
+    less="{hidden.stamina}" hint="{tr('skills.stamina-' + of.stamina-state, time: of.stamina)}" />
+  <skill-line text="{tr('skills.offline-training')}" value="{of.offline-training}" percent="{of.offline-training-percent}"
+    less="{hidden.offline-training}" hint="{tr('skills.offline-training-hint', time: of.offline-training)}" />
+</component>

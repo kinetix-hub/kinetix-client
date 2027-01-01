@@ -257,7 +257,7 @@ impl Input<'_> {
         }))
     }
 
-    fn colors(&mut self) -> Result<[u8; 4]> {
+    pub(super) fn colors(&mut self) -> Result<[u8; 4]> {
         Ok([self.u8()?, self.u8()?, self.u8()?, self.u8()?])
     }
 

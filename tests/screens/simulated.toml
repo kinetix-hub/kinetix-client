@@ -383,13 +383,99 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }, { name = "archive" }]
+tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "character" }, { name = "bosstiary" }, { name = "boss-slots" }, { name = "archive" }]
 has-points = true
 has-gold = true
 can-back = false
 follows = true
 is-full = false
 purse = { gold = 1254300, points = 120, all-points = 485, echoes = 35, all-echoes = 60 }
+
+[cyclopedia.character]
+page = "general"
+is-known = true
+is-loading = false
+name = "Aurora Knight"
+title = "Gold Hoarder"
+level = 120
+vocation = "Elite Knight"
+look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }
+account = { is-online = true, has-premium = true, loyalty = "Scout of Tibia", badges = [{ picture = "n1", name = "Fledgling Hero" }, { picture = "n5", name = "Veteran Hero" }, { picture = "n8", name = "Loyal Member" }, { picture = "n14", name = "Gold" }] }
+menu = [
+    { name = "stats", to = "general", is-chosen = false, is-closed = false, inside = [{ name = "general", is-chosen = true }] },
+    { name = "battles", to = "deaths", is-chosen = false, is-closed = true, inside = [] },
+]
+deaths = { page = 1, pages = 3, is-first = true, is-last = false, lines = [{ at = "2026-12-30, 21:14:05", text = "Died at Level 119 by a dragon lord." }, { at = "2026-12-12, 08:02:41", text = "Killed at Level 118 by an elder beholder and a giant spider." }] }
+kills = { page = 1, pages = 1, is-first = true, is-last = true, lines = [{ at = "2026-12-29, 20:10:00", text = "Killed Example Mage.", kind = "justified" }, { at = "2026-12-28, 19:10:00", text = "Killed Example Druid.", kind = "unjustified" }, { at = "2026-12-27, 18:10:00", text = "Killed Example Paladin.", kind = "guild-war" }] }
+
+[cyclopedia.character.general]
+level = 120
+level-percent = 37
+level-to-go = 63
+level-state = "far"
+experience = 27544600
+hit-points = 1145
+most-hit-points = 1145
+hit-points-percent = 100
+hit-points-step = "100"
+mana = 2210
+most-mana = 3515
+mana-percent = 62.9
+soul = 100
+capacity = 2840
+most-capacity = 3150
+capacity-change = "same"
+speed = 262
+base-speed = 228
+speed-change = "better"
+food = "12:40"
+food-state = "fed"
+stamina = "41:20"
+stamina-percent = 98
+stamina-state = "rested"
+offline-training = "11:35"
+offline-training-percent = 96
+offence = [
+    { id = "flat-bonus", text = "skills.flat-bonus", hint = "skills.flat-bonus-hint", value = 24, sign = "", unit = "" },
+    { id = "attack", text = "skills.attack", hint = "skills.attack-hint", value = 87, sign = "", unit = "", element = "physical" },
+    { id = "life-leech", text = "skills.life-leech", hint = "skills.life-leech-hint", value = 12.5, sign = "+", unit = "%" },
+    { id = "critical", text = "skills.critical", hint = "skills.critical-hint" },
+    { id = "critical-chance", text = "skills.critical-chance", hint = "skills.critical-chance-hint", value = 10, sign = "+", unit = "%", kind = "inner" },
+    { id = "critical-damage", text = "skills.critical-damage", hint = "skills.critical-damage-hint", value = 35.5, sign = "+", unit = "%", kind = "inner" },
+]
+defence = [
+    { id = "resistance", text = "elements.physical", hint = "skills.resistance-hint", value = 8, sign = "+", unit = "%", element = "physical" },
+    { id = "resistance", text = "elements.ice", hint = "skills.resistance-hint", value = -5, sign = "", unit = "%", element = "ice" },
+    { id = "defense", text = "skills.defense", hint = "skills.defense-hint", value = 64, sign = "", unit = "" },
+    { id = "armor", text = "skills.armor", hint = "skills.armor-hint", value = 52, sign = "", unit = "" },
+    { id = "mitigation", text = "skills.mitigation", hint = "skills.mitigation-hint", value = 3.4, sign = "+", unit = "%" },
+]
+misc = [
+    { id = "momentum", text = "skills.momentum", hint = "skills.momentum-hint", value = 2.17, sign = "+", unit = "%" },
+]
+
+[cyclopedia.character.general.rate]
+percent = 225
+change = "better"
+base = 100
+low-level = 0
+low-level-state = "none"
+store = { percent = 50, time = "0:42", state = "running" }
+daily = { percent = 0, time = "0:00", state = "none" }
+calendar = 0
+calendar-state = "none"
+stamina = 1.5
+stamina-state = "bonus"
+
+[cyclopedia.character.general.skills]
+magic = { level = 78, base = 78, percent = 41, to-go = 59, state = "far", difference = 0, change = "same" }
+fist = { level = 10, base = 10, percent = 3, to-go = 97, state = "far", difference = 0, change = "same" }
+club = { level = 11, base = 11, percent = 20, to-go = 80, state = "far", difference = 0, change = "same" }
+sword = { level = 84, base = 80, percent = 55, to-go = 45, state = "far", difference = 4, change = "better" }
+axe = { level = 12, base = 12, percent = 8, to-go = 92, state = "far", difference = 0, change = "same" }
+distance = { level = 14, base = 14, percent = 33, to-go = 67, state = "far", difference = 0, change = "same" }
+shielding = { level = 60, base = 62, percent = 72, to-go = 28, state = "far", difference = 2, change = "worse" }
+fishing = { level = 18, base = 18, percent = 12, to-go = 88, state = "far", difference = 0, change = "same" }
 
 [cyclopedia.archive]
 rows = [
@@ -661,6 +747,7 @@ boss-search = ""
 boss-search-1 = ""
 boss-search-2 = ""
 tab = "bestiary"
+character-page = "general"
 slot-charm = "Bless"
 charm-search = ""
 search = ""

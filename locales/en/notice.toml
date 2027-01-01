@@ -16,7 +16,11 @@ not-found = "The server was not found. Please try again later."
 closed = "The server closed the connection."
 silent = "The connection to the server was lost."
 broken = "The session ended because of a problem in the conversation with the server."
+no-character-data = "No data at the moment. Please try again later. A character that left a game world may take about 15 minutes to be here."
+hidden-character = "You are not allowed to see this character's data."
+no-inspection = "You are not allowed to inspect this character."
 
 [title]
 connecting = "Connecting"
 sorry = "Sorry"
+error = "Error"

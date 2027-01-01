@@ -22,6 +22,8 @@ mod news;
 mod npc;
 mod paper;
 mod player;
+mod problem;
+mod profile;
 mod pvp;
 mod quests;
 mod store;
@@ -32,9 +34,8 @@ mod windows;
 mod tests;
 
 use kinetix_core::{Direction, ItemParts, Position};
-use thiserror::Error;
 
-use crate::bytes::{Input, ReadError};
+use crate::bytes::Input;
 use crate::login::Greeting;
 
 pub use beasts::{
@@ -44,7 +45,7 @@ pub use beasts::{
 pub use bosses::{BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, ChosenBoss};
 pub use bosses::{Difficulty, DifficultyNews, DifficultyQuestion};
 pub use charms::{Charm, CharmBook, CharmTarget};
-pub use closer::Seen;
+pub use closer::{Closeness, Seen, Worn, WornThing};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
 pub use guild::{
@@ -59,6 +60,12 @@ pub use news::{Effect, News, Speech, Trail};
 pub use npc::{NpcTalk, Shop, Ware};
 pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
+pub use problem::{MessageError, MessageProblem};
+pub use profile::{
+    Account, Achieved, Achievements, Against, Augment, Belonging, Bought, Death, Defence, ElementParts, General, Look,
+    Looks, Miscellany, OfSkill, Offence, Origin, Part as ProfilePart, Profile, ProfileBase, Resistance, Title, Unseen,
+    Victory, VictoryKind,
+};
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Toll, Unjust, Unjustified};
 pub use quests::{Followed, Mission, Quest};
 pub use store::{
@@ -327,6 +334,15 @@ pub enum Message {
         in_cyclopedia: bool,
         things: Vec<Seen>,
     },
+    /// A player that is looked at closely, by its number, with all that it wears.
+    CloserPlayer {
+        player: u32,
+        worn: Box<Worn>,
+    },
+    /// Who of this player and the character may look closely at the other.
+    Closeness(Closeness),
+    /// A page of a character in the Cyclopedia.
+    Profile(Box<Profile>),
     /// Every quest that the character began.
     Quests(Vec<Quest>),
     /// The missions of one of them, as far as the character got.
@@ -357,32 +373,6 @@ pub enum Message {
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
     Later(u8),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
-pub enum MessageProblem {
-    #[error("it is not known")]
-    Unknown,
-    #[error(transparent)]
-    Short(#[from] ReadError),
-    #[error("the files of the game have no item {0}")]
-    NoItem(u16),
-    #[error("{what} cannot be {value}")]
-    Value { what: &'static str, value: u16 },
-    #[error("the map has not come yet")]
-    NoMap,
-}
-
-/// The session cannot go on after it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
-#[error("message {code:#04x} at byte {at}, after {before:#04x}: {problem}")]
-pub struct MessageError {
-    pub code: u8,
-    /// Where it begins in the package.
-    pub at: usize,
-    /// The one before it, which may be the one that was read wrong. Zero when it is the first.
-    pub before: u8,
-    pub problem: MessageProblem,
 }
 
 type Result<T> = std::result::Result<T, MessageProblem>;
@@ -488,7 +478,9 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xDF => input.coins()?,
             0xEE => input.resource()?,
             0x2F | 0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
-            0x76 if input.left().starts_with(&[closer::THINGS]) => self.closer()?,
+            0x76 => self.closer()?,
+            0x77 => input.closeness()?,
+            0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

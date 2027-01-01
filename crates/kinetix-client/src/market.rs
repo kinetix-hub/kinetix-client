@@ -5,14 +5,13 @@
 
 mod sums;
 
-use jiff::Timestamp;
-use jiff::tz::TimeZone;
 use kinetix_assets::{Appearances, Flags};
 use kinetix_protocol::{MARKET_TEXTS, MarketDay, MarketDetails, Message, Offer, OfferEnd, OfferId, OfferPage, Order};
 use kinetix_script::GameCommand;
 use kinetix_state::State;
 use kinetix_ui::Value;
 
+use crate::clock::moment;
 use crate::stage::Stage;
 use crate::wares::{Catalogue, Stock, has_tier};
 use sums::{HIGHEST_TOTAL, fee, most_to_make, packed, packet};
@@ -383,17 +382,10 @@ fn row(offer: &Offer, sells: bool, is_possible: bool, is_past: bool, files: &App
         ("amount", u32::from(offer.amount).into()),
         ("price", Value::Number(offer.price as f64)),
         ("total", Value::Number(offer.price.saturating_mul(offer.amount.into()) as f64)),
-        ("time", time_of(offer.id.time).into()),
+        ("time", moment(offer.id.time.into()).into()),
         ("end", if is_past { end.into() } else { Value::Nil }),
         ("is-possible", is_possible.into()),
     ])
-}
-
-/// In the clock of this computer.
-// ASSUMED(15.40): how the day is written.
-fn time_of(seconds: u32) -> String {
-    let at = Timestamp::from_second(seconds.into()).unwrap_or_default();
-    at.to_zoned(TimeZone::system()).strftime("%Y-%m-%d, %H:%M:%S").to_string()
 }
 
 fn about_of(details: &MarketDetails, stage: &Stage) -> String {

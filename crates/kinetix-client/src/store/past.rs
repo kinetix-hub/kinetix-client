@@ -3,11 +3,10 @@
 
 //! What the account paid and received in the store, and the coins of the market.
 
-use jiff::Timestamp;
-use jiff::tz::TimeZone;
 use kinetix_protocol::{StoreDeal, StoreLine, StorePart};
 use kinetix_ui::Value;
 
+use crate::clock::moment;
 use crate::stage::Stage;
 
 const GIFT: u8 = 1;
@@ -20,13 +19,6 @@ pub struct Past {
     pub page: u32,
     pub pages: u32,
     pub lines: Vec<StoreLine>,
-}
-
-/// In the clock of this computer.
-// ASSUMED(15.40): how the day is written, as in the market.
-fn time_of(seconds: u32) -> Value {
-    let at = Timestamp::from_second(seconds.into()).unwrap_or_default();
-    at.to_zoned(TimeZone::system()).strftime("%Y-%m-%d, %H:%M:%S").to_string().into()
 }
 
 /// With its sign, also when it is a gain.
@@ -61,7 +53,7 @@ fn row(line: &StoreLine, stage: &Stage) -> Value {
     };
     Value::map([
         ("number", line.number.into()),
-        ("time", time_of(line.time)),
+        ("time", moment(line.time.into()).into()),
         ("amount", amount.into()),
         ("sign", sign.into()),
         ("coin", coin),
@@ -79,7 +71,7 @@ pub fn deal(deal: &StoreDeal, stage: &Stage) -> Value {
     let (facts, parts) = match deal {
         StoreDeal::Single { time, text, character, coins, price, gold } => (
             vec![
-                fact("time", time_of(*time), ""),
+                fact("time", moment((*time).into()).into(), ""),
                 fact("what", stage.interface.server_text(text).into(), ""),
                 fact("character", character.as_str().into(), ""),
                 fact(if *gold < 0 { "bought" } else { "sold" }, signed((*coins).into(), stage).into(), "transferable"),
@@ -91,7 +83,7 @@ pub fn deal(deal: &StoreDeal, stage: &Stage) -> Value {
         StoreDeal::InParts { character, coins, sold, standing, price, gold, parts } => {
             let row = |part: &StorePart| {
                 Value::map([
-                    ("time", time_of(part.time)),
+                    ("time", moment(part.time.into()).into()),
                     ("text", stage.interface.server_text(&part.text).into()),
                     ("amount", signed(part.amount, stage).into()),
                     ("sign", if part.amount < 0 { "loss" } else { "gain" }.into()),

@@ -16,7 +16,11 @@ not-found = "O servidor não foi encontrado. Tente de novo mais tarde."
 closed = "O servidor encerrou a conexão."
 silent = "A conexão com o servidor foi perdida."
 broken = "A sessão terminou por um problema na conversa com o servidor."
+no-character-data = "Sem dados no momento. Tente de novo mais tarde. Um personagem que acabou de sair do mundo pode levar uns 15 minutos para aparecer."
+hidden-character = "Você não tem permissão para ver os dados deste personagem."
+no-inspection = "Você não tem permissão para inspecionar este personagem."
 
 [title]
 connecting = "Conectando"
 sorry = "Aviso"
+error = "Erro"

@@ -3,12 +3,11 @@
 
 //! What fights between players cost: the window of the kills that were not justified, and the blessings.
 
-use jiff::Timestamp;
-use jiff::tz::TimeZone;
 use kinetix_protocol::{Blessed, BlessedLevel, BlessingEvent, Blessings, Message, Unjust, Unjustified};
 use kinetix_state::State;
 use kinetix_ui::Value;
 
+use crate::clock::moment;
 use crate::stage::Stage;
 
 pub const UNJUST: &str = "unjust-points";
@@ -206,11 +205,9 @@ fn tenths(value: f32) -> f64 {
     (f64::from(value) * 10.0).round() / 10.0
 }
 
-/// By the clock of the computer, as in the official client.
 fn event(event: &BlessingEvent) -> Value {
-    let at = Timestamp::from_second(event.at.into()).unwrap_or_default().to_zoned(TimeZone::system());
     Value::map([
-        ("at", at.strftime("%Y-%m-%d, %H:%M:%S").to_string().into()),
+        ("at", moment(event.at.into()).into()),
         ("text", event.text.as_str().into()),
         ("kind", if event.is_gain { "gain" } else { "loss" }.into()),
     ])

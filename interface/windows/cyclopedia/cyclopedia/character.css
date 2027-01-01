@@ -1,0 +1,90 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CharacterInfoDialog.qml. */
+character-page { flex: 1; min-height: 0; flex-direction: row; gap: var(--margin-unrelated); }
+.character-side { width: 164px; flex-shrink: 0; gap: var(--margin-related); padding: 0 0 var(--margin-related) 0; }
+.character-box > .content { gap: 0; align-items: center; }
+.character-title { text-align: center; }
+.character-look { width: 128px; height: 64px; flex-shrink: 0; align-items: center; }
+.character-look > item, .character-look > .unknown { width: 64px; height: 64px; }
+.character-look > .unknown { top: 8px; background-image: url(windows/cyclopedia/cyclopedia/character-unknown.png); }
+.character-line { height: 13px; flex-shrink: 0; }
+
+.character-menu {
+  flex: 1;
+  min-height: 0;
+  padding: 7px;
+  gap: 3px;
+  border-image-source: url(foundation/frames/raised-dark.png);
+  border-image-slice: 2;
+}
+character-section { flex-shrink: 0; padding: 1px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+character-section > .entry {
+  height: 20px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 0 0 22px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+character-section > .entry:active, character-section > .entry:checked { border-image-source: url(components/button/pressed.png); }
+.entry > label { flex: 1; min-width: 0; font-size: 8px; line-height: 10px; white-space: nowrap; text-overflow: ellipsis; color: var(--text-button); }
+.entry:active > label, .entry:checked > label { top: 1px; left: 2px; }
+.entry > .picture { position: absolute; left: 6px; width: 13px; height: 13px; background-repeat: no-repeat; }
+.entry:active > .picture, .entry:checked > .picture { left: 7px; margin-top: 2px; }
+.entry > .arrow { position: absolute; right: 5px; width: 7px; height: 7px; background-image: url(windows/settings/options/menu-arrow.png); }
+.entry > .arrow.closed { right: 6px; background-image: url(windows/settings/options/menu-arrow-down.png); }
+.picture.stats { background-image: url(windows/cyclopedia/cyclopedia/character-stats.png); }
+.picture.general { background-image: url(windows/cyclopedia/cyclopedia/character-general.png); }
+.picture.battles { background-image: url(windows/cyclopedia/cyclopedia/character-battles.png); }
+.picture.deaths { background-image: url(windows/cyclopedia/cyclopedia/character-deaths.png); }
+.picture.kills { background-image: url(windows/cyclopedia/cyclopedia/character-kills.png); }
+
+.character-area { flex: 1; min-width: 0; min-height: 0; padding: 0 0 var(--margin-related) 0; }
+.character-shown { flex: 1; min-height: 0; }
+.character-waiting { flex: 1; align-items: center; justify-content: center; gap: var(--margin-related); }
+.character-waiting > .wait { width: 32px; height: 32px; background-image: url(windows/cyclopedia/cyclopedia/character-loading.png); }
+
+character-general {
+  flex: 1;
+  min-height: 0;
+  flex-direction: row;
+  padding: var(--margin-related);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+character-general > .half { flex: 1; min-width: 0; min-height: 0; padding: 0 4px 0 0; }
+character-general > .half.right { padding: 0 0 0 4px; }
+.half > character-lines, .half > ability-lines, .account { gap: var(--margin-related); }
+.account { padding: var(--margin-related) 0 0 0; flex-shrink: 0; }
+.account > separator { margin: var(--margin-related) 0; }
+.account .value.online-true { color: var(--text-online); }
+.heading { text-align: center; flex-shrink: 0; margin-bottom: var(--margin-related); }
+.badges { flex: 1; min-height: 0; margin-top: 4px; }
+.badge-list {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.badge-list > .lines { flex-wrap: wrap; flex-shrink: 0; }
+.badge-list .cell { width: 33.33%; height: 68px; padding: 2px 0; align-items: center; }
+
+character-history { flex: 1; min-height: 0; gap: var(--margin-related); }
+character-history > table { flex: 1; }
+character-history .at { width: 155px; }
+character-history .cause { width: 325px; }
+character-history .about { width: 245px; }
+character-history .kind { width: 80px; }
+character-history .rest { flex: 1; min-width: 0; }
+.kind.justified > .text { color: var(--text-better); }
+.kind.unjustified > .text { color: var(--text-short); }
+.kind.guild-war > .text { color: var(--text-worse); }
+.turning-history { align-items: center; gap: var(--margin-related); flex-shrink: 0; margin-bottom: var(--margin-unrelated); }
+.turning-history > button { width: 86px; }
+.turning-history > label { flex: 1; text-align: center; }

@@ -15,6 +15,7 @@ use super::*;
 use crate::arguments::Arguments;
 
 mod bosses;
+mod character;
 mod difficulty;
 mod items;
 

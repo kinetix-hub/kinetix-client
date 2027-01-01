@@ -46,6 +46,11 @@ beside it.
 | `condition-icon` | something the character is under, as `poisoned` | `condition` |
 | `condition-bar` | the frame with an image for each one, and what each means | `conditions` |
 | `combat-controls` | how the character fights, beside the inventory | `small`: in one line |
+| `account-badge` | what an account got in the game | `picture`: from `n1` to `n27`; `name` |
+| `character-lines` | the numbers of a character, from its level to its training | `of`: path of them, as `player`; `hidden`: path of what is not shown, by the names of the bars; it is always given, and may have nothing |
+| `ability-lines` | the eight skills of a character | `of`: path of them, as `player.skills`; `hidden`: as above |
+| `ability-line` | one skill | `name`: as `sword`; `of`: path of it; `less`: whether it has no bar |
+| `skill-line` | a number of the character, maybe with a bar and an icon | `text`, `value`, `hint`; `change`: `better` or `worse`; `percent`, `kind`, `icon`, `less` |
 | `spell-icon` | the picture of a spell, or of a kind of spell with `class="group"` | `icon`: its number |
 | `passive-icon` | the picture of what helps the character by itself | `icon`: its place in the image, from 0 |
 | `emblem` | the emblem of a guild, half as large with `class="small"` | `of`: path of an emblem |

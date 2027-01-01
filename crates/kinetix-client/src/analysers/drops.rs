@@ -11,6 +11,7 @@ use kinetix_ui::Value;
 use toml::{Table, Value as Kind};
 
 use super::choices::target;
+use crate::clock::moment;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 
@@ -217,7 +218,7 @@ impl Drops {
                     ("who", drop.who.as_str().into()),
                     ("look", worn(&drop.look)),
                     ("count", (drop.count as f64).into()),
-                    ("at", written(drop.at).into()),
+                    ("at", moment(drop.at).into()),
                 ])
             });
             Value::map([
@@ -226,7 +227,7 @@ impl Drops {
                 ("name", name(followed.item, &prices.files).into()),
                 ("worth", (prices.of_loot(followed.item) as f64).into()),
                 ("count", (followed.count as f64).into()),
-                ("since", written(followed.since).into()),
+                ("since", moment(followed.since).into()),
                 ("drops", Value::List(drops.collect())),
             ])
         };
@@ -248,10 +249,4 @@ fn worn(look: &Outfit) -> Value {
         ("colors", Value::List(look.colors.map(|color| u32::from(color).into()).into())),
         ("addons", u32::from(look.addons).into()),
     ])
-}
-
-// ASSUMED(15.40): the official client writes it as the computer is set to.
-fn written(at: i64) -> String {
-    let at = jiff::Timestamp::from_second(at).unwrap_or_default().to_zoned(jiff::tz::TimeZone::system());
-    at.strftime("%Y-%m-%d, %H:%M:%S").to_string()
 }

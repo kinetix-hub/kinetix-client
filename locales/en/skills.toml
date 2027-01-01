@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 title = "Skills"
+more-details = "Open the character in the Cyclopedia to see more about your skills and stats"
 configure = "Click here to configure the skills window."
 level = "Level"
 experience = "XP"

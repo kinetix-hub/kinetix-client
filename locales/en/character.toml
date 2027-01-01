@@ -1,0 +1,38 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+caption-true = "{name}"
+caption-false = "Loading..."
+level = "Level {level}"
+loading = "Please wait..."
+status = "Account Status:"
+premium = "Premium"
+free = "free"
+online = "Account Online:"
+online-true = "online"
+online-false = "offline"
+loyalty = "Loyalty Title:"
+none = "None"
+skills = "Skills"
+badges = "Account Badges"
+date = "Date and Time"
+cause = "Cause of Death"
+about = "Description"
+kind = "Status"
+previous = "Previous"
+next = "Next"
+page = "Page {page} / {pages}"
+
+[kinds]
+justified = "Justified"
+unjustified = "Unjustified"
+guild-war = "Guild War"
+assisted = "Assisted"
+arena = "Arena"
+
+[menu]
+stats = "General Stats"
+general = "Character Stats"
+battles = "Battle Results"
+deaths = "Recent Deaths"
+kills = "Recent PvP Kills"

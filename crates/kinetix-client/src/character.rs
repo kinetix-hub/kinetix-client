@@ -121,7 +121,7 @@ impl Character {
     }
 }
 
-fn numbers(player: &Player, skills: &Skills, speed: u16) -> Vec<(&'static str, Value)> {
+pub fn numbers(player: &Player, skills: &Skills, speed: u16) -> Vec<(&'static str, Value)> {
     let number = |number: u32| Value::Number(number.into());
     let life = share(player.health, player.most_health);
     let (shield, most_shield) = player.mana_shield;

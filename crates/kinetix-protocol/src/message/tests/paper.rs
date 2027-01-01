@@ -39,10 +39,25 @@ fn a_thing_is_told_with_everything_that_is_known_of_it() {
     let seen = Seen {
         name: "plate armor".into(),
         item: Item { id: 101, amount: 3, ..Item::default() },
+        imbuements: vec![7, 0],
         about: vec![("Armor".into(), "10".into()), ("Weight".into(), "120.00 oz".into())],
     };
     assert_eq!(one(package), Message::Closer { in_cyclopedia: true, things: vec![seen] });
-    // A player, with a thing and the looks, is for later.
-    let worn = about(thing(Output::default().u8(0x76).u8(1).u8(0).u32(9).u8(1).u8(4)));
-    assert_eq!(one(worn.text("Ana").u16(0).u16(0).u8(0)), Message::Later(0x76));
+}
+
+#[test]
+fn a_player_is_told_with_all_that_it_wears() {
+    let out = Output::default().u8(0x76).u8(1).u8(0).u32(9).u8(1).u8(4);
+    let out = out.text("plate armor").u16(100).u8(0).u8(1).text("Armor").text("10");
+    let out = out.text("Ana").u16(128).bytes(&[1, 2, 3, 4, 3]).u8(1).text("Level").text("8");
+    let Message::CloserPlayer { player: 9, worn } = one(out) else { panic!() };
+    assert_eq!((worn.name.as_str(), worn.outfit.look, worn.outfit.addons), ("Ana", 128, 3));
+    assert_eq!(worn.things.iter().map(|one| (one.slot, one.thing.item.id)).collect::<Vec<_>>(), [(4, 100)]);
+    assert_eq!(worn.about, [("Level".to_owned(), "8".to_owned())]);
+}
+
+#[test]
+fn players_say_who_may_look_at_whom() {
+    let closeness = Closeness { player: 9, is_asked: true, may_look: false, is_allowed: true };
+    assert_eq!(one(Output::default().u8(0x77).u32(9).u8(0b1001)), Message::Closeness(closeness));
 }

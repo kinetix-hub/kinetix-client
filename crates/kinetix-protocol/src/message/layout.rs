@@ -23,8 +23,6 @@ pub(super) enum Part {
     Few(&'static [Part]),
     Many(&'static [Part]),
     Long(&'static [Part]),
-    /// The same as `Many`, and what comes after it only when it is not empty.
-    ManyAnd(&'static [Part], &'static [Part]),
     /// One byte, and the rest when it is not zero.
     If(&'static [Part]),
     /// One byte that says what comes next. Nothing does after those that are not here, as in the official client.
@@ -62,11 +60,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 Part::Long(parts) => {
                     let count = self.input.u32()?;
                     self.repeat(count, parts)?;
-                }
-                Part::ManyAnd(parts, after) => {
-                    let count = self.input.u16()?;
-                    self.repeat(count.into(), parts)?;
-                    self.repeat(u32::from(count > 0), after)?;
                 }
                 Part::If(parts) => {
                     let is_there = self.input.flag()?;

@@ -44,7 +44,7 @@ impl Client {
 fn told(id: u16) -> Message {
     let about = vec![("Attack".to_owned(), "14".to_owned()), ("Weight".to_owned(), "35.00 oz".to_owned())];
     let item = Item { id, ..Item::default() };
-    Message::Closer { in_cyclopedia: true, things: vec![Seen { name: "sword".into(), item, about }] }
+    Message::Closer { in_cyclopedia: true, things: vec![Seen { name: "sword".into(), item, about, ..Seen::default() }] }
 }
 
 #[test]

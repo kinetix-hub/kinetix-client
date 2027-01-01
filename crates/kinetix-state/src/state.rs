@@ -322,6 +322,9 @@ impl State {
             | Message::Store(_)
             | Message::Beasts(_)
             | Message::Closer { .. }
+            | Message::CloserPlayer { .. }
+            | Message::Closeness(_)
+            | Message::Profile(_)
             | Message::Quests(_)
             | Message::Missions { .. }
             | Message::Followed { .. }

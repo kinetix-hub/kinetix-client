@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 title = "Habilidades"
+more-details = "Abrir o personagem na Cyclopedia e ver mais sobre suas habilidades e atributos"
 configure = "Clique aqui para configurar a janela de habilidades."
 level = "Nível"
 experience = "XP"

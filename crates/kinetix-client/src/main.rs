@@ -14,6 +14,7 @@ mod books;
 mod bot;
 mod button_bar;
 mod character;
+mod clock;
 mod configuration;
 mod containers;
 mod cyclopedia;

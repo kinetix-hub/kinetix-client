@@ -48,5 +48,10 @@ local function open_menu()
     ui.menu(entries, choose)
 end
 
+skills:on("click", ".add", function()
+    state.set("cyclopedia-choice.character-page", "general")
+    state.set("cyclopedia-choice.tab", "character")
+    ui.window("cyclopedia"):open()
+end)
 skills:on("click", ".menu", open_menu)
 skills:on("right-click", ".content", open_menu)

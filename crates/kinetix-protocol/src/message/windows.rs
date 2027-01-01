@@ -4,9 +4,9 @@
 //! What the messages of windows that do not exist yet are made of. When a window starts to read its own, it leaves
 //! this file.
 
-use super::layout::Part::{self, All, Bytes, EachBit, Few, Figure, If, Item, Kind, Long, Many, ManyAnd, Text, Ware};
+use super::layout::Part::{self, All, Bytes, EachBit, Few, Figure, If, Item, Kind, Long, Many, Text, Ware};
 
-/// `None` when the message is not of a window. A page about a character, which has two numbers, is in `profile`.
+/// `None` when the message is not of a window.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
     Some(match code {
         // The team finder, for who leads and for who looks for a team.
@@ -16,8 +16,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,
         0x74 => FRIENDS,
-        // A player who is looked at closely. The things are read in `closer`.
-        0x76 => &[Kind(&[(&[1], &[Bytes(5), WORN])])],
         // These only close something.
         0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC => &[],
         0x80 => CHARACTER_SALE,
@@ -121,10 +119,6 @@ const FRIENDS: &[Part] = &[Kind(&[
     (&[8], &[Few(&[Bytes(4)])]),
 ])];
 
-/// Something that is looked at closely, and a player with what is worn.
-const SEEN: Part = All(&[Text, Item, Few(&[Bytes(2)]), Few(&[Text, Text])]);
-const WORN: Part = All(&[Few(&[Bytes(1), SEEN]), Text, Figure, Few(&[Text, Text])]);
-
 const CHARACTER_SALE: &[Part] = &[Kind(&[
     (&[0], &[Text, Bytes(3), Figure, Bytes(11), Few(&[Text, Bytes(1)])]),
     (&[1, 2], &[Many(&[Ware, Bytes(4)])]),
@@ -158,62 +152,6 @@ const HIGHSCORES: &[Part] = &[Kind(&[(
 const REWARD: Part = Few(&[Kind(&[(&[1], &[Bytes(2), Text, Bytes(1)]), (&[2, 4], &[Bytes(1)]), (&[3], &[Bytes(4)])])]);
 
 const IMBUEMENT: Part = All(&[Bytes(4), Text, Text, Bytes(7), Few(&[Bytes(2), Text, Bytes(2)]), Bytes(4)]);
-
-/// Pages of the Cyclopedia about a character.
-pub(super) fn profile(page: u8) -> &'static [Part] {
-    const OWNED: Part = Many(&[Ware, Bytes(4)]);
-    match page {
-        0 => &[Text, Text, Bytes(2), Figure, Bytes(1), Text],
-        1 => &[Bytes(62), Few(&[Bytes(9)]), Few(&[Bytes(3)]), Bytes(6)],
-        3 => &[Bytes(4), Many(&[Bytes(4), Text])],
-        4 => &[Bytes(4), Many(&[Bytes(4), Text, Bytes(1)])],
-        5 => &[Bytes(4), Many(&[Bytes(6), If(&[Text, Text, Bytes(1)])])],
-        6 => &[OWNED, OWNED, OWNED, OWNED, OWNED],
-        // Outfits and mounts, with the colors, and familiars.
-        7 => &[
-            ManyAnd(&[Bytes(2), Text, Bytes(6)], &[Bytes(4)]),
-            ManyAnd(&[Bytes(2), Text, Bytes(5)], &[Bytes(4)]),
-            Many(&[Bytes(2), Text, Bytes(5)]),
-        ],
-        8 => &[
-            Bytes(8),
-            Few(&[Text, Bytes(1)]),
-            Bytes(6),
-            Few(&[Bytes(1)]),
-            Few(&[Text, Bytes(1)]),
-            Many(&[Bytes(2), Text, Bytes(1)]),
-        ],
-        9 => &[WORN],
-        10 => &[If(&[Bytes(2), Text, Few(&[Bytes(4), Text])])],
-        11 => &[Bytes(1), Few(&[Bytes(1), Text, Text, Bytes(2)])],
-        // Attack, defence and the rest. Fractions take five bytes.
-        13 => &[
-            Bytes(29 * 5 + 13 * 2 + 12),
-            Few(&[Bytes(6)]),
-            Bytes(5),
-            Many(&[Text, Bytes(5)]),
-            Few(&[Bytes(6)]),
-            Bytes(10),
-            Few(&[Bytes(6)]),
-            Bytes(18),
-            Few(&[Bytes(11)]),
-            Few(&[Bytes(11)]),
-            Few(&[Bytes(11)]),
-            Bytes(15),
-            Few(&[Bytes(6)]),
-        ],
-        14 => &[Bytes(81), Few(&[Bytes(7)])],
-        15 => &[
-            Bytes(15 * 5 + 2),
-            Few(&[Bytes(8)]),
-            Few(&[Bytes(8)]),
-            Few(&[Bytes(8)]),
-            Few(&[Bytes(8)]),
-            Few(&[Bytes(8)]),
-        ],
-        _ => &[],
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -262,15 +200,6 @@ mod tests {
     #[test]
     fn things_with_tiers_take_one_more_byte() {
         is_whole("forge", begin(0x8A).bytes(&[0, 0, 1]).u16(7).u8(1).u16(8).u8(2).u8(1));
-    }
-
-    #[test]
-    fn a_character_is_told_page_by_page() {
-        is_whole("nothing to see", begin(0xDA).u8(3).u8(1));
-        is_whole("deaths", begin(0xDA).u8(3).u8(0).u32(1).u16(1).u32(5).text("a rat"));
-        let outfits = begin(0xDA).u8(7).u8(0).u16(1).u16(128).text("Citizen").bytes(&[1; 6]).u32(0);
-        is_whole("looks, with colors only for those there are", outfits.u16(0).u16(0));
-        is_whole("badges of someone who hides them", begin(0xDA).u8(10).u8(0).u8(0));
     }
 
     #[test]

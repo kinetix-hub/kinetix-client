@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The numbers and the skills, and what the account lets be known. Nothing fills `hidden`: here every bar is seen. -->
+<component name="character-general" props="of">
+  <column class="half">
+    <character-lines of="{of.general}" hidden="{of.hidden}" />
+    <column class="account" if="{of.account}">
+      <separator />
+      <value-row text="{tr('character.status')}" value="{tr('character.premium')}" sign="gain" if="{of.account.has-premium}" />
+      <value-row text="{tr('character.status')}" value="{tr('character.free')}" if="{!of.account.has-premium}" />
+      <value-row text="{tr('character.online')}" value="{tr('character.online-' + of.account.is-online)}" sign="online-{of.account.is-online}" />
+      <value-row text="{tr('character.loyalty')}" value="{server(of.account.loyalty)}" if="{of.account.loyalty}" />
+      <value-row text="{tr('character.loyalty')}" value="{tr('character.none')}" if="{!of.account.loyalty}" />
+    </column>
+  </column>
+  <vertical-separator />
+  <column class="half right">
+    <label class="heading" text="{tr('character.skills')}" />
+    <ability-lines of="{of.general.skills}" hidden="{of.hidden}" />
+    <column class="badges" if="{of.account.badges}">
+      <label class="heading" text="{tr('character.badges')}" />
+      <column class="badge-list">
+        <row class="lines">
+          <box class="cell" for="badge in of.account.badges"><account-badge picture="{badge.picture}" name="{badge.name}" /></box>
+        </row>
+      </column>
+    </column>
+  </column>
+</component>

@@ -44,6 +44,8 @@
       <frame caption="gauge"><gauge-example /></frame>
       <frame caption="graph"><graph-example /></frame>
       <frame caption="damage-kinds"><damage-kinds-example /></frame>
+      <frame caption="skill-line"><skill-line-example /></frame>
+      <frame caption="account-badge"><account-badge-example /></frame>
       <frame caption="spell-icon"><spell-icon-example /></frame>
       <frame caption="passive-icon"><passive-icon-example /></frame>
       <frame caption="emblem"><emblem-example /></frame>

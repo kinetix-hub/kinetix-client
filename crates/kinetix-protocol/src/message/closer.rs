@@ -3,37 +3,85 @@
 
 //! Everything that there is to say about a thing, for the page of the Cyclopedia and for who looks at it closely.
 
-use super::{Item, ItemTypes, Message, Messages, Result};
-
-/// What the message is about. The other kind is a player, with everything that is worn.
-pub(super) const THINGS: u8 = 0;
+use super::{Item, ItemTypes, Message, Messages, Outfit, Result};
+use crate::bytes::Input;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Seen {
     pub name: String,
     pub item: Item,
+    /// The pictures of the magic that was put in it.
+    pub imbuements: Vec<u16>,
     /// What is told, each with its name: "Weight" and "52.00 oz".
     pub about: Vec<(String, String)>,
 }
 
+/// Something that a player wears, in one of the places of the body.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct WornThing {
+    pub slot: u8,
+    pub thing: Seen,
+}
+
+/// A player as who looks closely at it sees it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Worn {
+    pub name: String,
+    pub outfit: Outfit,
+    pub things: Vec<WornThing>,
+    pub about: Vec<(String, String)>,
+}
+
+/// Who may look closely at whom.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Closeness {
+    pub player: u32,
+    /// The player asked for it.
+    pub is_asked: bool,
+    /// The character may look at the player.
+    pub may_look: bool,
+    /// The player may look at the character.
+    pub is_allowed: bool,
+}
+
+impl Input<'_> {
+    pub(super) fn closeness(&mut self) -> Result<Message> {
+        let (player, state) = (self.u32()?, self.u8()?);
+        let has = |bit: u8| state & bit != 0;
+        Ok(Message::Closeness(Closeness { player, is_asked: has(1), may_look: has(4), is_allowed: has(8) }))
+    }
+
+    fn told(&mut self) -> Result<Vec<(String, String)>> {
+        let count = self.u8()?;
+        (0..count).map(|_| Ok((self.text()?, self.text()?))).collect()
+    }
+}
+
 impl<T: ItemTypes> Messages<'_, T> {
     pub(super) fn closer(&mut self) -> Result<Message> {
-        self.input.u8()?;
+        // About things, or about a player with everything that is worn.
+        let is_player = self.input.flag()?;
         let in_cyclopedia = self.input.flag()?;
-        // Who wears it, which only matters for players.
-        self.input.u32()?;
+        let player = self.input.u32()?;
+        if is_player {
+            return Ok(Message::CloserPlayer { player, worn: Box::new(self.worn()?) });
+        }
         let count = self.input.u8()?;
         let things = (0..count).map(|_| self.seen()).collect::<Result<_>>()?;
         Ok(Message::Closer { in_cyclopedia, things })
     }
 
+    pub(super) fn worn(&mut self) -> Result<Worn> {
+        let count = self.input.u8()?;
+        let things = (0..count).map(|_| Ok(WornThing { slot: self.input.u8()?, thing: self.seen()? }));
+        let things = things.collect::<Result<_>>()?;
+        Ok(Worn { things, name: self.input.text()?, outfit: self.input.figure()?, about: self.input.told()? })
+    }
+
     fn seen(&mut self) -> Result<Seen> {
         let (name, item) = (self.input.text()?, self.item()?);
-        for _imbuement in 0..self.input.u8()? {
-            self.input.u16()?;
-        }
         let count = self.input.u8()?;
-        let about = (0..count).map(|_| Ok((self.input.text()?, self.input.text()?))).collect::<Result<_>>()?;
-        Ok(Seen { name, item, about })
+        let imbuements = (0..count).map(|_| Ok(self.input.u16()?)).collect::<Result<_>>()?;
+        Ok(Seen { name, item, imbuements, about: self.input.told()? })
     }
 }

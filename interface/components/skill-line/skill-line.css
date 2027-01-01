@@ -1,0 +1,43 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+character-lines, ability-lines { flex-shrink: 0; }
+skill-line { flex-shrink: 0; }
+
+character-lines > separator { margin: 4px 0; }
+character-lines > .boost { height: 16px; align-items: center; }
+character-lines > .boost > separator { flex: 1; margin: 0; }
+character-lines .buy {
+  width: 78px;
+  height: 14px;
+  background-image: url(components/skill-line/boost.png);
+  click-sounds: var(--button-sounds);
+}
+character-lines .buy:active { background-image: url(components/skill-line/boost-pressed.png); }
+
+skill-line .names > .text { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+skill-line .names > .value { white-space: nowrap; }
+skill-line .value.better { color: var(--text-better); }
+skill-line .value.worse { color: var(--text-worse); }
+skill-line .value.short { color: var(--text-short); }
+
+skill-line .progress { align-items: center; gap: var(--margin-related); margin-bottom: 2px; }
+skill-line .progress > progress-bar { flex: 1; }
+skill-line progress-bar.experience > .fill { background-color: var(--bar-experience); }
+
+/* The nine icons are side by side in one image. */
+skill-line .progress > .icon {
+  width: 9px;
+  height: 9px;
+  background-image: url(components/skill-line/skills.png);
+  background-repeat: no-repeat;
+}
+
+skill-line .fist { background-position: 0 0; }
+skill-line .distance { background-position: -18px 0; }
+skill-line .magic { background-position: -27px 0; }
+skill-line .sword { background-position: -36px 0; }
+skill-line .club { background-position: -45px 0; }
+skill-line .axe { background-position: -54px 0; }
+skill-line .shielding { background-position: -63px 0; }
+skill-line .fishing { background-position: -72px 0; }

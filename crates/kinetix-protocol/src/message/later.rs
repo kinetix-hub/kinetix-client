@@ -55,7 +55,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.skip(groups.into())?;
             }
             0xD3 => input.skip(5)?,
-            0x77 => input.skip(5)?,
             0xD4 => {
                 for _ in 0..input.u8()? {
                     input.skip(1)?;
@@ -67,13 +66,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7 => input.skip(3)?,
             0xE8 => input.prey()?,
             0xE9 => input.skip(6)?,
-            0xDA => {
-                // The page, and why there is nothing to see in it.
-                let page = input.u8()?;
-                if !input.flag()? {
-                    self.pass(windows::profile(page))?;
-                }
-            }
             0xC7 => {
                 for _ in 0..input.u16()? {
                     input.house()?;

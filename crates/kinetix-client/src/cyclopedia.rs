@@ -9,6 +9,7 @@ mod bestiary;
 mod boss_slots;
 mod boss_waits;
 mod bosses;
+mod character;
 mod charm_kinds;
 mod charm_slots;
 mod charms;
@@ -29,6 +30,7 @@ use bestiary::Bestiary;
 use boss_slots::BossSlots;
 use boss_waits::BossWaits;
 use bosses::{Bosses, Rules};
+use character::Character;
 use charms::{Around, Charms, QUESTION};
 use difficulty::BossDifficulty;
 use items::Items;
@@ -39,12 +41,13 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 6] = [ITEMS, BESTIARY, "charms", BOSSTIARY, BOSS_SLOTS, ARCHIVE];
+const TABS: [&str; 7] = [ITEMS, BESTIARY, "charms", CHARACTER, BOSSTIARY, BOSS_SLOTS, ARCHIVE];
 const ITEMS: &str = "items";
 const BESTIARY: &str = "bestiary";
 const BOSSTIARY: &str = "bosstiary";
 const BOSS_SLOTS: &str = "boss-slots";
 const ARCHIVE: &str = "archive";
+const CHARACTER: &str = "character";
 /// How often the waits are counted while one of them is in sight.
 const TICK: Duration = Duration::from_secs(1);
 /// How the server numbers the charm points and the echoes: what is left, and then all of them.
@@ -74,6 +77,7 @@ pub struct Cyclopedia {
     waits: BossWaits,
     difficulty: BossDifficulty,
     archive: Archive,
+    character: Character,
     tick_at: Option<Instant>,
     is_open: bool,
     tab: String,
@@ -96,6 +100,7 @@ impl Default for Cyclopedia {
             waits: BossWaits::default(),
             difficulty: BossDifficulty::default(),
             archive: Archive::default(),
+            character: Character::default(),
             tick_at: None,
             is_open: false,
             tab: String::new(),
@@ -107,6 +112,7 @@ impl Default for Cyclopedia {
 impl Cyclopedia {
     pub fn hear(&mut self, message: &Message) {
         self.archive.hear(message);
+        self.character.hear(message);
         if let Message::Closer { in_cyclopedia: true, things } = message {
             self.items.hear(things);
         }
@@ -203,6 +209,7 @@ impl Cyclopedia {
             (self.bosses, self.boss_slots) = (Bosses::default(), BossSlots::default());
             self.items = Items::default();
             self.archive = Archive::default();
+            self.character = Character::default();
             self.came_from = None;
             self.tab.clear();
             stage.close(QUESTION);
@@ -216,7 +223,8 @@ impl Cyclopedia {
         for tracker in [&mut self.tracker, &mut self.boss_tracker] {
             requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
         }
-        let mut orders = Vec::new();
+        let is_character = is_open && stage.text(&format!("{CHOICE}.tab")) == CHARACTER;
+        let mut orders = self.character.update(is_character, stage);
         self.archive.show_preview(is_open && stage.text(&format!("{CHOICE}.tab")) == ARCHIVE, stage);
         if is_open {
             if stage.text(&format!("{CHOICE}.tab")) == ARCHIVE {
