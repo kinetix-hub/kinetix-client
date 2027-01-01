@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use kinetix_bot::{LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Step};
+use kinetix_bot::{Deal, LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Step};
 use kinetix_core::{FLOORS, Position, Way};
 use toml::{Table, Value as Kind};
 
@@ -16,6 +16,8 @@ const FOLDER: &str = "routes";
 const FORMAT: i64 = 1;
 /// In letters.
 const LONGEST_NAME: usize = 40;
+/// Of an NPC.
+const LONGEST_NPC: usize = 60;
 /// Files looked at to find them, and how many are shown.
 const MOST_FILES: usize = 500;
 const MOST: usize = 100;
@@ -117,6 +119,14 @@ pub fn kind_of(step: &Step) -> &'static str {
         Step::Label(_) => "label",
         Step::Jump(_) => "jump",
         Step::Wait(_) => "wait",
+        Step::Check(_) => "check",
+        Step::Keep(_) => "keep",
+        Step::Talk { deal, .. } => match deal {
+            Deal::Bank => "bank",
+            Deal::Sell => "sell",
+            Deal::Buy => "buy",
+            Deal::Travel(_) => "travel",
+        },
     }
 }
 
@@ -129,6 +139,10 @@ fn step(kept: &Kind) -> Option<Step> {
         Some(Position { x: side("x")?, y: side("y")?, z })
     };
     let item = || u16::try_from(number("item")?).ok().filter(|item| *item > 0);
+    let talk = |deal: Deal| {
+        let npc = word("npc").filter(|npc| !npc.is_empty() && npc.chars().count() <= LONGEST_NPC)?;
+        Some(Step::Talk { at: at()?, npc: npc.to_owned(), deal })
+    };
     Some(match word("kind")? {
         "walk" => Step::Walk(at()?),
         "stairs" => Step::Stairs(at()?, WAYS.iter().find(|(name, _)| Some(*name) == word("way")).map(|(_, way)| *way)?),
@@ -137,6 +151,12 @@ fn step(kept: &Kind) -> Option<Step> {
         "label" => Step::Label(label_of(word("name")?)?),
         "jump" => Step::Jump(label_of(word("name")?)?),
         "wait" => Step::Wait(wait_of(number("seconds")?)?),
+        "check" => Step::Check(label_of(word("name")?)?),
+        "keep" => Step::Keep(at()?),
+        "bank" => talk(Deal::Bank)?,
+        "sell" => talk(Deal::Sell)?,
+        "buy" => talk(Deal::Buy)?,
+        "travel" => talk(Deal::Travel(label_of(word("name")?)?))?,
         _ => return None,
     })
 }
@@ -151,14 +171,20 @@ fn written(step: &Step) -> Kind {
         keep("z", i64::from(at.z).into());
     }
     match step {
-        Step::Walk(_) => {}
+        Step::Walk(_) | Step::Keep(_) => {}
+        Step::Talk { npc, deal, .. } => {
+            keep("npc", npc.as_str().into());
+            if let Deal::Travel(place) = deal {
+                keep("name", place.as_str().into());
+            }
+        }
         Step::Stairs(_, way) => {
             keep("way", name_of(*way).into());
         }
         Step::Use { item, .. } | Step::UseWith { item, .. } => {
             keep("item", i64::from(*item).into());
         }
-        Step::Label(name) | Step::Jump(name) => {
+        Step::Label(name) | Step::Jump(name) | Step::Check(name) => {
             keep("name", name.as_str().into());
         }
         Step::Wait(seconds) => {
@@ -191,8 +217,12 @@ mod tests {
             Step::Label("caça".into()),
             Step::Wait(600),
             Step::Jump("caça".into()),
+            Step::Check("caça".into()),
+            Step::Keep(AT),
         ];
-        let steps = [&ways[..], &more[..]].concat();
+        let talk = |deal| Step::Talk { at: AT, npc: "Captain Bluebear".into(), deal };
+        let talks = [Deal::Bank, Deal::Sell, Deal::Buy, Deal::Travel("ab'dendriel".into())].map(talk);
+        let steps = [&ways[..], &more[..], &talks[..]].concat();
         write("Ratos de Thais", &steps, shared);
         write("a/../b", &[], shared);
         let all = (names(shared), read("Ratos de Thais", shared), read("a/../b", shared), read("other", shared));
@@ -225,6 +255,8 @@ mod tests {
             "kind = 'label'\nname = ' '",
             "kind = 'jump'\nname = 'a name that has too many letters'",
             "kind = 'wait'\nseconds = 601",
+            "kind = 'bank'\nx = 5\ny = 5\nz = 7",
+            "kind = 'travel'\nx = 5\ny = 5\nz = 7\nnpc = 'Ana'",
             "x = 5",
         ] {
             assert_eq!(read(wrong), None, "{wrong}");

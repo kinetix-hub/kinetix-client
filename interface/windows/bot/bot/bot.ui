@@ -11,6 +11,7 @@
   <healing-page if="{layout.bot.page == 'healing'}" />
   <combat-page if="{layout.bot.page == 'combat'}" />
   <hunt-page if="{layout.bot.page == 'hunt'}" />
+  <supplies-page if="{layout.bot.page == 'supplies'}" />
   <separator />
   <row class="answers"><button text="{tr('common.close')}" closes="" /></row>
 </dialog>

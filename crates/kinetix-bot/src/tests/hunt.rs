@@ -19,8 +19,26 @@ fn walk(x: i32, y: i32) -> Step {
     Step::Walk(at(x, y))
 }
 
-fn all() -> Hunt {
-    Hunt { is_on: true, fights: true, monsters: 1, loots: true, repeats: false, crosses: false }
+pub const NOTHING: Supply = Supply { item: None, least: 0, most: 0 };
+
+pub fn all() -> Hunt {
+    let supplies = Supplies { rows: [NOTHING; MOST_SUPPLIES], minds_capacity: false, capacity: 0 };
+    Hunt { is_on: true, fights: true, monsters: 1, loots: true, repeats: false, crosses: false, supplies }
+}
+
+/// Nothing of a town is there.
+fn nowhere() -> Town<'static> {
+    Town {
+        npc: &|_| None,
+        partners: &[],
+        answers: 0,
+        shop: None,
+        money: (0, 0),
+        capacity: 0,
+        loot: &Vec::new,
+        has_stash: false,
+        bags: &Vec::new,
+    }
 }
 
 /// A flat world where the character goes to wherever it is sent.
@@ -85,6 +103,7 @@ impl World {
                 corpses: &self.corpses,
                 ready: &|_| ready,
                 amount: &|_| tools,
+                town: &nowhere(),
             };
             let Some(act) = self.hunter.decide(&self.hunt, &self.route, &land, self.now) else { continue };
             match act {

@@ -171,6 +171,11 @@ impl State {
         changes.map(|change| i64::from(change.amount)).sum()
     }
 
+    /// Everything that is carried: what it is, its tier and how many.
+    pub fn belongings(&self) -> impl Iterator<Item = (u16, u8, u32)> {
+        self.carried.iter().map(|((id, tier), amount)| (*id, *tier, *amount))
+    }
+
     /// How many are carried, wherever they are. Without a tier, all of them.
     pub fn carried(&self, id: u16, tier: Option<u8>) -> u32 {
         let (least, most) = tier.map_or((0, u8::MAX), |tier| (tier, tier));

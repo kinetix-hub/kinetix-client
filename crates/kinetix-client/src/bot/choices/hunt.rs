@@ -4,7 +4,7 @@
 use kinetix_bot::Hunt;
 use kinetix_ui::Value;
 
-use super::{Given, Rows};
+use super::{Given, Rows, supplies};
 
 const HUNT: &str = "hunt";
 /// What is done with the monsters on the way.
@@ -13,7 +13,15 @@ pub const MONSTERS: [&str; 2] = ["fight", "pass"];
 const MOST_MONSTERS: f64 = 10.0;
 
 pub fn first() -> Hunt {
-    Hunt { is_on: false, fights: true, monsters: 1, loots: true, repeats: true, crosses: false }
+    Hunt {
+        is_on: false,
+        fights: true,
+        monsters: 1,
+        loots: true,
+        repeats: true,
+        crosses: false,
+        supplies: supplies::first(),
+    }
 }
 
 pub fn rows(hunt: &Hunt, route: &str) -> Rows {
@@ -44,6 +52,7 @@ pub fn read(given: Given<'_>) -> (Hunt, String) {
         loots: is("loots", first.loots),
         repeats: is("repeats", first.repeats),
         crosses: is("crosses", first.crosses),
+        supplies: supplies::read(given),
     };
     (hunt, given.word(HUNT, "route"))
 }

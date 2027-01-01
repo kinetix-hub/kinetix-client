@@ -7,8 +7,10 @@ use kinetix_assets::Vocation;
 use kinetix_bot::{POTIONS as ALL, Use, View, fits, is_attack, is_stance, potion};
 use kinetix_ui::Value;
 
+use super::business::MONEY;
 use super::choices::combat::{ATTACKS, STANCE};
 use super::choices::healing::{FRIEND, POTIONS, SUPPORT};
+use super::choices::supplies::SUPPLIES;
 use super::hands::ByHand;
 use super::sight::{Crowd, Sight};
 use super::{PLACES, shown};
@@ -86,14 +88,27 @@ fn list(row: &str, sight: &Sight<'_>, stage: &Stage) -> Vec<Value> {
     let id = |id: u16| ("id", u32::from(id).into());
     let is_own =
         |vocations: &[Vocation]| vocations.is_empty() || view.vocation.is_some_and(|own| vocations.contains(&own));
-    if POTIONS.contains(&row) {
+    let is_supply = SUPPLIES.contains(&row);
+    if is_supply || POTIONS.contains(&row) {
         let potions = ALL.iter().filter(|potion| is_own(potion.vocations));
-        return potions
-            .map(|potion| {
-                let about = shown::thing(potion.id, &view, sight.files, &stage.interface);
-                Value::map([about, vec![id(potion.id), level(potion.level.into())]].concat())
-            })
-            .collect();
+        let mut things: Vec<_> = potions.map(|potion| (potion.id, u32::from(potion.level))).collect();
+        if is_supply {
+            let runes = sight.spells.iter().filter_map(|spell| spell.rune.as_ref());
+            let mut runes: Vec<_> = runes.filter(|rune| is_own(&rune.vocations)).map(|rune| rune.id).collect();
+            // Anything else, as ammunition, is chosen by who has one.
+            let others = sight.state.belongings().map(|(id, ..)| id);
+            runes.extend(others.filter(|id| !MONEY.contains(id) && sight.files.trade(*id).market.is_some()));
+            for id in runes {
+                if things.iter().all(|(other, _)| *other != id) {
+                    things.push((id, 0));
+                }
+            }
+        }
+        let entry = |(thing, least): (u16, u32)| {
+            let about = shown::thing(thing, &view, sight.files, &stage.interface);
+            Value::map([about, vec![id(thing), level(least)]].concat())
+        };
+        return things.into_iter().map(entry).collect();
     }
     let mut spells: Vec<_> = sight.spells.iter().collect();
     spells.retain(|spell| {

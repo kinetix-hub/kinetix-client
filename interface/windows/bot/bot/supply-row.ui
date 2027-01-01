@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Something that is taken to the hunt. `of` is what it is, `own` is where the player changes it. -->
+<component name="supply-row" props="name of own">
+  <box class="slot" set="{bot-choice.row}" to="{name}" hint="{tr('bot.supplies.choose')}">
+    <item class="thing" of="{of.thing}" through="" if="{of.thing}" />
+  </box>
+  <column class="about">
+    <label class="name" text="{of.name}" if="{of.name}" />
+    <label class="name" text="{tr('bot.rows.' + name)}" if="{!of.name}" />
+    <label class="more" text="{of.about}" if="{of.about}" />
+    <label class="more" text="{tr('bot.empty')}" if="{!of.name}" />
+  </column>
+  <stepper value="{own.least}" least="{1}" most="{10000}" />
+  <stepper value="{own.most}" least="{1}" most="{10000}" />
+</component>

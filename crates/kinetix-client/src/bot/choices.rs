@@ -6,6 +6,7 @@
 pub mod combat;
 pub mod healing;
 pub mod hunt;
+pub mod supplies;
 
 use kinetix_bot::{Combat, Healing, Hunt, Limit, SpellRow};
 use kinetix_ui::Value;
@@ -58,7 +59,13 @@ impl Choices {
     /// As the windows have it.
     pub fn value(&self) -> Value {
         Value::map(
-            [healing::rows(&self.healing), combat::rows(&self.combat), hunt::rows(&self.hunt, &self.route)].concat(),
+            [
+                healing::rows(&self.healing),
+                combat::rows(&self.combat),
+                hunt::rows(&self.hunt, &self.route),
+                supplies::rows(&self.hunt.supplies),
+            ]
+            .concat(),
         )
     }
 

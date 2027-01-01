@@ -923,9 +923,14 @@ target = "Demon"
 
 [bot.details]
 problems = ["Potion 2: You have none left."]
-lists = { pages = ["healing", "combat", "hunt"], monsters = ["fight", "pass"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
+lists = { pages = ["healing", "combat", "hunt", "supplies"], monsters = ["fight", "pass"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
 
 [bot.details.rows]
+supply-1 = { thing = { id = 266, amount = 1 }, name = "Health potion", about = "You carry 40" }
+supply-2 = { thing = { id = 3155, amount = 1 }, name = "Sudden death rune", about = "You carry 212" }
+supply-3 = {}
+supply-4 = {}
+supply-5 = {}
 heal-1 = { icon = 5, name = "Light Healing", about = "exura" }
 heal-2 = { icon = 6, name = "Intense Healing", obstacle = "no-mana" }
 heal-3 = {}
@@ -949,11 +954,12 @@ loot = {}
 [bot.hunt]
 state = "walking"
 point = 3
-count = 7
+count = 9
 recording = false
 refused = false
 names = ["Rats of the sewer", "Wolves"]
-kinds = ["walk", "label", "jump", "wait"]
+kinds = ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "buy", "travel"]
+writes = true
 steps = [
     { number = 1, kind = "walk", what = "", at = "32368, 32215, 7" },
     { number = 2, kind = "stairs-south-west", what = "", at = "32376, 32215, 7" },
@@ -961,7 +967,9 @@ steps = [
     { number = 4, kind = "use-with", what = "Rope", at = "32380, 32220, 8" },
     { number = 5, kind = "label", what = "hunt", at = "" },
     { number = 6, kind = "wait", what = "5", at = "" },
-    { number = 7, kind = "jump", what = "hunt", at = "" },
+    { number = 7, kind = "check", what = "hunt", at = "" },
+    { number = 8, kind = "keep", what = "", at = "32352, 32226, 7" },
+    { number = 9, kind = "buy", what = "", npc = "Xodet", at = "32398, 32225, 7" },
 ]
 
 [bot-route]
@@ -969,6 +977,12 @@ kind = "label"
 chosen = 4
 
 [layout.bot]
+supply-1 = { choice = 266, least = 20, most = 100 }
+supply-2 = { choice = 3155, least = 50, most = 1500 }
+supply-3 = { choice = 0, least = 20, most = 100 }
+supply-4 = { choice = 0, least = 20, most = 100 }
+supply-5 = { choice = 0, least = 20, most = 100 }
+capacity = { on = true, below = 200 }
 hunt = { on = true, route = "Wolves", does = "fight", monsters = 2, loots = true, repeats = true, crosses = false }
 on = true
 page = "healing"

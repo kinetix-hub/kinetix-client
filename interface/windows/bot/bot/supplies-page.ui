@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="supplies-page" class="page">
+  <column class="side">
+    <frame caption="{tr('bot.supplies.title')}">
+      <row class="columns">
+        <label class="rest" />
+        <label class="column" text="{tr('bot.supplies.least')}" />
+        <label class="column" text="{tr('bot.supplies.most')}" />
+      </row>
+      <supply-row name="supply-1" of="{bot.details.rows.supply-1}" own="{layout.bot.supply-1}" />
+      <supply-row name="supply-2" of="{bot.details.rows.supply-2}" own="{layout.bot.supply-2}" />
+      <supply-row name="supply-3" of="{bot.details.rows.supply-3}" own="{layout.bot.supply-3}" />
+      <supply-row name="supply-4" of="{bot.details.rows.supply-4}" own="{layout.bot.supply-4}" />
+      <supply-row name="supply-5" of="{bot.details.rows.supply-5}" own="{layout.bot.supply-5}" />
+      <help text="{tr('bot.supplies.help')}" />
+    </frame>
+  </column>
+  <column class="side narrow">
+    <frame caption="{tr('bot.supplies.capacity')}">
+      <checkbox text="{tr('bot.supplies.minds')}" value="{layout.bot.capacity.on}" />
+      <row class="line">
+        <label text="{tr('bot.below')}" />
+        <stepper value="{layout.bot.capacity.below}" least="{1}" most="{50000}" />
+        <label text="oz" />
+      </row>
+      <help text="{tr('bot.supplies.capacity-help')}" />
+    </frame>
+    <frame caption="{tr('bot.supplies.town')}">
+      <label text="{tr('bot.supplies.town-help')}" />
+    </frame>
+  </column>
+</component>

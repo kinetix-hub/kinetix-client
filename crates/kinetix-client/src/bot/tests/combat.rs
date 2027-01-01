@@ -12,7 +12,7 @@ const AVALANCHE: u16 = 115;
 const RAT: u32 = 2;
 const WOLF: u32 = 3;
 
-fn someone(id: u32, name: &str, kind: Kind) -> Thing {
+pub fn someone(id: u32, name: &str, kind: Kind) -> Thing {
     Thing::Creature(Box::new(Creature {
         id,
         new: Some((name.into(), 0, 0)),

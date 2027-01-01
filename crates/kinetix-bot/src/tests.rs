@@ -10,6 +10,7 @@ use super::*;
 
 mod combat;
 mod hunt;
+mod town;
 
 const SPELLS: &str = include_str!("../../../tests/samples/spells.json");
 const LIFE_POTION: u16 = 266;

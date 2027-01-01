@@ -9,6 +9,8 @@ use kinetix_core::{Position, Way};
 
 use crate::areas::distance;
 use crate::route::Step;
+use crate::supplies::Supplies;
+use crate::town::{After, Deed, Errand, Town};
 use crate::view::Monster;
 
 /// Who loses no life for this long cannot be reached.
@@ -28,6 +30,8 @@ const USE_FAR: u64 = 5_000;
 const USES: u32 = 3;
 /// How near the server walks to a thing by itself.
 const NEAR: i32 = 5;
+/// How far from where the step says another locker is as good.
+const DEPOT: i32 = 3;
 /// Longer than the slowest step.
 const STILL: u64 = 1_500;
 const TRIES: u32 = 4;
@@ -48,10 +52,11 @@ pub struct Hunt {
     pub repeats: bool,
     /// Goes through fire, poison and energy when there is no other way.
     pub crosses: bool,
+    pub supplies: Supplies,
 }
 
 /// Something that the character does because of the route.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Act {
     Go {
         to: Position,
@@ -74,6 +79,7 @@ pub enum Act {
     LetGo {
         creature: u32,
     },
+    Town(Deed),
 }
 
 /// Whether the thing of a step is there to be used.
@@ -101,6 +107,7 @@ pub struct Land<'a> {
     pub corpses: &'a [(Position, usize)],
     pub ready: &'a dyn Fn(&Step) -> Ready,
     pub amount: &'a dyn Fn(u16) -> u32,
+    pub town: &'a Town<'a>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -110,6 +117,8 @@ pub enum Phase {
     Fighting,
     Looting,
     Waiting,
+    /// Talks, trades or puts things in the stash.
+    Dealing,
     /// The player has the character.
     Paused,
 }
@@ -126,6 +135,12 @@ pub enum Ended {
     NoTool,
     /// It has nowhere to go to.
     Empty,
+    /// The one that a step talks to is not there, or does not do what is asked.
+    NoAnswer,
+    /// The depot is not beside where a step says.
+    NoStash,
+    /// There is too little left and no way to have more.
+    Unsupplied,
 }
 
 #[derive(Debug, Default)]
@@ -182,6 +197,9 @@ pub struct Hunter {
     done: Option<Done>,
     waits_until: Option<u64>,
     skips: usize,
+    errand: Option<Errand>,
+    /// On the way to the town and back, with the label where the hunt goes on.
+    trip: Option<String>,
 }
 
 impl Hunter {
@@ -191,7 +209,9 @@ impl Hunter {
             return Err(Ended::Empty);
         }
         let far = |step: &Step| match step {
-            Step::Walk(at) if at.z == own.z => Some(distance(*at, own)).filter(|far| *far <= START),
+            Step::Walk(at) | Step::Keep(at) | Step::Talk { at, .. } if at.z == own.z => {
+                Some(distance(*at, own)).filter(|far| *far <= START)
+            }
             _ => None,
         };
         let near = route.iter().enumerate().filter_map(|(point, step)| Some((far(step)?, point)));
@@ -226,20 +246,25 @@ impl Hunter {
         }
         if land.is_by_hand {
             (self.phase, self.is_fighting) = (Phase::Paused, false);
-            (self.walk, self.taking, self.watched) = (None, None, None);
+            (self.walk, self.taking, self.watched, self.errand) = (None, None, None, None);
             return None;
         }
         let was_fighting = self.is_fighting;
         self.is_fighting = self.wants_fight(hunt, land, now);
         if self.is_fighting {
             self.phase = Phase::Fighting;
-            (self.walk, self.taking) = (None, None);
+            (self.walk, self.taking, self.errand) = (None, None, None);
             return if was_fighting { self.watch(land, now) } else { Some(Act::Halt) };
         }
         self.watched = None;
         if let Some(act) = self.loot(hunt, land, now) {
             (self.phase, self.walk) = (Phase::Looting, None);
             return act;
+        }
+        let comes_back = || route.iter().any(|step| matches!(step, Step::Check(_) | Step::Talk { .. }));
+        if !land.is_safe && hunt.supplies.is_short(land.amount) && !comes_back() {
+            self.ended = Some(Ended::Unsupplied);
+            return None;
         }
         self.follow(hunt, route, land, now)
     }
@@ -259,6 +284,10 @@ impl Hunter {
             }
             Act::Loot { at } => self.taking = Some(Taking { at: *at, from: own, since: now, near: None }),
             Act::LetGo { .. } => self.watched = None,
+            Act::Town(deed) => {
+                self.walk = None;
+                self.errand.get_or_insert_default().did(deed, now);
+            }
             Act::Halt => {}
         }
     }
@@ -341,7 +370,7 @@ impl Hunter {
     }
 
     fn advance(&mut self, point: usize) {
-        (self.point, self.walk, self.done, self.waits_until) = (point, None, None, None);
+        (self.point, self.walk, self.done, self.waits_until, self.errand) = (point, None, None, None, None);
     }
 
     fn end(&mut self, why: Ended) -> Next {
@@ -363,6 +392,9 @@ impl Hunter {
             }
             let is_elsewhere = |step: &&Step| step.place().is_some_and(|at| at.z != land.own.z);
             let mut step = route.get(self.point);
+            if self.errand.as_ref().is_some_and(|errand| errand.has_travelled(land.own)) {
+                step = None;
+            }
             if step.is_some_and(|step| is_elsewhere(&step)) {
                 if self.done.is_some() {
                     // It worked, and what comes after it may also be a label.
@@ -432,8 +464,35 @@ impl Hunter {
                     Ready::Missing => self.end(Ended::Stuck),
                 }
             }
-            Step::Label(_) => Next::Pass,
-            Step::Jump(name) => {
+            Step::Label(name) => {
+                // It went to the town for nothing, and would go again and again.
+                let is_back = self.trip.take_if(|trip| trip == name).is_some();
+                if is_back && hunt.supplies.sends_away(land.amount, land.town.capacity) {
+                    return self.end(Ended::Unsupplied);
+                }
+                Next::Pass
+            }
+            Step::Check(name) if hunt.supplies.sends_away(land.amount, land.town.capacity) => {
+                self.trip = Some(name.clone());
+                Next::Pass
+            }
+            Step::Talk { at, npc, deal } => {
+                let is_there = distance(land.own, *at) <= 1 && Errand::is_near(npc, land);
+                if self.errand.is_none() && !is_there && land.own != *at {
+                    return self.walk_to(*at, false, hunt, route, land, now);
+                }
+                let after = self.errand.get_or_insert_default().talk(npc, deal, &hunt.supplies, land, now);
+                self.deal(after)
+            }
+            Step::Keep(at) => {
+                let is_there = land.town.has_stash && distance(land.own, *at) <= DEPOT;
+                if self.errand.is_none() && !is_there && land.own != *at {
+                    return self.walk_to(*at, false, hunt, route, land, now);
+                }
+                let after = self.errand.get_or_insert_default().stow(&hunt.supplies, land, now);
+                self.deal(after)
+            }
+            Step::Jump(name) | Step::Check(name) => {
                 let label = route.iter().position(|step| matches!(step, Step::Label(other) if other == name));
                 let Some(point) = label else { return self.end(Ended::NoLabel) };
                 self.advance(point);
@@ -447,6 +506,16 @@ impl Hunter {
                 self.phase = Phase::Waiting;
                 Next::Wait
             }
+        }
+    }
+
+    fn deal(&mut self, after: After) -> Next {
+        self.phase = Phase::Dealing;
+        match after {
+            After::Do(deed) => Next::Act(Act::Town(deed)),
+            After::Wait => Next::Wait,
+            After::Done => Next::Pass,
+            After::Fail(why) => self.end(why),
         }
     }
 

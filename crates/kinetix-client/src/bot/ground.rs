@@ -4,9 +4,9 @@
 //! What the hunt asks about the tiles around the character, and what it asks the server for because of it.
 
 use kinetix_assets::{Appearances, Flags};
-use kinetix_bot::{Act, Ready, Step};
+use kinetix_bot::{Act, Deed, Ready, Step, Words};
 use kinetix_core::{ItemParts, Position, View, Way};
-use kinetix_protocol::{Order, Spot, Target};
+use kinetix_protocol::{Order, Spot, Stow, Target};
 use kinetix_state::{State, Thing};
 
 use super::ANYWHERE;
@@ -14,6 +14,9 @@ use crate::hands::Pile;
 
 /// How slow a tile is. With `true`, also through what is avoided.
 pub type Cost<'a> = &'a dyn Fn(Position, bool) -> u8;
+
+/// The place of the body with the main container.
+const BACK: u8 = 3;
 
 #[derive(Clone, Copy)]
 pub struct Ground<'a> {
@@ -75,8 +78,11 @@ impl Ground<'_> {
 
     /// Nothing when what it is about is not there any more. The ways are asked for in another place.
     pub fn order(&self, act: &Act) -> Option<Order> {
+        if let Act::Town(deed) = act {
+            return self.deed(deed);
+        }
         Some(match *act {
-            Act::Go { .. } => return None,
+            Act::Go { .. } | Act::Town(_) => return None,
             Act::Step(way) => Order::Step(way),
             Act::Halt => Order::StopWalking,
             Act::LetGo { .. } => Order::Attack { creature: 0, count: 0 },
@@ -94,6 +100,38 @@ impl Ground<'_> {
             Act::UseWith { at, item } => {
                 let on = Pile::new(self.state, self.files, at).to_receive()?;
                 Order::UseWith(Target { spot: ANYWHERE, id: item }, on.target)
+            }
+        })
+    }
+
+    fn deed(&self, deed: &Deed) -> Option<Order> {
+        let inside =
+            |window: u8, slot: u8, item: u16| Target { spot: Spot::Inside { container: window, slot }, id: item };
+        let amount = |amount: u32| u16::try_from(amount).unwrap_or(u16::MAX);
+        Some(match *deed {
+            Deed::Greet(npc) => Order::Greet(npc),
+            // The server knows these words in every language of the client.
+            Deed::Ask(ref words) => Order::SayToNpcs(match words {
+                Words::Deposit => "deposit all".to_owned(),
+                Words::Trade => "trade".to_owned(),
+                Words::Yes => "yes".to_owned(),
+                Words::Place(place) => place.clone(),
+            }),
+            Deed::Leave => Order::LeaveNpcs,
+            Deed::Buy { ware, amount: many } => {
+                Order::Buy { ware, amount: amount(many), ignores_capacity: false, in_bags: false }
+            }
+            Deed::Sell { ware, amount: many } => Order::Sell { ware, amount: amount(many), keeps_worn: true },
+            Deed::Close(window) => Order::CloseContainer(window),
+            Deed::OpenBack => {
+                let what = Target { spot: Spot::Worn(BACK), id: self.state.worn(BACK)?.id };
+                Order::Use { what, window: self.state.containers().free_window() }
+            }
+            Deed::OpenInside { window, slot, item } => {
+                Order::Use { what: inside(window, slot, item), window: self.state.containers().free_window() }
+            }
+            Deed::Stow { window, slot, item, amount } => {
+                Order::Stow { what: inside(window, slot, item), how: amount.map_or(Stow::Alike, Stow::Amount) }
             }
         })
     }

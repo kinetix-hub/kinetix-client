@@ -5,6 +5,7 @@
 //!
 //! What it does is decided in `kinetix-bot`. It always begins off, and is of one character.
 
+mod business;
 mod choices;
 mod chooser;
 mod ground;
@@ -154,6 +155,7 @@ impl Runner {
         if let Message::StepRefused(_) = message {
             self.hunting.refused();
         }
+        self.hunting.business.hear(message);
     }
 
     /// Something stopped by itself, and the player may be looking at something else.
@@ -183,7 +185,7 @@ impl Runner {
         let sight = Sight { state, files, spells: &spells, waits, fight, stances: &stances, now };
         self.chooser.update(&sight, stage);
         self.follow(stage, layouts);
-        self.hunting.follow(&self.choices.route, state.map().center(), stage, layouts);
+        self.hunting.follow(&self.choices.route, ground, stage, layouts);
         self.hunting.record(by_hand, ground, &spells, milliseconds, layouts);
         let hunts = self.is_on && self.choices.hunt.is_on;
         let mut orders = Vec::new();

@@ -6,6 +6,7 @@
 use kinetix_core::{Position, Way};
 
 use crate::areas::distance;
+use crate::town::Deal;
 
 pub const MOST_STEPS: usize = 500;
 /// In letters.
@@ -44,13 +45,28 @@ pub enum Step {
     Jump(String),
     /// In seconds.
     Wait(u16),
+    /// Goes on from the label, unless it is time to go to the town. What comes after it is the way there and back.
+    Check(String),
+    /// Goes there and talks to who has this name.
+    Talk {
+        at: Position,
+        npc: String,
+        deal: Deal,
+    },
+    /// Goes there, beside the depot, and puts the loot in the stash.
+    Keep(Position),
 }
 
 impl Step {
     pub fn place(&self) -> Option<Position> {
         match self {
-            Self::Walk(at) | Self::Stairs(at, _) | Self::Use { at, .. } | Self::UseWith { at, .. } => Some(*at),
-            Self::Label(_) | Self::Jump(_) | Self::Wait(_) => None,
+            Self::Walk(at)
+            | Self::Stairs(at, _)
+            | Self::Use { at, .. }
+            | Self::UseWith { at, .. }
+            | Self::Talk { at, .. }
+            | Self::Keep(at) => Some(*at),
+            Self::Label(_) | Self::Jump(_) | Self::Wait(_) | Self::Check(_) => None,
         }
     }
 }

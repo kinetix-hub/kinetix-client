@@ -4,11 +4,12 @@
 //! The hunt in the game: the route that is walked, written or changed in the window, and what is said of it.
 
 use kinetix_assets::Spells;
-use kinetix_bot::{Act, Ended, Field, Hunt, Hunter, Land, MOST_STEPS, Phase, Recorder, Step, potion};
+use kinetix_bot::{Act, Deal, Ended, Field, Hunt, Hunter, Land, MOST_STEPS, Phase, Recorder, Step, potion};
 use kinetix_core::Position;
 use kinetix_protocol::{Order, Spot, Target};
 use kinetix_ui::Value;
 
+use super::business::{Business, nearest_npc};
 use super::ground::{Cost, Ground};
 use super::{PLACES, routes, shown};
 use crate::layouts::Layouts;
@@ -21,10 +22,13 @@ const ASKED: &str = "bot-route";
 /// Before a route is taken away.
 pub const QUESTION: &str = "bot-forget-route";
 /// What can be written in a route by hand.
-const KINDS: [&str; 4] = ["walk", "label", "jump", "wait"];
+const KINDS: [&str; 10] = ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "buy", "travel"];
+/// The ones that say where to, or how long.
+const WRITTEN: [&str; 5] = ["label", "jump", "wait", "check", "travel"];
 
 #[derive(Default)]
 pub struct Hunting {
+    pub business: Business,
     hunter: Option<Hunter>,
     journey: Journey,
     crosses: bool,
@@ -101,8 +105,8 @@ impl Hunting {
     }
 
     /// Reads another route when the player chooses it, and does what was pressed in the window.
-    pub fn follow(&mut self, wanted: &str, own: Option<Position>, stage: &mut Stage, layouts: &Layouts) {
-        self.own = own.unwrap_or(self.own);
+    pub fn follow(&mut self, wanted: &str, ground: Ground<'_>, stage: &mut Stage, layouts: &Layouts) {
+        self.own = ground.state.map().center().unwrap_or(self.own);
         if wanted != self.name {
             self.stop_recording(layouts);
             self.name = wanted.to_owned();
@@ -119,13 +123,13 @@ impl Hunting {
         }
         stage.change(&path, Value::Nil);
         change(stage, "problem", Value::Nil);
-        if let Some(problem) = self.obey(&asked, stage, layouts) {
+        if let Some(problem) = self.obey(&asked, ground, stage, layouts) {
             change(stage, "problem", problem.into());
         }
     }
 
     /// Why it was not done, as the name of its text.
-    fn obey(&mut self, asked: &str, stage: &mut Stage, layouts: &Layouts) -> Option<&'static str> {
+    fn obey(&mut self, asked: &str, ground: Ground<'_>, stage: &mut Stage, layouts: &Layouts) -> Option<&'static str> {
         let shared = layouts.shared();
         let route = format!("{PLACES}.hunt.route");
         if asked == "new" {
@@ -162,12 +166,40 @@ impl Hunting {
             "record" => self.recorder = Some(Recorder::default()),
             // The recorder writes after the last one.
             _ if self.is_recording() => return Some("recording"),
-            _ => return self.change_steps(asked, stage, layouts),
+            _ => return self.change_steps(asked, ground, stage, layouts),
         }
         None
     }
 
-    fn change_steps(&mut self, asked: &str, stage: &mut Stage, layouts: &Layouts) -> Option<&'static str> {
+    /// What is written by hand, or why it cannot be.
+    fn written(&self, kind: &str, text: &str, ground: Ground<'_>) -> Result<Step, &'static str> {
+        let label = || routes::label_of(text).ok_or("bad-label");
+        let talk = |deal: Deal| {
+            let npc = nearest_npc(ground.state).ok_or("no-npc")?;
+            Ok(Step::Talk { at: self.own, npc, deal })
+        };
+        match kind {
+            "label" => label().map(Step::Label),
+            "jump" => label().map(Step::Jump),
+            "check" => label().map(Step::Check),
+            "wait" => text.trim().parse().ok().and_then(routes::wait_of).map(Step::Wait).ok_or("bad-wait"),
+            "keep" if !ground.state.has_stash_at_hand() => Err("no-depot"),
+            "keep" => Ok(Step::Keep(self.own)),
+            "sell" => talk(Deal::Sell),
+            "bank" => talk(Deal::Bank),
+            "buy" => talk(Deal::Buy),
+            "travel" => talk(Deal::Travel(routes::label_of(text).ok_or("bad-place")?)),
+            _ => Ok(Step::Walk(self.own)),
+        }
+    }
+
+    fn change_steps(
+        &mut self,
+        asked: &str,
+        ground: Ground<'_>,
+        stage: &mut Stage,
+        layouts: &Layouts,
+    ) -> Option<&'static str> {
         let chosen = stage.number(&format!("{ASKED}.chosen")).map(|number| number as usize);
         let chosen = chosen.and_then(|number| number.checked_sub(1)).filter(|place| *place < self.steps.len());
         if asked == "add" {
@@ -175,13 +207,7 @@ impl Hunting {
                 return Some("full");
             }
             let text = stage.text(&format!("{ASKED}.text"));
-            let step = match stage.text(&format!("{ASKED}.kind")).as_str() {
-                "label" => routes::label_of(&text).map(Step::Label).ok_or("bad-label"),
-                "jump" => routes::label_of(&text).map(Step::Jump).ok_or("bad-label"),
-                "wait" => text.trim().parse().ok().and_then(routes::wait_of).map(Step::Wait).ok_or("bad-wait"),
-                _ => Ok(Step::Walk(self.own)),
-            };
-            let step = match step {
+            let step = match self.written(&stage.text(&format!("{ASKED}.kind")), &text, ground) {
                 Ok(step) => step,
                 Err(problem) => return Some(problem),
             };
@@ -274,6 +300,7 @@ impl Hunting {
     /// It is off. Says whether the character was on its way because of it.
     pub fn rest(&mut self) -> bool {
         self.journey.give_up();
+        self.business.end();
         self.hunter.take().is_some_and(|hunter| hunter.phase() == Phase::Walking)
     }
 
@@ -283,6 +310,7 @@ impl Hunting {
             return None;
         }
         let Around { ground, field, .. } = around;
+        self.business.begin(ground.state);
         let mut hunter = match self.hunter.take() {
             Some(hunter) => hunter,
             None => match self
@@ -303,18 +331,22 @@ impl Hunting {
         let monsters = field.monsters.iter().filter(|monster| monster.is_clear && monster.life > 0);
         let monsters: Vec<_> = monsters.filter(|monster| !(around.is_spared)(monster.id)).copied().collect();
         let corpses = if hunt.loots && ground.has_place() { ground.corpses() } else { Vec::new() };
-        let land = Land {
-            own: field.own,
-            is_by_hand: around.is_by_hand,
-            is_safe: around.is_safe,
-            has_targets: around.has_targets,
-            target: field.target.filter(|target| target.is_monster && target.is_clear).map(|target| target.id),
-            monsters: &monsters,
-            corpses: &corpses,
-            ready: &|step| ground.ready(step),
-            amount: around.amount,
-        };
-        let act = hunter.decide(hunt, &self.steps, &land, now);
+        let target = field.target.filter(|target| target.is_monster && target.is_clear).map(|target| target.id);
+        let act = self.business.look(*ground, |town| {
+            let land = Land {
+                own: field.own,
+                is_by_hand: around.is_by_hand,
+                is_safe: around.is_safe,
+                has_targets: around.has_targets,
+                target,
+                monsters: &monsters,
+                corpses: &corpses,
+                ready: &|step| ground.ready(step),
+                amount: around.amount,
+                town,
+            };
+            hunter.decide(hunt, &self.steps, &land, now)
+        });
         if let Some(why) = hunter.ended() {
             self.end(why);
             return None;
@@ -322,15 +354,16 @@ impl Hunting {
         if hunter.phase() != Phase::Walking {
             self.journey.give_up();
         }
-        if let Some(act @ Act::Go { to, crosses }) = act {
+        if let Some(act @ &Act::Go { to, crosses }) = act.as_ref() {
             self.journey.go(to);
             self.crosses = crosses;
-            hunter.did(&act, field.own, now);
+            hunter.did(act, field.own, now);
         }
         self.hunter = Some(hunter);
         if let Some(act) = act.filter(|act| !matches!(act, Act::Go { .. })) {
             self.journey.give_up();
-            return Some((act, ground.order(&act)?));
+            let order = ground.order(&act)?;
+            return Some((act, order));
         }
         // Where there is no way it stays, and finds out that it does not move.
         let crosses = self.crosses;
@@ -363,6 +396,7 @@ impl Hunting {
             (Some(Phase::Fighting), _) => "fighting",
             (Some(Phase::Looting), _) => "looting",
             (Some(Phase::Waiting), _) => "waiting",
+            (Some(Phase::Dealing), _) => "dealing",
             (Some(Phase::Paused), _) => "paused",
             (None, Some(Ended::Finished)) => "finished",
             (None, Some(Ended::Stuck)) => "stuck",
@@ -370,6 +404,9 @@ impl Hunting {
             (None, Some(Ended::NoLabel)) => "no-label",
             (None, Some(Ended::NoTool)) => "no-tool",
             (None, Some(Ended::Empty)) => "empty",
+            (None, Some(Ended::NoAnswer)) => "no-answer",
+            (None, Some(Ended::NoStash)) => "no-stash",
+            (None, Some(Ended::Unsupplied)) => "unsupplied",
             (None, None) => "off",
         }
     }
@@ -389,6 +426,7 @@ impl Hunting {
             ("refused", self.is_refused.into()),
             ("names", list(self.names.iter().map(|name| name.as_str().into()).collect())),
             ("kinds", list(KINDS.map(Value::from).to_vec())),
+            ("writes", WRITTEN.contains(&stage.text(&format!("{ASKED}.kind")).as_str()).into()),
         ]);
         if shown != self.shown
             && let Value::Map(all) = &shown
@@ -407,10 +445,18 @@ fn line(place: usize, step: &Step, ground: Ground<'_>) -> Value {
     };
     let what = match step {
         Step::Use { item, .. } | Step::UseWith { item, .. } => shown::name_of(*item, ground.files),
-        Step::Label(name) | Step::Jump(name) => name.clone(),
+        Step::Label(name) | Step::Jump(name) | Step::Check(name) => name.clone(),
+        Step::Talk { deal: Deal::Travel(place), .. } => place.clone(),
         Step::Wait(seconds) => seconds.to_string(),
-        Step::Walk(_) | Step::Stairs(..) => String::new(),
+        Step::Walk(_) | Step::Stairs(..) | Step::Talk { .. } | Step::Keep(_) => String::new(),
     };
+    let npc = if let Step::Talk { npc, .. } = step { npc.as_str() } else { "" };
     let at = step.place().map(|at| format!("{}, {}, {}", at.x, at.y, at.z)).unwrap_or_default();
-    Value::map([("number", (place as u32 + 1).into()), ("kind", kind.into()), ("what", what.into()), ("at", at.into())])
+    Value::map([
+        ("number", (place as u32 + 1).into()),
+        ("kind", kind.into()),
+        ("what", what.into()),
+        ("npc", npc.into()),
+        ("at", at.into()),
+    ])
 }

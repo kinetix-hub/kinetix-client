@@ -11,10 +11,11 @@ use super::choices::Choices;
 use super::choices::combat::{ATTACKS, PREFERS, STANCE};
 use super::choices::healing::{FRIEND, POTIONS, SPELLS, SUPPORT};
 use super::choices::hunt::MONSTERS;
+use super::choices::supplies::SUPPLIES;
 
 /// What the lists of the window have, by the names of their texts.
 const LISTS: [(&str, &[&str]); 5] = [
-    ("pages", &["healing", "combat", "hunt"]),
+    ("pages", &["healing", "combat", "hunt", "supplies"]),
     ("watches", &["life", "mana"]),
     ("who", &["party", "names"]),
     ("when", &["life", "monsters"]),
@@ -73,6 +74,9 @@ pub fn data(
         rows.push((name, about, row.obstacle(view)));
     }
     rows.push((STANCE, of_spell(combat.stance.spell), combat.stance_obstacle(view)));
+    for (name, row) in SUPPLIES.into_iter().zip(&hunt.supplies.rows) {
+        rows.push((name, row.item.map(|id| thing(id, view, files, interface)).unwrap_or_default(), None));
+    }
     let obstacle = match hunt {
         hunt if !hunt.is_on => None,
         _ if !has_route => Some(Obstacle::NoRoute),

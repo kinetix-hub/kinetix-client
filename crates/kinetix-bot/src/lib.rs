@@ -12,6 +12,8 @@ mod healing;
 mod hunt;
 mod potions;
 mod route;
+mod supplies;
+mod town;
 mod view;
 
 pub use arbiter::{Bot, Doing};
@@ -20,6 +22,8 @@ pub use healing::{Friends, Healing, Limit, PotionRow, SpellRow, Support, Use, Wa
 pub use hunt::{Act, Ended, Hunt, Hunter, Land, Phase, Ready};
 pub use potions::{POTIONS, Potion, potion};
 pub use route::{LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Recorder, Step};
+pub use supplies::{MOST_SUPPLIES, Supplies, Supply};
+pub use town::{Bag, Deal, Deed, Inside, Town, Ware, Words};
 pub use view::{Field, Friend, Game, Monster, Obstacle, Target, View};
 
 #[cfg(test)]
