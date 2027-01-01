@@ -1,0 +1,54 @@
+// Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Everything with a text to read: what is written on things, and the log of the quests.
+
+use std::time::Instant;
+
+use kinetix_protocol::{Message, Order};
+use kinetix_script::GameCommand;
+
+use crate::game::Game;
+use crate::layouts::Layouts;
+use crate::paper::Papers;
+use crate::quests::Quests;
+use crate::stage::Stage;
+
+#[derive(Default)]
+pub struct Books {
+    papers: Papers,
+    quests: Quests,
+}
+
+impl Books {
+    pub fn hear(&mut self, message: &Message, now: Instant) {
+        self.papers.hear(message);
+        self.quests.hear(message, now);
+    }
+
+    /// Reads what this character chose.
+    pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        self.quests.open(stage, layouts);
+    }
+
+    /// Nothing of who played stays for the next character.
+    pub fn close(&mut self, stage: &mut Stage) {
+        self.papers.close(stage);
+        self.quests.close(stage);
+    }
+
+    /// Does what the windows asked for. `None` when it is not about this.
+    pub fn order_of(&mut self, command: GameCommand, stage: &mut Stage) -> Option<Order> {
+        self.papers.order_of(command, stage)
+    }
+
+    /// Returns what to ask the server for.
+    pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
+        self.papers.update(&game.appearances, stage);
+        self.quests.update(now, stage, layouts)
+    }
+
+    pub fn wake_at(&self) -> Option<Instant> {
+        self.quests.wake_at()
+    }
+}

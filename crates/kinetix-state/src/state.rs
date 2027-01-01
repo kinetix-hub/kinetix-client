@@ -301,6 +301,10 @@ impl State {
             | Message::Paper(_)
             | Message::NameList { .. }
             | Message::GuildMessage(_)
+            | Message::Quests(_)
+            | Message::Missions { .. }
+            | Message::Followed { .. }
+            | Message::FollowedChanged(_)
             | Message::Market { .. }
             | Message::MarketClosed
             | Message::MarketDetails(_)

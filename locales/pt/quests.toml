@@ -1,0 +1,23 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Diário de Quests"
+lines = "Quests"
+none = "Nenhuma quest escolhida"
+done = "Concluída"
+show-done = "Mostrar concluídas"
+show-hidden = "Mostrar escondidas"
+done-count = "Quests concluídas:"
+hidden-count = "Quests escondidas:"
+hide-false = "Esconder esta quest"
+hide-true = "Sempre mostrar esta quest"
+pin-false = "Manter esta quest no topo"
+pin-true = "Soltar esta quest do topo"
+follow = "Mostrar no rastreador"
+too-many = "Não cabem mais missões no rastreador. Tire uma delas para colocar esta."
+
+[orders]
+name = "Ordenar de A a Z"
+name-backwards = "Ordenar de Z a A"
+done-first = "Concluídas em cima"
+done-last = "Concluídas embaixo"

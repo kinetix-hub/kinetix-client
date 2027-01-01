@@ -216,6 +216,17 @@ pub enum Order {
     /// Asks for the message of the guild, to write another.
     AskGuildMessage,
     WriteGuildMessage(String),
+    AskQuests,
+    /// Asks for the missions of a quest.
+    AskMissions(u16),
+    /// Which missions stay in sight from now on.
+    FollowMissions {
+        missions: Vec<u16>,
+        /// Also the ones that begin later.
+        new: bool,
+        /// No longer the ones that are done.
+        lets_go: bool,
+    },
     /// Shows the offers of a page of the market, and whether the kind of thing has tiers.
     SeeOffers(OfferPage, bool),
     MakeOffer {
@@ -353,6 +364,9 @@ const MOST_STEPS: usize = 127;
 /// More things than a list of loot can have.
 pub const MOST_IN_LOOT_LIST: usize = 2000;
 
+/// How many missions can be counted.
+const MOST_FOLLOWED: usize = 255;
+
 /// More prices would not fit in the longest message that the server takes, which is of eight kilobytes.
 pub const MOST_PRICES: usize = 800;
 
@@ -438,6 +452,13 @@ impl Order {
             Self::WritePaper { number, text } => code(0x89).u32(*number).text(text),
             Self::AskGuildMessage => code(0x9B),
             Self::WriteGuildMessage(text) => code(0x9C).text(text),
+            Self::AskQuests => code(0xF0),
+            Self::AskMissions(quest) => code(0xF1).u16(*quest),
+            Self::FollowMissions { missions, new, lets_go } => {
+                let missions = missions.get(..MOST_FOLLOWED).unwrap_or(missions);
+                let all = missions.iter().fold(code(0xD0).u8(missions.len() as u8), |out, mission| out.u16(*mission));
+                all.u8((*new).into()).u8((*lets_go).into())
+            }
             Self::WriteNames { kind, number, text } => code(0x8A).u8(*kind).u32(*number).text(text),
             Self::SeeOffers(OfferPage::History, _) => code(0xF5).u8(1),
             Self::SeeOffers(OfferPage::Own, _) => code(0xF5).u8(2),

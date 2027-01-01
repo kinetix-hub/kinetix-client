@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The missions that stay in sight. What is pinned goes first. -->
+<side-panel id="quest-tracker" dock="right" title="{tr('quest-tracker.title')}" add="{true}" add-hint="{tr('quest-tracker.add')}"
+  menu="{true}" menu-hint="{tr('quest-tracker.configure')}">
+  <column class="mission new-{mission.is-new}" for="mission in quest-tracker.rows" hint="{mission.quest + ' / ' + mission.name}">
+    <box class="line" if="{!mission.is-first}"><separator /></box>
+    <row class="head">
+      <label class="quest" text="{mission.quest}" through="" />
+      <box class="pin is-{mission.is-pinned}" set="{quest-choice.pin-mission}" to="{mission.number}" checked="{mission.is-pinned}"><box class="icon" through="" /></box>
+    </row>
+    <row class="what" through="">
+      <box class="yes" if="{mission.is-done}" />
+      <label class="name" text="{mission.name}" />
+    </row>
+    <label class="text" text="{mission.text}" through="" />
+  </column>
+</side-panel>

@@ -77,6 +77,41 @@ sort = "name"
 descending = false
 show-hidden = false
 
+[quest-choice]
+quest = 4
+mission = 12
+order = "name"
+search = ""
+follows = true
+
+[quests]
+orders = ["name", "name-backwards", "done-first", "done-last"]
+done = 1
+hidden = 1
+name = "In Service of Yalahar"
+missions = [
+    { number = 11, name = "Mission 01: Something Rotten", is-done = true, text = "" },
+    { number = 12, name = "Mission 02: Watching the Watchmen", is-done = false, text = "" },
+]
+mission = { number = 12, is-full = false, text = "Go to all seven guards and ask each of them for a report.\n\nPalimuth waits for you at the docks." }
+rows = [
+    { number = 4, name = "In Service of Yalahar", is-done = false, is-hidden = false, is-pinned = true },
+    { number = 2, name = "The Ape City", is-done = true, is-hidden = false, is-pinned = false },
+    { number = 7, name = "The New Frontier", is-done = false, is-hidden = true, is-pinned = false },
+]
+
+[quest-tracker]
+rows = [
+    { number = 12, quest = "In Service of Yalahar", name = "Mission 02: Watching the Watchmen", text = "Go to all seven guards and ask each of them for a report.", is-done = false, is-pinned = true, is-new = true, is-first = true },
+    { number = 21, quest = "The Ape City", name = "Chapter 1", text = "You found a whisper moss.", is-done = true, is-pinned = false, is-new = false, is-first = false },
+]
+
+[layout.quests]
+shows-done = true
+shows-hidden = true
+follows-new = true
+lets-go = true
+
 [layout.skills]
 hidden = {}
 

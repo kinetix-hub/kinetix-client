@@ -18,6 +18,7 @@ mod npc;
 mod paper;
 mod player;
 mod pvp;
+mod quests;
 mod things;
 mod windows;
 
@@ -41,6 +42,7 @@ pub use npc::{NpcTalk, Shop, Ware};
 pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
+pub use quests::{Followed, Mission, Quest};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 
 /// The files of the game, as far as messages need them.
@@ -305,6 +307,20 @@ pub enum Message {
     },
     /// What the guild says to its members, to be written again.
     GuildMessage(String),
+    /// Every quest that the character began.
+    Quests(Vec<Quest>),
+    /// The missions of one of them, as far as the character got.
+    Missions {
+        quest: u16,
+        all: Vec<Mission>,
+    },
+    /// Every mission that stays in sight, and how many more there could be.
+    Followed {
+        free: u8,
+        all: Vec<Followed>,
+    },
+    /// One of them is another now.
+    FollowedChanged(Box<Followed>),
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
     /// How much there is of something that is only a number, such as the gold in the bank.
@@ -499,6 +515,9 @@ impl<T: ItemTypes> Messages<'_, T> {
                 opened
             }
             0xAE => Message::GuildMessage(input.text()?),
+            0xD0 => input.followed()?,
+            0xF0 => input.quests()?,
+            0xF1 => input.missions()?,
             0xAD => Message::PrivateOpened(input.text()?),
             0xB3 => Message::ChannelClosed(input.u16()?),
             0xB4 => input.game_text()?,

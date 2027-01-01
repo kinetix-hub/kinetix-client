@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Quest Tracker"
+add = "Add Quest"
+configure = "Choose what the quest tracker does"
+show = "Show in Quest Log"
+leave = "Remove"
+leave-all = "Remove all quests"
+leave-done = "Remove completed quests"
+follow-new = "Automatically track new quests"
+let-go = "Automatically untrack completed quests"

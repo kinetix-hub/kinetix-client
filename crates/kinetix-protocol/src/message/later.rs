@@ -69,22 +69,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.skip(groups.into())?;
             }
             0xD3 => input.skip(5)?,
-            // Missions that are followed.
-            0xD0 => {
-                // All of them, after how many more there can be, or only one that changed.
-                let count = if input.flag()? {
-                    input.skip(1)?;
-                    input.u8()?
-                } else {
-                    1
-                };
-                for _ in 0..count {
-                    input.skip(4)?;
-                    for _ in 0..3 {
-                        input.text()?;
-                    }
-                }
-            }
             // Something for scripts, which only our server sends.
             0x32 => {
                 input.skip(1)?;

@@ -1,0 +1,33 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official questtrackerwidget.qml. */
+#quest-tracker { height: 94px; min-height: 76px; }
+side-panel > .content { padding: 2px; }
+side-panel > .header > .icon { background-image: url(windows/character/quest-tracker/icon.png); }
+
+.mission { flex-shrink: 0; }
+.line { height: 10px; justify-content: center; }
+.head { align-items: center; gap: var(--margin-tight); }
+.quest { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }
+.what { align-items: center; gap: var(--margin-tight); }
+.yes { width: 12px; height: 9px; flex-shrink: 0; background-image: url(windows/character/quest-log/done.png); }
+.name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
+.text { margin-top: var(--margin-related); color: var(--text-dialog); }
+/* It changed a moment ago. */
+.new-true .name, .new-true .text { color: var(--text-highlight); }
+
+.pin {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.pin.is-false { opacity: 0; }
+.mission:hover .pin { opacity: 1; }
+.pin:active, .pin:checked { border-image-source: url(components/button/pressed.png); }
+.pin > .icon { width: 5px; height: 8px; background-image: url(windows/character/quest-log/pin.png); }

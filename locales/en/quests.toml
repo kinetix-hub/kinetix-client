@@ -1,0 +1,23 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Quest Log"
+lines = "Quest Lines"
+none = "No quest line selected"
+done = "Completed"
+show-done = "Show completed"
+show-hidden = "Show hidden"
+done-count = "Quests completed:"
+hidden-count = "Quests hidden:"
+hide-false = "Hide this quest line"
+hide-true = "Always show this quest line"
+pin-false = "Keep this quest line at the top"
+pin-true = "Take the pin from this quest line"
+follow = "Show in quest tracker"
+too-many = "No more missions fit in the quest tracker. Remove one of them to add this one."
+
+[orders]
+name = "Sort A-Z"
+name-backwards = "Sort Z-A"
+done-first = "Completed on Top"
+done-last = "Completed on Bottom"

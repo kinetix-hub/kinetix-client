@@ -1,0 +1,61 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The quests that the character began, and the missions of the one that is chosen. What is hidden is in `layout.quests`. -->
+<dialog id="quest-log" title="{tr('quests.title')}">
+  <row class="both">
+    <frame class="side" caption="{tr('quests.lines')}">
+      <table class="quests">
+        <table-rows>
+          <table-row for="quest in quests.rows" set="{quest-choice.quest}" to="{quest.number}"
+            checked="{quest.number == quest-choice.quest}" reveal="{quest.number == quest-choice.quest}">
+            <table-cell class="done"><box class="yes" if="{quest.is-done}" hint="{tr('quests.done')}" /></table-cell>
+            <table-cell class="name" text="{quest.name}" />
+            <table-cell class="mark">
+              <box class="small hide seen-{quest.is-hidden}" set="{quest-choice.hide}" to="{quest.number}" checked="{quest.is-hidden}"
+                hint="{tr('quests.hide-' + quest.is-hidden)}"><box class="icon" through="" /></box>
+            </table-cell>
+            <table-cell class="mark">
+              <box class="small pin seen-{quest.is-pinned}" set="{quest-choice.pin}" to="{quest.number}" checked="{quest.is-pinned}"
+                hint="{tr('quests.pin-' + quest.is-pinned)}"><box class="icon" through="" /></box>
+            </table-cell>
+          </table-row>
+        </table-rows>
+      </table>
+      <select value="{quest-choice.order}" items="{quests.orders}" texts="quests.orders" />
+      <search value="{quest-choice.search}" />
+      <row class="count">
+        <checkbox text="{tr('quests.show-done')}" value="{layout.quests.shows-done}" />
+        <label class="what" text="{tr('quests.done-count')}" />
+        <label class="amount" text="{number(quests.done)}" />
+      </row>
+      <row class="count">
+        <checkbox text="{tr('quests.show-hidden')}" value="{layout.quests.shows-hidden}" />
+        <label class="what" text="{tr('quests.hidden-count')}" />
+        <label class="amount" text="{number(quests.hidden)}" />
+      </row>
+    </frame>
+    <frame class="side" caption="{quests.name}" if="{quests.name}">
+      <table class="missions">
+        <table-rows>
+          <table-row for="mission in quests.missions" set="{quest-choice.mission}" to="{mission.number}"
+            checked="{mission.number == quest-choice.mission}" reveal="{mission.number == quest-choice.mission}">
+            <table-cell class="done"><box class="yes" if="{mission.is-done}" hint="{tr('quests.done')}" /></table-cell>
+            <table-cell class="name" text="{mission.name}" />
+          </table-row>
+        </table-rows>
+      </table>
+      <text-area text="{quests.mission.text}" />
+      <row class="follow">
+        <checkbox text="{tr('quests.follow')}" value="{quest-choice.follows}" disabled="{quests.mission.is-full == !(!quests.mission)}" />
+        <help if="{quests.mission.is-full}" text="{tr('quests.too-many')}" />
+      </row>
+    </frame>
+    <frame class="side" caption="{tr('quests.none')}" if="{!quests.name}" />
+  </row>
+  <separator />
+  <row class="bottom">
+    <button id="tracker" text="{tr('quest-tracker.title')}" />
+    <box class="between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

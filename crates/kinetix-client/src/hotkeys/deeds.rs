@@ -52,6 +52,8 @@ pub enum Deed {
     ToggleSkills,
     ToggleSpellList,
     /// The official client has no key for it, only its button.
+    ToggleQuestLog,
+    ToggleQuestTracker,
     ToggleUnjust,
     /// By the name of its window.
     ToggleAnalyser(&'static str),
@@ -79,7 +81,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 80] = [
+const ALL: [(Deed, &str, When, &[&str]); 82] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -141,6 +143,8 @@ const ALL: [(Deed, &str, When, &[&str]); 80] = [
     (Deed::ToggleParty, "party-list", Always, &[]),
     (Deed::ToggleSkills, "skills", Always, &["Alt+S"]),
     (Deed::ToggleSpellList, "spell-list", Always, &["Alt+L"]),
+    (Deed::ToggleQuestLog, "quest-log", Always, &["Ctrl+U"]),
+    (Deed::ToggleQuestTracker, "quest-tracker", Always, &[]),
     (Deed::ToggleUnjust, "unjust-points", Always, &[]),
     (Deed::ToggleAnalyser("analytics-selector"), "analytics-selector", Always, &[]),
     (Deed::ToggleAnalyser("hunt-analyser"), "hunt-analyser", Always, &[]),

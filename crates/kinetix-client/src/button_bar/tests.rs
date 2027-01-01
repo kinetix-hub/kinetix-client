@@ -60,7 +60,7 @@ impl Client {
 fn each_button_does_what_a_key_does() {
     let mut client = Client::new();
     let buttons = names(&client.stage.value(SHOWN));
-    assert_eq!(buttons.len(), 7);
+    assert_eq!(buttons.len(), 9);
     for button in &buttons {
         client.asked();
         client.click(&format!("#button-bar .{button}"));

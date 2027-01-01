@@ -85,8 +85,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             Many(&[IMBUEMENT]),
             Long(&[Bytes(4)]),
         ],
-        0xF0 => &[Many(&[Bytes(2), Text, Bytes(1)])],
-        0xF1 => &[Bytes(2), Few(&[Bytes(2), Text, Text])],
         0xF4 => &[Few(&[Bytes(3), Text])],
         0xFB => &[Many(&[Text, Bytes(1), Few(&[Text]), Text])],
         0xFD => &[Bytes(8), Few(&[Bytes(14), Text, Bytes(1)])],

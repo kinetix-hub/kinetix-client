@@ -28,6 +28,7 @@ use crate::action_bars::ActionBars;
 use crate::analysers::Analysers;
 use crate::arguments::Arguments;
 use crate::battle::Battle;
+use crate::books::Books;
 use crate::bot::Runner;
 use crate::button_bar::ButtonBar;
 use crate::character::Character;
@@ -45,7 +46,6 @@ use crate::minimap::Minimap;
 use crate::options::Options;
 use crate::overhead::Overhead;
 use crate::panels::Panels;
-use crate::paper::Papers;
 use crate::pictures::ItemPictures;
 use crate::pvp::Pvp;
 use crate::session::Session;
@@ -159,7 +159,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         death: Death::default(),
         pvp: Pvp::default(),
         trades: Trades::default(),
-        papers: Papers::default(),
+        books: Books::default(),
         analysers: Analysers::default(),
         bot: Runner::new(spells),
         walking: BTreeMap::new(),
@@ -287,7 +287,7 @@ struct App {
     death: Death,
     pvp: Pvp,
     trades: Trades,
-    papers: Papers,
+    books: Books,
     analysers: Analysers,
     bot: Runner,
     /// Keys that walk while they are held, chosen by the player.
@@ -520,7 +520,7 @@ impl ApplicationHandler<Signal> for App {
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
-            self.papers.update(&game.appearances, &mut self.stage);
+            orders.extend(self.books.update(Instant::now(), game, &mut self.stage, &self.layouts));
             orders.extend(self.trades.update(game, self.analysers.prices(), &mut self.stage, &self.layouts));
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
@@ -578,6 +578,7 @@ impl ApplicationHandler<Signal> for App {
             self.action_bars.wake_at(),
             self.analysers.wake_at(),
             self.bot.wake_at(),
+            self.books.wake_at(),
             self.stage.pictures.as_ref().and_then(ItemPictures::wake_at),
             self.options.wake_at(),
             self.split.wake_at(),

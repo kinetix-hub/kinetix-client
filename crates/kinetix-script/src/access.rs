@@ -60,6 +60,8 @@ impl Permission {
                 "locker",
                 "market",
                 "blessings",
+                "quests",
+                "quest-tracker",
                 "analysers",
                 "bot",
             ],
