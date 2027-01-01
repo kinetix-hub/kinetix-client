@@ -11,6 +11,7 @@ mod charms;
 mod closer;
 mod container;
 mod depot;
+mod forge;
 mod guild;
 mod houses;
 mod hunt;
@@ -56,6 +57,9 @@ pub use charms::{Charm, CharmBook, CharmTarget};
 pub use closer::{Closeness, Seen, Worn, WornThing};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
+pub use forge::{
+    ForgeDeed, ForgeLuck, ForgeNews, ForgePair, ForgePast, ForgePrices, ForgeResult, ForgeStock, ForgeThing,
+};
 pub use guild::{
     Candidate, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage,
     GuildRank, GuildWar, Joined, Member, OwnGuild, PastWar, RankGoal, RankLevel, WarOffer,
@@ -213,6 +217,11 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7..=0xE9 => input.preys(code)?,
             0x5B => input.tasks()?,
             0x5D => self.worn_imbuements()?,
+            0x86 => input.forge_prices()?,
+            0x87 => self.forge_stock()?,
+            0x88 => input.forge_past()?,
+            0x89 => Message::Forge(Box::new(ForgeNews::Closed)),
+            0x8A => self.forge_result()?,
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,
             0xED => input.outcome()?,

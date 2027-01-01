@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Something that is used up, and how much of it. -->
+<component name="forge-cost" props="of price coin">
+  <box class="forge-square"><large-thing of="{of}" /></box>
+  <balance class="forge-price" amount="{price.amount}" coin="{coin}" short="{price.short}" unknown="{!price.amount}" />
+</component>

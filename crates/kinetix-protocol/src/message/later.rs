@@ -20,7 +20,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             // Celebrates something, or takes a picture of it.
             0x75 => input.event()?,
             0x5A => input.calendar()?,
-            0x86 => input.forge_prices()?,
             0x1A | 0xDE => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
@@ -103,20 +102,6 @@ impl Input<'_> {
         self.skip(before)?;
         self.text()?;
         self.skip(after)
-    }
-
-    fn forge_prices(&mut self) -> Result<()> {
-        for _class in 0..self.u8()? {
-            self.skip(1)?;
-            let tiers = self.u8()?;
-            self.skip(usize::from(tiers) * 9)?;
-        }
-        // Cores, and gold for the two kinds of convergence.
-        for size in [2, 9, 9] {
-            let tiers = self.u8()?;
-            self.skip(usize::from(tiers) * size)?;
-        }
-        self.skip(1)
     }
 
     fn calendar(&mut self) -> Result<()> {

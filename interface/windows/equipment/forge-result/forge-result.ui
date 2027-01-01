@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What came of a fusion or a transfer, and then what luck gave besides. Neither Enter nor Esc close it, as in the
+     official client. -->
+<dialog id="forge-result" modal="" title="{tr('forge-result.titles.' + forge-result.work)}">
+  <dragon-header picture="{forge-result.dragon}" />
+  <row class="result-sides" if="{!forge-result.gift}">
+    <box class="result-thing"><large-thing of="{forge-result.first}" if="{forge-result.first}" /></box>
+    <box class="result-between" />
+    <row class="result-arrows"><box class="result-arrow is-{arrow}" for="arrow in forge-result.arrows" /></row>
+    <box class="result-between" />
+    <box class="result-thing"><large-thing of="{forge-result.second}" if="{forge-result.second}" /></box>
+  </row>
+  <row class="result-words" if="{!forge-result.gift}">
+    <label class="result-before" text="{tr('forge-result.before.' + forge-result.before)}" if="{forge-result.has-ended}" />
+    <label class="result-worked is-{forge-result.worked}" text="{tr('forge-result.worked-' + forge-result.worked)}" if="{forge-result.has-ended}" />
+    <label text="." if="{forge-result.has-ended}" />
+  </row>
+  <box class="result-gift" if="{forge-result.gift}"><large-thing of="{forge-result.gift}" /></box>
+  <box class="result-words" if="{forge-result.gift}"><label class="result-luck" text="{forge-result.gift-words}" /></box>
+  <separator />
+  <row class="result-answers">
+    <button id="wait" disabled="{true}" if="{!forge-result.has-ended}" />
+    <button id="go-on" text="{tr('forge-result.' + forge-result.button)}" set="{forge-choice.go-on}" to="{true}" if="{forge-result.has-ended}" />
+  </row>
+</dialog>

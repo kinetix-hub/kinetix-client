@@ -17,5 +17,7 @@
     <coin of="soulseals" />
     <coin of="task-rerolls" />
     <coin of="dust" />
+    <coin of="slivers" />
+    <coin of="exalted-cores" />
   </row>
 </component>

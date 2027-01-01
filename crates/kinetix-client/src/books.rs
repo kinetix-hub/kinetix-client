@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board and the shrine.
+//! preys, the task board, the shrine and the forge.
 
 use std::time::Instant;
 
@@ -10,6 +10,7 @@ use kinetix_protocol::{Message, Order};
 use kinetix_script::GameCommand;
 
 use crate::cyclopedia::Cyclopedia;
+use crate::forge::Forge;
 use crate::game::Game;
 use crate::guild::Guilds;
 use crate::hands::Hands;
@@ -34,6 +35,7 @@ pub struct Books {
     preys: Preys,
     tasks: Tasks,
     imbuing: Imbuing,
+    forge: Forge,
 }
 
 impl Books {
@@ -47,6 +49,7 @@ impl Books {
         self.preys.hear(message, now);
         self.tasks.hear(message);
         self.imbuing.hear(message, now);
+        self.forge.hear(message);
     }
 
     /// Reads what this character chose.
@@ -68,6 +71,7 @@ impl Books {
         self.preys.close(stage);
         self.tasks.close(stage);
         self.imbuing.close(stage);
+        self.forge.close(stage);
         self.guilds.close(stage);
     }
 
@@ -94,6 +98,7 @@ impl Books {
         orders.extend(self.preys.update(now, game, stage));
         orders.extend(self.tasks.update(now, game, stage));
         orders.extend(self.imbuing.update(now, game, hands, stage, layouts));
+        orders.extend(self.forge.update(now, game, stage));
         orders
     }
 
@@ -106,6 +111,7 @@ impl Books {
             self.preys.wake_at(),
             self.tasks.wake_at(),
             self.imbuing.wake_at(),
+            self.forge.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

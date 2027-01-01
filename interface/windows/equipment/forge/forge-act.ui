@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The button that does it, with what goes in and what comes out, and the gold that it takes. -->
+<component name="forge-act" props="act from to gold can">
+  <box class="forge-button" set="{forge-choice.act}" to="{act}" disabled="{!can}">
+    <box class="forge-sides" through="">
+      <item class="forge-side" of="{from}" if="{from}"><box class="forge-tier" cell="{from.large-tier}" if="{from.tier}" /></item>
+      <box class="forge-side forge-question-side" if="{!from}" />
+      <box class="forge-middle" />
+      <item class="forge-side" of="{to}" if="{to}"><box class="forge-tier" cell="{to.large-tier}" if="{to.tier}" /></item>
+      <box class="forge-side forge-question-side" if="{!to}" />
+    </box>
+    <box class="forge-dim" through="" if="{!can}" />
+  </box>
+  <balance class="forge-gold" amount="{gold.amount}" coin="gold" short="{gold.short}" unknown="{!gold.amount}" />
+</component>

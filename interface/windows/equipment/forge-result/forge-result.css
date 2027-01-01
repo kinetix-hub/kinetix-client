@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ExaltationResultDialog.qml. */
+#forge-result { width: 400px; margin-top: 68px; }
+#forge-result > .content { gap: var(--margin-unrelated); }
+.result-sides { align-items: center; }
+.result-between { flex: 1; }
+.result-thing { width: 64px; height: 64px; flex-shrink: 0; }
+.result-arrows { gap: var(--margin-related); }
+.result-arrow { width: 14px; height: 25px; background-image: url(windows/equipment/forge/arrow.png); }
+.result-arrow.is-filled { background-image: url(windows/equipment/forge/arrow-filled.png); }
+.result-words { height: 40px; flex-shrink: 0; justify-content: center; }
+.result-before { margin-right: 4px; }
+.result-luck { flex: 1; white-space: normal; text-align: center; }
+.result-worked { color: var(--text-short); }
+.result-worked.is-true { color: var(--text-better); }
+.result-gift { align-items: center; }
+.result-answers { justify-content: end; }

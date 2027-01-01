@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Dust becomes slivers, slivers become a core, and the limit of dust rises. -->
+<component name="forge-conversion" props="of words">
+  <row class="forge-panels">
+    <frame class="forge-way over-slivers" caption="{tr('forge.convert-dust')}">
+      <forge-panel of="{of.slivers}" coin="dust" act="slivers">
+        <row class="forge-makes"><label text="{tr('forge.generate', amount: of.made)}" /><coin of="slivers" /></row>
+      </forge-panel>
+    </frame>
+    <frame class="forge-way over-core" caption="{tr('forge.convert-slivers')}">
+      <forge-panel of="{of.core}" coin="slivers" act="core">
+        <row class="forge-makes"><label text="{tr('forge.generate', amount: 1)}" /><coin of="exalted-cores" /></row>
+      </forge-panel>
+    </frame>
+    <frame class="forge-way over-limit" caption="{tr('forge.raise-limit')}">
+      <forge-panel of="{of.limit}" coin="dust" act="limit" most="{!of.can-rise}">
+        <label class="forge-makes" text="{tr('forge.raise')}" if="{of.can-rise}" />
+        <row class="forge-limits" if="{of.can-rise}">
+          <label text="{number(of.now)}" /><coin of="dust" /><label text="{tr('forge.raise-to', next: of.next)}" /><coin of="dust" />
+        </row>
+        <label class="forge-makes" text="{tr('forge.raise-most')}" if="{!of.can-rise}" />
+      </forge-panel>
+    </frame>
+  </row>
+  <forge-words text="{words}" />
+</component>

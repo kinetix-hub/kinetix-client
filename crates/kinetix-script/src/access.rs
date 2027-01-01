@@ -74,6 +74,8 @@ impl Permission {
                 "task-board",
                 "imbuing",
                 "imbuement-tracker",
+                "forge",
+                "forge-result",
                 "analysers",
                 "bot",
             ],

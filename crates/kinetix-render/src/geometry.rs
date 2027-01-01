@@ -78,6 +78,16 @@ impl Color {
         Self { red, green, blue, alpha }
     }
 
+    /// Reads a color such as `#f0f000`.
+    pub fn read(text: &str) -> Option<Self> {
+        // A sign is not a digit, though the reading below would take it.
+        let is_color = |digits: &&str| digits.len() == 6 && digits.bytes().all(|digit| digit.is_ascii_hexdigit());
+        let digits = text.strip_prefix('#').filter(is_color)?;
+        let number = u32::from_str_radix(digits, 16).ok()?;
+        let [_, red, green, blue] = number.to_be_bytes();
+        Some(Self { red, green, blue, alpha: u8::MAX })
+    }
+
     #[must_use]
     pub fn faded(self, opacity: f32) -> Self {
         let alpha = (f32::from(self.alpha) * opacity.clamp(0.0, 1.0)).round() as u8;

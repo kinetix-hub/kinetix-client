@@ -15,6 +15,8 @@ const LETTER: f32 = 2.0;
 const TURNED: f32 = 3.0;
 /// An image that is made as large as its target.
 const STRETCHED: f32 = 4.0;
+/// Only the shape of an image, in one color.
+const SHAPE: f32 = 5.0;
 
 /// Part of an image, which fills the target.
 #[derive(Debug, Clone, Copy)]
@@ -30,6 +32,8 @@ pub struct ImageQuad {
     pub shift: Point,
     /// It is made as large as the target instead of repeated. The scale and the shift do not count then.
     pub is_stretched: bool,
+    /// Only its shape is seen, in the color of the tint. Not for what is stretched.
+    pub is_shape: bool,
     pub tint: Color,
 }
 
@@ -91,7 +95,8 @@ impl DrawList {
             let size = Point { x: quad.target.width, y: quad.target.height };
             self.push(quad.target, source, size, quad.tint, STRETCHED, 1.0);
         } else {
-            self.push(quad.target, source, quad.shift, quad.tint, IMAGE, quad.scale);
+            let kind = if quad.is_shape { SHAPE } else { IMAGE };
+            self.push(quad.target, source, quad.shift, quad.tint, kind, quad.scale);
         }
     }
 

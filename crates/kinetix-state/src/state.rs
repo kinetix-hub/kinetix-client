@@ -306,6 +306,7 @@ impl State {
             | Message::Houses(_)
             | Message::Prey(_)
             | Message::Tasks(_)
+            | Message::Forge(_)
             | Message::Shrine(_)
             | Message::ShrineClosed
             | Message::WornImbuements(_)

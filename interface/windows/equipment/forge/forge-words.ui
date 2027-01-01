@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the pointer is over, or what the page is for. -->
+<component name="forge-words" props="text">
+  <label class="forge-told" text="{text}" if="{text}" />
+  <column class="forge-helps" if="{!text}"><slot /></column>
+</component>

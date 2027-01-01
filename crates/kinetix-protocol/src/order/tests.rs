@@ -380,3 +380,18 @@ fn what_is_done_at_the_shrine_is_written() {
     assert_eq!(bytes(ImbuingRequest::Close), [0xD7]);
     assert_eq!(bytes(ImbuingRequest::Follow(true)), [0x60, 1]);
 }
+
+#[test]
+fn what_is_done_at_the_forge_is_written() {
+    let bytes = |request| Order::Forge(request).write();
+    let fusion = ForgeRequest::Fuse { first: 300, tier: 1, second: 300, for_luck: true, for_safety: false };
+    assert_eq!(bytes(fusion), [0xBF, 0, 0, 44, 1, 1, 44, 1, 1, 0]);
+    let converged = ForgeRequest::FuseByConvergence { first: 300, tier: 1, second: 301 };
+    assert_eq!(bytes(converged), [0xBF, 0, 1, 44, 1, 1, 45, 1]);
+    let transfer = ForgeRequest::Transfer { converges: true, from: 300, tier: 2, to: 301 };
+    assert_eq!(bytes(transfer), [0xBF, 1, 1, 44, 1, 2, 45, 1]);
+    assert_eq!(bytes(ForgeRequest::MakeSlivers), [0xBF, 2]);
+    assert_eq!(bytes(ForgeRequest::MakeCore), [0xBF, 3]);
+    assert_eq!(bytes(ForgeRequest::RaiseLimit), [0xBF, 4]);
+    assert_eq!(bytes(ForgeRequest::Past(2)), [0xC0, 2, 0, 9]);
+}

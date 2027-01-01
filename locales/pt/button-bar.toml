@@ -28,6 +28,7 @@ prey = "Presas"
 task-board = "Quadro de tarefas"
 kill-tracker = "Rastreador de Caça"
 imbuement-tracker = "Rastreador de Imbuements"
+forge = "Exaltation Forge"
 
 [hint]
 skills-false = "Abrir a janela de habilidades"
@@ -68,3 +69,5 @@ kill-tracker-false = "Abrir o rastreador de caça"
 kill-tracker-true = "Fechar o rastreador de caça"
 imbuement-tracker-false = "Abrir o rastreador de imbuements"
 imbuement-tracker-true = "Fechar o rastreador de imbuements"
+forge-false = "Abrir a Exaltation Forge"
+forge-true = "Abrir a Exaltation Forge"

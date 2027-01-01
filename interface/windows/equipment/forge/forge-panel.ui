@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One thing that becomes another: what it takes, and the button with what comes of it. -->
+<component name="forge-panel" props="of coin act most">
+  <box class="forge-square"><large-thing of="{of.from}" /></box>
+  <balance class="forge-price" amount="{of.price}" coin="{coin}" short="{of.short}" if="{!most}" />
+  <box class="forge-count" if="{most}"><label text="-" /><coin of="{coin}" /></box>
+  <box class="forge-down" />
+  <box class="forge-convert makes-{act} over-{act}-act" set="{forge-choice.act}" to="{act}" disabled="{!of.can}">
+    <large-thing class="forge-made" of="{of.to}" through="" />
+    <large-thing class="forge-made second" of="{of.to}" through="" if="{act == 'limit'}" />
+    <box class="forge-dim" through="" if="{!of.can}" />
+  </box>
+  <slot />
+</component>

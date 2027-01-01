@@ -22,7 +22,7 @@ impl Colored {
             all.text.push_str(before);
             let part = inside.split_once('}').and_then(|(part, after)| {
                 let (color, words) = part.split_once('|')?;
-                Some((color_of(color)?, words, after))
+                Some((Color::read(color)?, words, after))
             });
             let Some((color, words, after)) = part else {
                 all.text.push('{');
@@ -38,15 +38,6 @@ impl Colored {
         all.text.push_str(rest);
         all
     }
-}
-
-fn color_of(text: &str) -> Option<Color> {
-    // A sign is not a digit, though the reading below would take it.
-    let is_color = |digits: &&str| digits.len() == 6 && digits.bytes().all(|digit| digit.is_ascii_hexdigit());
-    let digits = text.strip_prefix('#').filter(is_color)?;
-    let number = u32::from_str_radix(digits, 16).ok()?;
-    let [_, red, green, blue] = number.to_be_bytes();
-    Some(Color { red, green, blue, alpha: u8::MAX })
 }
 
 #[cfg(test)]

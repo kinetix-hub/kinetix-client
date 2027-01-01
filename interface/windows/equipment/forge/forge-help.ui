@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A line of what the page is for, with more of it under the pointer. -->
+<component name="forge-help" props="text more">
+  <label text="{tr('forge.help.' + text)}" />
+  <help text="{tr('forge.help.' + text + '-more')}" if="{more}" />
+</component>

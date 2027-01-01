@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Three arrows, and the choice of convergence below them. -->
+<component name="forge-arrows" props="value">
+  <row class="forge-three"><box class="forge-arrow" /><box class="forge-arrow" /><box class="forge-arrow" /></row>
+  <checkbox class="over-converge" text="{tr('forge.convergence')}" value="{value}" />
+</component>

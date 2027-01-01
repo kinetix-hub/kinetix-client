@@ -112,6 +112,7 @@ impl Interface {
                 scale: self.scale,
                 shift: Point { x: -x, y: -y },
                 is_stretched: false,
+                is_shape: false,
                 tint: style.background_tint.faded(opacity),
             };
             if !style.background_repeat || cell.0.is_some() {
@@ -232,6 +233,7 @@ impl Interface {
                 scale: self.scale,
                 shift: Point::default(),
                 is_stretched: false,
+                is_shape: false,
                 tint,
             };
             canvas.list.image(canvas.images, quad);
@@ -300,6 +302,7 @@ fn paint_frame(
                 scale,
                 shift: Point::default(),
                 is_stretched,
+                is_shape: false,
                 tint,
             };
             canvas.list.image(canvas.images, quad);

@@ -6,9 +6,9 @@
 use kinetix_core::{Direction, Position};
 
 use super::{
-    AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, Container, Effect, Followed, Found, GuildAnswer,
-    HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk, Offer,
-    OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech,
+    AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, Container, Effect, Followed, ForgeNews, Found,
+    GuildAnswer, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk,
+    Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech,
     SpellChange, Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, Wardrobe, Worn, WornImbuements,
 };
 use crate::login::Greeting;
@@ -281,6 +281,7 @@ pub enum Message {
     Houses(Box<HouseNews>),
     Prey(Box<PreyNews>),
     Tasks(Box<TaskNews>),
+    Forge(Box<ForgeNews>),
     /// The window where things are imbued.
     Shrine(Box<Shrine>),
     ShrineClosed,

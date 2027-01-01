@@ -15,12 +15,9 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x5F => WHEEL,
         0x74 => FRIENDS,
         // These only close something.
-        0x89 | 0xBC | 0xC9 | 0xE3 => &[],
+        0xBC | 0xC9 | 0xE3 => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
-        0x87 => FORGE,
-        0x88 => &[Bytes(4), Few(&[Bytes(5), Text, Bytes(1)])],
-        0x8A => &[Bytes(3), Ware, Ware, Kind(&[(&[2], &[Bytes(1)]), (&[4, 5, 6, 7, 8], &[Ware])])],
         0x98 => &[Bytes(5)],
         0x9D => &[Bytes(4)],
         0x9E => &[Few(&[Bytes(1)])],
@@ -96,12 +93,6 @@ const CHARACTER_SALE: &[Part] = &[Kind(&[
     (&[4], &[Bytes(2), Few(&[Text])]),
 ])];
 
-const FORGE: &[Part] = {
-    const FUSIONS: Part = Many(&[Few(&[Ware, Bytes(2)])]);
-    const TRANSFERS: Part = Few(&[Many(&[Ware, Bytes(2)]), Many(&[Bytes(4)])]);
-    &[FUSIONS, FUSIONS, TRANSFERS, TRANSFERS, Bytes(1)]
-};
-
 const HIGHSCORES: &[Part] = &[Kind(&[(
     &[0],
     &[
@@ -152,11 +143,6 @@ mod tests {
         let marks = points.u8(0b1010_0000).u16(5).u16(6);
         let gems = marks.u16(2).u16(5).u8(0).u8(0).u8(1).u16(6).u8(1).u8(2).bytes(&[1; 3]);
         is_whole("of the player", gems.u8(1).bytes(&[1; 2]).u8(0));
-    }
-
-    #[test]
-    fn things_with_tiers_take_one_more_byte() {
-        is_whole("forge", begin(0x8A).bytes(&[0, 0, 1]).u16(7).u8(1).u16(8).u8(2).u8(1));
     }
 
     /// Garbage gives an error or messages, and always comes to an end.

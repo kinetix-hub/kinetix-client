@@ -1,10 +1,13 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- An amount of money. `coin` is one of the names of `coin`. `short` when it is not
-     enough, `all` is how much there was before some of it was used, `usual` is what it was before it cost less, and `free` when nothing is paid. -->
-<component name="balance" props="amount coin short usual free all">
+     enough, `all` is how much there was before some of it was used, `usual` is what it was before it cost less, `free` when nothing is paid,
+     `most` how much there can be, and `unknown` when it is not known yet. -->
+<component name="balance" props="amount coin short usual free all most unknown">
   <box class="usual" if="{usual}"><label text="{number(usual)}" /><box class="line" /></box>
   <label class="amount short-{short}" text="{number(amount)}" if="{!free}" />
+  <label class="amount short-true" text="???" if="{unknown}" />
+  <label class="amount of-all" text="{'/' + number(most)}" if="{most}" />
   <label class="amount of-all" text="{' / ' + number(all)}" if="{all}" />
   <coin of="{coin}" if="{!free}" />
   <label class="amount" text="{tr('balance.free')}" if="{free}" />

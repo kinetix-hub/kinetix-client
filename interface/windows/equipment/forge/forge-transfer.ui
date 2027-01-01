@@ -1,0 +1,31 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The tier of a thing goes to another one. -->
+<component name="forge-transfer" props="of words">
+  <frame caption="{tr('forge.pick-transfer')}">
+    <row class="forge-line">
+      <forge-grid class="over-from" items="{of.givers}" value="{forge-choice.from}" />
+      <box class="forge-between" />
+      <forge-arrows value="{forge-choice.transfer-converges}" />
+      <box class="forge-between" />
+      <forge-grid class="over-to" items="{of.takers}" value="{forge-choice.to}" />
+    </row>
+  </frame>
+  <frame caption="{tr('forge.transfer-needed-' + of.converges)}">
+    <row class="forge-line">
+      <column class="forge-part over-giver">
+        <box class="forge-square"><forge-thing of="{of.from}" /></box>
+        <box class="forge-count"><label class="short-{of.none}" text="{of.count}" /></box>
+      </column>
+      <forge-cost class="over-dust" of="{of.dust-thing}" price="{of.dust}" coin="dust" />
+      <forge-cost class="over-cores" of="{of.core-thing}" price="{of.cores}" coin="exalted-cores" />
+      <box class="forge-between" />
+      <box class="forge-arrow alone" />
+      <box class="forge-between" />
+      <forge-act class="over-act" act="transfer" from="{of.from}" to="{of.to}" gold="{of.gold}" can="{of.can-act}" />
+    </row>
+  </frame>
+  <forge-words text="{words}">
+    <label class="forge-told" text="{tr('forge.help.transfer-' + of.converges)}" />
+  </forge-words>
+</component>

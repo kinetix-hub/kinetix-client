@@ -1,0 +1,34 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+worked-true = "deu certo"
+worked-false = "falhou"
+next = "Avançar"
+close = "Fechar"
+
+[titles]
+fusion = "Resultado da fusão"
+transfer = "Resultado da transferência de tier"
+converged-fusion = "Resultado da fusão por convergência"
+converged-transfer = "Resultado da transferência por convergência"
+
+# Before the word that says how it went.
+[before]
+fusion = "A sua tentativa de fusão"
+fusion-failed = "A sua tentativa de fusão"
+transfer = "A sua transferência"
+converged-fusion = "A sua fusão por convergência"
+converged-transfer = "A sua transferência por convergência"
+
+[luck]
+dust = "Que bom! Os {amount} de dust da fusão não foram gastos."
+core = "Ótimo! O exalted core da fusão não foi gasto."
+cores = "Ótimo! Os {amount} exalted cores da fusão não foram gastos."
+gold = "Incrível! Os {amount} de gold da fusão não foram gastos."
+lower = "Que sorte! O segundo item não foi consumido: ele só perdeu um tier."
+kept = "Você tem sorte! O segundo item continua com você, com o tier dele."
+higher = "Maravilha! Os dois itens subiram um tier."
+two = "Inacreditável! O seu item subiu dois tiers de uma vez."
+not-lost = "Que sorte! O segundo item não foi consumido."
+same-tier = "Que sorte! O segundo item não perdeu o tier."
+refilled = "Muito prático! O seu dust está cheio de novo."

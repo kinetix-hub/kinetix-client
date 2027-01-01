@@ -146,6 +146,9 @@ impl Interface {
             for image in below.into_iter().chain(picture).chain(above) {
                 self.paint_zoomed(canvas, place, image, tint, most);
             }
+            if let Some((image, color)) = picture.zip(self.cover(path)) {
+                self.paint_as(canvas, place, image, color.faded(opacity), most, true);
+            }
             return;
         };
         if let Some(image) = image {
@@ -157,7 +160,19 @@ impl Interface {
         self.paint_zoomed(canvas, own, image, Color::WHITE.faded(opacity), 1.0);
     }
 
+    /// The color that is over a thing, as strong as it is now.
+    fn cover(&self, path: &str) -> Option<Color> {
+        let store = self.store.borrow();
+        let Value::Text(color) = store.get(&format!("{path}.cover"))? else { return None };
+        let covered = store.get(&format!("{path}.covered")).and_then(Value::number).unwrap_or(1.0);
+        Some(Color::read(color)?.faded(covered as f32))
+    }
+
     fn paint_zoomed(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, tint: Color, most: f32) {
+        self.paint_as(canvas, own, image, tint, most, false);
+    }
+
+    fn paint_as(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, tint: Color, most: f32, is_shape: bool) {
         let (width, height) = canvas.images.size(image);
         let (width, height) = (width as f32, height as f32);
         let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(most);
@@ -170,6 +185,7 @@ impl Interface {
             scale: self.scale * zoom,
             shift: Point::default(),
             is_stretched: false,
+            is_shape,
             tint,
         };
         canvas.list.image(canvas.images, quad);

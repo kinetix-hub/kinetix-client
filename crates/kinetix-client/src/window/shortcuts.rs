@@ -19,6 +19,7 @@ use crate::action_bars::Heard;
 use crate::battle::Other;
 use crate::bot::{self, Runner};
 use crate::cyclopedia::Cyclopedia;
+use crate::forge;
 use crate::hands::Held;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
@@ -206,6 +207,7 @@ impl App {
             Deed::OpenBossSlots => self.open_cyclopedia("boss-slots"),
             Deed::OpenPrey => self.toggle_window(prey::WINDOW),
             Deed::OpenTaskBoard => self.toggle_window(tasks::WINDOW),
+            Deed::OpenForge => self.toggle_window(forge::WINDOW),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),

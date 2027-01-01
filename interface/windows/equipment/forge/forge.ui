@@ -1,0 +1,22 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The forge: things that get better by using up others, what dust becomes, and what was done before. What the pointer
+     is over is explained below. -->
+<dialog id="forge" escapes="" title="{tr('forge.title')}">
+  <tabs value="{forge-choice.page}" items="{forge.pages}" texts="forge.pages" />
+  <box class="forge-page">
+    <forge-fusion of="{forge.fusion}" words="{forge.words}" if="{forge-choice.page == 'fusion'}" />
+    <forge-transfer of="{forge.transfer}" words="{forge.words}" if="{forge-choice.page == 'transfer'}" />
+    <forge-conversion of="{forge.conversion}" words="{forge.words}" if="{forge-choice.page == 'conversion'}" />
+    <forge-past of="{forge.past}" if="{forge-choice.page == 'history'}" />
+  </box>
+  <separator />
+  <row class="forge-bottom">
+    <balance class="forge-long" amount="{forge.purse.gold}" coin="gold" />
+    <balance class="forge-long" amount="{forge.purse.dust}" most="{forge.purse.limit}" coin="dust" />
+    <balance class="forge-short" amount="{forge.purse.slivers}" coin="slivers" />
+    <balance class="forge-short" amount="{forge.purse.cores}" coin="exalted-cores" />
+    <box class="forge-between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

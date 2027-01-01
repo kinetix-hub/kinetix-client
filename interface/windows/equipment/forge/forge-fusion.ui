@@ -1,0 +1,43 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Two things become one of a higher tier. -->
+<component name="forge-fusion" props="of words">
+  <frame class="over-pick" caption="{tr('forge.pick-fusion')}">
+    <row class="forge-line">
+      <forge-grid items="{of.firsts}" value="{forge-choice.first}" />
+      <box class="forge-between" />
+      <forge-arrows value="{forge-choice.fusion-converges}" />
+      <box class="forge-between" />
+      <box class="forge-result-of"><forge-thing of="{of.result}" /></box>
+    </row>
+  </frame>
+  <frame caption="{tr('forge.needed-' + of.converges)}">
+    <row class="forge-line">
+      <column class="forge-part over-second" if="{!of.converges}">
+        <box class="forge-square" if="{!of.has-many}"><forge-thing of="{of.second}" /></box>
+        <forge-grid class="small" items="{of.seconds}" value="{forge-choice.second}" if="{of.has-many}" />
+        <box class="forge-count"><label class="short-{of.none}" text="{of.count}" /></box>
+      </column>
+      <forge-grid class="tall over-pick" items="{of.seconds}" value="{forge-choice.second}" if="{of.converges}" />
+      <forge-cost class="over-dust" of="{of.dust-thing}" price="{of.dust}" coin="dust" />
+      <column class="forge-cores" if="{!of.converges}">
+        <forge-core class="over-luck" name="luck" rate="{of.luck}" better="{of.more-luck}" turned="{of.for-luck}" can="{of.can-have-luck}" short="{of.no-core-for-luck}" act="{forge-choice.luck}" />
+        <box class="forge-between" />
+        <forge-core class="over-safety" name="loss" rate="{of.loss}" better="{of.less-loss}" turned="{of.for-safety}" can="{of.can-have-safety}" short="{of.no-core-for-safety}" act="{forge-choice.safety}" />
+      </column>
+      <box class="forge-between" />
+      <box class="forge-arrow before-act" />
+      <forge-act class="over-act" act="fuse" from="{of.first}" to="{of.risen}" gold="{of.gold}" can="{of.can-act}" />
+    </row>
+  </frame>
+  <forge-words text="{words}">
+    <forge-help text="fusion" more="{true}" if="{!of.converges}" />
+    <forge-help text="classes" more="{true}" if="{!of.converges}" />
+    <forge-help text="cores" more="{true}" if="{!of.converges}" />
+    <forge-help text="tiers" more="{true}" if="{!of.converges}" />
+    <forge-help text="converged-fusion" more="{true}" if="{of.converges}" />
+    <forge-help text="converged-rate" if="{of.converges}" />
+    <forge-help text="converged-luck" if="{of.converges}" />
+    <forge-help text="converged-class" if="{of.converges}" />
+  </forge-words>
+</component>

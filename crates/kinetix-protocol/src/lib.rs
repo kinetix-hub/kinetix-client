@@ -22,7 +22,8 @@ pub use message::{
     Blessing, BlessingEvent, Blessings, Boost, BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, Bought,
     Bounties, Bounty, BountyPlace, BountyStage, Candidate, Carried, Chances, Charm, CharmBook, CharmTarget, ChosenBoss,
     Closeness, Container, Creature, Death, Defence, Difficulty, DifficultyNews, DifficultyQuestion, Donated, Dressed,
-    Dweller, Echo, Effect, ElementParts, Followed, FollowedBeast, Found, Garment, General, Guild, GuildAnswer,
+    Dweller, Echo, Effect, ElementParts, Followed, FollowedBeast, ForgeDeed, ForgeLuck, ForgeNews, ForgePair,
+    ForgePast, ForgePrices, ForgeResult, ForgeStock, ForgeThing, Found, Garment, General, Guild, GuildAnswer,
     GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage, GuildRank, GuildWar, HouseLimits,
     HouseListing, HouseNews, HouseOutcome, HousePlans, HouseState, Hunted, Hunter, Icon, Imbued, Imbuement, Ingredient,
     Inside, Item, ItemTypes, Joined, Kind, Lasting, Look, Looks, LootPlace, LootPlaces, MARKET_TEXTS, MarketDay,
@@ -38,9 +39,9 @@ pub use message::{
     WeeklyTasks, Worn, WornImbuements, WornThing,
 };
 pub use order::{
-    Aim, AtlasRequest, BeastRequest, CREATURE, GuildRequest, HouseRequest, ImbuingRequest, InspectRequest, LootSide,
-    MOST_IN_LOOT_LIST, MOST_PRICES, Order, PreyRequest, ProfilePage, Spot, StoreAnswer, StoreRequest, Stow, Target,
-    TaskRequest, Voice, WardrobeRequest,
+    Aim, AtlasRequest, BeastRequest, CREATURE, ForgeRequest, GuildRequest, HouseRequest, ImbuingRequest,
+    InspectRequest, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, PreyRequest, ProfilePage, Spot, StoreAnswer,
+    StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest,
 };
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};

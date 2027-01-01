@@ -56,6 +56,8 @@
 .manage > .icon { width: 12px; height: 12px; background-image: url(components/button/add.png); }
 .skills { background-image: url(shell/button-bar/skills.png); }
 .skills:active, .skills:checked { background-image: url(shell/button-bar/skills-pressed.png); }
+.forge { background-image: url(shell/button-bar/forge.png); }
+.forge:active, .forge:checked { background-image: url(shell/button-bar/forge-pressed.png); }
 .battle { background-image: url(shell/button-bar/battle.png); }
 .battle:active, .battle:checked { background-image: url(shell/button-bar/battle-pressed.png); }
 .spell-list { background-image: url(shell/button-bar/spell-list.png); }

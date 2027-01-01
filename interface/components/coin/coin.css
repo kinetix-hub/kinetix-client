@@ -16,4 +16,6 @@ coin.elite-bounty-points { background-image: url(components/coin/elite-bounty-po
 coin.hunting-task-points { width: 11px; height: 11px; background-image: url(components/coin/hunting-task-points.png); }
 coin.soulseals { width: 9px; height: 9px; background-image: url(components/coin/soulseals.png); }
 coin.task-rerolls { background-image: url(components/coin/task-rerolls.png); }
+coin.slivers { width: 9px; height: 9px; background-image: url(components/coin/slivers.png); }
+coin.exalted-cores { width: 9px; height: 9px; background-image: url(components/coin/exalted-cores.png); }
 coin.dust { width: 9px; height: 6px; background-image: url(components/coin/dust.png); }

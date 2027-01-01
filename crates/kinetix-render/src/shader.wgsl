@@ -89,6 +89,10 @@ fn fragment(pixel: Pixel) -> @location(0) vec4<f32> {
     if kind < 1.5 {
         return image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w) * tint;
     }
+    if kind > 4.5 {
+        // Only the shape of the image, in one color.
+        return image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w).a * tint;
+    }
     if kind > 3.5 {
         return stretched_color(pixel.source, pixel.inside / pixel.shape.xy * pixel.source.zw) * tint;
     }

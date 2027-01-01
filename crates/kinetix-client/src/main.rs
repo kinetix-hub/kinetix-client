@@ -23,6 +23,7 @@ mod death;
 mod dragon;
 mod effects;
 mod fight;
+mod forge;
 mod game;
 mod guild;
 mod hands;

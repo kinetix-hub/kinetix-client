@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How often something happens, and the button that changes it for a core. -->
+<component name="forge-core" props="name rate better turned can short act">
+  <row class="forge-rate">
+    <label class="forge-rate-name" text="{tr('forge.' + name)}" />
+    <label class="forge-rate-now is-{turned}" text="{rate + '%'}" />
+  </row>
+  <row class="forge-turn">
+    <button class="forge-turn-button" text="{tr('forge.' + name + '-better', rate: better)}" set="{act}" to="{true}" checked="{turned}" disabled="{!can}" />
+    <balance class="forge-one" amount="{1}" coin="exalted-cores" short="{short}" />
+  </row>
+</component>

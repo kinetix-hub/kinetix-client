@@ -32,7 +32,7 @@ beside it.
 | `link` | a text to press | `text` |
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
-| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls` or `dust` |
+| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls`, `dust`, `slivers` or `exalted-cores` |
 | `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
 | `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower |
 | `large-bar` | a bar with a text over it | `percent`: from 0 to 100; `text` |
@@ -41,7 +41,7 @@ beside it.
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
 | `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it; `plain`: whether what the character has does not matter, as in the Cyclopedia |
 | `task-prize` | what the points of the tasks buy, in its frame | `of`: path of something with `item`, and `second` for the other half of a bed, or `look`, or `own`: `promotion-point`, `elite-promotion-point`, `weekly-talisman` or `more-rerolls` |
-| `balance` | an amount of money | `amount`; `coin`: a name of `coin`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
+| `balance` | an amount of money | `amount`; `coin`: a name of `coin`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing; `most`, how much there can be; `unknown`, when it is not known yet |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |

@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What was done before, one page after the other. -->
+<component name="forge-past" props="of">
+  <table>
+    <table-head>
+      <table-title class="forge-at" text="{tr('forge.past.date')}" />
+      <table-title class="forge-work" text="{tr('forge.past.action')}" />
+      <table-title class="forge-told-row" text="{tr('forge.past.details')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="row in of.rows" hint="{row.text}">
+        <table-cell class="forge-at" text="{row.at}" />
+        <table-cell class="forge-work"><label class="forge-lines" text="{tr('forge.past.works.' + row.work)}" /></table-cell>
+        <table-cell class="forge-told-row"><label class="forge-lines" text="{row.text}" /></table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="forge-pages">
+    <button class="forge-turn-page is-{of.has-before}" text="{tr('forge.past.before')}" set="{forge-choice.act}" to="before" disabled="{!of.has-before}" />
+    <label class="forge-page-number is-{of.has-before} is-{of.has-more}" text="{tr('forge.past.page', page: of.page, pages: of.pages)}" if="{of}" />
+    <button class="forge-turn-page is-{of.has-more}" text="{tr('forge.past.more')}" set="{forge-choice.act}" to="more" disabled="{!of.has-more}" />
+  </row>
+</component>

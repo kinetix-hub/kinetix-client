@@ -6,6 +6,7 @@ use kinetix_core::{EffectSource, SoundSource};
 use super::*;
 use crate::bytes::Output;
 
+mod forge;
 mod guild;
 mod houses;
 mod imbuing;

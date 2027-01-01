@@ -28,6 +28,7 @@ prey = "Prey"
 task-board = "Task Board"
 kill-tracker = "Kill Tracker"
 imbuement-tracker = "Imbuement Tracker"
+forge = "Exaltation Forge"
 
 [hint]
 skills-false = "Open skills window"
@@ -68,3 +69,5 @@ kill-tracker-false = "Open Kill Tracker window"
 kill-tracker-true = "Close Kill Tracker window"
 imbuement-tracker-false = "Open imbuement tracker window"
 imbuement-tracker-true = "Close imbuement tracker window"
+forge-false = "Open Exaltation Forge"
+forge-true = "Open Exaltation Forge"

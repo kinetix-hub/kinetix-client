@@ -1,0 +1,140 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ExaltationForgeDialog.qml and of its pages. */
+#forge { width: 500px; }
+#forge > .content { gap: 0; }
+tabs .icon.fusion { width: 28px; height: 26px; background-image: url(windows/equipment/forge/fusion.png); }
+tabs .icon.transfer { width: 27px; height: 22px; background-image: url(windows/equipment/forge/transfer.png); }
+tabs .icon.conversion { width: 21px; height: 27px; background-image: url(windows/equipment/forge/conversion.png); }
+tabs .icon.history { width: 28px; height: 23px; background-image: url(windows/equipment/forge/history.png); }
+.forge-page { height: 313px; margin: 5px 0; flex-shrink: 0; }
+.forge-bottom { margin-top: 10px; gap: var(--margin-related); align-items: center; }
+.forge-between { flex: 1; }
+balance.forge-long { width: 130px; }
+balance.forge-short { width: 52px; }
+balance.forge-price, balance.forge-gold, balance.forge-one { justify-content: center; }
+balance.forge-price { width: 66px; }
+balance.forge-gold { width: 128px; }
+balance.forge-one { width: 26px; }
+
+/* The pages with two frames and the words below. */
+forge-fusion, forge-conversion { flex: 1; min-height: 0; gap: var(--margin-related); }
+forge-transfer { flex: 1; min-height: 0; gap: var(--margin-related); }
+.forge-line { gap: var(--margin-related); }
+forge-words {
+  flex: 1;
+  min-height: 0;
+  padding: 7px;
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.forge-told { white-space: normal; }
+.forge-helps { gap: 3px; }
+forge-help { flex-direction: row; align-items: center; gap: var(--margin-related); }
+
+/* Four squares in each line, and a little more than two lines. */
+forge-grid {
+  width: 165px;
+  height: 82px;
+  flex-shrink: 0;
+  padding: 1px;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+forge-grid.small { width: 66px; height: 66px; }
+forge-grid.tall { height: 88px; }
+.forge-cells { flex-wrap: wrap; flex-shrink: 0; padding: 3px 0 3px 3px; }
+.forge-cell { width: 37px; height: 37px; flex-shrink: 0; }
+.forge-chosen { position: absolute; left: -1px; top: -1px; width: 36px; height: 36px; border-width: 1px; border-color: var(--chosen-place); }
+
+.forge-arrow { width: 14px; height: 25px; flex-shrink: 0; align-self: center; background-image: url(windows/equipment/forge/arrow.png); }
+.forge-arrow.before-act { margin-right: 10px; }
+forge-arrows { align-items: center; }
+.forge-three { flex: 1; align-items: center; gap: var(--margin-related); }
+.forge-result-of { width: 165px; height: 82px; flex-shrink: 0; align-items: center; justify-content: center; }
+
+forge-thing { width: 64px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; }
+.forge-question { width: 8px; height: 21px; background-image: url(windows/equipment/forge/question.png); }
+.forge-square {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  padding: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.forge-part, forge-cost, forge-act { gap: var(--margin-tight); flex-shrink: 0; }
+.forge-count {
+  flex-direction: row;
+  width: 66px;
+  height: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background-image: url(components/balance/background.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.forge-count > .short-true { color: var(--text-short); }
+
+.forge-cores { flex-shrink: 0; }
+forge-core { gap: var(--margin-tight); }
+.forge-rate-name { flex: 1; white-space: nowrap; }
+.forge-rate-now { color: var(--tab-news); }
+.forge-rate-now.is-true { color: var(--text-better); }
+.forge-turn { gap: var(--margin-tight); }
+.forge-turn-button { width: var(--button-wider); }
+
+.forge-button, .forge-convert {
+  height: 66px;
+  flex-shrink: 0;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.forge-button:active, .forge-convert:active { border-image-source: url(components/button/pressed.png); }
+.forge-button { width: 128px; }
+.forge-sides { position: absolute; left: 14px; top: 17px; width: 100px; height: 32px; flex-direction: row; align-items: center; justify-content: space-between; }
+.forge-button:active > .forge-sides { left: 15px; top: 18px; }
+.forge-side { width: 32px; height: 32px; flex-shrink: 0; }
+.forge-question-side { background-image: url(windows/equipment/forge/question.png); background-position: 12px 5px; background-repeat: no-repeat; }
+.forge-middle { width: 15px; height: 7px; background-image: url(windows/equipment/forge/arrows.png); }
+.forge-tier { position: absolute; right: 0; top: 0; width: 9px; height: 8px; background-image: url(windows/equipment/forge/tiers.png); }
+.forge-dim { position: absolute; left: 1px; right: 1px; top: 1px; bottom: 1px; background-image: url(windows/equipment/forge/dim.png); }
+
+/* The page where things become others. */
+.forge-panels { height: 255px; flex-shrink: 0; gap: var(--margin-related); }
+.forge-way { flex: 1; flex-basis: 0; min-width: 0; }
+.forge-way > .content { padding: 5px 2px 2px 2px; }
+forge-panel { align-items: center; }
+forge-panel > .forge-price, forge-panel > .forge-count { margin-top: 2px; }
+.forge-down { width: 25px; height: 14px; margin-top: 10px; flex-shrink: 0; background-image: url(windows/equipment/forge/arrow-down.png); }
+.forge-convert { width: 83px; margin-top: 10px; }
+.forge-convert.makes-limit { width: 128px; }
+.forge-made { position: absolute; left: 9px; top: 1px; }
+.forge-convert:active > .forge-made { left: 10px; top: 2px; }
+.makes-limit > .forge-made { left: 7px; top: 6px; }
+.makes-limit > .forge-made.second { left: 57px; top: -4px; }
+.makes-limit:active > .forge-made { left: 8px; top: 7px; }
+.makes-limit:active > .forge-made.second { left: 58px; top: -3px; }
+.forge-makes { margin-top: 5px; align-items: center; gap: 3px; text-align: center; }
+.forge-limits { align-items: center; gap: 3px; }
+
+/* What was done before. */
+forge-past { flex: 1; min-height: 0; gap: var(--margin-related); }
+forge-past > table { flex: 1; }
+table-row { height: 30px; }
+.forge-at { width: 150px; }
+.forge-work { width: 95px; }
+.forge-told-row { flex: 1; min-width: 0; }
+table-cell { height: 27px; overflow: hidden; }
+.forge-lines { flex: 1; min-width: 0; white-space: normal; }
+.forge-pages { align-items: center; gap: var(--margin-related); }
+.forge-turn-page { width: var(--button-wide); opacity: 0; }
+.forge-page-number { flex: 1; text-align: center; opacity: 0; }
+.forge-turn-page.is-true, .forge-page-number.is-true { opacity: 1; }

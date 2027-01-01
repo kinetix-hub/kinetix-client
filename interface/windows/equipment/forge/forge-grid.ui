@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Things to choose from. `value` is where the place of the chosen one is told. -->
+<component name="forge-grid" props="items value">
+  <row class="forge-cells">
+    <box class="forge-cell" for="item in items" set="{value}" to="{item.number}">
+      <item-slot of="{item.look}" />
+      <box class="forge-chosen" through="" if="{item.chosen}" />
+    </box>
+  </row>
+</component>
