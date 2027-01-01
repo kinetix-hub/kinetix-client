@@ -1,0 +1,22 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The creatures that the character hunts with a bonus. What the pointer is over is explained below them. -->
+<dialog id="prey" escapes="" title="{tr('prey.title')}">
+  <row class="prey-tabs"><row class="prey-tab"><box class="prey-tab-icon" /><label class="prey-tab-name" text="{tr('prey.creatures')}" /></row></row>
+  <column class="prey-page">
+    <row class="prey-slots">
+      <prey-slot class="first" of="{prey.first}" filter="{prey-choice.filter.first}" if="{prey.first}" />
+      <prey-slot class="second" of="{prey.second}" filter="{prey-choice.filter.second}" if="{prey.second}" />
+      <prey-slot class="third" of="{prey.third}" filter="{prey-choice.filter.third}" if="{prey.third}" />
+    </row>
+    <column class="prey-words"><label class="prey-line of-{line.kind}" for="line in prey.words" text="{line.text}" /></column>
+  </column>
+  <separator />
+  <row class="prey-bottom">
+    <balance class="prey-gold" amount="{prey.money.gold}" coin="gold" />
+    <balance class="prey-cards" amount="{prey.money.cards}" coin="prey-wildcards" />
+    <box class="prey-store" hint="{tr('prey.more-cards')}" set="{store-choice.open}" to="prey-wildcards"><box class="prey-store-sign" through="" /></box>
+    <box class="prey-between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

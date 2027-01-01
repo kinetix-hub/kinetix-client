@@ -4,7 +4,7 @@
 use kinetix_core::Position;
 
 use super::*;
-use crate::message::{Outfit, StoreLink, StoreTarget};
+use crate::message::{Outfit, PreyRenewal, StoreLink, StoreTarget};
 
 fn shown(target: StoreTarget) -> Order {
     Order::Store(StoreRequest::Show(StoreLink { target, sorting: 1, from: 3 }))
@@ -327,4 +327,15 @@ fn what_is_done_with_a_house_says_which_one() {
     for (request, kind) in others.into_iter().chain([HouseRequest::Reject(7)]).zip(4..) {
         assert_eq!(bytes(request), [0xAD, kind, 7, 0, 0, 0]);
     }
+}
+
+#[test]
+fn what_is_done_with_a_prey_says_which_one() {
+    let bytes = |request| Order::Prey { slot: 2, request }.write();
+    assert_eq!(bytes(PreyRequest::List), [0xEB, 2, 0]);
+    assert_eq!(bytes(PreyRequest::Bonus), [0xEB, 2, 1]);
+    assert_eq!(bytes(PreyRequest::Choose(8)), [0xEB, 2, 2, 8]);
+    assert_eq!(bytes(PreyRequest::Any), [0xEB, 2, 3]);
+    assert_eq!(bytes(PreyRequest::ChooseAny(300)), [0xEB, 2, 4, 44, 1]);
+    assert_eq!(bytes(PreyRequest::Renew(PreyRenewal::Lock)), [0xEB, 2, 5, 2]);
 }

@@ -10,6 +10,7 @@ mod guild;
 mod houses;
 mod market;
 mod paper;
+mod prey;
 mod quests;
 mod store;
 mod wardrobe;
@@ -146,7 +147,10 @@ fn where_the_loot_goes_is_read() {
 fn what_the_player_is_under_is_read() {
     let start = |code: u8| Output::default().u8(code);
     let standing = start(0x9F).u8(1).u32(9).u8(3).u8(1).u16(2).u16(5).u16(6).u8(0);
-    assert_eq!(one(standing), Message::Standing(Standing { has_premium: true, vocation: 3, has_shield: false }));
+    assert_eq!(
+        one(standing),
+        Message::Standing(Standing { has_premium: true, vocation: 3, has_shield: false, has_prey: true })
+    );
     let conditions = start(0xA2).u32(1 << 30).u32(0).u8(4);
     assert_eq!(one(conditions), Message::Conditions { marks: 1 << 30, taint: 4 });
     assert_eq!(one(start(0xA9).u8(1)), Message::Rests(true));
@@ -281,8 +285,8 @@ fn spells_their_waits_and_what_is_carried_are_kept() {
 #[test]
 fn messages_nobody_uses_yet_are_read_to_the_end() {
     let start = |code: u8| Output::default().u8(code);
-    let prey = start(0xE8).u8(0).u8(3).u8(2).text("Rat").u16(21).bytes(&[0; 5]).text("Item").u16(0).u16(100);
-    let all = [prey.u32(0).u8(0), start(0x75).u8(9).u16(128).text("Citizen").u8(0)];
+    let friend = start(0xD3).u32(1).u8(1);
+    let all = [friend, start(0x75).u8(9).u16(128).text("Citizen").u8(0)];
     for message in all {
         let message = message.done();
         let next = [&message[..], &[0x82, 1, 2]].concat();

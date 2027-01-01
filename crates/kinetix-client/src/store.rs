@@ -44,6 +44,8 @@ const HOME: &str = "Home";
 const ORDERS: [&str; 3] = ["popular", "name", "newest"];
 /// The pages and the offers that other windows open, which have numbers that never change.
 const PAGES: [&str; 8] = ["premium", "boosts", "blessings", "potions", "runes", "outfits", "mounts", "services"];
+const PREY_SLOT: u8 = 0;
+const PREY_WILDCARDS: u8 = 1;
 const CHARM_EXPANSION: u8 = 3;
 const DEATH_REDEMPTION: u8 = 11;
 /// A banner that says nothing about its time.
@@ -243,6 +245,8 @@ impl Store {
         let shows = self.button.has_sale || self.button.has_new;
         let target = match what {
             "button" => None,
+            "prey-slot" => Some(StoreTarget::KnownOffer(PREY_SLOT)),
+            "prey-wildcards" => Some(StoreTarget::KnownOffer(PREY_WILDCARDS)),
             "charm-expansion" => Some(StoreTarget::KnownOffer(CHARM_EXPANSION)),
             "death-redemption" => Some(StoreTarget::KnownOffer(DEATH_REDEMPTION)),
             offer if offer.starts_with(OFFER) => {

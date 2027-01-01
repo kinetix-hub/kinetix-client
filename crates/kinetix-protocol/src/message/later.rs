@@ -55,9 +55,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 }
                 input.skip(1)?;
             }
-            0xE7 => input.skip(3)?,
-            0xE8 => input.prey()?,
-            0xE9 => input.skip(6)?,
             // What came of something done in a window, some with a number.
             0xED => {
                 let outcome = input.u8()?;
@@ -82,12 +79,6 @@ impl Input<'_> {
     fn skip(&mut self, count: usize) -> Result<()> {
         self.take(count)?;
         Ok(())
-    }
-
-    /// A list whose items have this many bytes.
-    fn list(&mut self, size: usize) -> Result<()> {
-        let count = self.u16()?;
-        self.skip(usize::from(count) * size)
     }
 
     /// A question with buttons and choices, each with its number.
@@ -151,34 +142,6 @@ impl Input<'_> {
                 self.skip(4)?;
             }
         }
-        Ok(())
-    }
-
-    fn prey(&mut self) -> Result<()> {
-        const BONUS: usize = 4;
-        self.skip(1)?;
-        match self.u8()? {
-            0 => self.skip(1)?,
-            1 => {}
-            2 => {
-                self.quarry()?;
-                self.skip(BONUS + 2)?;
-            }
-            state @ (3 | 4) => {
-                self.skip(if state == 4 { BONUS } else { 0 })?;
-                for _ in 0..self.u8()? {
-                    self.quarry()?;
-                }
-            }
-            5 => self.list(2)?,
-            value => return Err(MessageProblem::Value { what: "the state of a prey", value: value.into() }),
-        }
-        self.skip(5)
-    }
-
-    fn quarry(&mut self) -> Result<()> {
-        self.text()?;
-        self.figure()?;
         Ok(())
     }
 }

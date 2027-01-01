@@ -46,6 +46,7 @@ mod panels;
 mod paper;
 mod party;
 mod pictures;
+mod prey;
 mod prices;
 mod pvp;
 mod quests;

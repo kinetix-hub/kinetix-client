@@ -64,6 +64,8 @@ pub enum Deed {
     /// The official client has no keys for these two, only their buttons.
     OpenBosstiary,
     OpenBossSlots,
+    OpenPrey,
+    ToggleKillTracker,
     ToggleBestiaryTracker,
     ToggleBosstiaryTracker,
     ToggleBossCooldowns,
@@ -96,7 +98,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 96] = [
+const ALL: [(Deed, &str, When, &[&str]); 98] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -168,6 +170,8 @@ const ALL: [(Deed, &str, When, &[&str]); 96] = [
     (Deed::OpenArchive, "magical-archive", Always, &[]),
     (Deed::OpenBosstiary, "bosstiary", Always, &[]),
     (Deed::OpenBossSlots, "boss-slots", Always, &[]),
+    (Deed::OpenPrey, "prey", Always, &[]),
+    (Deed::ToggleKillTracker, "kill-tracker", Always, &[]),
     (Deed::ToggleBosstiaryTracker, "bosstiary-tracker", Always, &[]),
     (Deed::ToggleBossCooldowns, "boss-cooldowns", Always, &[]),
     (Deed::ToggleBestiaryTracker, "bestiary-tracker", Always, &[]),

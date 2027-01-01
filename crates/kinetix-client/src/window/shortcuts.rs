@@ -22,6 +22,7 @@ use crate::cyclopedia::Cyclopedia;
 use crate::hands::Held;
 use crate::hotkeys::{Combo, Deed, Does, Hotkeys};
 use crate::keys;
+use crate::prey::{self, Preys};
 use crate::pvp;
 use crate::session::Session;
 use crate::talk::Channel;
@@ -84,7 +85,8 @@ impl App {
             return self.does_outside(events, code, keys, event.repeat);
         }
         let is_free = self.stage.interface.keyboard() != Keyboard::Interface && !self.stage.interface.has_popup();
-        if is_free && (self.minimap.key(code, keys.ctrl, &mut self.stage) || Cyclopedia::key(code, &mut self.stage)) {
+        let in_lists = |stage: &mut _| Cyclopedia::key(code, stage) || Preys::key(code, stage);
+        if is_free && (self.minimap.key(code, keys.ctrl, &mut self.stage) || in_lists(&mut self.stage)) {
             return true;
         }
         if is_free && code == KeyCode::Escape && self.stage.interface.escape() {
@@ -200,6 +202,8 @@ impl App {
             Deed::OpenArchive => self.open_cyclopedia("archive"),
             Deed::OpenBosstiary => self.open_cyclopedia("bosstiary"),
             Deed::OpenBossSlots => self.open_cyclopedia("boss-slots"),
+            Deed::OpenPrey => self.toggle_window(prey::WINDOW),
+            Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),
             Deed::ToggleBestiaryTracker => self.toggle_window("bestiary-tracker"),

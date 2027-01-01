@@ -201,6 +201,8 @@ fn the_order_of_the_buttons_is_remembered() {
             "bosstiary",
             "boss-slots",
             "bosstiary-tracker",
+            "prey",
+            "kill-tracker",
         ],
     );
     first.change("options.button-bar.shown", list(&shown));

@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Kill Tracker"
+preys = "Prey Creatures"
+inactive-hint = "Inactive prey.\n\nClick in this window to open the prey dialog, where it can be activated."
+open-prey = "Click in this window to open the prey dialog."
+
+[renewal]
+none = "Automatic Extend Prey: disabled"
+bonus = "Automatic Bonus Reroll: enabled"
+lock = "Lock Prey: enabled"

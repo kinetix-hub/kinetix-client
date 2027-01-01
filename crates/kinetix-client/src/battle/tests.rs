@@ -147,7 +147,7 @@ fn other_lists_are_for_premium_accounts() {
     let mut player = Player::new();
     assert_eq!(player.click("#battle .add"), Some(NEEDS_PREMIUM));
     assert_eq!(player.step(), None);
-    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true }));
+    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true, has_prey: true }));
     assert_eq!(player.click("#battle .add"), None);
     assert_eq!(player.names(1).len(), 3);
     // One that is closed is forgotten, but not the first.
@@ -185,7 +185,7 @@ fn what_makes_no_sense_in_the_file_of_the_player_is_as_in_a_new_list() {
 #[test]
 fn a_list_can_have_a_name_and_be_the_first() {
     let mut player = Player::new();
-    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true }));
+    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true, has_prey: true }));
     player.click("#battle .add");
     assert!(player.stage.interface.is_open("battle#1"));
     player.stage.change("battle-name", Value::map([("number", 0_u32.into()), ("text", "Friends".into())]));

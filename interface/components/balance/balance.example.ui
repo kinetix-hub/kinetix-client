@@ -9,6 +9,7 @@
     <balance amount="{examples.percent}" usual="{examples.gold}" coin="cosmetic-token" />
     <balance amount="{examples.percent}" all="{examples.percent}" coin="charm-points" />
     <balance amount="{examples.percent}" all="{examples.percent}" coin="charm-echoes" />
+    <balance amount="{examples.percent}" coin="prey-wildcards" />
     <balance amount="0" free="{true}" coin="transferable" />
   </row>
 </component>

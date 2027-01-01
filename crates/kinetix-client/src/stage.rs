@@ -64,6 +64,7 @@ const WRITABLE: &[&str] = &[
     "boss-difficulty-choice",
     "guild-choice",
     "store-choice",
+    "prey-choice",
     "outfit-choice",
     "outfit-name",
 ];

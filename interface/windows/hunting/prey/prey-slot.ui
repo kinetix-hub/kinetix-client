@@ -1,0 +1,66 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the places for a prey. `filter` is the path of what the player looks for among all the creatures. -->
+<component name="prey-slot" props="of filter">
+  <frame class="prey-frame picked-{of.is-picked}" caption="{of.caption}">
+    <column class="prey-current" if="{of.shows-prey}">
+      <row class="prey-seen">
+        <box class="prey-monster"><item of="{of.look}" zoom="2" if="{of.look}" /><box class="prey-nobody" if="{!of.look}" /></box>
+        <column class="prey-gift">
+          <box class="prey-bonus {of.bonus}" />
+          <separator />
+          <row class="prey-stars"><box class="prey-star is-{star}" for="star in of.stars" /></row>
+        </column>
+      </row>
+      <large-bar class="prey-time" percent="{of.percent}" text="{of.time}" />
+    </column>
+    <column class="prey-rolls" if="{of.view == 'current'}">
+      <row class="prey-deeds">
+        <prey-new-lists of="{of}" />
+        <column class="prey-deed">
+          <box class="prey-roll prey-bonus-roll can-{of.can-bonus}" set="{prey-choice.bonus}" to="{of.number}" disabled="{of.can-bonus == 'false'}">
+            <box class="prey-picture" />
+          </box>
+          <balance amount="{prey.money.bonus}" coin="prey-wildcards" short="{prey.money.short-of-bonus}" />
+        </column>
+      </row>
+      <row class="prey-habit prey-auto-bonus">
+        <option text="{tr('prey.auto-bonus')}" value="{of.renews-bonus}" />
+        <balance amount="{prey.money.bonus}" coin="prey-wildcards" short="{prey.money.short-of-bonus}" />
+      </row>
+      <row class="prey-habit prey-lock">
+        <option text="{tr('prey.lock')}" value="{of.renews-lock}" />
+        <balance amount="{prey.money.any}" coin="prey-wildcards" short="{prey.money.short-of-any}" />
+      </row>
+    </column>
+    <column class="prey-unlocks" if="{of.view == 'locked'}">
+      <box class="prey-unlock prey-by-store" set="{store-choice.open}" to="prey-slot"><box class="prey-picture" /></box>
+      <box class="prey-unlock prey-by-premium" set="{store-choice.open}" to="premium" if="{!of.only-store}"><box class="prey-picture" /></box>
+    </column>
+    <column class="prey-choosing" if="{of.view == 'list'}">
+      <row class="prey-grid prey-creatures">
+        <box class="prey-cell" for="cell in of.cells" set="{prey-choice.picked}" to="{cell.key}" checked="{cell.is-picked}" hint="{cell.name}" soon="">
+          <item of="{cell.look}" through="" />
+        </box>
+      </row>
+      <row class="prey-deeds">
+        <prey-new-lists of="{of}" />
+        <prey-confirmation of="{of}" />
+      </row>
+    </column>
+    <column class="prey-choosing prey-creatures" if="{of.view == 'any'}">
+      <table class="prey-names">
+        <table-rows class="untitled">
+          <table-row for="one in of.names" set="{prey-choice.picked}" to="{one.key}" checked="{one.is-picked}" reveal="{one.is-picked}">
+            <table-cell class="prey-name" text="{one.name}" />
+          </table-row>
+        </table-rows>
+      </table>
+      <input class="prey-filter" value="{filter}" prompt="{tr('common.search')}" most="29" />
+      <row class="prey-deeds">
+        <box class="prey-marked"><item of="{of.picked-look}" if="{of.picked-look}" /></box>
+        <prey-confirmation of="{of}" />
+      </row>
+    </column>
+  </frame>
+</component>

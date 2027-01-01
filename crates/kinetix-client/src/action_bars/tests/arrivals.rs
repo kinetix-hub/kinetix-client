@@ -139,7 +139,7 @@ fn a_passive_only_shows_when_it_helps_again() {
 #[test]
 fn the_virtue_that_a_monk_follows_has_a_border() {
     let mut client = Client::new();
-    client.hear(Message::Standing(Standing { has_premium: true, vocation: 5, has_shield: false }));
+    client.hear(Message::Standing(Standing { has_premium: true, vocation: 5, has_shield: false, has_prey: true }));
     client.step();
     client.put("1.1", say("exura", Toward::Ahead));
     client.hear(Message::Monk(Monk::Virtue(Some(1))));

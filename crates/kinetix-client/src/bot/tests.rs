@@ -61,7 +61,7 @@ impl Playing {
             chooses_who_finds: false,
         }));
         new.hear(Message::Map { center: Position { x: 100, y: 100, z: 7 }, tiles: Vec::new() });
-        new.hear(Message::Standing(Standing { has_premium: true, vocation: 14, has_shield: true }));
+        new.hear(Message::Standing(Standing { has_premium: true, vocation: 14, has_shield: true, has_prey: true }));
         new.hear(Message::Spells(vec![LIGHT_HEALING, 2]));
         new.hear(Message::Belongings(vec![Carried { id: POTION, tier: 0, amount: 12 }]));
         new.live(200);

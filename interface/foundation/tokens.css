@@ -45,6 +45,7 @@
   --bar-empty: #000000;
   --bar-experience: #c00000;
   --bar-skill: #00c000;
+  --bar-prey: #c28400;
   /* How much of a kind of damage a creature gets. */
   --gets-weak: #18ce18;
   --gets-neutral: #ffffff;

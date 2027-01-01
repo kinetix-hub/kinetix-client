@@ -102,11 +102,14 @@ fn only_the_own_character_shows_more_than_its_life() {
     assert_eq!(kinds(&mut stage, &state, OTHER), ["part"]);
     assert_eq!(kinds(&mut stage, &state, OWN), ["part", "part"]);
     // The place of the shield is kept for who can have one.
-    hear(&mut state, Message::Standing(Standing { has_premium: true, vocation: 1, has_shield: true }));
+    hear(&mut state, Message::Standing(Standing { has_premium: true, vocation: 1, has_shield: true, has_prey: true }));
     assert_eq!(kinds(&mut stage, &state, OWN), ["part", "shield", "part"]);
     let player = Player { mana_shield: (10, 100), mana: 30, most_mana: 60, ..Player::default() };
     hear(&mut state, Message::Player(player));
-    hear(&mut state, Message::Standing(Standing { has_premium: true, vocation: MONK, has_shield: false }));
+    hear(
+        &mut state,
+        Message::Standing(Standing { has_premium: true, vocation: MONK, has_shield: false, has_prey: true }),
+    );
     hear(&mut state, Message::Monk(Monk::Harmony(200)));
     assert_eq!(kinds(&mut stage, &state, OWN), ["part", "shield", "part", "harmony", "serene"]);
     assert_eq!(kinds(&mut stage, &state, OTHER), ["part"]);

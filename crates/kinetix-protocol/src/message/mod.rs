@@ -25,6 +25,7 @@ mod news;
 mod npc;
 mod paper;
 mod player;
+mod prey;
 mod problem;
 mod profile;
 mod pvp;
@@ -67,6 +68,7 @@ pub use news::{Effect, News, Speech, Trail};
 pub use npc::{NpcTalk, Shop, Ware};
 pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
+pub use prey::{Prey, PreyBonus, PreyNews, PreyRenewal, PreyState, Quarry};
 pub use problem::{MessageError, MessageProblem};
 pub use profile::{
     Account, Achieved, Achievements, Against, Augment, Belonging, Bought, Death, Defence, ElementParts, General, Look,
@@ -201,6 +203,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x77 => Message::Closeness { player: input.u32()?, closeness: input.closeness()? },
             0xC3 | 0xC6 | 0xC7 => input.houses(code)?,
             0xC8 => input.wardrobe()?,
+            0xE7..=0xE9 => input.preys(code)?,
             0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

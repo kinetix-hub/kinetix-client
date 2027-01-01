@@ -563,3 +563,26 @@ fn escape_closes_the_window_in_the_front() {
     stage.update();
     assert!(!stage.interface.is_open("quest-log") && !stage.interface.escape());
 }
+
+/// A script that changes something else only fails when the player gets there.
+#[test]
+fn the_windows_only_change_what_they_can() {
+    let mut folders = vec![Path::new(PROJECT).join("interface")];
+    let mut count = 0;
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|kind| kind == "luau") {
+                let source = std::fs::read_to_string(&path).unwrap();
+                for changed in source.split("state.set(\"").skip(1) {
+                    let area = changed.split(['.', '"']).next().unwrap();
+                    assert!(WRITABLE.contains(&area), "{}: {area}", path.display());
+                    count += 1;
+                }
+            }
+        }
+    }
+    assert!(count > 50, "{count}");
+}

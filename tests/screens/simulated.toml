@@ -779,6 +779,105 @@ look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0 }
 why-not-improve = "charms.why.no-points"
 why-not-clear = "charms.why.not-used"
 
+[prey]
+words = [{ kind = "store", text = "Go to the Store to get more Prey Wildcards." }, { kind = "plain", text = "Click here to draw a bonus with a higher value: damage boost, damage reduction, bonus XP or improved loot. The creature stays the same, and its 2 hours of hunting start again." }, { kind = "beware", text = "Beware! Each time the Lock Prey is triggered, 5 of your Prey Wildcards will be consumed." }]
+
+[prey.money]
+gold = 1250000
+cards = 3
+list = 67500
+bonus = 1
+any = 5
+short-of-bonus = false
+short-of-any = true
+
+[prey.first]
+number = 0
+view = "current"
+shows-prey = true
+only-store = false
+caption = "Dragon Lord"
+is-picked = false
+bonus = "improved-xp"
+stars = [true, true, true, true, true, true, true, false, false, false]
+time = "01:24"
+percent = 70.0
+free = "13:05"
+free-percent = 65.4
+price = 67500
+short-of-list = false
+look-of = "change"
+can-list = "true"
+can-any = "false"
+can-bonus = "true"
+renews-bonus = true
+renews-lock = false
+look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }
+
+[prey.second]
+number = 1
+view = "list"
+shows-prey = false
+only-store = false
+caption = "Selected: Dragon Lord"
+is-picked = true
+bonus = "none"
+stars = [false, false, false, false, false, false, false, false, false, false]
+time = ""
+percent = 0
+free = "Free"
+free-percent = 0
+price = 0
+short-of-list = false
+look-of = "reactivate"
+can-list = "true"
+can-any = "false"
+can-bonus = "false"
+renews-bonus = false
+renews-lock = false
+cells = [{ key = 65536, name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65537, name = "Demon", look = { outfit = 35, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65538, name = "Hydra", look = { outfit = 121, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65539, name = "Frost Dragon", look = { outfit = 248, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65540, name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = true }, { key = 65541, name = "Giant Spider", look = { outfit = 38, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65542, name = "Hero", look = { outfit = 73, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65543, name = "Behemoth", look = { outfit = 55, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }, { key = 65544, name = "Warlock", look = { outfit = 130, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false }]
+usual = 67500
+
+[prey.third]
+number = 2
+view = "locked"
+shows-prey = true
+only-store = false
+caption = "Locked"
+is-picked = false
+bonus = "none"
+stars = [false, false, false, false, false, false, false, false, false, false]
+time = ""
+percent = 0
+free = "13:05"
+free-percent = 65.4
+price = 67500
+short-of-list = false
+look-of = "reactivate"
+can-list = "true"
+can-any = "true"
+can-bonus = "false"
+renews-bonus = false
+renews-lock = false
+
+[kill-tracker]
+preys = [
+    { name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, bonus = "improved-xp", percent = 70.0, renewal = "bonus", hint = "Creature: Dragon Lord" },
+    { name = "Inactive", bonus = "none", percent = 0, renewal = "none", hint = "Inactive prey." },
+    { name = "Quara Hydromancer Scout", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, bonus = "damage-reduction", percent = 25.0, renewal = "lock-failing", hint = "Creature" },
+]
+
+[layout.kill-tracker]
+is-open = false
+
+[prey-question]
+about = "last-cards"
+caption = "cards"
+can-be-done = true
+what = "lock"
+price = 5
+has = 5
+
 [charm-question]
 about = "upgrade"
 name = "Enflame"

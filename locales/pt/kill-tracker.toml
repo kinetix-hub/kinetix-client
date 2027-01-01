@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Rastreador"
+preys = "Presas"
+inactive-hint = "Presa inativa.\n\nClique nesta janela para abrir a de presas, onde ela pode ser ativada."
+open-prey = "Clique nesta janela para abrir a de presas."
+
+[renewal]
+none = "Renovar sozinha: desligado"
+bonus = "Trocar bônus sozinho: ligado"
+lock = "Manter a presa: ligado"

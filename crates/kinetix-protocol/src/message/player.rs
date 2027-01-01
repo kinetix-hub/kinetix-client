@@ -101,6 +101,8 @@ pub struct Standing {
     pub vocation: u8,
     /// Its vocation has the magic shield, whether it is on or not.
     pub has_shield: bool,
+    /// It may choose preys: it is not a beginner anymore.
+    pub has_prey: bool,
 }
 
 /// What only a monk has, told one at a time.
@@ -118,13 +120,12 @@ impl Input<'_> {
         // Until when.
         self.u32()?;
         let vocation = self.u8()?;
-        // Whether it may choose preys.
-        self.flag()?;
+        let has_prey = self.flag()?;
         // ASSUMED(15.40): the spells are taken from here when there are bars for them.
         for _ in 0..self.u16()? {
             self.u16()?;
         }
-        Ok(Standing { has_premium, vocation, has_shield: self.flag()? })
+        Ok(Standing { has_premium, vocation, has_shield: self.flag()?, has_prey })
     }
 
     pub(super) fn monk(&mut self) -> Result<Monk> {

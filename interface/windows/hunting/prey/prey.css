@@ -1,0 +1,31 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official PreyDialog.qml and PreyPreyPage.qml. */
+#prey { width: 698px; }
+#prey > .content { gap: 0; }
+.prey-tabs { height: 36px; flex-shrink: 0; padding: 1px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.prey-tab { flex: 1; align-items: center; justify-content: center; padding: 0 0 0 10px; border-image-source: url(components/button/pressed.png); border-image-slice: 1; }
+.prey-tab-icon { position: absolute; left: 3px; width: 29px; height: 29px; background-image: url(windows/hunting/prey/tab.png); }
+.prey-page { height: 440px; margin: 5px 0; gap: var(--margin-related); flex-shrink: 0; }
+.prey-slots { height: 329px; flex-shrink: 0; justify-content: space-between; }
+.prey-words { flex: 1; min-height: 0; margin-bottom: 5px; padding: 4px; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.prey-line { min-height: 13px; white-space: normal; }
+.prey-line.of-store { color: var(--text-store); }
+.prey-line.of-beware { color: var(--text-short); }
+.prey-bottom { align-items: center; margin-top: var(--margin-unrelated); gap: var(--margin-related); flex-shrink: 0; }
+.prey-gold { width: 130px; }
+.prey-cards { width: 52px; }
+.prey-between { flex: 1; }
+.prey-store {
+  width: 26px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/blue.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.prey-store:active { border-image-source: url(components/button/blue-pressed.png); }
+.prey-store:active > .prey-store-sign { top: 1px; left: 1px; }
+.prey-store-sign { width: 16px; height: 10px; background-image: url(windows/cyclopedia/cyclopedia/charms-store.png); }

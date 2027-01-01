@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The two ways to choose another creature: from a new list and from all of them. -->
+<component name="prey-new-lists" props="of">
+  <column class="prey-deed">
+    <box class="prey-roll prey-list-roll to-{of.look-of} can-{of.can-list}" set="{prey-choice.list}" to="{of.number}" disabled="{of.can-list == 'false'}">
+      <box class="prey-picture" />
+      <large-bar class="prey-free" percent="{of.free-percent}" text="{of.free}" />
+    </box>
+    <balance amount="{of.price}" usual="{of.usual}" coin="gold" short="{of.short-of-list}" />
+  </column>
+  <column class="prey-deed">
+    <box class="prey-roll prey-any-roll to-{of.look-of} can-{of.can-any}" set="{prey-choice.any}" to="{of.number}" disabled="{of.can-any == 'false'}">
+      <box class="prey-picture" />
+    </box>
+    <balance amount="{prey.money.any}" coin="prey-wildcards" short="{prey.money.short-of-any}" />
+  </column>
+</component>

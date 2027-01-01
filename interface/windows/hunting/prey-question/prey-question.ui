@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before gold or wildcards are spent on a prey, or why it cannot be done. -->
+<dialog id="prey-question" modal="" title="{tr('prey.captions.' + prey-question.caption)}">
+  <label class="prey-asked" text="{tr('prey.questions.' + prey-question.about, price: number(prey-question.price), has: number(prey-question.has), what: tr('prey.' + prey-question.what))}" />
+  <separator />
+  <row class="prey-answers">
+    <button id="yes" set="{prey-choice.agreed}" to="{true}" text="{tr('common.yes')}" if="{prey-question.can-be-done}" />
+    <button id="no" text="{tr('common.no')}" if="{prey-question.can-be-done}" />
+    <button id="ok" text="{tr('common.ok')}" if="{!prey-question.can-be-done}" />
+  </row>
+</dialog>

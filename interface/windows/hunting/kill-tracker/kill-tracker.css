@@ -1,0 +1,28 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official KillTrackerWidget.qml. */
+#kill-tracker { height: 110px; min-height: 72px; }
+side-panel > .content { padding: 2px 5px 0 2px; gap: var(--margin-tight); }
+side-panel > .content > label, side-panel > .content > separator { flex-shrink: 0; }
+side-panel > .header > .icon { background-image: url(windows/hunting/kill-tracker/icon.png); }
+
+.hunted-prey { height: 22px; margin-right: 2px; flex-shrink: 0; align-items: center; gap: var(--margin-tight); }
+.hunted-look { width: 22px; height: 22px; flex-shrink: 0; align-items: center; justify-content: center; }
+.hunted-look > item { width: 18px; height: 18px; }
+.hunted-nobody { width: 18px; height: 18px; background-image: url(windows/hunting/kill-tracker/nobody.png); }
+.hunted-bonus { width: 15px; height: 15px; flex-shrink: 0; background-image: url(windows/hunting/kill-tracker/bonus-none.png); }
+.hunted-bonus.damage-boost { background-image: url(windows/hunting/kill-tracker/bonus-damage-boost.png); }
+.hunted-bonus.damage-reduction { background-image: url(windows/hunting/kill-tracker/bonus-damage-reduction.png); }
+.hunted-bonus.improved-xp { background-image: url(windows/hunting/kill-tracker/bonus-improved-xp.png); }
+.hunted-bonus.improved-loot { background-image: url(windows/hunting/kill-tracker/bonus-improved-loot.png); }
+.hunted-what { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.hunted-name { white-space: nowrap; text-overflow: ellipsis; }
+.hunted-time { align-items: center; gap: var(--margin-related); }
+.hunted-time > progress-bar { flex: 1; min-width: 0; }
+.hunted-time > progress-bar > .fill { background-color: var(--bar-prey); }
+.hunted-renewal { width: 6px; height: 5px; flex-shrink: 0; background-image: url(windows/hunting/kill-tracker/renewal-none.png); }
+.hunted-renewal.bonus { background-image: url(windows/hunting/kill-tracker/renewal-bonus.png); }
+.hunted-renewal.bonus-failing { background-image: url(windows/hunting/kill-tracker/renewal-bonus-failing.png); }
+.hunted-renewal.lock { background-image: url(windows/hunting/kill-tracker/renewal-lock.png); }
+.hunted-renewal.lock-failing { background-image: url(windows/hunting/kill-tracker/renewal-lock-failing.png); }

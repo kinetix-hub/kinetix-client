@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character hunts for something more than its loot. -->
+<side-panel id="kill-tracker" dock="right" title="{tr('kill-tracker.title')}">
+  <label text="{tr('kill-tracker.preys')}" />
+  <separator />
+  <row class="hunted-prey" for="prey in kill-tracker.preys" hint="{prey.hint}">
+    <box class="hunted-look" through=""><item of="{prey.look}" if="{prey.look}" /><box class="hunted-nobody" if="{!prey.look}" /></box>
+    <box class="hunted-bonus {prey.bonus}" through="" />
+    <column class="hunted-what" through="">
+      <label class="hunted-name" text="{prey.name}" />
+      <row class="hunted-time"><progress-bar percent="{prey.percent}" /><box class="hunted-renewal {prey.renewal}" /></row>
+    </column>
+  </row>
+</side-panel>

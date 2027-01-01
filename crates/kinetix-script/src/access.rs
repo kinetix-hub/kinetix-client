@@ -69,6 +69,8 @@ impl Permission {
                 "bosstiary-tracker",
                 "boss-cooldowns",
                 "boss-difficulty",
+                "prey",
+                "kill-tracker",
                 "analysers",
                 "bot",
             ],

@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Takes the creature that is marked. -->
+<component name="prey-confirmation" props="of">
+  <box class="prey-roll prey-confirm can-{of.is-picked}" set="{prey-choice.confirm}" to="{of.number}" disabled="{!of.is-picked}"><box class="prey-picture" /></box>
+</component>

@@ -8,8 +8,8 @@ use kinetix_core::{Direction, Position};
 use super::{
     AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, Container, Effect, Followed, Found, GuildAnswer,
     HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk, Offer,
-    OfferPage, Paper, PartyHunt, Passive, Player, Profile, Quest, Seen, Shop, Skills, Speech, SpellChange, Standing,
-    StoreNews, Stored, Thing, Toll, Unjust, Wardrobe, Worn,
+    OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, Profile, Quest, Seen, Shop, Skills, Speech, SpellChange,
+    Standing, StoreNews, Stored, Thing, Toll, Unjust, Wardrobe, Worn,
 };
 use crate::login::Greeting;
 
@@ -279,6 +279,7 @@ pub enum Message {
     Wardrobe(Box<Wardrobe>),
     Atlas(AtlasNews),
     Houses(Box<HouseNews>),
+    Prey(Box<PreyNews>),
     /// The missions of one of them, as far as the character got.
     Missions {
         quest: u16,

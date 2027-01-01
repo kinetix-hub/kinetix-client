@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Everything with a text to read: what is written on things, the log of the quests, the guilds and the Cyclopedia.
+//! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia and the preys.
 
 use std::time::Instant;
 
@@ -14,6 +14,7 @@ use crate::guild::Guilds;
 use crate::inspect::Inspections;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
+use crate::prey::Preys;
 use crate::quests::Quests;
 use crate::stage::Stage;
 use crate::wardrobe::Dressing;
@@ -26,6 +27,7 @@ pub struct Books {
     cyclopedia: Cyclopedia,
     inspections: Inspections,
     dressing: Dressing,
+    preys: Preys,
 }
 
 impl Books {
@@ -36,6 +38,7 @@ impl Books {
         self.cyclopedia.hear(message);
         self.inspections.hear(message);
         self.dressing.hear(message);
+        self.preys.hear(message, now);
     }
 
     /// Reads what this character chose.
@@ -53,6 +56,7 @@ impl Books {
         self.cyclopedia.close(stage);
         self.inspections.close(stage);
         self.dressing.close(stage);
+        self.preys.close(stage);
         self.guilds.close(stage);
     }
 
@@ -69,11 +73,18 @@ impl Books {
         orders.extend(self.guilds.update(now, stage));
         orders.extend(self.cyclopedia.update(now, game, stage, layouts));
         orders.extend(self.dressing.update(now, game, stage, layouts));
+        orders.extend(self.preys.update(now, game, stage));
         orders
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        let wakes = [self.quests.wake_at(), self.guilds.wake_at(), self.cyclopedia.wake_at(), self.dressing.wake_at()];
+        let wakes = [
+            self.quests.wake_at(),
+            self.guilds.wake_at(),
+            self.cyclopedia.wake_at(),
+            self.dressing.wake_at(),
+            self.preys.wake_at(),
+        ];
         wakes.into_iter().flatten().min()
     }
 }

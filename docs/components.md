@@ -39,7 +39,7 @@ beside it.
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
 | `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it; `plain`: whether what the character has does not matter, as in the Cyclopedia |
-| `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable`, `cosmetic-token`, `charm-points` or `charm-echoes`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
+| `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points` or `charm-echoes`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |

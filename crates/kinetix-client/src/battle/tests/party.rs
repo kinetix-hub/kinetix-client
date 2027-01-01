@@ -10,7 +10,7 @@ const BENTO: u32 = 12;
 
 fn member() -> Player {
     let mut player = Player::new();
-    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true }));
+    player.hear(Message::Standing(Standing { has_premium: true, vocation: 4, has_shield: true, has_prey: true }));
     for (id, shield) in [(OWN, 4), (BENTO, 3)] {
         tell(&mut player, id, News::Shield(shield));
     }

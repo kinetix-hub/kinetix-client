@@ -1,0 +1,87 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SinglePreyView.qml. */
+prey-slot { width: 218px; height: 329px; flex-shrink: 0; }
+.prey-frame { flex: 1; min-height: 0; }
+.prey-frame > .content { flex: 1; min-height: 0; }
+.prey-frame.picked-true > .caption { align-items: start; }
+.prey-current, .prey-unlocks { flex-shrink: 0; }
+.prey-current { gap: var(--margin-tight); }
+.prey-seen { gap: var(--margin-related); }
+.prey-monster, .prey-gift, .prey-marked {
+  height: 134px;
+  flex-shrink: 0;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.prey-monster, .prey-marked { width: 134px; align-items: center; justify-content: center; }
+.prey-monster > item, .prey-marked > item { width: 128px; height: 128px; flex-shrink: 0; }
+.prey-nobody { width: 57px; height: 91px; background-image: url(windows/hunting/prey/nobody.png); }
+.prey-gift { width: 66px; padding: 6px 1px 0 1px; gap: 4px; align-items: center; }
+.prey-gift > separator { width: 54px; }
+.prey-bonus { width: 44px; height: 92px; flex-shrink: 0; background-image: url(windows/hunting/prey/bonus-none.png); }
+.prey-bonus.damage-boost { background-image: url(windows/hunting/prey/bonus-damage-boost.png); }
+.prey-bonus.damage-reduction { background-image: url(windows/hunting/prey/bonus-damage-reduction.png); }
+.prey-bonus.improved-xp { background-image: url(windows/hunting/prey/bonus-improved-xp.png); }
+.prey-bonus.improved-loot { background-image: url(windows/hunting/prey/bonus-improved-loot.png); }
+.prey-stars { width: 53px; flex-wrap: wrap; gap: var(--margin-tight); flex-shrink: 0; }
+.prey-star { width: 9px; height: 10px; flex-shrink: 0; background-image: url(windows/hunting/prey/star-off.png); }
+.prey-star.is-true { background-image: url(windows/hunting/prey/star.png); }
+.prey-time { width: 100%; }
+.prey-time > .fill { background-image: url(windows/hunting/prey/time.png); }
+
+.prey-rolls { gap: var(--margin-tight); flex-shrink: 0; }
+.prey-deeds { gap: var(--margin-related); flex: 1; min-height: 0; }
+.prey-rolls > .prey-deeds { flex-grow: 0; flex-basis: auto; height: 88px; margin-bottom: 3px; }
+prey-new-lists { flex-direction: row; width: 134px; gap: var(--margin-tight); flex-shrink: 0; }
+.prey-deed { width: 66px; gap: var(--margin-tight); flex-shrink: 0; }
+.prey-deed > balance { width: 66px; }
+.prey-habit { height: 22px; gap: var(--margin-tight); flex-shrink: 0; }
+.prey-habit > option { flex: 1; min-width: 0; padding: 2px 0 2px 5px; }
+.prey-habit > option label { white-space: nowrap; }
+.prey-habit > balance { width: 26px; height: 22px; }
+
+.prey-roll, .prey-unlock {
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.prey-roll { flex: 1; min-height: 0; }
+.prey-roll:active { border-image-source: url(components/button/pressed.png); }
+.prey-roll > .prey-picture, .prey-unlock > .prey-picture { flex-shrink: 0; }
+.prey-roll:active > .prey-picture, .prey-unlock:active > .prey-picture { top: 1px; left: 1px; }
+.prey-list-roll > .prey-picture { width: 58px; height: 45px; margin-bottom: 18px; background-image: url(windows/hunting/prey/list.png); }
+.prey-list-roll.can-false > .prey-picture { background-image: url(windows/hunting/prey/list-disabled.png); }
+.prey-list-roll.to-reactivate > .prey-picture { background-image: url(windows/hunting/prey/list-first.png); }
+.prey-list-roll.to-reactivate.can-false > .prey-picture { background-image: url(windows/hunting/prey/list-first-disabled.png); }
+.prey-free { position: absolute; left: 2px; right: 2px; bottom: 2px; width: auto; height: 14px; }
+.prey-roll:active > .prey-free { left: 3px; right: 1px; bottom: 1px; }
+.prey-free > .fill { background-image: url(windows/hunting/prey/free-time.png); }
+.prey-any-roll > .prey-picture { width: 64px; height: 64px; background-image: url(windows/hunting/prey/any.png); }
+.prey-any-roll.can-false > .prey-picture { background-image: url(windows/hunting/prey/any-disabled.png); }
+.prey-any-roll.to-reactivate > .prey-picture { background-image: url(windows/hunting/prey/any-first.png); }
+.prey-any-roll.to-reactivate.can-false > .prey-picture { background-image: url(windows/hunting/prey/any-first-disabled.png); }
+.prey-bonus-roll > .prey-picture { width: 35px; height: 52px; background-image: url(windows/hunting/prey/bonus.png); }
+.prey-bonus-roll.can-false > .prey-picture { background-image: url(windows/hunting/prey/bonus-disabled.png); }
+prey-confirmation { width: 66px; flex-shrink: 0; }
+.prey-confirm > .prey-picture { width: 44px; height: 35px; background-image: url(windows/hunting/prey/confirm.png); }
+.prey-confirm.can-false > .prey-picture { background-image: url(windows/hunting/prey/confirm-disabled.png); }
+
+.prey-unlocks { gap: var(--margin-related); }
+.prey-unlock { height: 67px; border-image-source: url(components/button/blue.png); }
+.prey-unlock:active { border-image-source: url(components/button/blue-pressed.png); }
+.prey-by-store > .prey-picture { width: 154px; height: 16px; background-image: url(windows/hunting/prey/unlock-by-store.png); }
+.prey-by-premium > .prey-picture { width: 148px; height: 16px; background-image: url(windows/hunting/prey/unlock-by-premium.png); }
+
+.prey-choosing { flex: 1; min-height: 0; gap: var(--margin-related); }
+.prey-grid { width: 204px; height: 204px; flex-wrap: wrap; flex-shrink: 0; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.prey-cell { width: 68px; height: 68px; flex-shrink: 0; align-items: center; justify-content: center; }
+.prey-cell:checked { background-color: var(--list-selection); border-width: 1px; border-color: var(--chosen-place); }
+.prey-cell > item { width: 64px; height: 64px; flex-shrink: 0; }
+.prey-names { height: 174px; flex-shrink: 0; }
+.prey-name { flex: 1; min-width: 0; padding: 0 2px; }
+.prey-filter { height: 25px; flex-shrink: 0; }
+.prey-marked { height: 91px; overflow: hidden; }
