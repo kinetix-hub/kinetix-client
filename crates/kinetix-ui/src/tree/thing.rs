@@ -11,6 +11,9 @@ use super::paint::Canvas;
 use crate::style::State;
 use crate::value::Value;
 
+/// From this size on, someone is seen as on the map: a whole tile and what is around it.
+const WHOLE: f32 = 64.0;
+
 /// How the things of the game look.
 pub trait Things {
     /// The picture of a thing now. `None` when there is none, or not yet.
@@ -35,6 +38,8 @@ pub struct Look {
     pub colors: [u8; 4],
     /// One bit for each of the two.
     pub addons: u8,
+    /// Which part of someone who is seen in four pictures, line by line, where there is room for a whole tile.
+    pub quarter: Option<u8>,
 }
 
 /// Where there is no game.
@@ -55,7 +60,7 @@ impl Interface {
     pub(super) fn paint_thing(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
         if let Some(name) = &self.nodes[node].drawn {
             if let Some(image) = canvas.images.drawing(name) {
-                self.paint_image(canvas, node, image, opacity);
+                self.paint_image(canvas, self.nodes[node].rect, image, opacity);
             }
             return;
         }
@@ -68,20 +73,32 @@ impl Interface {
         let small = |name: &str| number(name).and_then(|number| u8::try_from(number).ok()).unwrap_or(0);
         let image = if let Some(outfit) = number("outfit").filter(|&outfit| outfit > 0) {
             let colors = ["colors.0", "colors.1", "colors.2", "colors.3"].map(small);
-            canvas.things.creature(canvas.images, Look { outfit, colors, addons: small("addons") })
+            let look = Look { outfit, colors, addons: small("addons"), quarter: None };
+            let place = self.nodes[node].rect;
+            if place.width >= WHOLE {
+                for quarter in 0..4 {
+                    let look = Look { quarter: Some(quarter), ..look };
+                    if let Some(image) = canvas.things.creature(canvas.images, look) {
+                        let (width, height) = (place.width / 2.0, place.height / 2.0);
+                        let (x, y) = (f32::from(quarter % 2) * width, f32::from(quarter / 2) * height);
+                        self.paint_image(canvas, Rect::new(place.x + x, place.y + y, width, height), image, opacity);
+                    }
+                }
+                return;
+            }
+            canvas.things.creature(canvas.images, look)
         } else {
             let Some(id) = number("id").filter(|&id| id > 0) else { return };
             canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1))
         };
         if let Some(image) = image {
-            self.paint_image(canvas, node, image, opacity);
+            self.paint_image(canvas, self.nodes[node].rect, image, opacity);
         }
     }
 
-    fn paint_image(&self, canvas: &mut Canvas<'_>, node: usize, image: ImageId, opacity: f32) {
+    fn paint_image(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, opacity: f32) {
         let (width, height) = canvas.images.size(image);
         let (width, height) = (width as f32, height as f32);
-        let own = self.nodes[node].rect;
         let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(1.0);
         let (wide, tall) = (width * zoom, height * zoom);
         let target = Rect::new(own.x + (own.width - wide) / 2.0, own.y + (own.height - tall) / 2.0, wide, tall);
@@ -263,6 +280,6 @@ mod tests {
             .set("bag.1", Value::map([("outfit", 128_u32.into()), ("colors", colors), ("addons", 3_u32.into())]));
         interface.update(&mut fonts);
         interface.paint(&mut list, &mut images, &mut fonts, &mut asked);
-        assert_eq!(asked.1, [Look { outfit: 128, colors: [1, 2, 3, 4], addons: 3 }]);
+        assert_eq!(asked.1, [Look { outfit: 128, colors: [1, 2, 3, 4], addons: 3, quarter: None }]);
     }
 }

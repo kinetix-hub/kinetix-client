@@ -139,12 +139,24 @@ impl DrawList {
 
     /// A text with a border of one pixel, to be read over anything.
     pub fn outlined_text(&mut self, fonts: &mut Fonts, block: &TextBlock, at: Point, color: Color, outline: Color) {
+        self.outlined_marked_text(fonts, block, at, [color, color], outline);
+    }
+
+    /// The second color is the one of the marked parts.
+    pub fn outlined_marked_text(
+        &mut self,
+        fonts: &mut Fonts,
+        block: &TextBlock,
+        at: Point,
+        [color, marked]: [Color; 2],
+        outline: Color,
+    ) {
         if outline.alpha > 0 {
             for (x, y) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
                 self.text(fonts, block, Point { x: at.x + x, y: at.y + y }, outline);
             }
         }
-        self.text(fonts, block, at, color);
+        self.marked_text(fonts, block, at, color, marked);
     }
 
     fn push(&mut self, target: Rect, source: Rect, shift: Point, color: Color, kind: f32, scale: f32) {

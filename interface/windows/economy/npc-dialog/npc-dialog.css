@@ -1,0 +1,63 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Places of the official NpcDialog.qml. Who talks stands on a podium that goes over the edge of the window. */
+#npc-dialog { padding: 17px 0 0 1px; }
+#npc-dialog.quiet-true { opacity: 0.9; }
+
+.all { gap: var(--margin-unrelated); }
+.talk { gap: var(--margin-related); min-width: 0; }
+
+.paper {
+  flex: 1;
+  min-height: 0;
+  padding: 3px;
+  border-image-source: url(foundation/frames/deep.png);
+  border-image-slice: 3;
+}
+
+.said {
+  flex: 1;
+  min-height: 0;
+  padding: 0 2px;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  text-mark: var(--speech-link);
+}
+
+.words { height: 35px; flex-shrink: 0; gap: var(--margin-related); overflow: hidden; }
+
+.word {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.word:active { border-image-source: url(components/button/pressed.png); }
+.picture { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; background-image: url(windows/economy/npc-dialog/words.png); }
+.word:active > .picture { left: 2px; top: 2px; }
+
+.entry { height: 20px; flex-shrink: 0; gap: var(--margin-tight); }
+.saying { flex: 1; }
+.mode { width: 70px; }
+
+.flag {
+  position: absolute;
+  left: 1px;
+  top: 10px;
+  height: 27px;
+  padding: 8px 12px 0 87px;
+  border-image-source: url(windows/economy/npc-dialog/flag.png);
+  border-image-slice: 0 34 0 89;
+}
+.names { min-width: 70px; white-space: nowrap; }
+
+.podium { position: absolute; left: 13px; top: 12px; width: 65px; height: 67px; background-image: url(windows/economy/npc-dialog/podium.png); }
+.one { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+.many { position: absolute; left: 7px; top: 6px; width: 57px; height: 58px; background-image: url(windows/economy/npc-dialog/many.png); }
+
+.settings { position: absolute; right: 3px; top: 20px; width: 12px; height: 12px; background-image: url(windows/economy/npc-dialog/settings.png); click-sounds: var(--button-sounds); }
+.settings:active { background-image: url(windows/economy/npc-dialog/settings-pressed.png); }
+.corner { position: absolute; right: 3px; bottom: 3px; width: 13px; height: 13px; background-image: url(windows/economy/npc-dialog/corner.png); }

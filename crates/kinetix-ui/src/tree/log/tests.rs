@@ -52,9 +52,17 @@ fn only_what_is_new_is_measured() {
 fn a_long_line_is_broken_with_the_rest_further() {
     let mut fonts = Fonts::load(&[]);
     let text = "12:00 Ana [8]: a rather long line that does not fit in the room there is";
-    let whole = fonts.layout_hanging(text, &style(), 2_000.0, 10.0);
-    let broken = fonts.layout_hanging(text, &style(), 200.0, 10.0);
+    let whole = fonts.layout_hanging(text, &[], &style(), 2_000.0, 10.0);
+    let broken = fonts.layout_hanging(text, &[], &style(), 200.0, 10.0);
     assert_eq!(whole.height, 13.0);
     assert!(broken.height >= 39.0 && broken.width <= 200.0, "{} {}", broken.height, broken.width);
-    assert_eq!(fonts.layout_hanging("a\nb", &style(), 200.0, 10.0).height, 26.0);
+    assert_eq!(fonts.layout_hanging("a\nb", &[], &style(), 200.0, 10.0).height, 26.0);
+}
+
+#[test]
+fn what_is_in_braces_is_a_word_to_press() {
+    assert_eq!(apart("ask for a {trade} or {job}"), ("ask for a trade or job".into(), vec![10..15, 19..22]));
+    // What does not close is only text.
+    assert_eq!(apart("a {b").1, []);
+    assert_eq!(apart("a } b {} c").1.iter().filter(|mark| !mark.is_empty()).count(), 0);
 }

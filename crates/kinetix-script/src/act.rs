@@ -7,6 +7,7 @@ use mlua::Lua;
 
 use crate::access::{Access, Permission, Turn};
 use crate::script::Command;
+use crate::trade;
 
 /// What a script asks of the character.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,6 +80,21 @@ pub enum GameCommand {
     /// What was pressed in the window that says where the loot goes.
     Loot(LootStep),
     Analyser(AnalyserStep),
+    /// Ends the talks with NPCs.
+    LeaveNpcs,
+    /// Something of the shop, by its number and what it is full of.
+    LookInShop(u16, u8),
+    Buy {
+        ware: (u16, u8),
+        amount: u16,
+        ignores_capacity: bool,
+        in_bags: bool,
+    },
+    Sell {
+        ware: (u16, u8),
+        amount: u16,
+        keeps_worn: bool,
+    },
 }
 
 /// What was asked of the analysers.
@@ -341,6 +357,7 @@ pub fn add_functions(
     let run = act.clone();
     game.set("loot_nearby", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::LootNearby))?)?;
     add_analysers(lua, &game, &act, matches!(access, Access::Client(_)))?;
+    trade::add_functions(lua, &game, &act)?;
     let distribute = move |_: &Lua, (window, nested): (u8, Option<bool>)| {
         act(GameCommand::Distribute { window, nested: nested.unwrap_or_default() })
     };

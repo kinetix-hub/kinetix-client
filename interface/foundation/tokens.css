@@ -29,6 +29,8 @@
   --speech-blue: #a0a0ff;
   --speech-light-blue: #60f8f8;
   --speech-highlight: #f0b400;
+  /* Words that an NPC answers to. */
+  --speech-link: #1f9ffe;
   --speech-outline: #000000;
 
   --tab-idle: #7f7f7f;

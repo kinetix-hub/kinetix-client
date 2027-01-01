@@ -49,6 +49,7 @@ impl App {
             self.sound.hear(message, self.talk.as_ref());
             self.death.hear(message);
             self.pvp.hear(message);
+            self.npcs.hear(message);
             self.analysers.hear(message, now);
             self.bot.hear(message);
         });
@@ -146,6 +147,7 @@ impl App {
         self.action_bars.close(&mut self.stage);
         self.spell_list.close(&mut self.stage);
         self.pvp.close(&mut self.stage);
+        self.npcs.close(&mut self.stage, &self.layouts);
         self.analysers.close(&mut self.stage);
         self.bot.close(&mut self.stage, &self.layouts);
         self.loot.close(&mut self.stage);
@@ -205,6 +207,7 @@ impl App {
                 }
                 Command::Game(GameCommand::ClearBar(bar)) => self.action_bars.clear(*bar, &self.layouts),
                 Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
+                Command::Game(command) if let Some(order) = self.npcs.order_of(*command) => self.ask(vec![order]),
                 Command::Game(command) => self.with_session(|session| {
                     let game = &session.game;
                     let order = game.fight.order_of(*command, &game.state);
@@ -288,6 +291,7 @@ impl App {
         self.containers.open(&mut self.stage, &self.layouts);
         self.loot.open(&mut self.stage, &self.layouts);
         self.analysers.open(&mut self.stage, &self.layouts);
+        self.npcs.open(&mut self.stage, &self.layouts);
         self.bot.open(&mut self.stage, &self.layouts);
     }
 

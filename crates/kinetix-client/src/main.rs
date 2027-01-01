@@ -28,6 +28,7 @@ mod loot;
 mod map;
 mod measure;
 mod minimap;
+mod npc;
 mod options;
 mod overhead;
 mod panels;

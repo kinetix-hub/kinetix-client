@@ -23,6 +23,7 @@ use crate::overhead::is_seen;
 use crate::stage::Stage;
 use list::{FILTERS, List, compare};
 use row::Row;
+pub use row::look as look_of;
 
 const WINDOW: &str = "battle";
 const DATA: &str = "battle";

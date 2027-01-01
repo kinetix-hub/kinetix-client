@@ -362,7 +362,7 @@ impl Script {
             }
             let result = match interface.find(event, &selector) {
                 Ok(None) => continue,
-                Ok(Some(node)) => self.event_table(interface, node).and_then(|table| self.call(&run, table)),
+                Ok(Some(node)) => self.event_table(interface, event, node).and_then(|table| self.call(&run, table)),
                 Err(message) => Err(ScriptError { script: self.name.clone(), message }),
             };
             errors.extend(result.err());
@@ -395,12 +395,13 @@ impl Script {
         result
     }
 
-    fn event_table(&self, interface: &Interface, node: usize) -> Result<Table, ScriptError> {
+    fn event_table(&self, interface: &Interface, event: &Event, node: usize) -> Result<Table, ScriptError> {
         let (item, id) = interface.details(node);
         let make = || {
             let table = self.lua.create_table()?;
             table.set("id", id)?;
             table.set("item", to_script(&self.lua, &item)?)?;
+            table.set("word", Some(&*event.word).filter(|word| !word.is_empty()))?;
             Ok(table)
         };
         make().map_err(|error: mlua::Error| ScriptError { script: self.name.clone(), message: error.to_string() })

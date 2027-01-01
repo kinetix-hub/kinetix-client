@@ -10,6 +10,7 @@ mod chat;
 mod convert;
 mod menu;
 mod script;
+mod trade;
 
 pub use access::{Access, Grant, Permission};
 pub use act::{Analyser, AnalyserStep, Answer, GameCommand, HotkeyStep, LootStep, MODES};

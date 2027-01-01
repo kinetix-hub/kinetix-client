@@ -3,4 +3,5 @@
 <component name="slider-example">
   <row class="states"><slider value="{examples.percent}" /><label text="{examples.percent}" /></row>
   <row class="states"><amount-slider value="{examples.pile}" least="{1}" most="{100}" /><label text="{examples.pile}" /></row>
+  <row class="states"><place-slider place="{examples.place}" steps="{examples.steps}" /><label text="{examples.place}" /></row>
 </component>

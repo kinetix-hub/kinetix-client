@@ -4,6 +4,7 @@
 //! Everything that is said: the chat, the texts over the map and what the player answers.
 
 mod notices;
+mod npcs;
 mod spread;
 mod voices;
 
@@ -21,6 +22,7 @@ use crate::options::{Log, OverMap};
 use crate::session::Session;
 use crate::stage::{Over, Stage};
 use notices::Notices;
+use npcs::NpcLines;
 use voices::{Letters, Voices};
 
 /// Lines that the interface has of the shown tab; as many as the chat keeps.
@@ -58,6 +60,7 @@ pub enum Channel {
 pub struct Talk {
     chat: Chat,
     notices: Notices,
+    npcs: NpcLines,
     voices: Voices,
     /// Which tab the interface has, and the last line of it.
     given: Option<(Tab, u64)>,
@@ -84,6 +87,7 @@ impl Talk {
             ("chat-input.voice", Value::Text("say".into())),
             ("chat-input.mode", Value::Text("on".into())),
             ("messages", Value::Nil),
+            ("npc.lines", Value::List(Vec::new())),
         ] {
             stage.change(path, value);
         }
@@ -110,6 +114,7 @@ impl Talk {
         {
             self.channels = Some(list.clone());
         }
+        self.npcs.hear(message, time());
         if self.is_kept(message) {
             if let Message::Speech(Speech { mode: PRIVATE, who, .. }) = message
                 && self.log.private_tabs
@@ -216,6 +221,12 @@ impl Talk {
                     _ => {
                         session.ask(Order::OpenChannel(number));
                     }
+                }
+            }
+            ChatCommand::SayToNpcs(text) => {
+                let text = text.trim().to_owned();
+                if !text.is_empty() && session.ask(Order::SayToNpcs(text.clone())) {
+                    self.npcs.say(&self.own, session.game.state.player().level, text, time());
                 }
             }
             ChatCommand::OpenPrivate(name) => {
@@ -326,6 +337,7 @@ impl Talk {
             self.notices.language_changed();
         }
         self.notices.show(now, stage);
+        self.npcs.show(&self.log, stage);
         if std::mem::take(&mut self.has_changed) {
             self.show_tabs(stage);
             self.show_lines(stage);

@@ -1,0 +1,50 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What an NPC trades, and how many of what is chosen. -->
+<component name="npc-shop">
+  <row class="top">
+    <column class="money">
+      <label text="{tr('shop.currency')}" />
+      <box class="between" />
+      <label class="currency" text="{shop.currency-name}" />
+    </column>
+    <item-slot of="{shop.currency}" if="{shop.currency}" />
+    <column class="sides">
+      <button class="side buying" text="{tr('shop.buy')}" checked="{shop.side == 'buy'}" hint="{tr('shop.buy-from-' + shop.side)}" set="{trade.side}" to="buy" />
+      <button class="side selling" text="{tr('shop.sell')}" checked="{shop.side == 'sell'}" hint="{tr('shop.sell-to-' + shop.side)}" set="{trade.side}" to="sell" />
+    </column>
+  </row>
+  <column class="frame">
+    <column class="wares">
+      <row for="ware in shop.wares" class="{'ware ' + ware.state}" set="{trade.chosen}" to="{ware.key}" checked="{trade.chosen == ware.key}">
+        <item-slot of="{ware.item}" />
+        <column class="about">
+          <label class="line" text="{ware.name}" />
+          <label class="line" text="{tr('shop.price-and-weight', price: number(ware.price), weight: ware.weight)}" if="{ware.weight}" />
+          <label class="line" text="{tr('shop.price-of-one', price: number(ware.price))}" if="{!ware.weight}" />
+        </column>
+      </row>
+    </column>
+  </column>
+  <search value="{trade.search}" if="{layout.shop.searches}" />
+  <row class="deal">
+    <column class="how-many">
+      <place-slider place="{trade.place}" steps="{trade.steps}" />
+      <row class="number">
+        <label text="{tr('shop.amount')}" />
+        <input class="amount" value="{trade.amount}" limits="{shop.least} {shop.most}" most="5" />
+      </row>
+      <row class="number"><label text="{tr('shop.price')}" /><label class="much" text="{number(shop.total)}" /></row>
+      <row class="number" if="{shop.is-gold}">
+        <label text="{tr('shop.gold')}" />
+        <label class="much" text="{number(shop.balance)}" hint="{tr('shop.cash-and-bank', cash: number(shop.cash), bank: number(shop.bank))}" />
+      </row>
+      <row class="number" if="{!shop.is-gold}"><label text="{tr('shop.stock')}" /><label class="much" text="{number(shop.balance)}" /></row>
+    </column>
+    <column class="last">
+      <box class="chosen"><item-slot of="{shop.chosen.item}" /></box>
+      <button class="go" text="{tr('shop.' + shop.side)}" hint="{tr('shop.choose-to-' + shop.side)}" if="{!shop.most}" />
+      <button class="go" text="{tr('shop.' + shop.side)}" hint="{tr('shop.go-' + shop.side, amount: trade.amount, name: shop.chosen.name, price: number(shop.total), currency: shop.paid-with)}" if="{shop.most}" />
+    </column>
+  </row>
+</component>

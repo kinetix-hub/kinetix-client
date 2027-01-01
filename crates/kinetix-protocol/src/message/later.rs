@@ -104,11 +104,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7 => input.skip(3)?,
             0xE8 => input.prey()?,
             0xE9 => input.skip(6)?,
-            // How much there is of something. A few kinds are short.
-            0xEE => match input.u8()? {
-                0x1E..=0x21 | 0x3C | 0x50 | 0x56 | 0x57 | 0x58..=0x5A => input.skip(4)?,
-                _ => input.skip(8)?,
-            },
             // Coins: being counted, and counted.
             0xF2 => input.skip(1)?,
             0xDF => input.skip(13)?,

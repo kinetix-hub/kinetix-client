@@ -17,6 +17,7 @@ beside it.
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
+| `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `search` | a field with a button that erases it | `value`: path |

@@ -71,7 +71,7 @@ pub(super) enum Drag {
     Pull {
         node: usize,
         path: String,
-        from: f32,
+        from: Point,
     },
     Panel(Carry),
     /// The height it had, and where the pointer was.
@@ -229,7 +229,7 @@ impl Interface {
                 let limits = limits.read(&self.store.borrow(), &self.locale);
                 Some(Drag::Slider { node, path: path.clone(), limits, grip: *grip })
             }
-            Action::Pull(path) => Some(Drag::Pull { node, path: path.clone(), from: at.y }),
+            Action::Pull(path) => Some(Drag::Pull { node, path: path.clone(), from: at }),
             Action::MoveWindow => {
                 let node = self.nodes[node].window_node;
                 Some(Drag::Window { node, hold: at, start: self.nodes[node].offset })
@@ -349,7 +349,8 @@ impl Interface {
             }
             Drag::Pull { node, path, from } => {
                 let mut store = self.store.borrow_mut();
-                store.set(&format!("{path}.up"), Value::Number(f64::from(from - at.y)));
+                store.set(&format!("{path}.up"), Value::Number(f64::from(from.y - at.y)));
+                store.set(&format!("{path}.right"), Value::Number(f64::from(at.x - from.x)));
                 store.set(&format!("{path}.x"), Value::Number(f64::from(at.x - self.nodes[node].rect.x)));
                 store.set(&format!("{path}.y"), Value::Number(f64::from(at.y - self.nodes[node].rect.y)));
             }
@@ -399,7 +400,11 @@ impl Interface {
             return;
         }
         let acting = above.into_iter().find(|&node| !self.nodes[node].actions.is_empty());
+        let word = self.pointer.at.and_then(|at| self.link_at(node, at)).map(str::to_owned);
         self.emit("click", node);
+        if let (Some(word), Some(event)) = (word, self.events.last_mut()) {
+            event.word = word;
+        }
         if let Some(acting) = acting {
             let mut changed = false;
             for action in self.nodes[acting].actions.clone() {
@@ -442,7 +447,7 @@ impl Interface {
         if self.events.len() < MOST_EVENTS {
             let own = &self.nodes[node].window;
             let window = if is_copy(own) { file_name(own).into() } else { own.clone() };
-            self.events.push(Event { name, window, node });
+            self.events.push(Event { name, window, word: String::new(), node });
         }
     }
 

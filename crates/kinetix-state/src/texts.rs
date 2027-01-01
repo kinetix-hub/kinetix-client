@@ -124,7 +124,7 @@ pub fn time_shown(mode: u8, text: &str) -> u64 {
 }
 
 /// What an NPC says, without the marks around the words it answers to: `{trade}` is `trade`.
-/// ASSUMED(15.40): the color of those words is not shown yet.
+/// The window of the talk shows them as words to press; in the chat and over the map they are like the others.
 fn without_marks(text: &str) -> String {
     text.replace(['{', '}'], "")
 }

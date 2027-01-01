@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The talk with NPCs and, beside it, the shop of one of them. The client opens it when the server says so. -->
+<box id="npc-dialog" class="{'quiet-' + npc.quiet}" dock="center" through="">
+  <dialog title="">
+    <row class="all" style="height: {npc.height}px">
+      <column class="talk" style="width: {npc.width}px">
+        <column class="paper"><lines class="said" of="{npc.lines}" /></column>
+        <row class="words" if="{npc.words}">
+          <box class="word" for="word in npc.words" hint="{word.text}"><box class="picture" cell="{word.picture}" /></box>
+        </row>
+        <row class="entry">
+          <input class="saying" main="" value="{npc-input.text}" most="255" disabled="{chat-input.mode == 'off'}" />
+          <button class="mode" text="{tr('chat.mode.' + chat-input.mode)}" />
+        </row>
+      </column>
+      <vertical-separator if="{shop.side}" />
+      <npc-shop if="{shop.side}" />
+    </row>
+  </dialog>
+  <box class="flag" through=""><label class="names" text="{tr('npc.talking', names: npc.names)}" /></box>
+  <box class="podium" through="" />
+  <item class="one" of="{npc.look}" through="" if="{npc.look}" />
+  <box class="many" through="" if="{!npc.look}" />
+  <box class="settings" hint="{tr('shop.settings')}" if="{shop.side}" />
+  <box class="corner" pull="{npc-size.pull}" />
+</box>

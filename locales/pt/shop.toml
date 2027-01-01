@@ -1,0 +1,41 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+settings = "Clique aqui para configurar o comércio com o NPC."
+currency = "Moeda:"
+buy = "Comprar"
+sell = "Vender"
+buy-from-buy = "Você está comprando itens do NPC"
+buy-from-sell = "Comprar itens do NPC"
+sell-to-buy = "Vender itens ao NPC"
+sell-to-sell = "Você está vendendo itens ao NPC"
+price-and-weight = "Preço {price}, {weight} oz"
+price-of-one = "Preço {price}"
+amount = "Qtd.:"
+price = "Preço:"
+gold = "Ouro:"
+stock = "Tem:"
+cash-and-bank = "Em mãos: {cash}\nNo banco: {bank}"
+choose-to-buy = "Escolha um item para comprar"
+choose-to-sell = "Escolha um item para vender"
+go-buy = "Comprar {amount}x {name} por {price} {currency}"
+go-sell = "Vender {amount}x {name} por {price} {currency}"
+
+[menu]
+look = "Olhar"
+by-name = "Ordenar por nome"
+by-price = "Ordenar por preço"
+by-weight = "Ordenar por peso"
+by-amount = "Ordenar por quantidade"
+in-bags = "Comprar em sacolas"
+ignores-capacity = "Ignorar a capacidade"
+sells-worn = "Vender o que está equipado"
+searches = "Mostrar o campo de busca"
+quiet = "Não avisar ao negociar grandes quantidades"
+
+[warning]
+title = "Atenção"
+about-to-buy = "Você está prestes a comprar {amount} {name}."
+about-to-sell = "Você está prestes a vender {amount} {name}."
+ask = "Quer mesmo continuar?"
+quiet = "Não mostrar este aviso de novo"

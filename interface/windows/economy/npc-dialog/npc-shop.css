@@ -1,0 +1,36 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official NpcTrade.qml. */
+npc-shop { width: 180px; flex-shrink: 0; gap: var(--margin-related); }
+
+.top { height: 34px; flex-shrink: 0; margin: 0 2px; gap: var(--margin-tight); }
+.money { flex: 1; min-width: 0; }
+.between { flex: 1; }
+.currency { white-space: nowrap; text-overflow: ellipsis; }
+.sides { gap: var(--margin-tight); }
+button.side { height: 16px; }
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.wares { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+.ware { height: 35px; flex-shrink: 0; align-items: center; padding: 0 0 0 2px; gap: var(--margin-tight); }
+.ware:checked { background-color: var(--table-selection); }
+.about { width: 113px; }
+.line { white-space: nowrap; text-overflow: ellipsis; }
+.ware.missing .line { color: var(--text-disabled); }
+
+npc-shop > search { margin: 0 2px; flex-shrink: 0; }
+.deal { margin: 0 2px; flex-shrink: 0; gap: var(--margin-related); }
+.how-many { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.how-many > place-slider { width: 100%; }
+.number { gap: var(--margin-tight); }
+.amount { flex: 1; height: 15px; padding: 0 1px 1px 4px; text-align: right; }
+.much { flex: 1; text-align: right; }
+.last { align-items: end; gap: var(--margin-related); }

@@ -42,6 +42,7 @@ use crate::loot::Loot;
 use crate::map::{Land, MapView, Scene};
 use crate::measure::Tour;
 use crate::minimap::Minimap;
+use crate::npc::Npcs;
 use crate::options::Options;
 use crate::overhead::Overhead;
 use crate::panels::Panels;
@@ -156,6 +157,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         sound,
         death: Death::default(),
         pvp: Pvp::default(),
+        npcs: Npcs::default(),
         analysers: Analysers::default(),
         bot: Runner::new(spells),
         walking: BTreeMap::new(),
@@ -282,6 +284,7 @@ struct App {
     sound: Sound,
     death: Death,
     pvp: Pvp,
+    npcs: Npcs,
     analysers: Analysers,
     bot: Runner,
     /// Keys that walk while they are held, chosen by the player.
@@ -514,6 +517,7 @@ impl ApplicationHandler<Signal> for App {
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
+            self.npcs.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
@@ -575,6 +579,7 @@ impl ApplicationHandler<Signal> for App {
             self.split.wake_at(),
             self.panels.wake_at(),
             self.stage.wake_at(),
+            self.npcs.is_waiting().then(Instant::now),
             self.entrance.as_ref().and_then(Entrance::wake_at),
         ]
         .into_iter()

@@ -12,6 +12,7 @@ mod loot;
 mod magic;
 mod map;
 mod news;
+mod npc;
 mod player;
 mod pvp;
 mod things;
@@ -31,6 +32,7 @@ pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use news::{Effect, News, Speech, Trail};
+pub use npc::{NpcTalk, Shop, Ware};
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
@@ -252,6 +254,17 @@ pub enum Message {
     PartyHunt(Box<PartyHunt>),
     /// What was sold in the market, on average. Said when the character enters.
     MarketPrices(Vec<MarketPrice>),
+    /// Who the character talks to. With nobody, the talk is over.
+    NpcTalk(NpcTalk),
+    Shop(Box<Shop>),
+    ShopClosed,
+    /// How many of each thing the character could sell to who is trading.
+    Goods(Vec<(u16, u16)>),
+    /// How much there is of something that is only a number, such as the gold in the bank.
+    Resource {
+        kind: u8,
+        amount: u64,
+    },
     /// The character left the world.
     Ended(u8),
     /// Read to the end, but no part of the client uses it yet.
@@ -327,6 +340,7 @@ impl<T: ItemTypes> Messages<'_, T> {
         let input = &mut self.input;
         Ok(match code {
             0x0A | 0x0F => Message::InWorld,
+            0x1C => input.npc_talk()?,
             0x2E => input.spells()?,
             0x5E => input.passive()?,
             0x9B => input.blessings()?,
@@ -375,6 +389,10 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x70..=0x72 => self.inside(code)?,
             0x78 => Message::Worn { slot: input.u8()?, item: Some(self.item()?) },
             0x79 => Message::Worn { slot: input.u8()?, item: None },
+            0x7A => input.shop()?,
+            0x7B => input.goods()?,
+            0x7C => Message::ShopClosed,
+            0xEE => input.resource()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

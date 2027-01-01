@@ -65,6 +65,8 @@ pub struct State {
     unjust: Unjust,
     open_fights: u8,
     blessed: Blessed,
+    /// What is only a number, by its kind.
+    resources: BTreeMap<u8, u64>,
     world_light: (u8, u8),
     world_time: (u8, u8),
     has_ended: bool,
@@ -122,6 +124,11 @@ impl State {
 
     pub fn blessed(&self) -> Blessed {
         self.blessed
+    }
+
+    /// How much there is of something that is only a number.
+    pub fn resource(&self, kind: u8) -> u64 {
+        self.resources.get(&kind).copied().unwrap_or_default()
     }
 
     pub fn containers(&self) -> &Containers {
@@ -230,6 +237,9 @@ impl State {
             Message::Unjust(unjust) => self.unjust = *unjust,
             Message::OpenFights(count) => self.open_fights = *count,
             Message::Blessed(blessed) => self.blessed = *blessed,
+            Message::Resource { kind, amount } => {
+                self.resources.insert(*kind, *amount);
+            }
             Message::Ended(_) => self.has_ended = true,
             Message::InWorld
             | Message::Effects(_)
@@ -258,6 +268,10 @@ impl State {
             | Message::Experience { .. }
             | Message::PartyHunt(_)
             | Message::MarketPrices(_)
+            | Message::NpcTalk(_)
+            | Message::Shop(_)
+            | Message::ShopClosed
+            | Message::Goods(_)
             | Message::Later(_) => {}
         }
         Ok(())

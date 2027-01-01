@@ -167,7 +167,8 @@ impl Things for ItemPictures {
                 None => whole = Some(painted),
             }
         }
-        let whole = fitted(&whole?);
+        let whole = whole?;
+        let whole = look.quarter.map_or_else(|| fitted(&whole), |quarter| part(&whole, quarter.into()));
         images.keep_picture(key, whole.width, whole.height, whole.pixels)
     }
 }
@@ -237,6 +238,19 @@ fn fitted(whole: &Sprite) -> Sprite {
     Sprite { width: size, height: size, pixels }
 }
 
+/// One quarter of a tile and what is around it, where everyone stands in the last corner.
+fn part(whole: &Sprite, quarter: u32) -> Sprite {
+    let mut pixels = Vec::with_capacity((PICTURE * PICTURE * 4) as usize);
+    for place in 0..PICTURE * PICTURE {
+        let (x, y) = (quarter % 2 * PICTURE + place % PICTURE, quarter / 2 * PICTURE + place / PICTURE);
+        let from = |at: u32, size: u32| (at + size).checked_sub(2 * PICTURE).filter(|at| *at < size);
+        let at = from(x, whole.width).zip(from(y, whole.height)).map(|(x, y)| ((y * whole.width + x) * 4) as usize);
+        let pixel = at.and_then(|at| whole.pixels.get(at..at + 4)).and_then(|pixel| pixel.first_chunk::<4>());
+        pixels.extend(pixel.copied().unwrap_or_default());
+    }
+    Sprite { width: PICTURE, height: PICTURE, pixels }
+}
+
 /// Of the same size, as all the pieces of an outfit are.
 fn put_over(below: &mut Sprite, over: &Sprite) {
     if below.pixels.len() == over.pixels.len() {
@@ -251,6 +265,16 @@ fn put_over(below: &mut Sprite, over: &Sprite) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn someone_whole_stands_in_the_last_corner() {
+        let whole = Sprite { width: 32, height: 32, pixels: [9, 8, 7, 255].repeat(32 * 32) };
+        assert!((0..3).all(|quarter| part(&whole, quarter).pixels.iter().all(|channel| *channel == 0)));
+        assert_eq!(part(&whole, 3).pixels, whole.pixels);
+        let mut large = Sprite { width: 64, height: 64, pixels: vec![0; 64 * 64 * 4] };
+        large.pixels[(32 * 64 + 1) * 4] = 5;
+        assert_eq!(part(&large, 2).pixels[4], 5);
+    }
 
     #[test]
     fn the_mask_says_where_the_colors_of_a_creature_go() {

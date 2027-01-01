@@ -80,7 +80,7 @@ They change the data without a script. The script is told of it with the event `
 | `drag` | the number follows the pointer from one side of the element to the other, inside `limits` |
 | `limits` | the least and the most of `step`, `drag` and of an `input` with a number |
 | `grip` | with `drag`: the width of the handle, in pixels |
-| `pull` | while it is held, the value has `up` (how much it went up), and `x` and `y` (where the pointer is, from the corner). After that it is empty |
+| `pull` | while it is held, the value has `up` and `right` (how much it went up and to the right), and `x` and `y` (where the pointer is, from the corner). After that it is empty |
 | `repeats` | goes on while the button of the mouse is held |
 | `dismiss` | makes a value false when something else is pressed, for lists that open |
 | `closes` | closes the window |
@@ -100,7 +100,7 @@ They change the data without a script. The script is told of it with the event `
 | `secret` | of `input`: shows dots |
 | `most` | of `input`: the most letters |
 | `main` | of `input`: has the keyboard when no other field has it. Not for addons |
-| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`. Of `picture`: `minimap`. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
+| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`; with `links`, what is between `{` and `}` in the text can be pressed, has the color `text-mark` and comes in `event.word`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`. Of `picture`: `minimap`. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
 
 With `limits="1 100"` an `input` only takes numbers.
 

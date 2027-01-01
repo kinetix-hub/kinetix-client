@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -11,6 +12,7 @@ use cosmic_text::{
 };
 
 use crate::atlas::Atlas;
+use crate::geometry::{Point, Rect};
 use crate::letter::Fitting;
 
 /// Side of the texture of letters: 1 MB on the graphics card.
@@ -53,9 +55,16 @@ pub struct TextBlock {
     second: Option<usize>,
     /// Letters until the end of each line, and how wide the line is.
     lines: Vec<(usize, f32)>,
+    /// Where each marked part is, by its order. One that was broken has a place in each line.
+    marks: Vec<(usize, Rect)>,
 }
 
 impl TextBlock {
+    /// The marked part at this point, counted from the corner of the text.
+    pub fn mark_at(&self, at: Point) -> Option<usize> {
+        self.marks.iter().find(|(_, place)| place.contains(at)).map(|(mark, _)| *mark)
+    }
+
     /// Moves each line to the right by part of what it lacks to be as wide as the widest: half of it to be centered.
     pub fn aligned(mut self, share: f32) -> Self {
         let mut start = 0;
@@ -112,6 +121,28 @@ impl Fonts {
     }
 
     pub fn layout(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> TextBlock {
+        if !style.marks {
+            return self.layout_marked(text, &[], style, width);
+        }
+        let (mut plain, mut marks) = (String::with_capacity(text.len()), Vec::new());
+        for (place, part) in text.split('*').enumerate() {
+            let start = plain.len();
+            plain.push_str(part);
+            if place % 2 == 1 {
+                marks.push(start..plain.len());
+            }
+        }
+        self.layout_marked(&plain, &marks, style, width)
+    }
+
+    /// The marks are in order and in bytes of the text.
+    fn layout_marked(
+        &mut self,
+        text: &str,
+        marks: &[Range<usize>],
+        style: &TextStyle,
+        width: Option<f32>,
+    ) -> TextBlock {
         // Fonts are made to fit whole sizes.
         let size = if style.size >= LEAST_SHARP { style.size.round() } else { style.size.max(1.0) };
         let mut buffer = Buffer::new_empty(Metrics::new(size, style.line_height.max(1.0)));
@@ -123,12 +154,17 @@ impl Fonts {
         }
         let family = self.installed(&style.families);
         let attributes = Attrs::new().family(Family::Name(&family)).weight(Weight(style.weight));
-        if style.marks {
-            let parts = text.split('*').enumerate();
-            let parts = parts.map(|(place, part)| (part, attributes.clone().metadata(place % 2)));
-            buffer.set_rich_text(parts, &attributes, Shaping::Advanced, None);
-        } else {
+        if marks.is_empty() {
             buffer.set_text(text, &attributes, Shaping::Advanced, None);
+        } else {
+            let (mut parts, mut end) = (Vec::new(), 0);
+            for (mark, place) in marks.iter().enumerate() {
+                parts.push((text.get(end..place.start).unwrap_or_default(), attributes.clone()));
+                parts.push((text.get(place.clone()).unwrap_or_default(), attributes.clone().metadata(mark + 1)));
+                end = place.end;
+            }
+            parts.push((text.get(end..).unwrap_or_default(), attributes.clone()));
+            buffer.set_rich_text(parts, &attributes, Shaping::Advanced, None);
         }
 
         // Lines are broken by the widths written in the font, and the letters fitted to the pixels can be wider. What
@@ -149,27 +185,40 @@ impl Fonts {
     }
 
     /// Lays out a text whose first line begins at the left and the others `indent` pixels further.
-    pub fn layout_hanging(&mut self, text: &str, style: &TextStyle, width: f32, indent: f32) -> TextBlock {
-        let (first, others) = text.split_once('\n').map_or((text, None), |(first, others)| (first, Some(others)));
-        let mut block = self.layout(first, style, Some(width));
-        let mut rest = String::new();
-        if let Some((line, left)) = block.second.and_then(|place| first.split_at_checked(place)) {
-            block = self.layout(line, &TextStyle { wrap: false, ..style.clone() }, None);
-            rest.push_str(left);
+    /// The marks are in order and in bytes of the text.
+    pub fn layout_hanging(
+        &mut self,
+        text: &str,
+        marks: &[Range<usize>],
+        style: &TextStyle,
+        width: f32,
+        indent: f32,
+    ) -> TextBlock {
+        // What is left of each mark in a part of the text, which keeps its order.
+        let within = |part: Range<usize>| -> Vec<_> {
+            let inside = |place: usize| place.clamp(part.start, part.end) - part.start;
+            marks.iter().map(|mark| inside(mark.start)..inside(mark.end)).collect()
+        };
+        let first = text.split('\n').next().unwrap_or_default();
+        let mut block = self.layout_marked(first, &within(0..first.len()), style, Some(width));
+        let mut rest = first.len() + 1;
+        if let Some((place, line)) = block.second.and_then(|place| Some((place, first.get(..place)?))) {
+            let whole = TextStyle { wrap: false, ..style.clone() };
+            block = self.layout_marked(line, &within(0..place), &whole, None);
+            rest = place;
         }
-        if let Some(others) = others {
-            if !rest.is_empty() {
-                rest.push('\n');
-            }
-            rest.push_str(others);
-        }
-        if !rest.is_empty() {
-            let below = self.layout(&rest, style, Some((width - indent).max(1.0)));
+        if let Some(left) = text.get(rest..).filter(|left| !left.is_empty()) {
+            let below = self.layout_marked(left, &within(rest..text.len()), style, Some((width - indent).max(1.0)));
             let (across, down) = (indent.round() as i32, block.height.round() as i32);
             let moved = |glyph: PlacedGlyph| PlacedGlyph { x: glyph.x + across, y: glyph.y + down, ..glyph };
             let before = block.glyphs.len();
             block.lines.extend(below.lines.iter().map(|(end, width)| (before + end, width + indent)));
             block.glyphs.extend(below.glyphs.into_iter().map(moved));
+            let height = block.height;
+            let moved = |(mark, place): (usize, Rect)| {
+                (mark, Rect { x: place.x + indent.round(), y: place.y + height.round(), ..place })
+            };
+            block.marks.extend(below.marks.into_iter().map(moved));
             block.width = block.width.max(below.width + indent);
             block.height += below.height;
         }
@@ -178,12 +227,20 @@ impl Fonts {
 
     /// A space where a line was broken takes no room; in a field, a space at the end does.
     fn place(&mut self, buffer: &Buffer, wraps: bool) -> TextBlock {
-        let mut block = TextBlock { glyphs: Vec::new(), width: 0.0, height: 0.0, second: None, lines: Vec::new() };
+        let mut block = TextBlock {
+            glyphs: Vec::new(),
+            width: 0.0,
+            height: 0.0,
+            second: None,
+            lines: Vec::new(),
+            marks: Vec::new(),
+        };
         for (index, run) in buffer.layout_runs().enumerate() {
             if index == 1 && run.line_i == 0 {
                 block.second = run.glyphs.first().map(|glyph| glyph.start);
             }
             let (mut moved, mut wide) = (0.0, 0.0_f32);
+            let mut marked: Option<(usize, Rect)> = None;
             for glyph in run.glyphs {
                 let placed = glyph.physical((moved, run.line_y.round()), 1.0);
                 let widening = self.widening(placed.cache_key);
@@ -197,14 +254,23 @@ impl Fonts {
                 if !wraps || !is_space {
                     wide = wide.max(glyph.x + moved + own + widening);
                 }
+                if let Some(mark) = glyph.metadata.checked_sub(1) {
+                    let left = glyph.x + moved;
+                    if marked.is_some_and(|(before, _)| before != mark) {
+                        block.marks.extend(marked.take());
+                    }
+                    let (_, place) = marked.get_or_insert((mark, Rect::new(left, run.line_top, 0.0, run.line_height)));
+                    place.width = left + own + widening - place.x;
+                }
                 moved += widening;
                 block.glyphs.push(PlacedGlyph {
                     key: placed.cache_key,
                     x: placed.x,
                     y: placed.y,
-                    is_marked: glyph.metadata == 1,
+                    is_marked: glyph.metadata > 0,
                 });
             }
+            block.marks.extend(marked);
             block.width = block.width.max(wide);
             block.lines.push((block.glyphs.len(), wide));
             block.height = block.height.max(run.line_top + run.line_height);

@@ -5,6 +5,7 @@
 //! sight keep their letters.
 
 use std::collections::VecDeque;
+use std::ops::Range;
 
 use kinetix_render::{Color, Fonts, Point, TextBlock, TextStyle};
 
@@ -19,7 +20,11 @@ const INDENT: f32 = 10.0;
 
 struct Line {
     number: f64,
+    /// As it is in the list.
+    told: String,
     text: String,
+    /// Words that can be pressed, in bytes of the text.
+    links: Vec<Range<usize>>,
     /// The one of the element when the line does not say.
     color: Option<Color>,
     /// In screen pixels, once it was measured.
@@ -48,7 +53,7 @@ impl Log {
         while self.lines.front().is_some_and(|line| Some(line.number) != first) {
             self.gone += self.lines.pop_front().and_then(|line| line.height).unwrap_or_default();
         }
-        let same = |(line, value): (&Line, &Value)| line.number == number(value) && line.text == text(value, "text");
+        let same = |(line, value): (&Line, &Value)| line.number == number(value) && line.told == text(value, "text");
         if self.lines.len() > list.len() || !self.lines.iter().zip(list).all(same) {
             self.lines.clear();
         }
@@ -59,13 +64,10 @@ impl Log {
                 [Token::Color(color)] => Some(color),
                 _ => None,
             });
-            self.lines.push_back(Line {
-                number: number(value),
-                text: text(value, "text"),
-                color,
-                height: None,
-                block: None,
-            });
+            let told = text(value, "text");
+            let has_links = part(value, "links").is_some_and(Value::is_true);
+            let (text, links) = if has_links { apart(&told) } else { (told.clone(), Vec::new()) };
+            self.lines.push_back(Line { number: number(value), told, text, links, color, height: None, block: None });
         }
     }
 
@@ -80,12 +82,28 @@ impl Log {
             self.made_for = Some((width, style.clone()));
         }
         for line in self.lines.iter_mut().filter(|line| line.height.is_none()) {
-            let block = fonts.layout_hanging(&line.text, style, width, indent);
+            let block = fonts.layout_hanging(&line.text, &line.links, style, width, indent);
             line.height = Some(block.height.max(style.line_height));
             line.block = Some(block);
         }
         self.height = self.lines.iter().filter_map(|line| line.height).sum();
     }
+}
+
+/// The text without the marks around its words, and where these are: `{trade}` is `trade`.
+fn apart(told: &str) -> (String, Vec<Range<usize>>) {
+    let (mut text, mut links, mut rest) = (String::with_capacity(told.len()), Vec::new(), told);
+    while let Some((before, word, after)) =
+        rest.split_once('{').and_then(|(before, rest)| rest.split_once('}').map(|(word, after)| (before, word, after)))
+    {
+        text.push_str(before);
+        let start = text.len();
+        text.push_str(word);
+        links.push(start..text.len());
+        rest = after;
+    }
+    text.push_str(rest);
+    (text, links)
 }
 
 fn part<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
@@ -142,25 +160,54 @@ impl Interface {
         }
     }
 
+    /// The word that can be pressed at this point of the screen, in interface pixels.
+    pub(super) fn link_at(&self, node: usize, at: Point) -> Option<&str> {
+        let own = &self.nodes[node];
+        let log = own.log.as_ref()?;
+        let view = self.inside(node).to_pixels(self.scale);
+        if !view.contains(Point { x: at.x * self.scale, y: at.y * self.scale }) {
+            return None;
+        }
+        let mut place = Point { x: at.x * self.scale - view.x, y: at.y * self.scale - self.first_line(node)? };
+        for line in &log.lines {
+            let height = line.height.unwrap_or_default();
+            if place.y < height {
+                let link = line.block.as_ref()?.mark_at(place)?;
+                return line.text.get(line.links.get(link)?.clone());
+            }
+            place.y -= height;
+        }
+        None
+    }
+
+    /// Where the lines begin, in screen pixels. A few of them stay at the bottom, near where the player writes.
+    fn first_line(&self, node: usize) -> Option<f32> {
+        let own = &self.nodes[node];
+        let view = self.inside(node).to_pixels(self.scale);
+        let free = (view.height - own.log.as_ref()?.height).max(0.0);
+        Some(view.y + free - (own.scroll * self.scale).round())
+    }
+
     pub(super) fn paint_log(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
         let (inside, scale) = (self.inside(node), self.scale);
+        let Some(mut y) = self.first_line(node) else { return };
         let own = &mut self.nodes[node];
         let (color, outline) = (own.style.text.color, own.style.text.outline);
+        let link = Some(own.style.text.mark).filter(|mark| mark.alpha > 0);
         let view = inside.to_pixels(scale);
         let Some(log) = &mut own.log else { return };
         let Some((width, style)) = &log.made_for else { return };
         canvas.list.push_clip(view);
-        // A few lines stay at the bottom, near where the player writes.
-        let free = (view.height - log.height).max(0.0);
-        let mut y = view.y + free - (own.scroll * scale).round();
         for line in &mut log.lines {
             let height = line.height.unwrap_or_default();
             if y + height > view.y && y < view.bottom() {
-                let block = line
-                    .block
-                    .get_or_insert_with(|| canvas.fonts.layout_hanging(&line.text, style, *width, INDENT * scale));
-                let color = line.color.unwrap_or(color).faded(opacity);
-                canvas.list.outlined_text(canvas.fonts, block, Point { x: view.x, y }, color, outline.faded(opacity));
+                let block = line.block.get_or_insert_with(|| {
+                    canvas.fonts.layout_hanging(&line.text, &line.links, style, *width, INDENT * scale)
+                });
+                let color = line.color.unwrap_or(color);
+                let colors = [color, link.unwrap_or(color)].map(|color| color.faded(opacity));
+                let at = Point { x: view.x, y };
+                canvas.list.outlined_marked_text(canvas.fonts, block, at, colors, outline.faded(opacity));
             } else {
                 line.block = None;
             }

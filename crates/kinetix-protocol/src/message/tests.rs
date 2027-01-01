@@ -283,8 +283,6 @@ fn messages_nobody_uses_yet_are_read_to_the_end() {
         start(0xD0).u8(0).u16(1).u16(2).text("Quest").text("Mission").text("Do it"),
         start(0x75).u8(9).u16(128).text("Citizen").u8(0),
         start(0xDD).u8(7).u8(1).u16(5).u8(2).bytes(&[0; 8]),
-        start(0xEE).u8(0x1E).u32(5),
-        start(0xEE).u8(0).u32(5).u32(0),
     ];
     for message in all {
         let message = message.done();

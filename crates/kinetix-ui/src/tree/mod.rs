@@ -25,7 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use kinetix_render::{Color, Rect, Size};
+use kinetix_render::{Color, Point, Rect, Size};
 use taffy::TaffyTree;
 
 use crate::library::Library;
@@ -40,7 +40,7 @@ pub use field::{Key, Keyboard};
 use hint::Hint;
 use input::Pointer;
 use inspect::Inspector;
-use node::Nodes;
+use node::{Nodes, Pin};
 use sounds::Asked;
 pub use thing::{Look, NoThings, Pointed, Things};
 
@@ -71,6 +71,8 @@ pub struct Event {
     /// One of `EVENTS`.
     pub name: &'static str,
     pub window: Rc<str>,
+    /// The word that was pressed, in lines that have them.
+    pub word: String,
     node: usize,
 }
 
@@ -98,6 +100,8 @@ pub struct Interface {
     logs_changed: bool,
     /// Receives what is typed.
     focus: Option<usize>,
+    /// The main field that was written in last, which has the keyboard when no other one does.
+    last_main: Option<usize>,
     caret: bool,
     reveal: Option<usize>,
     pointer: Pointer,
@@ -139,6 +143,7 @@ impl Interface {
             repaint: false,
             logs_changed: false,
             focus: None,
+            last_main: None,
             caret: true,
             reveal: None,
             pointer: Pointer::default(),
@@ -182,7 +187,11 @@ impl Interface {
 
     /// Changes every file at once, keeping the windows open, where they were and as far as they were scrolled.
     pub fn reload(&mut self, library: Arc<Library>) -> Result<(), Vec<UiError>> {
-        let open: Vec<_> = self.windows().into_iter().map(|(name, node)| (name, self.nodes[node].offset)).collect();
+        let open: Vec<_> = self
+            .windows()
+            .into_iter()
+            .map(|(name, node)| (name, (self.nodes[node].offset, self.nodes[node].pin)))
+            .collect();
         let scrolls = self.scrolls();
         self.keep_chosen();
         self.keep_places();
@@ -190,9 +199,9 @@ impl Interface {
         self.locale = self.library.locale(&self.language);
         self.build_screen();
         let mut errors = Vec::new();
-        for (name, offset) in open {
+        for (name, place) in open {
             match self.open(&name) {
-                Ok(node) => self.nodes[node].offset = offset,
+                Ok(node) => (self.nodes[node].offset, self.nodes[node].pin) = place,
                 Err(more) => errors.extend(more),
             }
         }
@@ -242,6 +251,11 @@ impl Interface {
     /// The fonts of the screen, and how much it is enlarged, for who paints texts over the map.
     pub fn letters(&self) -> (Arc<[String]>, f32) {
         (self.nodes[self.root].style.text.families.clone(), self.scale)
+    }
+
+    /// The whole screen, in interface pixels.
+    pub fn room(&self) -> Size {
+        self.view
     }
 
     pub fn is_open(&self, window: &str) -> bool {
@@ -332,6 +346,18 @@ impl Interface {
     pub fn window_area(&self, name: &str) -> Option<Rect> {
         let (_, node) = self.windows().into_iter().find(|(open, _)| **open == *name)?;
         Some(self.nodes[node].rect.to_pixels(self.scale))
+    }
+
+    /// Puts a window over the game with its corner here, in interface pixels. It still stays whole on the screen.
+    pub fn place_window(&mut self, name: &str, at: Point) {
+        let Some((_, node)) = self.windows().into_iter().find(|(open, _)| **open == *name) else { return };
+        (self.nodes[node].pin, self.nodes[node].offset) = (Some(Pin { at, above: false }), Point::default());
+        self.restyle = true;
+    }
+
+    /// The window that has the keyboard.
+    pub fn typed_window(&self) -> Option<&str> {
+        self.focus.map(|node| &*self.nodes[node].window)
     }
 
     /// Every text on the screen.

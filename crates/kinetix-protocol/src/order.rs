@@ -141,6 +141,23 @@ pub enum Order {
     LookAt(u32),
     /// Says hello to who has something to say.
     Greet(u32),
+    SayToNpcs(String),
+    /// Ends every talk with them.
+    LeaveNpcs,
+    /// Something of a shop, by its number and what it is full of.
+    LookInShop(u16, u8),
+    Buy {
+        ware: (u16, u8),
+        amount: u16,
+        ignores_capacity: bool,
+        in_bags: bool,
+    },
+    Sell {
+        ware: (u16, u8),
+        amount: u16,
+        keeps_worn: bool,
+    },
+    CloseShop,
     /// Uses it, or opens it. A container opens in this window.
     Use {
         what: Target,
@@ -314,6 +331,17 @@ impl Order {
             Self::OpenPrivate(name) => code(0x9A).text(name),
             Self::LookAt(creature) => code(0x8D).u32(*creature),
             Self::Greet(creature) => code(0xEE).u32(*creature),
+            Self::SayToNpcs(text) => unaimed(code(0x96).u8(12).text(text)),
+            Self::LeaveNpcs => code(0x9E),
+            Self::LookInShop(item, fluid) => code(0x79).u16(*item).u8(*fluid),
+            Self::Buy { ware: (item, fluid), amount, ignores_capacity, in_bags } => {
+                let out = code(0x7A).u16(*item).u8(*fluid).u16(*amount);
+                out.u8((*ignores_capacity).into()).u8((*in_bags).into())
+            }
+            Self::Sell { ware: (item, fluid), amount, keeps_worn } => {
+                code(0x7B).u16(*item).u8(*fluid).u16(*amount).u8((*keeps_worn).into())
+            }
+            Self::CloseShop => code(0x7C),
             Self::Look(what) => what.write(code(0x8C)),
             Self::Use { what, window } => what.write(code(0x82)).u8(*window),
             Self::Equip { id, tier: None } => code(0x77).u16(*id),
@@ -489,6 +517,15 @@ mod tests {
             (Order::Follow { creature: 0, count: 4 }, &[0xA2, 0, 0, 0, 0, 4, 0, 0, 0]),
             (Order::LookAt(9), &[0x8D, 9, 0, 0, 0]),
             (Order::Greet(9), &[0xEE, 9, 0, 0, 0]),
+            (Order::SayToNpcs("hi".into()), &[0x96, 12, 2, 0, b'h', b'i', 0]),
+            (Order::LeaveNpcs, &[0x9E]),
+            (Order::LookInShop(0x0102, 5), &[0x79, 2, 1, 5]),
+            (
+                Order::Buy { ware: (0x0102, 0), amount: 300, ignores_capacity: true, in_bags: false },
+                &[0x7A, 2, 1, 0, 44, 1, 1, 0],
+            ),
+            (Order::Sell { ware: (0x0102, 5), amount: 1, keeps_worn: true }, &[0x7B, 2, 1, 5, 1, 0, 1]),
+            (Order::CloseShop, &[0x7C]),
             (Order::Tactics(Tactics { chases: true, is_secure: false, pvp: 2 }), &[0xA0, 1, 0, 2]),
         ] {
             assert_eq!(order.write(), message, "{order:?}");

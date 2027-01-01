@@ -25,7 +25,8 @@ A script does not touch the elements of a window. It changes the data, and the w
 
 When more than one of your functions waits for the same event, they are called in the order in which you added them.
 
-`event.id` is the `id` of the element. `event.item` is the item of the `for` that the element is in.
+`event.id` is the `id` of the element. `event.item` is the item of the `for` that the element is in. `event.word`
+is the word that was pressed, in `lines` that have words to press.
 
 ```lua
 window:on("right-click", ".person", function(event)
@@ -86,6 +87,8 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `chat.tabs` | the open channels: `id`, `kind`, `name` and `state` | `read.chat` |
 | `chat.shown` | the `id` of the channel in front | `read.chat` |
 | `chat.lines` | what was said in it: `number`, `text` and `color` | `read.chat` |
+| `npc` | the talk with NPCs: `names`; `look`, of who talks, when it is only one; `words`, each with `text`, or `nil`; `lines`, as in the chat | `read.chat` |
+| `shop` | what an NPC trades, in the side that is seen: `side`, `buy` or `sell`; `wares`, each with `number`, `fluid`, `name`, `price`, `weight` in ounces, `item` and `state`, which is `missing` when it cannot be traded; `currency-name`; `balance`, `cash` and `bank`. `nil` without a shop | `read.player` |
 | `messages` | what is written over the map: `center`, `notice`, `private` and `status` | `read.chat` |
 
 What there is in `player`. A `...-percent` goes from 0 to 100, and a `...-state` or `...-change` is a word, as `better`,
@@ -116,6 +119,7 @@ They need the permission `act.chat`, and work once for each click or key.
 | `chat.show_previous()` | the one before |
 | `chat.close(id)` | closes a channel |
 | `chat.open_private(name)` | opens a private conversation |
+| `chat.say_to_npcs(text)` | says something to the NPCs that the character talks with |
 | `chat.ask_channels()` | asks the server for the channels, in the window of the client |
 | `chat.open_channel(number)` | opens one of them |
 
@@ -146,6 +150,10 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.scroll_map(x, y)` | moves the small map one step to the side: `-1`, `0` or `1` for each. With two zeros it goes back to the character |
 | `game.zoom_map(steps)` | shows it twice as large at each step, or half with `-1` |
 | `game.show_floor(floor)` | shows another floor on it |
+| `game.leave_npcs()` | ends the talks with NPCs |
+| `game.look_in_shop(number, fluid)` | looks at something of `shop`. `fluid` is what it is full of, and can be left out |
+| `game.buy(number, amount, how)` | buys from the NPC, up to 10000. In `how`, which can be left out: `fluid`, `ignores_capacity` and `in_bags` |
+| `game.sell(number, amount, how)` | sells to it. In `how`: `fluid` and `keeps_worn`, which does not sell what the character wears |
 | `game.loot_nearby()` | loots the corpses around the character |
 | `game.reset_analyser(name)` | forgets what one of them added up: `"hunt"`, `"loot"`, `"supplies"`, `"impact"`, `"received"` or `"experience"` |
 | `game.forget_records()` | forgets the greatest hit and the greatest healing of the character |

@@ -54,11 +54,12 @@ impl Permission {
                 "fight",
                 "minimap",
                 "pvp",
+                "shop",
                 "blessings",
                 "analysers",
                 "bot",
             ],
-            Self::ReadChat => &["chat", "messages"],
+            Self::ReadChat => &["chat", "messages", "npc"],
             Self::ActChat | Self::ActPlayer => &[],
         }
     }

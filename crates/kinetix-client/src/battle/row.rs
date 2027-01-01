@@ -104,7 +104,7 @@ impl Row {
 }
 
 /// How an `item` of a window shows it. The mount is not in the list.
-fn look(outfit: &Outfit) -> Value {
+pub fn look(outfit: &Outfit) -> Value {
     let number = |number: u16| Value::from(u32::from(number));
     if outfit.look == 0 {
         return if outfit.item == 0 { Value::Nil } else { Value::map([("id", number(outfit.item))]) };

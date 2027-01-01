@@ -144,9 +144,20 @@ impl Interface {
         self.nodes[node].field.as_ref().is_some_and(|field| field.is_main)
     }
 
-    /// The main field, also when it cannot be written in now.
+    /// The main field, also when it cannot be written in now. Of more than one, it is the last that was written in.
     pub(super) fn main_field(&self) -> Option<usize> {
-        self.nodes.alive().find(|&node| self.is_main(node))
+        let last = self.last_main.filter(|&node| self.nodes[node].alive && self.is_main(node));
+        last.or_else(|| self.nodes.alive().find(|&node| self.is_main(node)))
+    }
+
+    /// A window with its own main field takes the keyboard when it opens.
+    pub(super) fn focus_main(&mut self, window: usize) {
+        let main = self.nodes.alive().find(|&node| self.nodes[node].window_node == window && self.is_main(node));
+        if main.is_some() {
+            self.last_main = main;
+            self.focus(None);
+            self.rest();
+        }
     }
 
     /// Gives the keyboard back to the main field when nobody else has it, and takes it when it was turned off.
@@ -180,6 +191,9 @@ impl Interface {
         }
         self.focus = node;
         let Some(node) = node else { return };
+        if self.is_main(node) {
+            self.last_main = Some(node);
+        }
         self.set_state(node, State::FOCUS, true);
         if let Some(field) = &mut self.nodes[node].field {
             field.go(usize::MAX, false);
@@ -227,6 +241,7 @@ impl Interface {
             let main = self.main_field();
             let name = match key {
                 Key::Enter => "submit",
+                Key::Escape => "cancel",
                 Key::Tab if shift => "previous",
                 Key::Tab => "next",
                 _ => return false,

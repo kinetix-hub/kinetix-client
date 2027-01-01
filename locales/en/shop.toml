@@ -1,0 +1,41 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+settings = "Click here to configure the NPC trade."
+currency = "Currency:"
+buy = "Buy"
+sell = "Sell"
+buy-from-buy = "You are currently buying items from the NPC"
+buy-from-sell = "Buy items from the NPC"
+sell-to-buy = "Sell items to the NPC"
+sell-to-sell = "You are currently selling items to the NPC"
+price-and-weight = "Price {price}, {weight} oz"
+price-of-one = "Price {price}"
+amount = "Amount:"
+price = "Price:"
+gold = "Gold:"
+stock = "Stock:"
+cash-and-bank = "Cash: {cash}\nBank: {bank}"
+choose-to-buy = "Please select an item you want to buy"
+choose-to-sell = "Please select an item you want to sell"
+go-buy = "Buy {amount}x {name} for {price} {currency}"
+go-sell = "Sell {amount}x {name} for {price} {currency}"
+
+[menu]
+look = "Look"
+by-name = "Sort by name"
+by-price = "Sort by price"
+by-weight = "Sort by weight"
+by-amount = "Sort by amount"
+in-bags = "Buy in shopping bags"
+ignores-capacity = "Ignore capacity"
+sells-worn = "Sell equipped"
+searches = "Show search field"
+quiet = "Do not show a warning when trading large amounts"
+
+[warning]
+title = "Warning"
+about-to-buy = "You are about to buy {amount} {name}."
+about-to-sell = "You are about to sell {amount} {name}."
+ask = "Do you really want to proceed?"
+quiet = "Do not show this dialog again!"
