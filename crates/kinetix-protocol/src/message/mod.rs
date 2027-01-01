@@ -41,6 +41,7 @@ pub use beasts::{
     FollowedBeast,
 };
 pub use bosses::{BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, ChosenBoss};
+pub use bosses::{Difficulty, DifficultyNews, DifficultyQuestion};
 pub use charms::{Charm, CharmBook, CharmTarget};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
@@ -498,7 +499,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xF9 => self.offers()?,
             0xDF => input.coins()?,
             0xEE => input.resource()?,
-            0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
+            0x2F | 0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

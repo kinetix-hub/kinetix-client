@@ -42,6 +42,18 @@ pub enum BeastRequest {
         place: u8,
         race: u16,
     },
+    /// Only who leads the team. The number is the one of the question.
+    FightBoss {
+        question: u32,
+        level: u16,
+    },
+    /// Any player of the team, and the question closes for all.
+    LeaveBoss(u32),
+    /// Shows another difficulty to the team.
+    ChooseDifficulty {
+        question: u32,
+        level: u16,
+    },
 }
 
 impl BeastRequest {
@@ -63,6 +75,9 @@ impl BeastRequest {
             Self::OpenBosses => code(0xAE),
             Self::OpenBossPlaces => code(0xAF),
             Self::ChooseBoss { place, race } => code(0xB0).u8(*place).u32((*race).into()),
+            Self::FightBoss { question, level } => code(0xC2).u32(*question).u8(0).u16(*level),
+            Self::LeaveBoss(question) => code(0xC2).u32(*question).u8(1),
+            Self::ChooseDifficulty { question, level } => code(0xC2).u32(*question).u8(2).u16(*level),
         }
     }
 }

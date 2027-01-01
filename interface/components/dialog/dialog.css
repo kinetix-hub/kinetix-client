@@ -18,3 +18,8 @@ dialog > .header {
 }
 
 dialog > .content { flex-shrink: 1; min-height: 0; padding: 12px 16px 16px 16px; }
+
+/* As DialogHeaderDragon.qml: 2 of its 70 are over the window. */
+dragon-header { flex-direction: row; height: 70px; flex-shrink: 0; justify-content: center; }
+dragon-header > .dragon { width: 192px; height: 70px; background-image: url(components/dialog/dragon.png); }
+dialog > .content > dragon-header { position: absolute; left: 0; top: -85px; width: 100%; }

@@ -4,8 +4,11 @@
 //! The bosses: how well the character knows each one, the ones that it chose to get more from, and how long it has to
 //! wait for the others.
 
+mod difficulty;
+
 use super::{MessageProblem, Result};
 use crate::bytes::Input;
+pub use difficulty::{Difficulty, DifficultyNews, DifficultyQuestion};
 
 /// How hard it is to find a boss.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -35,6 +38,7 @@ pub enum BossNews {
     Learned(u16),
     /// Since 1970, in seconds, when each boss that was defeated can be fought again.
     Waits(Vec<(u16, u64)>),
+    Difficulty(DifficultyNews),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +87,7 @@ pub struct BossPlaces {
 impl Input<'_> {
     pub(super) fn bosses(&mut self, code: u8) -> Result<BossNews> {
         Ok(match code {
+            0x2F => BossNews::Difficulty(self.difficulty_news()?),
             0x61 => {
                 let mut rules = [BossSteps::default(); 3];
                 for rule in &mut rules {

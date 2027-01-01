@@ -2,10 +2,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Sizes of the official StorePurchaseSuccessDialog.qml and TibiaMessageDialog.qml. */
 #store-message { min-width: 300px; max-width: 600px; }
-#store-message.tells-bought { width: 350px; }
+#store-message.tells-bought { width: 350px; margin-top: 68px; }
 #store-message > .content { gap: var(--margin-unrelated); }
-/* Over the edge of the window, in its middle. */
-.dragon { position: absolute; left: 79px; top: -85px; width: 192px; height: 70px; background-image: url(windows/economy/store/dragon.png); }
 .bought { gap: var(--margin-unrelated); }
 .bought > text-area { flex: 1; min-width: 0; height: 108px; }
 .seal { width: 108px; height: 108px; flex-shrink: 0; border-image-source: url(components/button/blue.png); border-image-slice: 1; }

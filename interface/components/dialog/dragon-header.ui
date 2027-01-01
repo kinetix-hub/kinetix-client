@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The dragon over the edge of a dialog, as the first thing inside it. The window leaves room for it: margin-top: 68px. -->
+<component name="dragon-header" props="picture">
+  <box class="dragon" cell="{picture}" through="" />
+</component>

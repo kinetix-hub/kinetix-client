@@ -625,6 +625,24 @@ rows = [
     { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, left = "No Cooldown", waits = false },
 ]
 
+[boss-difficulty]
+name = "Mimar Haffar"
+look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }
+leads = true
+least = 0
+most = 12
+own-most = 14
+level = 8
+luck = "12.5%"
+against = ["All characters and their summons receive 35% more damage.", "Hit points of monsters increased by 70%.", "The boss is faster and hits everyone that stands near him more often than before, until somebody takes him to one of the corners.", "Another creature helps him."]
+rewards = ["35% more loot.", "Title 'Dream Warden' unlocked."]
+team = [{ place = 1, name = "Ana da Silva" }, { place = 2, name = "Bob" }, { place = 3, name = "Sir Long Name Of The Lions" }, { place = 4, name = "Eva" }, { place = 5, name = "" }]
+dragon = 6
+flames = { left = 0, right = 6 }
+
+[boss-difficulty-choice]
+level = 8
+
 [layout.boss-cooldowns]
 order = "cooldown"
 search = ""

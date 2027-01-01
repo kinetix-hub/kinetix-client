@@ -11,8 +11,8 @@ use super::paint::Canvas;
 use crate::style::State;
 use crate::value::Value;
 
-/// From this size on, someone is seen as on the map: a whole tile and what is around it. In a place twice as large,
-/// everything is twice as large.
+/// From this size on, someone is as large as on the map, in the middle. In a place twice as large, everything is twice as
+/// large.
 const WHOLE: f32 = 64.0;
 
 /// How the things of the game look.
@@ -44,7 +44,7 @@ pub struct Look {
     pub colors: [u8; 4],
     /// One bit for each of the two.
     pub addons: u8,
-    /// Which part of someone who is seen in four pictures, line by line, where there is room for a whole tile.
+    /// Which part of someone who is seen in four pictures, line by line, where there is room for all of it.
     pub quarter: Option<u8>,
 }
 

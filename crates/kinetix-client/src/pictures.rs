@@ -181,7 +181,8 @@ impl Things for ItemPictures {
             }
         }
         let whole = whole?;
-        let whole = look.quarter.map_or_else(|| fitted(&whole), |quarter| part(&whole, quarter.into()));
+        let place = Place::of(&whole, figure.thing.front);
+        let whole = look.quarter.map_or_else(|| fitted(&whole, place), |quarter| part(&whole, place, quarter.into()));
         images.keep_picture(key, whole.width, whole.height, whole.pixels)
     }
 
@@ -211,28 +212,52 @@ fn painted(piece: &Sprite, mask: Option<&Sprite>, colors: [u8; 4]) -> Sprite {
     Sprite { width: piece.width, height: piece.height, pixels }
 }
 
-/// Only what is seen, in a square no larger than a picture. Everyone stands in the last corner of its sprite.
-// ASSUMED(15.40): the square around what is seen is the one that the official client makes fit.
-fn fitted(whole: &Sprite) -> Sprite {
-    let alpha = |x: u32, y: u32| whole.pixels.get(((y * whole.width + x) * 4 + 3) as usize).copied().unwrap_or(0);
-    let is_seen = |&(x, y): &(u32, u32)| alpha(x, y) > 0;
-    let all = (0..whole.height).flat_map(|y| (0..whole.width).map(move |x| (x, y)));
-    let seen: Vec<_> = all.filter(is_seen).collect();
-    let bounds = |of: fn(&(u32, u32)) -> u32| {
-        let ends = (seen.iter().map(of).min(), seen.iter().map(of).max());
-        ends.0.zip(ends.1).unwrap_or((0, 0))
-    };
-    let ((left, right), (top, bottom)) = (bounds(|at| at.0), bounds(|at| at.1));
-    let side = (right - left + 1).max(bottom - top + 1);
+/// The part of a sprite where its creature is: left, top, width and height.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Place {
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+}
+
+impl Place {
+    /// The official client puts this part in the middle of where a creature is shown. When the files do not tell it, or
+    /// tell something that cannot be, it is what is seen of the creature.
+    fn of(whole: &Sprite, told: [u16; 4]) -> Self {
+        let [x, y, width, height] = told.map(u32::from);
+        if width > 0 && height > 0 && x + width <= whole.width && y + height <= whole.height {
+            return Self { x, y, width, height };
+        }
+        let places = 0..whole.pixels.len() as u32 / 4;
+        let is_seen = |place: &u32| whole.pixels.get(*place as usize * 4 + 3).is_some_and(|alpha| *alpha > 0);
+        let seen: Vec<_> = places.filter(is_seen).map(|place| (place % whole.width, place / whole.width)).collect();
+        let bounds = |of: fn(&(u32, u32)) -> u32| {
+            let ends = (seen.iter().map(of).min(), seen.iter().map(of).max());
+            ends.0.zip(ends.1).unwrap_or((0, 0))
+        };
+        let ((left, right), (top, bottom)) = (bounds(|at| at.0), bounds(|at| at.1));
+        Self { x: left, y: top, width: right - left + 1, height: bottom - top + 1 }
+    }
+
+    /// The corner of a square that has it in the middle, which may be out of the sprite.
+    fn corner(self, side: u32) -> (i64, i64) {
+        let start = |first: u32, size: u32| i64::from(first) - (i64::from(side) - i64::from(size)) / 2;
+        (start(self.x, self.width), start(self.y, self.height))
+    }
+}
+
+fn pixel(whole: &Sprite, x: i64, y: i64) -> Option<&[u8; 4]> {
+    let (x, y) = (u32::try_from(x).ok().filter(|x| *x < whole.width)?, u32::try_from(y).ok()?);
+    let place = ((y * whole.width + x) * 4) as usize;
+    whole.pixels.get(place..place + 4)?.first_chunk()
+}
+
+/// A creature in the smallest square around it, no larger than a picture.
+fn fitted(whole: &Sprite, place: Place) -> Sprite {
+    let side = place.width.max(place.height);
     let size = side.min(PICTURE);
-    // In the middle of the square, which may be larger than the sprite.
-    let start = |first: u32, last: u32| i64::from(first) - i64::from((side - (last - first + 1)) / 2);
-    let (x0, y0) = (start(left, right), start(top, bottom));
-    let pixel = |x: i64, y: i64| {
-        let (x, y) = (u32::try_from(x + x0).ok()?, u32::try_from(y + y0).ok()?);
-        let place = ((y * whole.width + x) * 4) as usize;
-        whole.pixels.get(place..place + 4).filter(|_| x < whole.width).and_then(|pixel| pixel.first_chunk::<4>())
-    };
+    let (x0, y0) = place.corner(side);
     let mut pixels = Vec::with_capacity((size * size * 4) as usize);
     // Each point is the middle of the ones that it takes the place of, and what is clear does not darken it.
     let part = |at: u32| i64::from(at * side / size)..i64::from(((at + 1) * side).div_ceil(size));
@@ -241,7 +266,7 @@ fn fitted(whole: &Sprite) -> Sprite {
             let (mut sum, mut weight, mut count) = ([0_u32; 3], 0_u32, 0_u32);
             for (x, y) in part(y).flat_map(|y| part(x).map(move |x| (x, y))) {
                 count += 1;
-                if let Some(&[red, green, blue, alpha]) = pixel(x, y) {
+                if let Some(&[red, green, blue, alpha]) = pixel(whole, x + x0, y + y0) {
                     weight += u32::from(alpha);
                     for (sum, color) in sum.iter_mut().zip([red, green, blue]) {
                         *sum += u32::from(color) * u32::from(alpha);
@@ -255,15 +280,13 @@ fn fitted(whole: &Sprite) -> Sprite {
     Sprite { width: size, height: size, pixels }
 }
 
-/// One quarter of a tile and what is around it, where everyone stands in the last corner.
-fn part(whole: &Sprite, quarter: u32) -> Sprite {
+/// One quarter of a square with two tiles in each line, where a creature stands in the middle as large as it is.
+fn part(whole: &Sprite, place: Place, quarter: u32) -> Sprite {
+    let (x0, y0) = place.corner(2 * PICTURE);
     let mut pixels = Vec::with_capacity((PICTURE * PICTURE * 4) as usize);
-    for place in 0..PICTURE * PICTURE {
-        let (x, y) = (quarter % 2 * PICTURE + place % PICTURE, quarter / 2 * PICTURE + place / PICTURE);
-        let from = |at: u32, size: u32| (at + size).checked_sub(2 * PICTURE).filter(|at| *at < size);
-        let at = from(x, whole.width).zip(from(y, whole.height)).map(|(x, y)| ((y * whole.width + x) * 4) as usize);
-        let pixel = at.and_then(|at| whole.pixels.get(at..at + 4)).and_then(|pixel| pixel.first_chunk::<4>());
-        pixels.extend(pixel.copied().unwrap_or_default());
+    for at in 0..PICTURE * PICTURE {
+        let (x, y) = (quarter % 2 * PICTURE + at % PICTURE, quarter / 2 * PICTURE + at / PICTURE);
+        pixels.extend(pixel(whole, x0 + i64::from(x), y0 + i64::from(y)).copied().unwrap_or_default());
     }
     Sprite { width: PICTURE, height: PICTURE, pixels }
 }
@@ -284,13 +307,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn someone_whole_stands_in_the_last_corner() {
-        let whole = Sprite { width: 32, height: 32, pixels: [9, 8, 7, 255].repeat(32 * 32) };
-        assert!((0..3).all(|quarter| part(&whole, quarter).pixels.iter().all(|channel| *channel == 0)));
-        assert_eq!(part(&whole, 3).pixels, whole.pixels);
-        let mut large = Sprite { width: 64, height: 64, pixels: vec![0; 64 * 64 * 4] };
-        large.pixels[(32 * 64 + 1) * 4] = 5;
-        assert_eq!(part(&large, 2).pixels[4], 5);
+    fn someone_whole_stands_in_the_middle() {
+        let small = Sprite { width: 32, height: 32, pixels: [9, 8, 7, 255].repeat(32 * 32) };
+        let place = Place::of(&small, [0; 4]);
+        assert_eq!(place, Place { x: 0, y: 0, width: 32, height: 32 });
+        // A quarter of it in each picture, in the corner that is in the middle of all.
+        let seen = |quarter, x: usize, y: usize| part(&small, place, quarter).pixels[(y * 32 + x) * 4 + 3] > 0;
+        assert!(seen(0, 16, 16) && !seen(0, 15, 16) && seen(3, 15, 15) && !seen(3, 16, 15) && seen(1, 0, 31));
+        // What the files tell counts more than what is seen, unless it cannot be.
+        assert_eq!(Place::of(&small, [8, 4, 16, 20]), Place { x: 8, y: 4, width: 16, height: 20 });
+        assert_eq!(Place::of(&small, [8, 4, 30, 20]), place);
     }
 
     #[test]
@@ -314,12 +340,13 @@ mod tests {
             let pixel = |at: u32| if at % side >= least && at / side >= least { [90, 90, 90, 255] } else { [0; 4] };
             Sprite { width: side, height: side, pixels: (0..side * side).flat_map(pixel).collect() }
         };
-        let small = fitted(&sprite(64, 44));
+        let fit = |sprite: &Sprite| fitted(sprite, Place::of(sprite, [0; 4]));
+        let small = fit(&sprite(64, 44));
         assert_eq!((small.width, small.height), (20, 20));
         assert!(small.pixels.as_chunks::<4>().0.iter().all(|&pixel| pixel == [90, 90, 90, 255]));
-        let large = fitted(&sprite(64, 16));
+        let large = fit(&sprite(64, 16));
         assert_eq!((large.width, large.pixels[..4].to_vec()), (32, vec![90, 90, 90, 255]));
-        let empty = fitted(&sprite(32, 32));
+        let empty = fit(&sprite(32, 32));
         assert_eq!((empty.width, empty.pixels), (1, vec![0; 4]));
     }
 }

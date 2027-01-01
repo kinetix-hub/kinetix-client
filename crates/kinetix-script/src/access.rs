@@ -68,6 +68,7 @@ impl Permission {
                 "bestiary-tracker",
                 "bosstiary-tracker",
                 "boss-cooldowns",
+                "boss-difficulty",
                 "analysers",
                 "bot",
             ],

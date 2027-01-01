@@ -12,6 +12,7 @@ use kinetix_ui::Value;
 
 use super::shelf::{Purse, Sight};
 use super::{CHOICE, DATA, chosen, past, put, take_text, today};
+use crate::dragon;
 use crate::stage::Stage;
 
 const WINDOWS: [&str; 5] = ["store-payment", "store-question", "store-message", "store-gift", "store-deal"];
@@ -21,9 +22,6 @@ const PRESSED_FRAMES: u32 = 13;
 const SLOW: Duration = Duration::from_millis(150);
 const FAST: Duration = Duration::from_millis(100);
 /// From this one on they are faster.
-/// Until when, in milliseconds, each picture of the dragon is seen.
-const DRAGON: [(u128, u32); 6] = [(150, 1), (300, 2), (600, 3), (750, 4), (900, 5), (DRAGON_TURN, 6)];
-const DRAGON_TURN: u128 = 3900;
 const FIRST_FAST: u32 = IDLE_FRAMES + 7;
 /// What a character has to settle before it goes to another world, in the order of the server.
 const HINDRANCES: [&str; 5] = ["red-skull", "black-skull", "guild", "house", "market"];
@@ -339,10 +337,9 @@ pub fn follow(dialog: &mut Option<Open>, given: &Given<'_>, stage: &mut Stage) -
 }
 
 impl Animation {
-    /// The picture of the dragon over the window, which blinks from time to time.
+    /// The picture of the dragon over the window.
     fn dragon(&mut self, now: Instant) -> u32 {
-        let passed = now.duration_since(*self.began_at.get_or_insert(now)).as_millis() % DRAGON_TURN;
-        DRAGON.iter().find(|(until, _)| passed < *until).map_or(0, |(_, picture)| *picture)
+        dragon::picture(now.duration_since(*self.began_at.get_or_insert(now))).0
     }
 
     /// True when it ended.

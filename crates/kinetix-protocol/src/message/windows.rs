@@ -12,11 +12,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
-        // How hard a boss should be.
-        0x2F => &[Kind(&[
-            (&[0], &[Bytes(17), Text, Text, Text, Text, Text, Bytes(3), Text, Few(&[Text])]),
-            (&[2], &[Bytes(3), Text, Few(&[Text])]),
-        ])],
         0x5B => TASK_BOARD,
         0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,

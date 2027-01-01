@@ -1,0 +1,11 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Boss Difficulty Selection"
+leads-true = "Select Difficulty:"
+leads-false = "Selected Difficulty:"
+most = "Highest Difficulty in Group:"
+own-most = "Personal Highest Difficulty:"
+luck = "Current Bad Luck Drop Bonus:"
+changes = "Difficulty Modifiers"
+fight = "Start Fight"

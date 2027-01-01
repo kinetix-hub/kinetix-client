@@ -18,6 +18,7 @@ mod configuration;
 mod containers;
 mod cyclopedia;
 mod death;
+mod dragon;
 mod effects;
 mod fight;
 mod game;

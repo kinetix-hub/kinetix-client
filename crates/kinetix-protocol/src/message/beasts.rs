@@ -139,7 +139,7 @@ impl Input<'_> {
             0xD7 => BeastNews::Page(Box::new(self.beast_page()?)),
             0xD8 => BeastNews::Charms(self.charm_book()?),
             0xD9 => BeastNews::Learned(self.u16()?),
-            0x61 | 0x62 | 0x73 | 0xBD | 0xE6 => BeastNews::Bosses(self.bosses(code)?),
+            0x2F | 0x61 | 0x62 | 0x73 | 0xBD | 0xE6 => BeastNews::Bosses(self.bosses(code)?),
             _ => {
                 let (bosses, count) = (self.flag()?, self.u8()?);
                 let one =

@@ -1,0 +1,71 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official BossDifficultySelectionDialog.qml, where the boss and what is around it are twice as large. */
+#boss-difficulty { width: 840px; margin-top: 68px; }
+#boss-difficulty > .content { gap: var(--margin-related); }
+#boss-difficulty > .content > separator { margin: 5px 0; }
+.facts { gap: var(--margin-related); flex-shrink: 0; }
+
+.foe { width: 302px; }
+.foe > .content { padding: 177px 12px 14px 12px; gap: 0; }
+.stand { position: absolute; left: 0; top: 0; width: 302px; height: 177px; }
+.stand > * { position: absolute; }
+.podium { left: 90px; top: 23px; width: 138px; height: 144px; background-image: url(windows/cyclopedia/boss-difficulty/podium.png); }
+.boss { left: 68px; top: 1px; width: 128px; height: 128px; }
+.base { top: 43px; width: 82px; height: 82px; background-image: url(windows/cyclopedia/boss-difficulty/base.png); }
+.base.at-left { left: 18px; }
+.base.at-right { left: 202px; }
+.flame { top: 3px; width: 64px; height: 96px; background-image: url(windows/cyclopedia/boss-difficulty/flame.png); }
+.flame.at-left { left: 12px; }
+.flame.at-right { left: 196px; }
+
+.asked { align-self: center; }
+.foe stepper, .chosen { align-self: center; margin-top: 5px; }
+.foe > .content > separator { margin: 13px 0 6px 0; }
+.known { gap: 30px; }
+.lines { gap: var(--margin-related); }
+
+.changes { flex: 1; min-width: 0; }
+.changes > .content { flex: 1; min-height: 0; padding: 10px 12px 12px 12px; gap: 0; }
+.changes > .content > separator { margin: 10px 0; }
+.texts { flex: 1; min-height: 0; gap: var(--margin-related); overflow-y: auto; scrollbar-images: var(--scrollbar); }
+.change { gap: var(--margin-related); flex-shrink: 0; }
+.change > label { flex: 1; min-width: 0; white-space: normal; }
+.sign { width: 12px; height: 12px; flex-shrink: 0; }
+.sign.against { background-image: url(windows/cyclopedia/boss-difficulty/against.png); }
+.sign.reward { background-image: url(windows/cyclopedia/boss-difficulty/reward.png); }
+
+.arena { height: 150px; flex-shrink: 0; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.arena > * { position: absolute; }
+.start { left: 301px; top: 16px; width: 206px; height: 87px; background-image: url(windows/cyclopedia/boss-difficulty/start.png); }
+.fight {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 190px;
+  height: 71px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.fight:active { border-image-source: url(components/button/pressed.png); }
+.fight > label { position: absolute; left: 0; top: 48px; width: 100%; text-align: center; color: var(--text-button); }
+.fight:active > label { left: 1px; }
+.fight:disabled > label { color: var(--text-disabled); }
+.sword { position: absolute; left: 79px; top: 9px; width: 32px; height: 32px; background-image: url(windows/cyclopedia/boss-difficulty/fight.png); }
+.fight:active > .sword { left: 80px; top: 10px; }
+.fight:disabled > .sword { background-image: url(windows/cyclopedia/boss-difficulty/fight-disabled.png); }
+.flag { top: 16px; height: 37px; }
+.flag.at-left { left: 162px; width: 143px; background-image: url(windows/cyclopedia/boss-difficulty/flag-left.png); }
+.flag.at-right { left: 503px; width: 144px; background-image: url(windows/cyclopedia/boss-difficulty/flag-right.png); }
+
+/* The leader is in the middle, below the button. */
+.plate { width: 152px; height: 25px; padding: 0 10px; align-items: center; justify-content: center; background-image: url(windows/cyclopedia/boss-difficulty/plate.png); }
+.plate > label { min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.plate.at-1 { left: 328px; top: 112px; }
+.plate.at-2 { left: 124px; top: 62px; }
+.plate.at-3 { left: 532px; top: 62px; }
+.plate.at-4 { left: 144px; top: 102px; }
+.plate.at-5 { left: 512px; top: 102px; }
+.answers { justify-content: end; }

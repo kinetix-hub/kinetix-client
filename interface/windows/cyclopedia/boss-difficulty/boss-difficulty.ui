@@ -1,0 +1,53 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How hard the fight with a boss will be. The client opens it when the leader of a team begins one. -->
+<dialog id="boss-difficulty" modal="" title="{tr('boss-difficulty.title')}">
+  <dragon-header picture="{boss-difficulty.dragon}" />
+  <row class="facts">
+    <frame class="foe" caption="{boss-difficulty.name}">
+      <box class="stand" through="">
+        <box class="base at-left" /><box class="flame at-left" cell="{boss-difficulty.flames.left}" />
+        <box class="podium" />
+        <item class="boss" of="{boss-difficulty.look}" />
+        <box class="base at-right" /><box class="flame at-right" cell="{boss-difficulty.flames.right}" />
+      </box>
+      <label class="asked" text="{tr('boss-difficulty.leads-' + boss-difficulty.leads)}" />
+      <stepper if="{boss-difficulty.leads}" value="{boss-difficulty-choice.level}" least="{boss-difficulty.least}" most="{boss-difficulty.most}" />
+      <label class="chosen" text="{boss-difficulty.level}" if="{!boss-difficulty.leads}" />
+      <separator />
+      <row class="known">
+        <column class="lines">
+          <label text="{tr('boss-difficulty.most')}" />
+          <label text="{tr('boss-difficulty.own-most')}" />
+          <label text="{tr('boss-difficulty.luck')}" />
+        </column>
+        <column class="lines">
+          <label text="{boss-difficulty.most}" />
+          <label text="{boss-difficulty.own-most}" />
+          <label text="{boss-difficulty.luck}" />
+        </column>
+      </row>
+    </frame>
+    <frame class="changes" caption="{tr('boss-difficulty.changes')}">
+      <column class="texts">
+        <row class="change" for="text in boss-difficulty.against"><box class="sign against" /><label text="{text}" /></row>
+      </column>
+      <separator />
+      <column class="texts">
+        <row class="change" for="text in boss-difficulty.rewards"><box class="sign reward" /><label text="{text}" /></row>
+      </column>
+    </frame>
+  </row>
+  <box class="arena">
+    <box class="flag at-left" /><box class="flag at-right" />
+    <box class="start">
+      <box class="fight" set="{boss-difficulty-choice.answer}" to="fight" disabled="{!boss-difficulty.leads}">
+        <box class="sword" through="" />
+        <label through="" text="{tr('boss-difficulty.fight')}" />
+      </box>
+    </box>
+    <box class="plate at-{player.place}" for="player in boss-difficulty.team"><label text="{player.name}" /></box>
+  </box>
+  <separator />
+  <row class="answers"><button id="leave" set="{boss-difficulty-choice.answer}" to="leave" text="{tr('common.cancel')}" /></row>
+</dialog>

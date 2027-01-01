@@ -60,6 +60,7 @@ const WRITABLE: &[&str] = &[
     "paper-text",
     "quest-choice",
     "cyclopedia-choice",
+    "boss-difficulty-choice",
     "guild-choice",
     "store-choice",
 ];

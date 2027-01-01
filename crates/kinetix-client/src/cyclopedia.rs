@@ -11,6 +11,7 @@ mod bosses;
 mod charm_kinds;
 mod charm_slots;
 mod charms;
+mod difficulty;
 mod tracker;
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -26,6 +27,7 @@ use boss_slots::BossSlots;
 use boss_waits::BossWaits;
 use bosses::{Bosses, Rules};
 use charms::{Around, Charms, QUESTION};
+use difficulty::BossDifficulty;
 use tracker::Tracker;
 
 const WINDOW: &str = "cyclopedia";
@@ -60,6 +62,7 @@ pub struct Cyclopedia {
     boss_slots: BossSlots,
     boss_tracker: Tracker,
     waits: BossWaits,
+    difficulty: BossDifficulty,
     tick_at: Option<Instant>,
     is_open: bool,
     tab: String,
@@ -78,6 +81,7 @@ impl Default for Cyclopedia {
             boss_slots: BossSlots::default(),
             boss_tracker: Tracker::of_bosses(),
             waits: BossWaits::default(),
+            difficulty: BossDifficulty::default(),
             tick_at: None,
             is_open: false,
             tab: String::new(),
@@ -113,6 +117,7 @@ impl Cyclopedia {
             BossNews::Waits(ends) => {
                 self.waits.hear(ends);
             }
+            BossNews::Difficulty(news) => self.difficulty.hear(news),
         }
     }
 
@@ -133,6 +138,7 @@ impl Cyclopedia {
         self.tracker.close(stage);
         self.boss_tracker.close(stage);
         BossWaits::close(stage);
+        self.difficulty.close(stage);
         *self = Self::default();
     }
 
@@ -173,6 +179,7 @@ impl Cyclopedia {
         }
         self.is_open = is_open;
         self.count(now, game, stage, layouts);
+        requests.extend(self.difficulty.update(now, &game.races, stage));
         for tracker in [&mut self.tracker, &mut self.boss_tracker] {
             requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
         }
@@ -224,7 +231,7 @@ impl Cyclopedia {
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        self.tick_at
+        [self.tick_at, self.difficulty.wake_at()].into_iter().flatten().min()
     }
 }
 
