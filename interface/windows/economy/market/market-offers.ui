@@ -5,35 +5,39 @@
   <column class="offers">
     <market-side side="sell" data="{market.sell}" choice="{market-choice.sell-amount}" picked="{market-choice.sell}" />
     <market-side side="buy" data="{market.buy}" choice="{market-choice.buy-amount}" picked="{market-choice.buy}" />
-    <separator />
-    <label text="{tr('market.make')}" />
-    <row class="making">
-      <column class="sides">
-        <radio text="{tr('market.sell')}" value="{market-choice.side}" option="sell" hint="{tr('market.sell-hint')}" />
-        <radio text="{tr('market.buy')}" value="{market-choice.side}" option="buy" hint="{tr('market.buy-hint')}" />
-      </column>
-      <column class="numbers">
-        <row class="line">
-          <label class="name" text="{tr('market.amount')}" />
-          <label class="units" text="{number(market.making.amount)}" />
-          <amount-slider value="{market-choice.amount}" least="{market.making.least}" most="{market.making.most}" />
+    <column class="making-of">
+      <label text="{tr('market.make')}" />
+      <row class="making">
+        <column class="sides">
+          <radio text="{tr('market.sell')}" value="{market-choice.side}" option="sell" hint="{tr('market.sell-hint')}" />
+          <radio text="{tr('market.buy')}" value="{market-choice.side}" option="buy" hint="{tr('market.buy-hint')}" />
+        </column>
+        <box class="between" />
+        <row class="numbers">
+          <column class="names">
+            <label text="{tr('market.amount')}" />
+            <label class="lower" text="{tr('market.piece-price')}" />
+          </column>
+          <column class="numbers">
+            <label text="{number(market.making.amount)}" />
+            <amount-slider value="{market-choice.amount}" least="{market.making.least}" most="{market.making.most}" />
+            <box class="priced">
+              <input class="price" value="{market-choice.price}" limits="0 999999999999" most="12" />
+              <box class="gold inside" through="" />
+            </box>
+          </column>
         </row>
-        <row class="line">
-          <label class="name" text="{tr('market.piece-price')}" />
-          <input class="price" value="{market-choice.price}" limits="0 999999999999" most="12" />
-          <box class="gold" />
-        </row>
-      </column>
-      <column class="sums">
-        <market-sum name="{tr('market.worth-' + market-choice.side)}" amount="{market.making.worth}" />
-        <market-sum name="{tr('market.fee')}" amount="{market.making.fee}" />
-        <separator />
-        <market-sum name="{tr('market.total-' + market-choice.side)}" amount="{market.making.total}" />
-      </column>
-    </row>
-    <row class="line end">
-      <checkbox text="{tr('market.anonymous')}" value="{market-choice.anonymous}" hint="{tr('market.anonymous-hint')}" />
-      <button class="make" text="{tr('market.create')}" disabled="{!market.making.is-ready}" />
-    </row>
+        <column class="sums">
+          <market-sum name="{tr('market.worth-' + market-choice.side)}" amount="{market.making.worth}" />
+          <market-sum name="{tr('market.fee')}" amount="{market.making.fee}" />
+          <separator />
+          <market-sum name="{tr('market.total-' + market-choice.side)}" amount="{market.making.total}" />
+        </column>
+      </row>
+      <row class="line end">
+        <checkbox text="{tr('market.anonymous')}" value="{market-choice.anonymous}" hint="{tr('market.anonymous-hint')}" />
+        <button class="make" text="{tr('market.create')}" disabled="{!market.making.is-ready}" />
+      </row>
+    </column>
   </column>
 </component>

@@ -14,8 +14,8 @@
   </column>
   <separator />
   <row class="bottom">
-    <balance class="money" amount="{market.money}" coin="gold" />
-    <balance amount="{market.coins}" coin="transferable" />
+    <balance class="money" amount="{market.money}" coin="gold" hint="{tr('balance.cash-and-bank', cash: market.cash, bank: market.bank)}" />
+    <balance amount="{market.coins}" coin="transferable" hint="{tr('balance.all-coins', all: market.all-coins, transferable: market.coins)}" />
     <get-coins disabled="{!links.get-coins}" hint="{tr('get-coins.hint')}" />
     <box class="between" />
     <button class="turn" set="{market-choice.page}" to="offers" text="{tr('market.offers')}" if="{market.is-listing}" />

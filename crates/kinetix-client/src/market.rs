@@ -21,8 +21,9 @@ const WINDOW: &str = "market";
 const DATA: &str = "market";
 /// What the player does in the window.
 const CHOICE: &str = "market-choice";
-/// Of the numbers that the server gives to what is only counted: what the character carries and has in the bank.
-const MONEY: [u8; 2] = [0, 1];
+/// Of the numbers that the server gives to what is only counted: what the character has in the bank and what it carries.
+const BANK: u8 = 0;
+const CASH: u8 = 1;
 const MOST_OWN: u8 = 100;
 /// Offers of each side that are seen, from the best one.
 const MOST_SHOWN: usize = 300;
@@ -241,7 +242,7 @@ impl Market {
             chosen: self.catalogue.chosen(files, stage),
             page: text("page"),
             picked: [text("buy"), text("sell")],
-            money: MONEY.into_iter().map(|kind| state.resource(kind)).fold(0, u64::saturating_add),
+            money: state.resource(BANK).saturating_add(state.resource(CASH)),
             coins: state.transferable_coins(),
             is_selling: text("side") == "sell",
             price: text("price").parse().unwrap_or_default(),
@@ -320,7 +321,10 @@ impl Market {
         stage.change("market.making", offer);
         stage.change("market-choice.amount", amount.into());
         stage.change("market.money", Value::Number(given.money as f64));
+        stage.change("market.cash", Value::Number(state.resource(CASH) as f64));
+        stage.change("market.bank", Value::Number(state.resource(BANK) as f64));
         stage.change("market.coins", state.transferable_coins().into());
+        stage.change("market.all-coins", state.coins().into());
         stage.change("market.is-listing", matches!(given.page.as_str(), "offers" | "details").into());
         let chosen = given.chosen.map(|(id, tier)| crate::stash::thing(id, tier.unwrap_or_default(), has.into()));
         stage.change("market.chosen", chosen.unwrap_or_default());

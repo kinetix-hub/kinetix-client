@@ -1,8 +1,8 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- One of the lists of the page with the buttons, and what can be done with the chosen one at its side. -->
-<component name="button-list" class="part" props="caption help buttons chosen">
-  <row class="with-help"><label class="caption" text="{caption}" /><help text="{help}" /></row>
+<component name="button-list" class="part" props="caption buttons chosen">
+  <label class="caption" text="{caption}" />
   <row class="list">
     <table>
       <table-rows class="untitled">

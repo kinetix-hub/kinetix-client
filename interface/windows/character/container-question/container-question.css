@@ -3,4 +3,5 @@
 
 #container-question { width: 400px; }
 #container-question > .content { gap: var(--margin-unrelated); }
-.buttons { justify-content: end; gap: var(--margin-unrelated); }
+.between { flex: 1; }
+.buttons { align-items: center; gap: var(--margin-related); }

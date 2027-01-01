@@ -4,6 +4,8 @@
 /* Sizes of the official unjustifiedpointswidget.qml. It is always as high as what it shows. */
 #unjust-points { height: 74px; max-height: 74px; }
 side-panel > .content { padding: 3px; }
+/* Nothing to pull: it has only one height. */
+side-panel > .sizer { display: none; }
 side-panel > .header > .icon { background-image: url(windows/character/unjust-points/icon.png); }
 .all { justify-content: space-between; }
 .now { flex: 1; min-width: 0; gap: 2px; }

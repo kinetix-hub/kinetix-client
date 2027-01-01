@@ -233,6 +233,7 @@ impl Draft {
                 (path("options"), options(own.iter().map(text))),
                 (path("has-options"), (!own.is_empty()).into()),
                 (path("has-parameter"), (spell.parameter != Parameter::None).into()),
+                (path("parameter-hint"), spell.parameter.hint().into()),
                 (path("name"), spell.name.as_str().into()),
                 (path("words"), spell.words.as_str().into()),
                 (path("icon"), spell.icon.map_or(Value::Nil, |icon| u32::from(icon).into())),

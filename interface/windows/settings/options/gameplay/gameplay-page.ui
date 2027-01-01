@@ -1,12 +1,10 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="gameplay-page" class="options-page">
-  <frame caption="{tr('options.gameplay.title')}">
-    <option id="inspect" text="{tr('options.gameplay.inspect')}"
-      help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
-    <option text="{tr('options.gameplay.chase-off')}"
-      help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
-    <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}"
-      help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
-  </frame>
+  <option id="inspect" text="{tr('options.gameplay.inspect')}"
+    help="{tr('options.help.inspect')}" value="{options.allow-inspect}" />
+  <option text="{tr('options.gameplay.chase-off')}"
+    help="{tr('options.help.chase-off')}" value="{options.chase-off}" />
+  <option id="quick-loot" text="{tr('options.gameplay.quick-loot')}"
+    help="{tr('options.help.quick-loot')}" value="{options.quick-loot}" />
 </component>

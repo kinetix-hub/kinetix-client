@@ -6,9 +6,16 @@ catalogue { flex: 1; min-height: 0; gap: var(--margin-related); }
 catalogue .kinds { height: 60px; flex-shrink: 0; }
 catalogue .kind { flex: 1; }
 catalogue > select { width: 100%; }
-catalogue .filters { flex-shrink: 0; gap: var(--margin-tight); }
+catalogue .filters { flex-shrink: 0; gap: var(--margin-related); }
 catalogue .filters > button { flex: 1; min-width: 0; }
 catalogue .filters > select { flex: 1; min-width: 0; width: 77px; }
+catalogue > .only-stored { margin-top: var(--margin-related); }
+catalogue > .items { margin-top: 3px; }
+catalogue > .looking { flex-shrink: 0; gap: var(--margin-related); }
+catalogue .field { flex: 1; min-width: 0; gap: var(--margin-related); }
+catalogue .field > search { height: 16px; }
+catalogue .field > search > input { height: 14px; padding: 0 1px 0 4px; }
+catalogue .field > search > icon-button { width: 14px; height: 14px; }
 catalogue .things {
   flex: 1;
   min-height: 0;
@@ -21,6 +28,6 @@ catalogue .things {
 }
 catalogue .thing { height: 36px; flex-shrink: 0; padding: 1px; gap: 3px; align-items: center; }
 catalogue .thing:checked { background-color: var(--table-selection); }
-catalogue .name { flex: 1; min-width: 0; max-height: 24px; overflow: hidden; }
+catalogue .name { flex: 1; min-width: 0; max-height: 36px; overflow: hidden; }
 catalogue .missing-true > item-slot { opacity: 0.5; }
 catalogue .missing-true > .name { color: var(--text-disabled); }

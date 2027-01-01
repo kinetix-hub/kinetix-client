@@ -5,7 +5,7 @@
 
 title = "Blessings"
 record = "Record of Blessings"
-charges-hint = "You have this blessing {all} times. {bought} of them came from the Store."
+charges-hint = "You own this blessing {all} x. {bought} of them have been bought in the Store."
 status = "Promotion and Premium Status"
 has-both = "With your promotion and your Premium account, you lose *{saved}%* less experience."
 lacks-promotion = "With a promotion, you would lose *{saved}%* less experience."

@@ -1,18 +1,16 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="graphics-page" class="options-page">
-  <frame caption="{tr('options.graphics.title')}">
-    <option-choice text="{tr('options.graphics.antialiasing')}"
-      help="{tr('options.help.antialiasing')}" value="{options.antialiasing}" items="{choices.antialiasing}" texts="options.graphics.antialiasing-choice" />
-    <option id="fullscreen" text="{tr('options.graphics.fullscreen')}"
-      help="{tr('options.help.fullscreen')}" value="{options.fullscreen}" />
-    <option id="whole-sizes" text="{tr('options.graphics.whole-sizes')}"
-      help="{tr('options.help.whole-sizes')}" value="{options.whole-sizes}" />
-  </frame>
-  <frame caption="{tr('options.graphics.pace')}">
+  <option-choice class="short long" text="{tr('options.graphics.antialiasing')}"
+    help="{tr('options.help.antialiasing')}" value="{options.antialiasing}" items="{choices.antialiasing}" texts="options.graphics.antialiasing-choice" />
+  <option id="fullscreen" text="{tr('options.graphics.fullscreen')}"
+    help="{tr('options.help.fullscreen')}" value="{options.fullscreen}" />
+  <option id="whole-sizes" text="{tr('options.graphics.whole-sizes')}"
+    help="{tr('options.help.whole-sizes')}" value="{options.whole-sizes}" />
+  <column class="part">
     <option id="vsync" text="{tr('options.graphics.vsync')}"
       help="{tr('options.help.vsync')}" value="{options.vsync}" />
-    <option-amount id="frames" text="{tr('options.graphics.frames', number: options.frames)}"
+    <option-amount id="frames" class="inside" text="{tr('options.graphics.frames', number: options.frames)}"
       help="{tr('options.help.frames')}" value="{options.frames}" least="{10}" most="{200}" />
-  </frame>
+  </column>
 </component>

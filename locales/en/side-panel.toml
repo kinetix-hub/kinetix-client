@@ -1,7 +1,7 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-fold = "Show only the title"
-unfold = "Show everything"
+fold = "Maximise or minimise window"
+unfold = "Maximise or minimise window"
 up = "Show higher container"
-close = "Close"
+close = "Close this window"

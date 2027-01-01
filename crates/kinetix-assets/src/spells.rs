@@ -52,6 +52,18 @@ pub enum Parameter {
     UpOrDown,
 }
 
+impl Parameter {
+    /// As the game writes it, to show what is missing.
+    pub fn hint(self) -> &'static str {
+        match self {
+            Self::None => "",
+            Self::Name => "\"name\"",
+            Self::Creature => "\"creature\"",
+            Self::UpOrDown => "\"up|down\"",
+        }
+    }
+}
+
 /// Who can learn a spell, in the order in which the game lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 pub enum Vocation {

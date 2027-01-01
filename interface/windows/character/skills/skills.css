@@ -5,6 +5,7 @@
 side-panel { height: 219px; }
 side-panel > .content, .group > column { gap: 1px; }
 separator { margin: 4px 0; }
+.group > separator { margin: 5px 0; }
 
 side-panel > .header > .icon { background-image: url(windows/character/skills/icon.png); }
 

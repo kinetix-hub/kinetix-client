@@ -1,7 +1,6 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-menu = "Click here to choose what this window shows."
 no-data = "No data"
 part = "{amount} ({percent}%)"
 session = "Session:"
@@ -47,6 +46,8 @@ save-text = "Save to File"
 save-json = "Export to Json"
 saved = "The data of the hunt was saved in '{file}'."
 not-saved = "The data of the hunt could not be saved."
+menu = "Click here to configure the Hunting Session Analyser."
+button = "Hunting Session Analyser"
 
 [loot]
 title = "Loot Analyser"
@@ -54,6 +55,8 @@ graph = "Loot Per Hour"
 set-target = "Set Loot Per Hour Target"
 show-gauge = "Loot Per Hour Gauge"
 show-graph = "Loot Per Hour Graph"
+menu = "Click here to configure the Loot Analyser."
+button = "Loot Analyser"
 
 [supplies]
 title = "Supply Analyser"
@@ -61,6 +64,8 @@ graph = "Supply Per Hour"
 set-target = "Set Supply Per Hour Target"
 show-gauge = "Supply Per Hour Gauge"
 show-graph = "Supply Per Hour Graph"
+menu = "Click here to configure the Supply Analyser."
+button = "Supply Analyser"
 
 [impact]
 title = "Impact Analyser"
@@ -68,11 +73,11 @@ damage = "Damage"
 healing = "Healing"
 damage-rate = "DPS"
 healing-rate = "HPS"
-most-damage = "Max-DPS"
-most-healing = "Max-HPS"
-target-damage = "Target-DPS"
-target-healing = "Target-HPS"
-record = "All-Time High"
+most-damage = "Max-DPS:"
+most-healing = "Max-HPS:"
+target-damage = "Target-DPS:"
+target-healing = "Target-HPS:"
+record = "All-Time High:"
 forget = "Reset All-Time High"
 show-damage-gauge = "DPS Gauge"
 show-healing-gauge = "HPS Gauge"
@@ -81,6 +86,8 @@ show-healing-graph = "HPS Graph"
 show-kinds = "Damage Types"
 set-damage-target = "Set DPS Target"
 set-healing-target = "Set HPS Target"
+menu = "Click here to configure the Impact Analyser."
+button = "Impact Analyser"
 
 [received]
 title = "Input Analyser"
@@ -93,28 +100,49 @@ other = "(other)"
 show-graph = "Show Damage Graph"
 show-kinds = "Show Damage Types"
 show-sources = "Show Damage Sources"
+menu = "Click here to configure the Damage Input Analyser."
+button = "Damage Input Analyser"
 
 [experience]
 title = "XP Analyser"
 next = "Next Level:"
 graph = "XP Per Hour"
-hint = "XP gain: {gained}\nCurrent XP per hour: {rate}\nTarget: {target}\n{missing} XP until the next level, {percent}% to go."
+line = "XP Gain: {gained}\n"
+rate = "Current XP Per Hour: {rate}\n"
+missing = "{missing} XP until next level.\nYou have {percent} percent to go."
 set-target = "Set XP Per Hour Target"
 show-gauge = "XP Per Hour Gauge"
 show-graph = "XP Per Hour Graph"
+menu = "Click here to configure the XP Analyser."
+button = "XP Analyser"
+
+[experience.raw-line]
+true = "Raw XP Gain: {raw}\n"
+false = ""
+
+[experience.raw-rate]
+true = "Current Raw XP Per Hour: {rate}\n"
+false = ""
+
+[experience.target-line]
+true = "Target XP Per Hour: {target}\n"
+false = ""
 
 [party]
-title = "Party Hunt Analyser"
+title = "Party Hunt"
 prices = "Loot Type:"
 of-leader = "Leader"
 of-market = "Market"
 others = "(others)"
-others-hint = "The sum of the members that do not fit in the list."
-sums = "Loot: {loot}\nSupplies: {supplies}\nBalance: {balance}"
+others-hint = "Shows summarised values of all members that exceed the limit for individual display."
+sums = "Loot: {loot} gp\nSupplies: {supplies} gp\nBalance: {balance} gp"
 reset = "Reset Data of Current Party Session"
-reset-last = "Reset Data of Last Party Session"
+reset-last = "Reset Data of Last Session"
 use-leader = "Use Leader Configured Values"
 use-market = "Use Market Value"
+menu = "Click here to configure the Hunting Session Analyser."
+button = "Party Hunt Analyser"
+balance = "Balance"
 
 [targets.experience.target]
 title = "Set XP Per Hour Target"

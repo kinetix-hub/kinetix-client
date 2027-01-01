@@ -1,8 +1,8 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-add-true = "Open another bar for panels"
-add-false = "There is no room for another bar"
-remove-true = "Close the bar beside the game"
-remove-false = "One bar always stays open"
+add-true = "Open new sidebar"
+add-false = "Enlarge client or reduce game window to make room for further sidebar"
+remove-true = "Close this sidebar"
+remove-false = "Last sidebar cannot be closed"
 closed = "Closed because there was no room: {names}"

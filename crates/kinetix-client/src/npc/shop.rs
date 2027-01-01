@@ -215,7 +215,9 @@ impl Counter {
             amount = if given.is_selling { most } else { most.min(1) };
             is_new = true;
         } else if steps != 0.0 {
-            amount = stepped(amount, most, steps > 0.0);
+            // With keys held it goes by as many as they say.
+            let is_plain = steps.abs() <= 1.0;
+            amount = if is_plain { stepped(amount, most, steps > 0.0) } else { (f64::from(amount) + steps) as u32 };
             is_new = true;
         } else if let Some(place) = place.filter(|place| *place != self.place) {
             amount = amount_at(place, most);

@@ -5,6 +5,7 @@
 button-list { height: 100px; }
 button-list.seen { height: 250px; }
 button-list > .list { flex: 1; min-height: 0; gap: var(--margin-related); }
+button-list > .caption { color: var(--text-dialog); }
 button-list table { flex: 1; min-width: 0; }
 button-list table-cell { flex: 1; border-image-source: none; }
 button-list .tools { gap: var(--margin-related); }

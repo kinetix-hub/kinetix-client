@@ -37,6 +37,8 @@ pub(super) struct Pointer {
     pub repeated: bool,
     /// How much of a step the wheel turned: some mice tell many small parts.
     turned: f32,
+    /// What the steps of the sliders are multiplied by.
+    stride: Option<f64>,
 }
 
 #[derive(Clone)]
@@ -155,6 +157,12 @@ impl Interface {
     pub fn cursor(&self) -> Cursor {
         let held = self.pointer.pressed.filter(|_| self.pointer.drag.is_some());
         held.or(self.pointer.hover).map(|node| self.nodes[node].style.cursor).unwrap_or_default()
+    }
+
+    /// The keys that are held change how far the buttons of a slider go.
+    /// ASSUMED(15.40): ten and a hundred; the numbers of the official client are not in its files.
+    pub fn hold(&mut self, shift: bool, ctrl: bool) {
+        self.pointer.stride = Some(if shift { 10.0 } else { 1.0 } * if ctrl { 100.0 } else { 1.0 });
     }
 
     pub fn pointer_left(&mut self) {
@@ -434,7 +442,7 @@ impl Interface {
             Action::Step { path, by, limits } => {
                 let (least, most) = limits.read(&store, &self.locale);
                 let now = store.get(path).and_then(Value::number).unwrap_or(least);
-                (path, Value::Number((now + by).clamp(least, most)))
+                (path, Value::Number((now + by * self.pointer.stride.unwrap_or(1.0)).clamp(least, most)))
             }
             Action::Slide { .. } | Action::Pull(_) | Action::MoveWindow | Action::CloseWindow => return false,
             Action::Carry | Action::Size | Action::Fold => return false,

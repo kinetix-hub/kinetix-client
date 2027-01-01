@@ -5,7 +5,7 @@
 text-edit {
   min-height: 0;
   border-width: 1px;
-  overflow-y: auto;
+  overflow-y: scroll;
   scrollbar-images: var(--scrollbar);
   background-color: var(--field);
   border-image-source: url(foundation/frames/sunken.png);
@@ -15,7 +15,7 @@ text-edit > input {
   flex-grow: 1;
   flex-shrink: 0;
   height: auto;
-  padding: 4px 5px;
+  padding: 4px 0 4px 5px;
   border-width: 0;
   border-image-source: none;
   white-space: normal;

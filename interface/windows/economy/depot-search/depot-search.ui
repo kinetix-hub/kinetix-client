@@ -7,14 +7,14 @@
     <catalogue data="{locker}" choice="{locker-choice}" traders="{true}" />
     <row class="bottom">
       <icon-button class="refresh" icon="refresh" hint="{tr('locker.refresh')}" />
-      <icon-button class="show" icon="show" hint="{tr('locker.show')}" disabled="{!locker-choice.chosen}" />
+      <icon-button class="show" icon="show" covers="{true}" hint="{tr('locker.show')}" disabled="{!locker-choice.chosen}" />
     </row>
   </column>
   <column class="found" if="{locker.found}">
     <label class="what" text="{locker.found.name}" />
     <row class="places">
       <column class="place" for="place in locker.found.places">
-        <icon-button class="{'store in-' + place.name}" icon="{place.name}" set="{locker-choice.place}" to="{place.name}" checked="{place.name == locker-choice.place}"
+        <icon-button class="{'store in-' + place.name}" icon="{place.name}" covers="{true}" set="{locker-choice.place}" to="{place.name}" checked="{place.name == locker-choice.place}"
           disabled="{place.is-empty}" hint="{tr('locker.show-' + place.name)}" />
         <label class="units" text="{number(place.units)}" hint="{tr('locker.' + place.words + '-in-' + place.name, count: number(place.units))}" />
       </column>
@@ -26,7 +26,12 @@
       </row>
       <row class="slots" if="{!(locker-choice.place == 'stash')}"><item-slot for="thing in locker.items" of="{thing}" /></row>
     </column>
-    <button class="take" text="{tr('locker.take')}" disabled="{!locker.found.can-take}" if="{!(locker-choice.place == 'stash')}" />
-    <label class="note" text="{tr('locker.no-containers')}" if="{locker.found.is-container}" />
+    <box class="taking">
+      <box class="taker" hint="{tr('locker.no-containers')}" if="{locker.found.is-container}">
+        <button class="take" text="{tr('locker.take')}" disabled="{true}" through="" if="{!(locker-choice.place == 'stash')}" />
+      </box>
+      <button class="take" text="{tr('locker.take')}" disabled="{!locker.found.can-take}"
+        if="{(locker-choice.place == 'stash') == !(!locker.found.is-container)}" />
+    </box>
   </column>
 </side-panel>

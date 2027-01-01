@@ -25,4 +25,7 @@ action-lock {
 }
 action-lock:active { border-image-source: url(components/button/pressed.png); }
 action-lock > .lock { width: 8px; height: 12px; background-image: url(components/action-lock/unlocked.png); }
-action-lock > .locked-true { background-image: url(components/action-lock/locked.png); }
+action-lock > .locked-true, action-lock:active > .lock { background-image: url(components/action-lock/locked.png); }
+/* While it is pressed it shows what it will be. */
+action-lock:active > .lock { top: 1px; left: 1px; }
+action-lock:active > .locked-true { background-image: url(components/action-lock/unlocked.png); }

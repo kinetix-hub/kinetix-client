@@ -113,7 +113,7 @@ fn channels_are_chosen_from_the_list_and_have_tabs() {
     assert_eq!(player.click("#new"), [ChatCommand::AskChannels]);
     player.talk.waits_channels = true;
     player.hear(&Message::Channels(vec![(3, "World Chat".into()), (7, "Help".into())]));
-    assert!(player.shows("Abrir Canal") && player.keyboard() == Keyboard::Interface);
+    assert!(player.shows("Abrir canal") && player.keyboard() == Keyboard::Interface);
     player.key(Key::Down, false);
     assert_eq!(player.key(Key::Enter, false), [ChatCommand::OpenChannel(7)]);
     assert_eq!(player.keyboard(), Keyboard::Shared);

@@ -2,16 +2,16 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 #party-hunt { min-height: 57px; height: 230px; }
-side-panel > .content { padding: 5px 3px; gap: var(--margin-tight); }
+side-panel > .content { padding: 2px; gap: var(--margin-related); overflow-y: scroll; }
 side-panel > .header > .icon { background-image: url(windows/analysers/party-hunt/icon.png); }
-separator.wide { margin: 3px 0; }
-.hunter { gap: 1px; flex-shrink: 0; margin-bottom: 3px; }
+separator.wide { margin: 0 5px; }
+.hunter { gap: var(--margin-related); flex-shrink: 0; }
 .who { align-items: center; gap: 2px; }
 .crown { width: 11px; height: 11px; flex-shrink: 0; background-image: var(--party-4); }
 .name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
-.name.leader { color: var(--speech-yellow); }
+.name.leader { color: #f8db38; }
 .name.gone { color: var(--text-disabled); }
-.sum { align-items: center; gap: var(--margin-related); padding: 0 0 0 var(--margin-related); }
+.sum { align-items: center; gap: var(--margin-tight); padding: 0 0 0 var(--margin-related); }
 .sum > value-row { flex: 1; }
 .icon { width: 11px; height: 11px; flex-shrink: 0; }
 .icon.balance { background-image: url(windows/analysers/party-hunt/balance.png); }

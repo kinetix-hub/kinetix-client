@@ -3,9 +3,11 @@
 
 title = "Stash"
 no-buyer = "No Trader Selected"
-about = "{amount}x {name}\nNPC Value: {npc}\nMarket Value: {market}"
+about = "{amount}x {name}"
 hidden = "And {count} more. Search to see them."
 retrieve = "Retrieve"
+npc-value = "NPC Value: {price}"
+market-value = "Market Value: {price}"
 
 [orders]
 name = "Name (A-Z)"

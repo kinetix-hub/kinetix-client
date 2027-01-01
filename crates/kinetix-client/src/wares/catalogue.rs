@@ -36,6 +36,8 @@ pub struct Catalogue {
     data: &'static str,
     choice: &'static str,
     given: Option<Given>,
+    /// What the place beside the search shows.
+    picked: Option<(u16, u8, u16)>,
 }
 
 pub fn has_tier(id: u16, files: &Appearances) -> bool {
@@ -44,7 +46,7 @@ pub fn has_tier(id: u16, files: &Appearances) -> bool {
 
 impl Catalogue {
     pub fn new(data: &'static str, choice: &'static str) -> Self {
-        Self { data, choice, given: None }
+        Self { data, choice, given: None, picked: None }
     }
 
     /// Nothing is chosen yet.
@@ -106,6 +108,13 @@ impl Catalogue {
             if was_searching {
                 return self.show(true, stock, state, files, stage);
             }
+        }
+        let picked = self.chosen(files, stage).map(|(id, tier)| (id, tier.unwrap_or_default()));
+        let picked = picked.map(|(id, tier)| (id, tier, stock.get(&(id, tier)).copied().unwrap_or_default()));
+        if self.picked != picked || self.given.is_none() {
+            let shown_thing = picked.map(|(id, tier, amount)| thing(id, tier, amount.into()));
+            stage.change(&shown("picked"), shown_thing.unwrap_or_default());
+            self.picked = picked;
         }
         if !is_new && self.given.as_ref() == Some(&given) {
             return;

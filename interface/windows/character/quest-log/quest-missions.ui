@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The missions of the quest that is chosen, and what is told of one of them. Empty when there is none. -->
+<component name="quest-missions">
+  <table class="missions">
+    <table-rows class="untitled">
+      <table-row for="mission in quests.missions" set="{quest-choice.mission}" to="{mission.number}"
+        checked="{mission.number == quest-choice.mission}" reveal="{mission.number == quest-choice.mission}">
+        <table-cell class="done"><box class="yes" if="{mission.is-done}" hint="{tr('quests.done')}" /></table-cell>
+        <table-cell class="name" text="{mission.name}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <text-area text="{quests.mission.text}" />
+  <row class="follow">
+    <checkbox text="{tr('quests.follow')}" value="{quest-choice.follows}" disabled="{quests.mission.is-full == !(!quests.mission)}" />
+    <help if="{quests.mission.is-full}" text="{tr('quests.too-many')}" />
+  </row>
+</component>

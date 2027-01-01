@@ -15,6 +15,7 @@
         <table-title class="money-of" text="{tr('market.whole-price')}" />
         <table-title class="time" text="{tr('market.ends-at')}" if="{market-choice.page == 'own'}" />
         <table-title class="time" text="{tr('market.ended-at')}" if="{market-choice.page == 'history'}" />
+        <table-title class="room-of-status" if="{market-choice.page == 'own'}" />
         <table-title class="status" text="{tr('market.status')}" if="{market-choice.page == 'history'}" />
       </table-head>
       <table-rows>
@@ -24,6 +25,7 @@
           <table-cell class="money-of" text="{number(offer.price)}" />
           <table-cell class="money-of" text="{number(offer.total)}" />
           <table-cell class="time" text="{offer.time}" />
+          <table-cell class="room-of-status" if="{market-choice.page == 'own'}" />
           <table-cell class="status" text="{tr('market.ends.' + offer.end)}" if="{offer.end}" />
         </table-row>
         <label class="hidden" text="{tr('market.hidden', count: data.hidden)}" if="{data.hidden}" />

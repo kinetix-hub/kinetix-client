@@ -10,7 +10,7 @@
       <box class="pin is-{mission.is-pinned}" set="{quest-choice.pin-mission}" to="{mission.number}" checked="{mission.is-pinned}"><box class="icon" through="" /></box>
     </row>
     <row class="what" through="">
-      <box class="yes" if="{mission.is-done}" />
+      <box class="yes" hint="{tr('quests.done')}" if="{mission.is-done}" />
       <label class="name" text="{mission.name}" />
     </row>
     <label class="text" text="{mission.text}" through="" />

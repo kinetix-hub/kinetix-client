@@ -10,6 +10,11 @@ says = "{name} diz:"
 whispers = "{name} sussurra:"
 yells = "{name} grita:"
 casts = "{name} conjura:"
+voice-hint = "Mudar o alcance da fala"
+mode-hint = "Ligar ou desligar o chat"
+prompt = "Escreva aqui para falar"
+close-hint = "Fechar este canal (Ctrl+E)"
+new-hint = "Abrir um canal (Ctrl+O)"
 
 [mode]
 on = "Chat ligado"

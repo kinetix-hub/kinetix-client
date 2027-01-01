@@ -18,13 +18,14 @@ search { flex-shrink: 0; }
 
 separator, .about, .more { flex-shrink: 0; }
 .about { margin-left: var(--margin-tight); }
-.title { justify-content: center; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
+side-panel > .content .title { justify-content: center; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }
 .details { gap: var(--margin-related); }
 .captions { align-items: end; }
 .values { flex: 1; min-width: 0; }
-.caption, .value { height: 13px; white-space: nowrap; }
-.value { text-overflow: ellipsis; color: var(--text-dialog); }
-.formula { height: 26px; }
+/* One pixel over each other. */
+.caption, .value { height: 12px; white-space: nowrap; }
+.value { text-overflow: ellipsis; color: var(--text-highlight); }
+.formula { height: 25px; }
 .value.formula { white-space: normal; text-overflow: clip; overflow: hidden; }
 .more { justify-content: center; margin: var(--margin-related) 0; }
 #show-more { width: 86px; }

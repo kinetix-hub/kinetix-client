@@ -2,15 +2,16 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 /* Sizes of the official StashDialog.qml: twenty places across and eleven and a half down. */
-#stash { width: 791px; }
+#stash { width: 789px; }
 #stash > .content { gap: var(--margin-unrelated); }
 .choices { gap: var(--margin-related); }
-.line { gap: var(--margin-unrelated); }
-.third { flex: 1; min-width: 0; }
+.line { gap: var(--margin-related); }
+.third { width: 245px; flex-shrink: 0; }
+.third.middle { width: auto; flex: 1; min-width: 0; }
 .third > search, .third > select { width: 100%; }
 
 .things {
-  height: 426px;
+  height: 429px;
   padding: 1px;
   overflow-y: scroll;
   scrollbar-images: var(--scrollbar);

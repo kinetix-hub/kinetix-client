@@ -19,7 +19,8 @@
   </row>
   <row if="{hotkeys.presets}" class="line">
     <label text="{tr('hotkeys.search')}" />
-    <search class="wide" value="{hotkeys.search}" />
+    <input class="wide" value="{hotkeys.search}" />
+    <icon-button icon="erase" set="{hotkeys.search}" to="" hint="{tr('common.erase-search')}" />
   </row>
   <table if="{hotkeys.presets}">
     <table-head>
@@ -31,7 +32,8 @@
       <hotkey-row for="one in hotkeys.rows" of="{one}" set="{hotkeys.chosen}" to="{one.id}" checked="{one.id == hotkeys.chosen}" />
     </table-rows>
   </table>
-  <row if="{own}" class="line">
-    <button id="new-action" if="{hotkeys.presets}" text="{tr('hotkeys.new-action')}" hint="{tr('hotkeys.new-hint')}" disabled="{hotkeys.full}" />
+  <row if="{hotkeys.presets}" class="line last">
+    <button id="new-action" if="{own}" text="{tr('hotkeys.new-action')}" hint="{tr('hotkeys.new-hint')}" disabled="{hotkeys.full}" />
+    <button id="reset" text="{tr('common.reset')}" hint="{tr('options.reset-hint')}" />
   </row>
 </component>

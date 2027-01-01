@@ -13,6 +13,7 @@ only-stored = "Show Locker only"
 items = "Items:"
 no-buyer = "No Trader Selected"
 hidden = "And {count} more. Search to see them."
+search = "Search:"
 
 [classes]
 all = "All"

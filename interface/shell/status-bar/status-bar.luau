@@ -5,10 +5,9 @@ local bar = ui.window("status-bar")
 local COMPACT = "layout.status-bar.compact"
 
 bar:on("right-click", ".vitals", function()
-    local is_compact = state.get(COMPACT)
     ui.menu({
-        { id = "plain", tr = "status-bar.plain", checked = not is_compact },
-        { id = "compact", tr = "status-bar.compact", checked = is_compact },
+        { id = "plain", tr = "status-bar.plain" },
+        { id = "compact", tr = "status-bar.compact" },
     }, function(id)
         state.set(COMPACT, id == "compact")
     end)

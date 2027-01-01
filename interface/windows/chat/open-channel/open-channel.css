@@ -18,4 +18,5 @@
 
 .channel { height: 16px; flex-shrink: 0; padding: 1px 2px; white-space: nowrap; text-overflow: ellipsis; }
 .channel:checked { background-color: var(--table-selection); color: var(--text-highlight); }
+.private { margin-top: 5px; }
 .buttons { justify-content: end; gap: var(--margin-unrelated); }

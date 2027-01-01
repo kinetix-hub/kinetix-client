@@ -224,7 +224,7 @@ fn the_hunt_of_a_party_keeps_the_names() {
         assert!(texts.contains(part), "{part} in {texts}");
     }
     // Who is not in a party has only the last one, and prices are of the leader.
-    hunting.choose("party-hunt", "Reset Data of Last Party Session");
+    hunting.choose("party-hunt", "Reset Data of Last Session");
     assert!(!hunting.texts().contains("Bruno"));
     let step = AnalyserStep::PriceByLeader(true);
     let (orders, _) = hunting.analysers.obey(step, &hunting.state, &hunting.files, &hunting.stage, &hunting.layouts);

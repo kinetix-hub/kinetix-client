@@ -17,10 +17,10 @@
     <table-rows>
       <table-row for="one in characters.rows" checked="{characters.chosen == one.name}"
         reveal="{characters.chosen == one.name}">
-        <table-cell class="name" text="{one.name}"><box class="main" if="{one.main}" /></table-cell>
+        <table-cell class="name" text="{one.name}"><box class="main" if="{one.main}" hint="{tr('characters.main-hint')}" /></table-cell>
         <table-cell class="reward">
-          <box class="{'day ' + one.reward}" />
-          <box class="hidden-one" if="{one.hidden}" />
+          <box class="{'day ' + one.reward}" hint="{tr('characters.reward.' + one.reward)}" />
+          <box class="hidden-one" if="{one.hidden}" hint="{tr('characters.hidden-hint')}" />
         </table-cell>
         <table-cell class="level" text="{number(one.level)}" />
         <table-cell class="vocation" text="{one.vocation}" />

@@ -1,7 +1,6 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-menu = "Clique para escolher o que esta janela mostra."
 no-data = "Sem dados"
 part = "{amount} ({percent}%)"
 session = "Sessão:"
@@ -47,6 +46,8 @@ save-text = "Salvar em arquivo"
 save-json = "Exportar em JSON"
 saved = "Os dados da caçada foram salvos em '{file}'."
 not-saved = "Não foi possível salvar os dados da caçada."
+menu = "Clique para configurar: Análise da caçada."
+button = "Análise da caçada"
 
 [loot]
 title = "Análise do loot"
@@ -54,6 +55,8 @@ graph = "Loot por hora"
 set-target = "Definir a meta de loot por hora"
 show-gauge = "Medidor do loot por hora"
 show-graph = "Gráfico do loot por hora"
+menu = "Clique para configurar: Análise do loot."
+button = "Análise do loot"
 
 [supplies]
 title = "Análise dos gastos"
@@ -61,6 +64,8 @@ graph = "Gastos por hora"
 set-target = "Definir a meta de gastos por hora"
 show-gauge = "Medidor dos gastos por hora"
 show-graph = "Gráfico dos gastos por hora"
+menu = "Clique para configurar: Análise dos gastos."
+button = "Análise dos gastos"
 
 [impact]
 title = "Análise de dano"
@@ -68,11 +73,11 @@ damage = "Dano"
 healing = "Cura"
 damage-rate = "DPS"
 healing-rate = "HPS"
-most-damage = "DPS máximo"
-most-healing = "HPS máximo"
-target-damage = "Meta de DPS"
-target-healing = "Meta de HPS"
-record = "Recorde"
+most-damage = "DPS máximo:"
+most-healing = "HPS máximo:"
+target-damage = "Meta de DPS:"
+target-healing = "Meta de HPS:"
+record = "Recorde:"
 forget = "Zerar o recorde"
 show-damage-gauge = "Medidor do DPS"
 show-healing-gauge = "Medidor do HPS"
@@ -81,6 +86,8 @@ show-healing-graph = "Gráfico do HPS"
 show-kinds = "Tipos de dano"
 set-damage-target = "Definir a meta de DPS"
 set-healing-target = "Definir a meta de HPS"
+menu = "Clique para configurar: Análise de dano."
+button = "Análise de dano"
 
 [received]
 title = "Dano recebido"
@@ -93,15 +100,33 @@ other = "(outros)"
 show-graph = "Mostrar o gráfico do dano"
 show-kinds = "Mostrar os tipos de dano"
 show-sources = "Mostrar quem causou o dano"
+menu = "Clique para configurar: Análise do dano recebido."
+button = "Análise do dano recebido"
 
 [experience]
 title = "Análise da XP"
 next = "Próximo nível:"
 graph = "XP por hora"
-hint = "XP ganha: {gained}\nXP por hora agora: {rate}\nMeta: {target}\nFaltam {missing} de XP para o próximo nível, {percent}%."
+line = "XP ganha: {gained}\n"
+rate = "XP por hora agora: {rate}\n"
+missing = "Faltam {missing} de XP para o próximo nível.\nFaltam {percent} por cento."
 set-target = "Definir a meta de XP por hora"
 show-gauge = "Medidor da XP por hora"
 show-graph = "Gráfico da XP por hora"
+menu = "Clique para configurar: Análise da XP."
+button = "Análise da XP"
+
+[experience.raw-line]
+true = "XP bruta ganha: {raw}\n"
+false = ""
+
+[experience.raw-rate]
+true = "XP bruta por hora agora: {rate}\n"
+false = ""
+
+[experience.target-line]
+true = "Meta de XP por hora: {target}\n"
+false = ""
 
 [party]
 title = "Caça em grupo"
@@ -109,12 +134,15 @@ prices = "Preços:"
 of-leader = "Do líder"
 of-market = "Do mercado"
 others = "(outros)"
-others-hint = "A soma dos membros que não cabem na lista."
-sums = "Loot: {loot}\nGastos: {supplies}\nSaldo: {balance}"
+others-hint = "Mostra a soma dos membros que passam do limite da lista."
+sums = "Loot: {loot} gp\nGastos: {supplies} gp\nSaldo: {balance} gp"
 reset = "Zerar os dados da sessão atual do grupo"
-reset-last = "Zerar os dados da última sessão do grupo"
+reset-last = "Zerar os dados da última sessão"
 use-leader = "Usar os preços do líder"
 use-market = "Usar os preços do mercado"
+menu = "Clique para configurar: Análise da caçada."
+button = "Análise da caça em grupo"
+balance = "Saldo"
 
 [targets.experience.target]
 title = "Meta de XP por hora"

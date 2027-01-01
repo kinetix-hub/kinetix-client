@@ -9,6 +9,8 @@ side-panel > .header > .icon { background-image: url(windows/economy/player-trad
 .names { flex-shrink: 0; padding: 0 0 0 2px; gap: 6px; }
 .name { width: 72px; font-size: 8px; line-height: 12px; white-space: nowrap; text-overflow: ellipsis; }
 
+.name:last { width: 74px; }
+
 .sides { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
 .both { flex-shrink: 0; gap: 2px; min-height: 37px; }
 .side { width: 74px; flex-wrap: wrap; gap: 3px; padding: 2px 0 1px 2px; }

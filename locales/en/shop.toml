@@ -35,7 +35,6 @@ quiet = "Do not show a warning when trading large amounts"
 
 [warning]
 title = "Warning"
-about-to-buy = "You are about to buy {amount} {name}."
-about-to-sell = "You are about to sell {amount} {name}."
-ask = "Do you really want to proceed?"
+about-to-buy = "You are about to buy {amount} items.\nDo you really want to proceed?"
+about-to-sell = "You are about to sell {amount} items.\nDo you really want to proceed?"
 quiet = "Do not show this dialog again!"

@@ -32,7 +32,7 @@ frame > .content { padding: var(--margin-unrelated); }
 .store { width: 66px; height: 20px; background-image: url(windows/character/blessings/store.png); }
 
 .status { align-items: center; gap: var(--margin-unrelated); }
-.told { flex: 1; min-width: 0; text-mark: var(--speech-red); }
+.told { flex: 1; min-width: 0; text-mark: var(--tab-news); }
 .premium { width: 128px; height: 37px; }
 .premium > button { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .mark { position: absolute; left: 53px; top: 9px; width: 22px; height: 19px; }
@@ -47,6 +47,6 @@ frame > .content { padding: var(--margin-unrelated); }
 .past table { flex: 1; }
 .at { width: 150px; }
 .event { width: 395px; }
-.event.loss { color: var(--speech-red); }
+.event.loss { color: var(--tab-news); }
 
 .answers { justify-content: end; gap: var(--margin-related); }

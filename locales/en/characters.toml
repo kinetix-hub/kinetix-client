@@ -12,6 +12,8 @@ show-hidden = "Show Hidden Characters"
 create-character = "Create Character"
 manage-account = "Manage Account"
 get-premium = "Get Premium"
+main-hint = "Main Character"
+hidden-hint = "Hidden"
 
 [kind]
 free = "Free Account"
@@ -25,3 +27,7 @@ hardcore = "Hardcore PvP"
 retro-open = "Retro Open PvP"
 retro-hardcore = "Retro Hardcore PvP"
 unknown = "unknown"
+
+[reward]
+taken = "The reward of today was already taken, or this character is not on the main continent yet."
+ready = "The reward of today was not taken yet."

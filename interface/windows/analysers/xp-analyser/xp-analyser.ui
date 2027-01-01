@@ -1,8 +1,8 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The experience of now, and how long the next level takes. -->
-<side-panel id="xp-analyser" title="{tr('analysers.experience.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
-  <column class="part" hint="{tr('analysers.experience.hint', gained: analysers.experience.gained, rate: analysers.experience.for-an-hour, target: analysers.experience.target, missing: analysers.experience.missing, percent: analysers.experience.to-go)}">
+<side-panel id="xp-analyser" title="{tr('analysers.experience.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.experience.menu')}">
+  <column class="part" hint="{tr('analysers.experience.raw-line.' + layout.analysers.experience.raw, raw: analysers.experience.raw) + tr('analysers.experience.line', gained: analysers.experience.gained) + tr('analysers.experience.raw-rate.' + layout.analysers.experience.raw, rate: analysers.experience.raw-for-an-hour) + tr('analysers.experience.rate', rate: analysers.experience.for-an-hour) + tr('analysers.experience.target-line.' + layout.analysers.experience.gauge, target: analysers.experience.target) + tr('analysers.experience.missing', missing: analysers.experience.missing, percent: analysers.experience.to-go)}">
     <value-row text="{tr('analysers.raw-gain')}" value="{number(analysers.experience.raw)}" if="{layout.analysers.experience.raw}" through="" />
     <value-row text="{tr('analysers.gain')}" value="{number(analysers.experience.gained)}" through="" />
     <value-row text="{tr('analysers.raw-for-an-hour')}" value="{number(analysers.experience.raw-for-an-hour)}" if="{layout.analysers.experience.raw}" through="" />

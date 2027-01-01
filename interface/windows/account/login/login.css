@@ -6,7 +6,7 @@
 
 .line { gap: var(--margin-tight); align-items: center; }
 .line > .name { width: 72px; flex-shrink: 0; white-space: nowrap; }
-.line > input { flex: 1; }
+.line > input { flex: 1; height: 20px; padding: 2px 1px 2px 4px; }
 
 .email { flex: 1; min-width: 0; position: relative; }
 .email > input { flex: 1; padding: 2px 20px 2px 4px; }
@@ -31,6 +31,7 @@
 .mute:active > .notes, .mute:checked > .notes { width: 13px; background-image: url(windows/account/login/mute-pressed.png); }
 .mute:disabled > .notes { width: 13px; background-image: url(windows/account/login/mute-disabled.png); }
 
+.remember { justify-content: space-between; align-items: center; }
 .related { gap: var(--margin-related); }
 .space { flex: 1; }
 #create { min-width: var(--button-wider); }

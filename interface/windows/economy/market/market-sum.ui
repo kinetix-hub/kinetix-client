@@ -2,5 +2,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- An amount of money in the offer that is being made. -->
 <component name="market-sum" props="name amount">
-  <row class="sum"><label text="{name}" /><label class="much" text="{number(amount)}" /><box class="gold" /></row>
+  <row class="sum"><label text="{name}" /><label class="worth" text="{number(amount)}" /><box class="gold" /></row>
 </component>

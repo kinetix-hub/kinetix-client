@@ -5,19 +5,18 @@
   <column class="choices">
     <row class="line">
       <box class="third"><search value="{stash-search}" /></box>
-      <box class="third"><select value="{layout.stash.order}" items="{stash.orders}" texts="stash.orders" /></box>
+      <box class="third middle"><select value="{layout.stash.order}" items="{stash.orders}" texts="stash.orders" /></box>
       <box class="third" />
     </row>
     <row class="line">
       <box class="third"><select value="{layout.stash.kind}" items="{stash.kinds}" texts="container.kinds" /></box>
-      <box class="third"><select value="{layout.stash.buyer}" items="{stash.buyers}" none="{tr('stash.no-buyer')}" /></box>
+      <box class="third middle"><select value="{layout.stash.buyer}" items="{stash.buyers}" none="{tr('stash.no-buyer')}" /></box>
       <box class="third" />
     </row>
   </column>
   <column class="things">
     <row class="slots">
-      <item-slot for="one in stash.things" of="{one.thing}"
-        hint="{tr('stash.about', amount: number(one.units), name: one.name, npc: number(one.npc), market: number(one.market))}" />
+      <item-slot for="one in stash.things" of="{one.thing}" hint="{one.about}" />
     </row>
     <label class="hidden" text="{tr('stash.hidden', count: stash.hidden)}" if="{stash.hidden}" />
   </column>

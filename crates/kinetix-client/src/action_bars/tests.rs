@@ -187,7 +187,7 @@ impl Client {
         match side {
             Side::Bottom => {
                 let area = area("#action-bars");
-                Point { x: area.x + along, y: area.y + across }
+                Point { x: area.x + along, y: area.y + 2.0 + across }
             }
             Side::Left => Point { x: area("#map").x + across, y: area("#map").y + along },
             Side::Right => {
@@ -380,8 +380,9 @@ fn a_text_leaves_the_first_line_to_the_key_and_stays_in_the_middle() {
         client.put("1.8", say(text, Toward::Ahead));
         client.step();
         let area = |name: &str| client.stage.interface.area(name).unwrap();
+        // Two lines of ten pixels.
         let (room, letters) = (area("action-face > .text"), area("action-face > .text > .low > label"));
-        assert_eq!(letters.height, room.height * 2.0 / 3.0, "{text}: one line in the middle, or two below the key");
+        assert_eq!(letters.height, 20.0, "{text}: one line in the middle, or two below the key");
         assert_eq!(letters.bottom(), room.bottom(), "{text}");
         let sides = (letters.x - room.x) - (room.x + room.width - letters.x - letters.width);
         assert!(sides.abs() <= 1.0, "{text}: {sides}");

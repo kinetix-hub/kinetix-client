@@ -1,5 +1,6 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-plain = "Estilo padrão"
-compact = "Estilo compacto, com condições"
+plain = "Mudar para o estilo padrão"
+compact = "Mudar para o estilo compacto"
+hint = "Clique com o botão direito para mais opções"

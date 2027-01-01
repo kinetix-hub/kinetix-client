@@ -32,8 +32,13 @@ dialog > .content { gap: var(--margin-unrelated); }
 /* What a page is made of. */
 .options-page, shown-bars, language-lines { gap: var(--margin-related); flex-shrink: 0; }
 
+.options-page.close { gap: 4px; }
+
 .line, option-choice, option-amount { flex-direction: row; align-items: center; gap: var(--margin-related); padding: 0 5px 0 0; }
 .name { width: var(--option-label); flex-shrink: 1; }
+.short > .name { width: auto; }
+.long > select { width: 200px; }
+.device > select { margin-left: 15px; }
 .wide { flex: 1; min-width: 0; }
 .line > help, option-choice > help { margin-left: auto; }
 .line > checkbox { margin-right: var(--margin-related); }
@@ -59,6 +64,17 @@ shown-bars > help { position: absolute; top: 5px; right: 5px; }
 }
 .part > volume-amount > option-amount { padding: 0; min-height: 12px; border-image-source: none; }
 .inside { padding: 0 0 0 17px; }
+/* In a group the lines have no frame of their own. */
+.part > option, .half > option, .part > option-amount, .part > option-choice, .part > .line { padding: 0; min-height: 12px; border-image-source: none; }
+.part > option-amount.inside { padding: 0 0 0 17px; }
+.apart { gap: var(--margin-unrelated); }
+.apart > .line { gap: var(--margin-unrelated); }
+.halves { flex-direction: row; gap: var(--margin-unrelated); }
+.half { flex: 1; min-width: 0; gap: var(--margin-related); }
+.between { width: 2px; align-self: stretch; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.clear > .line { gap: var(--margin-unrelated); }
+.clear .name { width: 170px; }
+.clear > help { position: absolute; top: 5px; right: 5px; }
 .widest { width: 128px; }
 .with-help { justify-content: space-between; align-items: center; }
 
@@ -74,8 +90,15 @@ option-amount {
 option-amount > .amount { flex: 1; min-width: 0; }
 /* So that the bars are one below the other. */
 option-amount > .no-help { width: 12px; }
+basic-page .no-help, ui-sounds-page .no-help, battle-sounds-page .no-help { display: none; }
+/* Less than what a keyboard waits. */
+.warned-short > .amount { color: #ff9854; }
+.warned-very-short > .amount { color: #d33c3c; }
+.warned-short > help { background-image: url(components/help/warning.png); }
+.warned-very-short > help { background-image: url(components/help/danger.png); }
+.warned-none > help { opacity: 0; }
 
-.warning { flex-shrink: 0; padding: 0 5px; color: var(--text-short); }
+.warning { flex-shrink: 0; color: #ff9854; }
 
 .group {
   padding: 1px;
@@ -114,7 +137,7 @@ menu-entry .arrow {
   height: 7px;
   background-image: url(windows/settings/options/menu-arrow.png);
 }
-menu-entry .closed { position: absolute; right: 5px; width: 7px; height: 7px; }
+menu-entry .closed { position: absolute; right: 6px; width: 7px; height: 7px; }
 menu-entry .down { right: 0; background-image: url(windows/settings/options/menu-arrow-down.png); }
 .icon.basic { background-image: url(windows/settings/options/menu-basic.png); }
 .icon.hotkeys { height: 9px; background-image: url(windows/settings/options/menu-hotkeys.png); }
@@ -127,7 +150,7 @@ menu-entry .down { right: 0; background-image: url(windows/settings/options/menu
 .icon.help { background-image: url(windows/settings/options/menu-help.png); }
 
 /* At the bottom of the page, on the right. */
-#reset { margin-top: auto; align-self: end; }
+.bottom { margin-top: auto; justify-content: end; }
 
 .footer { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
 .footer > .space { flex: 1; }

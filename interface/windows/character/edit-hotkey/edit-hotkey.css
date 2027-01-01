@@ -4,12 +4,12 @@
 #edit-hotkey { width: 400px; }
 #edit-hotkey > .content { gap: var(--margin-unrelated); }
 .key {
-  height: 22px;
+  height: 33px;
   align-items: center;
   justify-content: center;
-  background-color: var(--field);
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }
-.warning { height: 13px; color: var(--text-short); }
-.answers { justify-content: end; gap: var(--margin-unrelated); }
+.centred { text-align: center; }
+.warning { height: 13px; color: var(--tab-news); }
+.answers { justify-content: end; gap: var(--margin-related); }

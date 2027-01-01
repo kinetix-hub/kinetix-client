@@ -1,7 +1,9 @@
 /* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
 /* SPDX-License-Identifier: GPL-3.0-only */
 
-#hunt-analyser { min-height: 60px; height: 240px; }
-side-panel > .content { padding: 5px 3px; gap: var(--margin-tight); }
+#hunt-analyser { min-height: 57px; height: 240px; }
+side-panel > .content { padding: 2px; gap: var(--margin-related); overflow-y: scroll; }
 side-panel > .header > .icon { background-image: url(windows/analysers/hunt-analyser/icon.png); }
-.entry { padding: 0 0 0 var(--margin-unrelated); }
+.entries { flex-shrink: 0; }
+/* As wide as two spaces. */
+.entry { padding: 0 0 0 6px; }

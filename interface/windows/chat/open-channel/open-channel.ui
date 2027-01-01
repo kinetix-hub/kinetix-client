@@ -6,7 +6,7 @@
     <label for="channel in open-channel.list" class="channel" text="{channel.name}"
       checked="{open-channel.chosen == channel.number}" reveal="{open-channel.chosen == channel.number}" />
   </column>
-  <label text="{tr('open-channel.private')}" />
+  <label class="private" text="{tr('open-channel.private')}" />
   <input id="name" value="{open-channel.name}" most="29" />
   <separator />
   <row class="buttons">

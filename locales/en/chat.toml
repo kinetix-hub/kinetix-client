@@ -10,6 +10,11 @@ says = "{name} says:"
 whispers = "{name} whispers:"
 yells = "{name} yells:"
 casts = "{name} casts:"
+voice-hint = "Adjust chat distance"
+mode-hint = "Enable/disable chat"
+prompt = "Type here to chat"
+close-hint = "Close this channel (Ctrl+E)"
+new-hint = "Open new channel (Ctrl+O)"
 
 [mode]
 on = "Chat On"

@@ -3,17 +3,20 @@
 
 /* Sizes of the official ManageLootContainerDialog.qml. */
 #manage-containers { width: 700px; }
-#manage-containers > .content { gap: var(--margin-unrelated); }
-.columns { height: 400px; gap: var(--margin-related); }
+#manage-containers > .content { gap: var(--margin-related); }
+.columns { height: 368px; gap: var(--margin-related); }
 /* The official one has 279, where the words of other languages do not fit. */
 .places { width: 288px; flex-shrink: 0; }
 .list { flex: 1; min-width: 0; }
 .places, .list { min-height: 0; gap: var(--margin-related); }
 .middle { width: 142px; flex-shrink: 0; gap: var(--margin-related); }
 option, search { flex-shrink: 0; }
+search { height: 22px; }
+search > input { height: 20px; }
+search > icon-button { width: 20px; height: 20px; }
 
-.sides { justify-content: end; flex-shrink: 0; gap: var(--margin-related); margin-right: 19px; }
-.side { width: 84px; }
+.sides { justify-content: end; flex-shrink: 0; gap: var(--margin-related); }
+.side { width: 80px; }
 .rows {
   flex: 1;
   min-height: 0;

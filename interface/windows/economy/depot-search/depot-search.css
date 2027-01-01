@@ -3,17 +3,22 @@
 
 /* Sizes of the official DepotSearchWidget.qml and MarketCategorySelection.qml, as they are at the side. */
 #depot-search { height: 369px; min-height: 300px; max-height: 411px; }
-side-panel > .content { padding: 2px; }
+side-panel > .content { padding: 0; }
 side-panel > .header > .icon { background-image: url(windows/economy/depot-search/icon.png); }
 
-.list, .found { flex: 1; min-height: 0; gap: var(--margin-related); }
-.bottom { justify-content: end; gap: var(--margin-related); flex-shrink: 0; }
+column.list, .found { flex: 1; min-height: 0; }
+column.list { gap: var(--margin-related); }
+.found { gap: var(--margin-tight); padding: 0 0 2px 0; }
+catalogue > select, catalogue > label, catalogue > checkbox, catalogue > .filters, catalogue > .looking { margin-left: 2px; margin-right: 2px; }
+catalogue > select { width: auto; }
+catalogue .filters { gap: var(--margin-tight); }
+catalogue > .filters { margin-top: -3px; }
+.bottom { justify-content: end; gap: var(--margin-related); flex-shrink: 0; margin: 0 2px 2px 2px; }
 icon-button .icon.refresh { width: 13px; height: 13px; background-image: url(windows/economy/depot-search/refresh.png); }
 icon-button .icon.show { width: 14px; height: 14px; background-image: url(windows/economy/depot-search/show.png); }
-icon-button:disabled > .icon { opacity: 0.4; }
 
-.what { padding: 2px; flex-shrink: 0; }
-.places { flex-shrink: 0; gap: var(--margin-related); }
+.what { padding: 2px 2px 0 2px; flex-shrink: 0; margin-bottom: 3px; }
+.places { flex-shrink: 0; gap: var(--margin-related); padding: 0 2px; }
 .place { flex: 1; min-width: 0; gap: var(--margin-tight); }
 .store { width: 100%; height: 36px; }
 icon-button .icon.depot { width: 31px; height: 24px; background-image: url(windows/economy/depot-search/depot.png); }
@@ -21,8 +26,9 @@ icon-button .icon.stash { width: 32px; height: 32px; background-image: url(windo
 icon-button .icon.inbox { width: 30px; height: 25px; background-image: url(windows/economy/depot-search/inbox.png); }
 .units { text-align: right; }
 .stored { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
-.slots { flex-wrap: wrap; gap: 3px; padding: 2px 0 2px 2px; flex-shrink: 0; }
-row.stash { gap: var(--margin-related); align-items: center; padding: 2px; flex-shrink: 0; }
+.slots { flex-wrap: wrap; gap: 3px; padding: 0 0 2px 7px; flex-shrink: 0; }
+row.stash { gap: var(--margin-related); align-items: center; padding: 0 2px 0 7px; flex-shrink: 0; }
 .retrieve { width: 86px; }
-.take { flex-shrink: 0; }
-.note { flex-shrink: 0; text-align: center; color: var(--text-disabled); }
+/* Its place stays when it is not seen. */
+.taking { height: 20px; flex-shrink: 0; align-items: center; }
+.take { min-width: 128px; }

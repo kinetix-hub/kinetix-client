@@ -4,7 +4,7 @@
 /* Sizes of the official MinimapPanel.qml. */
 #minimap { padding: 2px 6px; }
 .top { height: 111px; justify-content: space-between; }
-.room { width: 108px; height: 111px; border-image-source: url(components/item-slot/frame.png); border-image-slice: 1; }
+.room { width: 108px; height: 111px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
 .world { position: absolute; left: 1px; top: 1px; width: 106px; height: 109px; overflow: hidden; }
 .world > map-mark-icon { position: absolute; }
 .crosshair { position: absolute; width: 6px; height: 6px; background-image: url(shell/minimap/crosshair-light.png); }

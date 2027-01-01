@@ -481,6 +481,7 @@ impl ApplicationHandler<Signal> for App {
             WindowEvent::ModifiersChanged(modifiers) => {
                 self.modifiers = modifiers.state();
                 self.hands.held = held(self.modifiers);
+                self.stage.interface.hold(self.modifiers.shift_key(), self.modifiers.control_key());
             }
             WindowEvent::Focused(false) => {
                 interface.close_popups(None);

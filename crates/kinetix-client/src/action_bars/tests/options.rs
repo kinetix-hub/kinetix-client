@@ -42,3 +42,20 @@ fn the_options_say_which_bars_are_seen_and_how_the_buttons_look() {
     client.step();
     assert_eq!(client.face("1.1", "look"), Value::Text("empty".into()));
 }
+
+#[test]
+fn a_bar_is_marked_to_be_cleared_by_its_button() {
+    let mut client = Client::new();
+    client.put("1.1", say("exura", Toward::Ahead));
+    client.stage.change("options.advanced", true.into());
+    client.stage.change("options.page", "action-bars".into());
+    client.stage.open_window("options");
+    client.step();
+    client.step();
+    let button = client.stage.interface.area(".clear button").unwrap();
+    assert_eq!((button.width, button.height), (43.0, 20.0));
+    client.click(Mouse::Left, Point { x: button.x + 20.0, y: button.y + 10.0 });
+    client.step();
+    assert!(client.stage.is_true("options.action-bars.0.bars.0.clear"));
+    assert!(client.face("1.1", "look") != Value::Text("empty".into()), "only with Ok or Apply");
+}

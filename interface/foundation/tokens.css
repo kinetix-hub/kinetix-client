@@ -5,6 +5,7 @@
 :root {
   --text-dialog: #c0c0c0;
   --text-caption: #909090;
+  --text-caption: #dfdfdf;
   --text-button: #c0c0c0;
   --text-highlight: #f4f4f4;
   --text-disabled: #707070;
@@ -36,8 +37,8 @@
   --speech-outline: #000000;
 
   --tab-idle: #7f7f7f;
-  --tab-current: #f0f0f0;
-  --tab-news: #f86060;
+  --tab-current: #dfdfdf;
+  --tab-news: #f75f5f;
 
   --bar-empty: #000000;
   --bar-experience: #c00000;
@@ -64,7 +65,7 @@
   --refuses: #ff0000;
   --news: #ffffff;
   --text-over-item: #bfbfbf;
-  --text-over-action: #f4f4f4;
+  --text-over-action: #dfdfdf;
   --waiting: #000000;
   --waiting-left: #ffffff;
   --inspector-line: #60f8f8;

@@ -3,7 +3,18 @@
 
 #assign-object { width: 300px; }
 #assign-object > .content { gap: var(--margin-unrelated); }
-.what { gap: var(--margin-unrelated); align-items: center; }
-.ways, .way { gap: var(--margin-related); }
-.smart { margin-left: var(--margin-content); }
-.answers { justify-content: end; gap: var(--margin-unrelated); }
+.what, .chosen, .ways, .way { gap: var(--margin-related); }
+.chosen { width: 86px; flex-shrink: 0; }
+.picture {
+  overflow: hidden;
+  height: 86px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+/* Twice its size, as in the official: a thing in 64 pixels has its own. */
+.picture > item { width: 128px; height: 128px; flex-shrink: 0; }
+.ways { flex: 1; min-width: 0; }
+.smart { margin-left: 17px; }
+.answers { justify-content: end; gap: var(--margin-related); }

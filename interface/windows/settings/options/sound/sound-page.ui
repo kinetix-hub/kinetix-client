@@ -4,10 +4,9 @@
 <component name="sound-page" class="options-page">
   <label class="warning" if="{!sound.ready}" text="{tr('options.sound.missing')}" />
   <column class="options-page" disabled="{!sound.ready}">
-    <row class="line">
-      <label class="name" text="{tr('options.sound.device')}" />
+    <row class="line device" hint="{tr('options.sound.device-hint')}">
+      <label text="{tr('options.sound.device')}" />
       <select id="sound-device" class="wide" value="{options.sound.device}" items="{sound.devices}" none="{tr('options.sound.any-device')}" />
-      <help text="{tr('options.help.sound-device')}" />
     </row>
     <volume-amount id="master-volume" name="{tr('options.sound.master')}" value="{options.sound.master}" />
     <column class="options-page" disabled="{options.sound.master == 0}">

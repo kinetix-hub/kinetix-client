@@ -3,9 +3,9 @@
 <!-- The first half goes one by one and the other faster and faster. `place` goes from 0 to 1000, and `steps` is what the
      buttons at the ends ask for. The client says what amount each place is. -->
 <component name="place-slider" props="place steps">
-  <box class="less" step="{steps}" to="-1" limits="-1 1" repeats="" />
+  <box class="less" step="{steps}" to="-1" limits="-1000 1000" repeats="" hint="{tr('common.slider')}" />
   <box class="track" drag="{place}" limits="0 1000" grip="12">
     <box class="room"><box class="handle" style="left: {percent(place, from: 0, to: 1000)}%" /></box>
   </box>
-  <box class="more" step="{steps}" to="1" limits="-1 1" repeats="" />
+  <box class="more" step="{steps}" to="1" limits="-1000 1000" repeats="" hint="{tr('common.slider')}" />
 </component>

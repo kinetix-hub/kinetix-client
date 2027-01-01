@@ -13,6 +13,7 @@ only-stored = "Só o que há no locker"
 items = "Itens:"
 no-buyer = "Nenhum comerciante"
 hidden = "E mais {count}. Procure para ver."
+search = "Busca:"
 
 [classes]
 all = "Todas"

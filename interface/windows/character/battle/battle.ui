@@ -5,7 +5,7 @@
   menu="{true}" menu-hint="{tr('battle.configure')}" add="{list.others}" add-hint="{list.another-hint}"
   expands="{true}" expanded="{list.has-filters}" style="min-height: {list.least-height}px">
   <column class="filters" if="{list.has-filters}">
-    <row class="buttons" for="line in list.filters">
+    <row class="filter-line" for="line in list.filters">
       <box class="filter" for="filter in line" checked="{filter.shown}" hint="{filter.hint}">
         <box class="{'picture ' + filter.name}" through="" />
       </box>

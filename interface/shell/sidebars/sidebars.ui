@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- At the top corners of the game: more or fewer bars at each side. And what was closed because there was no room. -->
 <box id="sidebars" dock="top" through="">
-  <column class="left">
+  <column class="{'left bars-' + layout.sidebars.left}">
     <box class="add" step="{layout.sidebars.left}" to="1" limits="0 4" disabled="{!layout.sidebars.can-add-left}"
       hint="{tr('sidebars.add-' + layout.sidebars.can-add-left)}" />
     <box class="remove" step="{layout.sidebars.left}" to="-1" limits="0 4" disabled="{!layout.sidebars.can-remove-left}"

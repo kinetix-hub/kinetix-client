@@ -140,13 +140,28 @@ impl Stash {
         sort(&mut rows, &given.order);
         let hidden = rows.len().saturating_sub(MOST_SHOWN);
         rows.truncate(MOST_SHOWN);
+        let written = |name: &str, place: &str, amount: u64| {
+            stage.interface.translate(&format!("stash.{name}"), &[(place, Value::Number(amount as f64))])
+        };
         let things = rows.into_iter().map(|row| {
             let (npc, market) = (row.npc as f64, row.market as f64);
+            let mut about =
+                vec![stage.interface.translate(
+                    "stash.about",
+                    &[("amount", Value::Number(row.amount.into())), ("name", row.name.into())],
+                )];
+            if row.npc > 0 {
+                about.push(written("npc-value", "price", row.npc));
+            }
+            if files.trade(row.id).market.is_some() {
+                about.push(written("market-value", "price", row.market));
+            }
             Value::map([
                 ("number", u32::from(row.id).into()),
                 ("name", row.name.into()),
                 ("units", row.amount.into()),
                 ("thing", thing(row.id, 0, row.amount)),
+                ("about", about.join("\n").into()),
                 ("npc", Value::Number(npc)),
                 ("market", Value::Number(market)),
             ])

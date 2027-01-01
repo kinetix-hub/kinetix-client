@@ -2,28 +2,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The bars with actions: which are seen, and what is over their buttons. -->
 <component name="buttons-page" class="options-page">
-  <frame if="{options.action-bars}" caption="{tr('options.buttons.shown')}"><shown-bars /></frame>
-  <frame caption="{tr('options.buttons.look')}">
-    <option id="button-key" text="{tr('options.buttons.key')}"
-      help="{tr('options.help.key')}" value="{options.buttons.key}" />
-    <option id="button-amount" text="{tr('options.buttons.amount')}"
-      help="{tr('options.help.amount')}" value="{options.buttons.amount}" />
-    <option id="button-parameter" text="{tr('options.buttons.parameter')}"
-      help="{tr('options.help.parameter')}" value="{options.buttons.parameter}" />
-    <option id="button-wait" text="{tr('options.buttons.wait')}"
-      help="{tr('options.help.wait')}" value="{options.buttons.wait}" />
-    <option id="button-seconds" text="{tr('options.buttons.seconds')}"
-      help="{tr('options.help.seconds-of-wait')}" value="{options.buttons.seconds}" />
-    <option id="button-hint" text="{tr('options.buttons.hint')}"
-      help="{tr('options.help.hint')}" value="{options.buttons.hint}" />
-    <option id="button-inserts" text="{tr('options.buttons.inserts')}"
-      help="{tr('options.help.inserts')}" value="{options.buttons.inserts}" />
-  </frame>
-  <frame if="{options.action-bars}" caption="{tr('options.buttons.clear')}">
-    <row class="line clear" for="side in options.action-bars">
+  <shown-bars if="{options.action-bars}" />
+  <option id="button-key" text="{tr('options.buttons.key')}"
+    help="{tr('options.help.key')}" value="{options.buttons.key}" />
+  <option id="button-amount" text="{tr('options.buttons.amount')}"
+    help="{tr('options.help.amount')}" value="{options.buttons.amount}" />
+  <option id="button-parameter" text="{tr('options.buttons.parameter')}"
+    help="{tr('options.help.parameter')}" value="{options.buttons.parameter}" />
+  <option id="button-wait" text="{tr('options.buttons.wait')}"
+    help="{tr('options.help.wait')}" value="{options.buttons.wait}" />
+  <option id="button-seconds" text="{tr('options.buttons.seconds')}"
+    help="{tr('options.help.seconds-of-wait')}" value="{options.buttons.seconds}" />
+  <option id="button-hint" text="{tr('options.buttons.hint')}"
+    help="{tr('options.help.hint')}" value="{options.buttons.hint}" />
+  <option id="button-inserts" text="{tr('options.buttons.inserts')}"
+    help="{tr('options.help.inserts')}" value="{options.buttons.inserts}" />
+  <column class="part clear" if="{options.action-bars}">
+    <row class="line" for="side in options.action-bars">
       <label class="name" text="{tr('options.buttons.side.' + side.id)}" />
-      <checkbox for="bar in side.bars" text="{tr('options.interface.bar', number: bar.number)}" value="{bar.clear}" />
-      <help text="{tr('options.help.clear')}" />
+      <button for="bar in side.bars" text="{tr('options.interface.bar', number: bar.number)}" toggle="{bar.clear}" checked="{bar.clear}" />
     </row>
-  </frame>
+    <help text="{tr('options.help.clear')}" />
+  </column>
 </component>

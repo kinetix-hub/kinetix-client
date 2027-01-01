@@ -3,4 +3,4 @@
 
 #trade-warning { width: 300px; }
 #trade-warning > .content { gap: var(--margin-unrelated); }
-.answers { justify-content: end; gap: var(--margin-unrelated); }
+.answers { justify-content: end; gap: var(--margin-related); }

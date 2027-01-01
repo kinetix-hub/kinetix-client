@@ -1,38 +1,32 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="hud-page" class="options-page">
-  <frame caption="{tr('options.hud.own')}">
-    <option id="own-shown" text="{tr('options.hud.own-shown')}"
-      help="{tr('options.help.own-shown')}" value="{options.own.shown}" />
-    <option text="{tr('options.hud.own-bars')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.own-bars')}" value="{options.show-bars}" />
-    <option text="{tr('options.hud.arcs')}" disabled="{true}"
-      help="{tr('options.help.arcs')}" value="{options.show-arcs}" />
-    <option id="own-name" text="{tr('options.hud.name')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.name')}" value="{options.own.name}" />
-    <option id="own-health" text="{tr('options.hud.health')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.health')}" value="{options.own.health}" />
-    <option id="own-mana" text="{tr('options.hud.mana')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.mana')}" value="{options.own.mana}" />
-    <option id="own-harmony" text="{tr('options.hud.harmony')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.harmony')}" value="{options.own.harmony}" />
-    <option id="own-marks" text="{tr('options.hud.marks')}" disabled="{!options.own.shown}"
-      help="{tr('options.help.marks')}" value="{options.own.marks}" />
-  </frame>
-  <frame caption="{tr('options.hud.others')}">
-    <option id="others-shown" text="{tr('options.hud.others-shown')}"
-      help="{tr('options.help.others-shown')}" value="{options.others.shown}" />
-    <option id="others-name" text="{tr('options.hud.name')}" disabled="{!options.others.shown}"
-      help="{tr('options.help.name')}" value="{options.others.name}" />
-    <option id="others-health" text="{tr('options.hud.health')}" disabled="{!options.others.shown}"
-      help="{tr('options.help.health')}" value="{options.others.health}" />
-    <option id="others-marks" text="{tr('options.hud.marks')}" disabled="{!options.others.shown}"
-      help="{tr('options.help.marks')}" value="{options.others.marks}" />
-    <option id="others-npc-icons" text="{tr('options.hud.npc-icons')}" disabled="{!options.others.shown}"
-      help="{tr('options.help.npc-icons')}" value="{options.others.npc-icons}" />
-  </frame>
-  <frame caption="{tr('options.hud.around')}">
-    <option id="show-status-bar" text="{tr('options.hud.status-bar')}"
+  <row class="part halves">
+    <column class="half">
+      <option id="own-shown" text="{tr('options.hud.own-shown')}" help="{tr('options.help.own-shown')}" value="{options.own.shown}" />
+      <column class="options-page inside" disabled="{!options.own.shown}">
+        <checkbox text="{tr('options.hud.own-bars')}" value="{options.show-bars}" />
+        <checkbox id="own-name" text="{tr('options.hud.name')}" value="{options.own.name}" />
+        <checkbox id="own-health" text="{tr('options.hud.health')}" value="{options.own.health}" />
+        <checkbox id="own-mana" text="{tr('options.hud.mana')}" value="{options.own.mana}" />
+        <checkbox id="own-harmony" text="{tr('options.hud.harmony')}" value="{options.own.harmony}" />
+        <checkbox id="own-marks" text="{tr('options.hud.marks')}" value="{options.own.marks}" />
+      </column>
+    </column>
+    <box class="between" />
+    <column class="half">
+      <option id="others-shown" text="{tr('options.hud.others-shown')}" help="{tr('options.help.others-shown')}" value="{options.others.shown}" />
+      <column class="options-page inside" disabled="{!options.others.shown}">
+        <checkbox id="others-name" text="{tr('options.hud.name')}" value="{options.others.name}" />
+        <checkbox id="others-health" text="{tr('options.hud.health')}" value="{options.others.health}" />
+        <checkbox id="others-marks" text="{tr('options.hud.marks')}" value="{options.others.marks}" />
+        <checkbox id="others-npc-icons" text="{tr('options.hud.npc-icons')}" value="{options.others.npc-icons}" />
+      </column>
+    </column>
+  </row>
+  <column class="part">
+    <option text="{tr('options.hud.arcs')}" disabled="{true}" help="{tr('options.help.arcs')}" value="{options.show-arcs}" />
+  </column>
+  <option id="show-status-bar" text="{tr('options.hud.status-bar')}"
       help="{tr('options.help.status-bar')}" value="{options.status-bar}" />
-  </frame>
 </component>

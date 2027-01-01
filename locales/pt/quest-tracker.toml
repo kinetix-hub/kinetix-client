@@ -3,7 +3,7 @@
 
 title = "Rastreador"
 add = "Adicionar quest"
-configure = "Escolher o que o rastreador faz"
+configure = "Clique aqui para configurar o rastreador de quests."
 show = "Mostrar no diário"
 leave = "Remover"
 leave-all = "Remover todas"

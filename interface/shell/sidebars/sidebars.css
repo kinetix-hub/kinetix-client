@@ -4,8 +4,10 @@
 /* Over the status bar, which leaves room for these buttons. */
 #sidebars { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; }
 .left, .right { position: absolute; top: 0; }
-.left { left: 0; }
-.right { right: 0; }
+/* Two pixels over the edge of the bars at the sides. */
+.left { left: -2px; }
+.left.bars-0 { left: 0; }
+.right { right: -2px; }
 
 .add, .remove { width: 9px; height: 27px; click-sounds: var(--button-sounds); }
 .left > .add { background-image: url(shell/sidebars/left-add.png); }

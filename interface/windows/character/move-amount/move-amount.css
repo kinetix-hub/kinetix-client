@@ -6,4 +6,4 @@
 .what { gap: var(--margin-unrelated); }
 .how-many { flex: 1; min-width: 0; gap: var(--margin-related); }
 .how-many > amount-slider { width: 100%; }
-.buttons { justify-content: end; gap: var(--margin-unrelated); }
+.buttons { justify-content: end; gap: var(--margin-related); }

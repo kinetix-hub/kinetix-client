@@ -35,7 +35,6 @@ quiet = "Não avisar ao negociar grandes quantidades"
 
 [warning]
 title = "Atenção"
-about-to-buy = "Você está prestes a comprar {amount} {name}."
-about-to-sell = "Você está prestes a vender {amount} {name}."
-ask = "Quer mesmo continuar?"
+about-to-buy = "Você vai comprar {amount} itens.\nQuer mesmo continuar?"
+about-to-sell = "Você vai vender {amount} itens.\nQuer mesmo continuar?"
 quiet = "Não mostrar este aviso de novo"

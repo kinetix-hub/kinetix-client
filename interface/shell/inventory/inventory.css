@@ -46,6 +46,7 @@ amount-box {
 amount-box > .caption { margin-top: -1px; font-size: 8px; line-height: 10px; color: var(--text-over-item); }
 amount-box > .value { margin-top: -1px; font-size: 9px; line-height: 11px; font-weight: normal; color: var(--text-over-item); }
 amount-box > .value.worse { color: var(--text-short); }
+amount-box > .value.better { color: var(--text-better); }
 
 .top { justify-content: space-between; }
 combat-controls { width: 42px; }
@@ -65,9 +66,10 @@ combat-controls > .expert:disabled { background-image: url(shell/inventory/exper
   click-sounds: var(--button-sounds);
 }
 .secure:active, .secure:checked { border-image-source: url(components/button/pressed.png); }
-.hand { position: absolute; left: 4px; top: 3px; width: 14px; height: 14px; background-image: url(shell/inventory/secure.png); }
+.hand { position: absolute; left: 24px; top: 3px; width: 14px; height: 14px; background-image: url(shell/inventory/secure.png); }
 .secure:checked > .hand { background-image: url(shell/inventory/not-secure.png); }
-.pvp { position: absolute; left: 20px; top: 5px; font-size: 8px; line-height: 10px; color: var(--text-button); }
+.secure:active > .hand, .secure:checked > .hand { left: 25px; top: 4px; }
+.pvp { position: absolute; left: 8px; top: 5px; font-size: 8px; line-height: 10px; color: var(--text-button); }
 .modes { gap: 2px; }
 .pair { gap: 3px; }
 .mode { width: 20px; height: 20px; click-sounds: var(--button-sounds); }
@@ -83,7 +85,9 @@ combat-controls > .expert:disabled { background-image: url(shell/inventory/exper
 combat-controls.small { flex-direction: row; width: 112px; }
 combat-controls.small > .stand, combat-controls.small > .chase, combat-controls.small > .secure { margin-bottom: 0; }
 combat-controls.small > .secure { width: 20px; }
+.secure:active > .pvp, .secure:checked > .pvp { left: 9px; top: 6px; }
 combat-controls.small .hand { left: 3px; }
+combat-controls.small .secure:active > .hand, combat-controls.small .secure:checked > .hand { left: 4px; }
 combat-controls.small > .modes { position: absolute; right: 0; top: 0; }
 .expert-small { position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; background-image: url(shell/inventory/expert-small.png); click-sounds: var(--button-sounds); }
 .expert-small:active, .expert-small:checked { background-image: url(shell/inventory/expert-small-pressed.png); }

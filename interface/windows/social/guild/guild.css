@@ -52,7 +52,7 @@ guild-search, guild-settings { flex: 1; min-height: 0; gap: var(--margin-unrelat
 .info { white-space: normal; }
 .top { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
 .top > search { width: 260px; }
-.line { min-height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
+row.line { min-height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
 .line > .what { width: 140px; }
 .field { flex: 1; }
 .motto { height: 80px; flex-shrink: 0; }
@@ -77,7 +77,7 @@ guild-faces { flex: 1; min-height: 0; }
 .empty { padding: 2px; color: var(--text-disabled); }
 .face { width: 32px; }
 .wide { flex: 1; min-width: 0; }
-.mark { width: 20px; align-items: center; justify-content: center; }
+table-title.mark, table-cell.mark { width: 20px; align-items: center; justify-content: center; }
 .name { width: 150px; }
 .vocation { width: 110px; }
 .level, .few { width: 50px; }

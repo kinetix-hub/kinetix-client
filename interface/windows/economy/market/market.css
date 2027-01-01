@@ -3,21 +3,26 @@
 
 /* Sizes of the official market.qml, MarketOffersView.qml, MarketOwnOffers.qml and MarketHistoryView.qml. */
 #market { width: 1000px; }
-.page { height: 560px; min-height: 0; flex-shrink: 1; gap: var(--margin-unrelated); }
+.page { height: 558px; min-height: 0; flex-shrink: 1; gap: var(--margin-unrelated); }
 .choosing { width: 160px; flex-shrink: 0; min-height: 0; }
-catalogue .kinds { height: 137px; }
+/* As in the official, the place of the trader stays empty. */
+catalogue .kinds { height: 137px; margin-bottom: 25px; }
 market-offers, market-details, market-side, market-past { flex: 1; min-width: 0; min-height: 0; }
-.offers { flex: 1; min-height: 0; min-width: 0; gap: var(--margin-related); }
+.offers { flex: 1; min-height: 0; min-width: 0; gap: var(--margin-unrelated); }
+.making-of { flex-shrink: 0; gap: var(--margin-related); }
+market-past .side { gap: var(--margin-unrelated); }
 .side { flex: 1; min-height: 0; gap: var(--margin-related); }
 
-.line { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+row.line { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
 .what { flex: 1; min-width: 0; }
 .units { width: 45px; text-align: right; }
-.much { width: 110px; text-align: right; }
+.much { width: 72px; text-align: right; }
+.total { margin-left: var(--margin-unrelated); }
+.beside { margin-left: -3px; }
 amount-slider { width: 150px; }
 .gold { width: 9px; height: 9px; flex-shrink: 0; background-image: url(components/balance/gold.png); }
 
-.list { flex: 1; }
+table.list { flex: 1; }
 .by { width: 244px; }
 .ware { flex: 1; min-width: 0; }
 .number { width: 130px; justify-content: end; }
@@ -25,23 +30,28 @@ amount-slider { width: 150px; }
 .money-of { width: 110px; justify-content: end; }
 .time { width: 150px; }
 .status { width: 70px; }
-.possible-false { color: var(--text-disabled); }
+.possible-false { color: var(--text-away); }
 .hidden { color: var(--text-disabled); padding: 2px; }
 
-.making { gap: var(--margin-unrelated); flex-shrink: 0; }
-.sides { width: 70px; gap: var(--margin-related); }
-.numbers { flex: 1; gap: var(--margin-related); }
-.numbers .name { width: 100px; }
-.price { width: 100px; text-align: right; }
-.sums { width: 220px; gap: var(--margin-tight); }
+.making { gap: 15px; flex-shrink: 0; }
+.sides { gap: var(--margin-related); }
+.numbers { gap: var(--margin-related); }
+.names { align-items: end; }
+.names > .lower { margin-top: 17px; }
+.price { width: 150px; }
+.gold.inside { position: absolute; right: 3px; top: 3px; }
+.sums { width: 200px; gap: var(--margin-related); }
+.sums > separator { margin: -3px 0; }
 .sum { align-items: center; gap: var(--margin-related); }
-.sum > label { flex: 1; }
-.end { justify-content: end; gap: var(--margin-unrelated); }
+.sum > label { width: 82px; text-align: right; }
+.sum > .worth { flex: 1; width: auto; }
+.end { justify-content: end; }
 .told { flex: 1; }
-.cancel { width: 80px; }
+.cancel { width: 64px; }
+/* Where the history has one column more. */
+.room-of-status { width: 70px; }
 
 separator { margin: var(--margin-unrelated) 0; }
-.offers separator { margin: 0; }
 .bottom { gap: var(--margin-related); align-items: center; }
 .money { width: 130px; }
 .between { flex: 1; }

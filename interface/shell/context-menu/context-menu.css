@@ -10,6 +10,8 @@
   color: var(--text-menu);
   text-outline: var(--speech-outline);
 }
+/* More below it than above. */
+.entry > separator { margin-bottom: 3px; }
 .face { height: 16px; align-items: center; padding: 0 2px; }
 .face:hover { background-color: var(--menu-selection); }
 .text { flex-grow: 1; white-space: nowrap; }

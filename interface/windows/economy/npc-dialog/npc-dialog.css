@@ -39,9 +39,9 @@
 .picture { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; background-image: url(windows/economy/npc-dialog/words.png); }
 .word:active > .picture { left: 2px; top: 2px; }
 
-.entry { height: 20px; flex-shrink: 0; gap: var(--margin-tight); }
-.saying { flex: 1; }
-.mode { width: 70px; }
+.entry { height: 16px; flex-shrink: 0; gap: var(--margin-tight); }
+.saying { flex: 1; color: var(--text-field-channel); }
+.mode { width: 64px; height: 16px; }
 
 .flag {
   position: absolute;

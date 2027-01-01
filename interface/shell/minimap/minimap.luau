@@ -8,7 +8,7 @@ local WAYS = {
 }
 -- Of the official TibiaMapLayersSlider.qml, in pixels.
 local FIRST, BETWEEN, HIGH = 3, 4, 67
-local DRAGGED = 10
+local DRAGGED = 4
 local LAST = 15
 -- The ground: over it a click goes up, and under it down.
 local MIDDLE = 7

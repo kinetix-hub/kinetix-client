@@ -19,7 +19,7 @@ const ENDS: f32 = 2.0 * (17.0 + GAP);
 const LOCK_WIDTH: f32 = 12.0;
 const LOCK_HEIGHT: f32 = 16.0;
 /// The bar with the waits, with what is around it.
-const WAITS: f32 = 2.0 + 24.0 + 2.0;
+const WAITS: f32 = GAP + 24.0;
 /// Between the bars at the sides and the map: a line and a gap.
 const EDGE: f32 = 3.0;
 
@@ -71,7 +71,12 @@ impl ActionBars {
             bars => across(bars) + EDGE,
         });
         let waits = if self.has_waiting_bar { WAITS } else { 0.0 };
-        Taken { left: sides[0], right: sides[1], below: across(self.board.bars(Side::Bottom).len()) + waits }
+        let bars = match self.board.bars(Side::Bottom).len() {
+            0 => 0.0,
+            bars => GAP + across(bars),
+        };
+        // The same room stays under them, and alone when there is none.
+        Taken { left: sides[0], right: sides[1], below: bars + waits + GAP }
     }
 
     pub(super) fn forget_seen(&mut self, stage: &mut Stage) {

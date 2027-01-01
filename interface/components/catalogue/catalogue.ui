@@ -23,8 +23,8 @@
     <select value="{choice.class}" items="{data.classes}" texts="catalogue.classes" />
     <select value="{choice.tier}" items="{data.tiers}" texts="catalogue.tiers" />
   </row>
-  <checkbox text="{tr('catalogue.only-stored')}" value="{choice.only-stored}" />
-  <label text="{tr('catalogue.items')}" />
+  <checkbox class="only-stored" text="{tr('catalogue.only-stored')}" value="{choice.only-stored}" />
+  <label class="items" text="{tr('catalogue.items')}" />
   <column class="things">
     <row class="thing {'missing-' + one.is-empty}" for="one in data.things" set="{choice.chosen}" to="{one.key}" checked="{one.key == choice.chosen}">
       <item-slot of="{one.thing}" />
@@ -32,5 +32,11 @@
     </row>
     <label class="name" text="{tr('catalogue.hidden', count: data.hidden)}" if="{data.hidden}" />
   </column>
-  <search value="{choice.search}" />
+  <row class="looking">
+    <item-slot of="{data.picked}" />
+    <column class="field">
+      <label text="{tr('catalogue.search')}" />
+      <search value="{choice.search}" />
+    </column>
+  </row>
 </component>

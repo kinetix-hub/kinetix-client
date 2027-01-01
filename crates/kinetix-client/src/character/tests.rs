@@ -78,7 +78,7 @@ fn what_the_server_told_is_what_the_windows_show() {
     assert!((seen.width("#status-bar .life-30") - whole / 4.0).abs() < 1.0);
     seen.stage.point("#skills .line").unwrap();
     seen.stage.update();
-    assert!(seen.stage.interface.area("hint").is_some() && seen.shows("Less than 1% to go"));
+    assert!(seen.stage.interface.area("hint").is_some() && seen.shows("You have less than 1 percent to go"));
 }
 
 #[test]
@@ -155,7 +155,7 @@ fn what_the_player_hides_stays_hidden_the_next_time() {
     // The button of the title opens the menu, whose first entry hides every bar.
     seen.stage.click("#skills .menu").unwrap();
     seen.step();
-    assert!(seen.shows("Show All Bars"));
+    assert!(seen.shows("Show all Skill Bars"));
     let menu = seen.stage.interface.area("#context-menu").unwrap();
     seen.stage.interface.pointer_moved(menu.x + 20.0, menu.y + 10.0);
     seen.stage.interface.pointer_pressed();
@@ -183,11 +183,15 @@ fn nothing_of_a_character_stays_for_the_next() {
 }
 
 #[test]
-fn conditions_are_shown_in_the_compact_style() {
+fn conditions_are_shown_between_the_bars_or_below_them() {
     let mut seen = Seen::new("en", None);
     seen.hear(player(), Skills::default());
-    assert!(seen.stage.interface.area("#status-bar condition-bar").is_none_or(|area| area.is_empty()));
+    let place = |seen: &Seen| seen.stage.interface.area("#status-bar condition-bar").unwrap();
+    let (below, life) = (place(&seen), seen.stage.interface.area("#status-bar .vital").unwrap());
+    assert!(below.width == 103.0 && below.y >= life.bottom(), "{below:?} {life:?}");
     seen.stage.change(COMPACT, Value::Bool(true));
+    seen.stage.update();
+    assert!(place(&seen).y < life.bottom());
     let marks = 1 << 7 | 1 << 13 | 1 << 4 | 1 << 21 | 1 << 23 | 1 << 63;
     seen.state.apply(&Message::Conditions { marks, taint: 9 }, &|_| false).unwrap();
     seen.step();

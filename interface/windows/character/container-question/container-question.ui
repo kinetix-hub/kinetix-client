@@ -3,9 +3,10 @@
 <!-- Before something is done also in the containers that are inside of others, or a container goes empty to the stash. -->
 <dialog id="container-question" modal="" title="{tr('container.question.' + container-question.kind + '-title')}">
   <label class="text" text="{tr('container.question.' + container-question.kind)}" />
-  <checkbox text="{tr('container.question.silent')}" value="{container-question.silent}" />
   <separator />
   <row class="buttons">
+    <option text="{tr('container.question.silent')}" value="{container-question.silent}" />
+    <box class="between" />
     <button id="yes" text="{tr('common.yes')}" />
     <button id="no" text="{tr('common.no')}" />
   </row>

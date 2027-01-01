@@ -2,13 +2,13 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The buttons below the inventory: which are seen, and in which order. -->
 <component name="button-bar-page" class="options-page">
-  <button-list id="shown-buttons" class="seen" caption="{tr('options.button-bar.shown')}" help="{tr('options.help.shown-buttons')}"
+  <button-list id="shown-buttons" class="seen" caption="{tr('options.button-bar.shown')}"
     buttons="{options.button-bar.shown}" chosen="{options.button-bar.chosen}">
     <icon-button id="hide-button" icon="erase" hint="{tr('options.button-bar.hide')}" disabled="{!options.button-bar.chosen}" />
-    <icon-button id="button-up" icon="up" hint="{tr('options.button-bar.up')}" disabled="{!options.button-bar.chosen}" />
-    <icon-button id="button-down" icon="down" hint="{tr('options.button-bar.down')}" disabled="{!options.button-bar.chosen}" />
+    <icon-button id="button-up" icon="up" hint="{tr('options.button-bar.up')}" disabled="{!options.button-bar.can-go-up}" />
+    <icon-button id="button-down" icon="down" hint="{tr('options.button-bar.down')}" disabled="{!options.button-bar.can-go-down}" />
   </button-list>
-  <button-list id="hidden-buttons" caption="{tr('options.button-bar.hidden')}" help="{tr('options.help.hidden-buttons')}"
+  <button-list id="hidden-buttons" caption="{tr('options.button-bar.hidden')}"
     buttons="{options.button-bar.hidden}" chosen="{options.button-bar.chosen-hidden}">
     <icon-button id="show-button" icon="add" hint="{tr('options.button-bar.show')}" disabled="{!options.button-bar.chosen-hidden}" />
   </button-list>

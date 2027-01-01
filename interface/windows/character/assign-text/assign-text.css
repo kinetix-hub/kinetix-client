@@ -3,4 +3,5 @@
 
 #assign-text { width: 275px; }
 #assign-text > .content { gap: var(--margin-unrelated); }
-.answers { justify-content: end; gap: var(--margin-unrelated); }
+.what { gap: var(--margin-related); }
+.answers { justify-content: end; gap: var(--margin-related); }

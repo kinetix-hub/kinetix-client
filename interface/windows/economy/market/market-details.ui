@@ -7,5 +7,6 @@
     <text-area class="told" text="{market.about}" />
     <label text="{tr('market.statistics')}" />
     <text-area class="told" text="{market.days}" />
+    <box class="told" />
   </column>
 </component>

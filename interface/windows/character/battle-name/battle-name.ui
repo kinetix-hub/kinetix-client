@@ -1,8 +1,10 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <dialog id="battle-name" modal="" title="{tr('battle.menu.name')}">
-  <label class="text" text="{tr('battle.ask-name')}" />
-  <input id="name" value="{battle-name.text}" />
+  <column class="what">
+    <label class="text" text="{tr('battle.ask-name')}" />
+    <input id="name" value="{battle-name.text}" />
+  </column>
   <separator />
   <row class="buttons">
     <button id="ok" text="{tr('common.ok')}" />

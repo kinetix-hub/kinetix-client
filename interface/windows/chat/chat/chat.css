@@ -53,14 +53,14 @@
   scrollbar-images: var(--scrollbar);
 }
 
-.entry { height: 20px; flex-shrink: 0; gap: var(--margin-tight); }
+.entry { height: 16px; flex-shrink: 0; gap: var(--margin-tight); }
 #text { flex: 1; }
 .local-false > #text { color: var(--text-field-channel); }
-#mode { width: 70px; }
+#mode { width: 64px; height: 16px; }
 
 #voice {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   align-items: center;
   justify-content: center;
   border-image-source: url(components/button/normal.png);

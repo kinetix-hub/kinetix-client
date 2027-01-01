@@ -2,12 +2,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 hotkeys-page { flex: 1; min-height: 0; }
-hotkeys-page button { width: auto; padding: 0 6px; flex-shrink: 0; }
+hotkeys-page button { min-width: 45px; padding: 0 4px; flex-shrink: 0; }
+hotkeys-page #add-preset { min-width: 30px; }
+hotkeys-page #copy-preset { min-width: 35px; }
+hotkeys-page #new-action { min-width: 86px; }
+hotkeys-page .last > #reset { margin-left: auto; margin-top: 0; }
 hotkeys-page .line { flex-shrink: 0; padding: 0; }
-hotkeys-page select > .list { max-height: 239px; overflow-y: auto; scrollbar-images: var(--scrollbar); }
 hotkeys-page .modes {
   gap: var(--margin-unrelated);
-  height: 22px;
+  height: 23px;
   padding: 0 5px;
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;

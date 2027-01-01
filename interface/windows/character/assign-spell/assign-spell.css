@@ -5,25 +5,27 @@
 #assign-spell > .content { gap: var(--margin-unrelated); }
 .chosen { gap: var(--margin-related); align-items: center; }
 .picture { width: 32px; height: 32px; }
-.spells {
+.choice { gap: var(--margin-related); flex-shrink: 1; min-height: 0; }
+.list {
   height: 365px;
   min-height: 60px;
   flex-shrink: 1;
   padding: 1px;
-  overflow-y: scroll;
-  scrollbar-images: var(--scrollbar);
+  gap: var(--margin-related);
   background-color: var(--table);
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }
-.spell { height: 36px; flex-shrink: 0; padding: 2px; gap: var(--margin-related); align-items: center; }
-.spell:even { background-color: var(--table-row-other); }
+.list > search { flex-shrink: 0; }
+.spells { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+.spell { height: 34px; flex-shrink: 0; padding: 1px 2px; gap: var(--margin-tight); align-items: center; }
 .spell:checked { background-color: var(--table-selection); color: var(--text-highlight); }
 .spell > .about { flex: 1; min-width: 0; }
 .name, .words { white-space: nowrap; text-overflow: ellipsis; }
-.more { align-items: end; }
-.level { white-space: nowrap; }
+.more { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+.level { width: 80px; white-space: nowrap; }
 .parameter { gap: var(--margin-related); align-items: center; }
 #parameter { flex: 1; min-width: 0; }
+.parameter:disabled > label, .toward > label:disabled { color: var(--text-disabled); }
 .toward { gap: var(--margin-related); }
-.answers { justify-content: end; gap: var(--margin-unrelated); }
+.answers { justify-content: end; gap: var(--margin-related); }

@@ -2,20 +2,20 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 /* Sizes of the official questtrackerwidget.qml. */
-#quest-tracker { height: 94px; min-height: 76px; }
+#quest-tracker { height: 94px; min-height: 57px; }
 side-panel > .content { padding: 2px; }
 side-panel > .header > .icon { background-image: url(windows/character/quest-tracker/icon.png); }
 
 .mission { flex-shrink: 0; }
 .line { height: 10px; justify-content: center; }
 .head { align-items: center; gap: var(--margin-tight); }
-.quest { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }
+.quest { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-menu); }
 .what { align-items: center; gap: var(--margin-tight); }
 .yes { width: 12px; height: 9px; flex-shrink: 0; background-image: url(windows/character/quest-log/done.png); }
 .name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dialog); }
 .text { margin-top: var(--margin-related); color: var(--text-dialog); }
 /* It changed a moment ago. */
-.new-true .name, .new-true .text { color: var(--text-highlight); }
+.new-true .name, .new-true .text { color: var(--text-menu); }
 
 .pin {
   width: 12px;

@@ -28,7 +28,7 @@
   </row>
   <separator />
   <row class="bottom">
-    <row class="purse">
+    <row class="purse" hint="{tr('balance.all-coins', all: store.purse.coins, transferable: store.purse.transferable)}">
       <label text="{number(store.purse.coins)}" /><box class="coin" hint="{tr('balance.tibia-coin')}" />
       <label class="of-them" text="{tr('store.including')}" /><label class="how-many" text="{number(store.purse.transferable)}" /><box class="coin transferable" hint="{tr('balance.transferable')}" /><label text=")" />
     </row>

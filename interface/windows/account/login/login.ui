@@ -5,7 +5,7 @@
     <label class="name" text="{tr('login.email')}" />
     <row class="email">
       <input id="email" value="{login.email}" secret="{!login.show-email}" most="49" />
-      <box id="show-email" toggle="{login.show-email}" checked="{login.show-email}"><box class="eye" /></box>
+      <box id="show-email" toggle="{login.show-email}" checked="{login.show-email}" hint="{tr('login.email-hint.' + login.show-email)}"><box class="eye" /></box>
     </row>
   </row>
   <row class="line">
@@ -13,7 +13,7 @@
     <input id="password" value="{secret.password}" secret="true" most="29" />
   </row>
   <column class="related">
-    <checkbox text="{tr('login.remember')}" value="{login.remember}" />
+    <row class="remember"><checkbox text="{tr('login.remember')}" value="{login.remember}" /><help if="{login.remember}" text="{tr('login.remember-help')}" /></row>
     <link id="recover" text="{tr('login.recover')}" if="{links.recover-account}" />
   </column>
   <row class="line">

@@ -184,10 +184,10 @@ fn the_player_is_warned_of_a_keyboard_that_does_not_wait() {
         stage.update();
         (stage.text("options.keyboard.warning"), stage.choices.keys.delay)
     };
-    assert_eq!(warned(true, 10), (String::new(), 250));
+    assert_eq!(warned(true, 10), ("none".into(), 250));
     assert_eq!(warned(false, 10), ("very-short".into(), 10));
     assert_eq!(warned(false, 249), ("short".into(), 249));
-    assert_eq!(warned(false, 600), (String::new(), 600));
+    assert_eq!(warned(false, 600), ("none".into(), 600));
 }
 
 #[test]
@@ -423,7 +423,7 @@ fn a_menu_opens_where_the_pointer_is_and_answers_who_asked() {
     let menu = stage.interface.area("#context-menu").unwrap();
     let keys = stage.interface.area(".entry:even .shortcut").unwrap();
     assert!(keys.right() <= menu.right() && keys.x >= menu.x + 60.0, "{keys:?} {menu:?}");
-    assert!(texts.contains(&"Select All") && texts.contains(&"Ctrl+V"), "{texts:?}");
+    assert!(texts.contains(&"Select all") && texts.contains(&"Ctrl+V"), "{texts:?}");
     stage.interface.pointer_moved(5.0, 5.0);
     stage.interface.pointer_pressed();
     assert!(!stage.interface.is_open("context-menu"));

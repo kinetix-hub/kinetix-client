@@ -12,6 +12,8 @@ show-hidden = "Mostrar personagens ocultos"
 create-character = "Criar personagem"
 manage-account = "Gerenciar conta"
 get-premium = "Obter Premium"
+main-hint = "Personagem principal"
+hidden-hint = "Escondido"
 
 [kind]
 free = "Conta gratuita"
@@ -25,3 +27,7 @@ hardcore = "PvP hardcore"
 retro-open = "PvP aberto retrô"
 retro-hardcore = "PvP hardcore retrô"
 unknown = "desconhecido"
+
+[reward]
+taken = "A recompensa de hoje já foi pega, ou este personagem ainda não chegou ao continente principal."
+ready = "A recompensa de hoje ainda não foi pega."

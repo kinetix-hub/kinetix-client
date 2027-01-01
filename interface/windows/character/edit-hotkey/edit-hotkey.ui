@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The key of a button. The client takes the one that is pressed. -->
 <dialog id="edit-hotkey" modal="" title="{assign.caption}">
-  <label text="{assign.mode}" />
+  <label class="centred" text="{assign.mode}" />
   <box class="key"><label text="{assign.key}" /></box>
   <label text="{assign.ask}" />
-  <label class="warning" text="{assign.warning}" />
+  <label class="centred warning" text="{assign.warning}" />
   <separator />
   <row class="answers">
     <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />

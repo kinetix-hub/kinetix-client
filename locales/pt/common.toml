@@ -11,7 +11,8 @@ cancel = "Cancelar"
 close = "Fechar"
 reset = "Resetar"
 search = "Buscar"
-erase-search = "Limpar a busca"
+erase-search = "Limpar todo o texto da busca."
+slider = "Segure Shift, Ctrl ou Ctrl+Shift para mudar o tamanho do passo"
 
 [number]
 thousands = "."

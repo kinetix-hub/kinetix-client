@@ -2,12 +2,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 /* Sizes of the official ActionBar.qml and CooldownBar.qml. The client knows them too, to divide the room of the game. */
-#action-bars { flex-shrink: 0; background-image: url(foundation/background.png); }
-.group { flex-shrink: 0; }
+#action-bars { flex-shrink: 0; padding: 0 0 2px 0; background-image: url(foundation/background.png); }
+.group { flex-shrink: 0; margin-top: 2px; }
 .bars { flex: 1; min-width: 0; gap: var(--margin-tight); }
 .group > action-lock { width: 12px; }
 
-.waits { height: 24px; margin: 2px 3px; gap: 3px; align-items: center; flex-shrink: 0; }
+.waits { height: 24px; margin: 2px 3px 0 3px; gap: 3px; align-items: center; flex-shrink: 0; }
 .waits > vertical-separator { height: 24px; }
 
 waiting-icon {

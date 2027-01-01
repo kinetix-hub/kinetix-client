@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The damage that the character takes, of which kind and by whom. -->
-<side-panel id="input-analyser" title="{tr('analysers.received.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+<side-panel id="input-analyser" title="{tr('analysers.received.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.received.menu')}">
   <column class="part">
     <label class="caption" text="{tr('analysers.received.caption')}" />
     <value-row text="{tr('analysers.total')}" value="{number(analysers.received.total)}" />
@@ -19,13 +19,21 @@
   <column class="part" if="{layout.analysers.received.sources}">
     <separator />
     <label class="caption" text="{tr('analysers.received.whose')}" />
-    <column class="source" for="source in analysers.received.sources">
-      <row class="who" hint="{tr('analysers.received.whole', amount: source.amount)}">
+    <column>
+      <row class="who" for="source in analysers.received.sources" hint="{tr('analysers.received.whole', amount: source.amount)}">
         <label class="name" text="{source.name}" />
         <label text="{tr('analysers.received.share', percent: source.percent)}" />
       </row>
-      <damage-kinds of="{source.kinds}" if="{analyser-source == source.name}" />
     </column>
     <label text="{tr('analysers.no-data')}" if="{!analysers.received.sources}" />
+  </column>
+  <!-- The kinds of the one that was clicked. -->
+  <column for="source in analysers.received.sources">
+    <column class="part chosen" if="{layout.analysers.received.sources}">
+      <column class="part" if="{analyser-source == source.name}">
+        <separator />
+        <damage-kinds of="{source.kinds}" />
+      </column>
+    </column>
   </column>
 </side-panel>

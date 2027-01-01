@@ -14,8 +14,8 @@
     <label class="title" text="{title}" />
     <row class="buttons">
       <box class="add" hint="{add-hint}" if="{add}"><box class="cross" through="" /></box>
-      <box class="search" hint="{search-hint}" if="{searches}"><box class="lens" through="" /></box>
-      <box class="menu" hint="{menu-hint}" if="{menu}" />
+      <box class="search before-{menu}" hint="{search-hint}" if="{searches}"><box class="lens" through="" /></box>
+      <box class="menu before-{expands}" hint="{menu-hint}" if="{menu}" />
       <box class="expand" hint="{menu-hint}" if="{expands}" checked="{expanded}" />
       <box class="up" hint="{tr('side-panel.up')}" if="{up}" />
       <box class="minimize" folds="" hint="{tr('side-panel.fold')}" />

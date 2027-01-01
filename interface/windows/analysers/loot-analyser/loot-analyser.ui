@@ -1,10 +1,10 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- What was found, and what it is worth. -->
-<side-panel id="loot-analyser" title="{tr('analysers.loot.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+<side-panel id="loot-analyser" title="{tr('analysers.loot.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.loot.menu')}">
   <value-row text="{tr('analysers.gold-value')}" value="{number(analysers.loot.total)}" coin="{true}" />
   <value-row text="{tr('analysers.per-hour')}" value="{number(analysers.loot.for-an-hour)}" coin="{true}" />
-  <separator />
+  <separator if="{analysers.loot.items}" />
   <row class="things">
     <box class="cell" for="thing in analysers.loot.items" hint="{tr('analysers.thing', name: thing.name, value: thing.price, sum: thing.sum)}">
       <item-slot of="{thing.slot}" through="" />

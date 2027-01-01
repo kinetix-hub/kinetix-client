@@ -1,7 +1,7 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-title = "Open Chat Channel"
+title = "Open Channel"
 choose = "Select a channel:"
-private = "Or enter the name of a player:"
+private = "Open a private message channel:"
 open = "Open"

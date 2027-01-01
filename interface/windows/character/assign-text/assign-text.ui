@@ -2,8 +2,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- What a button says. -->
 <dialog id="assign-text" modal="" title="{assign.caption}">
-  <input id="text" value="{assign.text}" most="255" />
-  <checkbox text="{tr('actions.send')}" value="{assign.sent}" />
+  <column class="what">
+    <label text="{tr('actions.text')}" />
+    <input id="text" value="{assign.text}" most="255" />
+    <option text="{tr('actions.send')}" value="{assign.sent}" />
+  </column>
   <separator />
   <row class="answers">
     <button id="ok" text="{tr('common.ok')}" disabled="{!assign.ready}" />

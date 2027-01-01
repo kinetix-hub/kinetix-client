@@ -7,6 +7,15 @@ npc-shop { width: 180px; flex-shrink: 0; gap: var(--margin-related); }
 .top { height: 34px; flex-shrink: 0; margin: 0 2px; gap: var(--margin-tight); }
 .money { flex: 1; min-width: 0; }
 .between { flex: 1; }
+.coin {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.coin > item { width: 32px; height: 32px; }
 .currency { white-space: nowrap; text-overflow: ellipsis; }
 .sides { gap: var(--margin-tight); }
 button.side { height: 16px; }
@@ -26,7 +35,7 @@ button.side { height: 16px; }
 .line { white-space: nowrap; text-overflow: ellipsis; }
 .ware.missing .line { color: var(--text-disabled); }
 
-npc-shop > search { margin: 0 2px; flex-shrink: 0; }
+npc-shop > search { margin: 0 2px -3px 2px; flex-shrink: 0; }
 .deal { margin: 0 2px; flex-shrink: 0; gap: var(--margin-related); }
 .how-many { flex: 1; min-width: 0; gap: var(--margin-tight); }
 .how-many > place-slider { width: 100%; }

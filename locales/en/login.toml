@@ -12,3 +12,8 @@ language = "Language:"
 mute = "Mute Anthem"
 unmute = "Unmute Anthem"
 no-music = "The music is off in the options, at the page of the sound."
+remember-help = "Your email stays written in the settings of this computer, in a file that anyone who uses it can read."
+
+[email-hint]
+false = "Show e-mail address"
+true = "Hide e-mail address"

@@ -2,8 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Asks before a deal of many things. The script of the shop opens it, and does what is answered. -->
 <dialog id="trade-warning" modal="" title="{tr('shop.warning.title')}">
-  <label text="{tr('shop.warning.about-to-' + trade-warning.side, amount: number(trade-warning.amount), name: trade-warning.name)}" />
-  <label text="{tr('shop.warning.ask')}" />
+  <label text="{tr('shop.warning.about-to-' + trade-warning.side, amount: number(trade-warning.amount))}" />
   <checkbox text="{tr('shop.warning.quiet')}" value="{trade-warning.quiet}" />
   <separator />
   <row class="answers">

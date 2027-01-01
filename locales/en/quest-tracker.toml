@@ -3,7 +3,7 @@
 
 title = "Quest Tracker"
 add = "Add Quest"
-configure = "Choose what the quest tracker does"
+configure = "Click here to configure the Quest Tracker."
 show = "Show in Quest Log"
 leave = "Remove"
 leave-all = "Remove all quests"

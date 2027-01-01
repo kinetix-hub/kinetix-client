@@ -28,9 +28,9 @@ const PART: &str = "shop";
 /// What is written about it in the file of each character. The place and the size are written by themselves.
 const CHOICES: [&str; 5] = ["ignores-capacity", "in-bags", "sells-worn", "searches", "quiet"];
 const ORDERS: [&str; 2] = ["buy-order", "sell-order"];
-/// Of the chat, from the official `NpcDialog.qml`: as it opens the first time, the least and the most.
+/// Of the chat, from the official `NpcDialog.qml`: as it opens the first time, the least, which is of the whole window there, and the most.
 const SIZE: (f32, f32) = (365.0, 350.0);
-const LEAST: (f32, f32) = (275.0, 350.0);
+const LEAST: (f32, f32) = (275.0, 288.0);
 const MOST: (f32, f32) = (765.0, 568.0);
 /// What is around the chat, with the room that the shop takes when it opens.
 const AROUND: (f32, f32) = (235.0, 62.0);

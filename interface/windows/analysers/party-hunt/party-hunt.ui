@@ -1,7 +1,7 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- What each member gave to the hunt of the party. The server adds it up. -->
-<side-panel id="party-hunt" title="{tr('analysers.party.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.menu')}">
+<side-panel id="party-hunt" title="{tr('analysers.party.title')}" dock="right" menu="{true}" menu-hint="{tr('analysers.party.menu')}">
   <value-row text="{tr('analysers.session')}" value="{analysers.party.time}" />
   <value-row text="{tr('analysers.party.prices')}" value="{tr('analysers.party.of-leader')}" if="{analysers.party.by-leader}" />
   <value-row text="{tr('analysers.party.prices')}" value="{tr('analysers.party.of-market')}" if="{!analysers.party.by-leader}" />
@@ -15,9 +15,9 @@
       <box class="crown" if="{hunter.leads}" />
       <label class="name {hunter.class}" text="{hunter.name}" />
     </row>
-    <row class="sum" hint="{tr('analysers.party.sums', loot: hunter.loot, supplies: hunter.supplies, balance: hunter.balance)}">
-      <box class="icon balance" through="" />
-      <value-row value="{number(hunter.balance)}" coin="{true}" sign="{hunter.sign}" through="" />
+    <row class="sum">
+      <box class="icon balance" hint="{tr('analysers.party.balance')}" />
+      <value-row hint="{tr('analysers.party.sums', loot: hunter.loot, supplies: hunter.supplies, balance: hunter.balance)}" value="{number(hunter.balance)}" coin="{true}" sign="{hunter.sign}" />
     </row>
     <row class="sum" hint="{tr('analysers.damage')}"><box class="icon damage" through="" /><value-row value="{number(hunter.damage)}" through="" /></row>
     <row class="sum" hint="{tr('analysers.healing')}"><box class="icon healing" through="" /><value-row value="{number(hunter.healing)}" through="" /></row>

@@ -33,6 +33,7 @@ local COMMON = { hotkeys = true, ["custom-hotkeys"] = true, buttons = true, help
 local function show_group()
     local page = state.get("options.page")
     state.set("options.group", GROUPS[page] or page)
+    state.set("options.has-keys", page == "hotkeys" or page == "button-hotkeys" or page == "custom-hotkeys")
 end
 
 local function show_menu()
@@ -56,7 +57,7 @@ local function warn_of_delay()
     elseif not keyboard["default-delay"] and keyboard.delay < 250 then
         warning = "short"
     end
-    state.set("options.keyboard.warning", warning)
+    state.set("options.keyboard.warning", warning or "none")
 end
 
 state.watch("options.page", show_group)
@@ -148,6 +149,18 @@ local function move_button(steps)
     end
 end
 
+-- The first one cannot go up, nor the last one down.
+local function show_moves()
+    local shown = state.get("options.button-bar.shown") or {}
+    local place = table.find(shown, state.get("options.button-bar.chosen") or "")
+    state.set("options.button-bar.can-go-up", place ~= nil and place > 1)
+    state.set("options.button-bar.can-go-down", place ~= nil and place < #shown)
+end
+
+state.watch("options.button-bar.chosen", show_moves)
+state.watch("options.button-bar.shown", show_moves)
+show_moves()
+
 options:on("click", "#hide-button", hide_button)
 options:on("double-click", "#shown-buttons table-row", hide_button)
 options:on("click", "#show-button", show_button)
@@ -211,7 +224,7 @@ end)
 
 options:on("click", "#reset", function()
     local page = state.get("options.page")
-    if page == "hotkeys" or page == "button-hotkeys" then
+    if state.get("options.has-keys") then
         game.change_hotkeys("reset")
         return
     end

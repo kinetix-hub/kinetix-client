@@ -27,8 +27,8 @@
       <hotkeys-page if="{options.page == 'custom-hotkeys'}" own="yes" />
       <button-bar-page if="{options.page == 'buttons'}" />
       <help-page if="{options.page == 'help'}" />
-      <row if="{!(options.page == 'custom-hotkeys')}">
-        <button id="reset" if="{(options.page == 'addons') == (options.page == 'help')}" text="{tr('common.reset')}" />
+      <row class="bottom" if="{(options.page == 'addons') == (options.page == 'help')}">
+        <button id="reset" if="{!options.has-keys}" text="{tr('common.reset')}" hint="{tr('options.reset-hint')}" />
       </row>
     </column>
   </row>

@@ -10,16 +10,16 @@
       </box>
     </row>
     <row class="controls">
-      <box id="close" if="{chat.can-close}" />
-      <box id="new" />
+      <box id="close" if="{chat.can-close}" hint="{tr('chat.close-hint')}" />
+      <box id="new" hint="{tr('chat.new-hint')}" />
     </row>
   </row>
   <column class="body">
     <column class="paper"><lines class="said" of="{chat.lines}" /></column>
     <row class="{'entry local-' + chat.is-local}">
-      <box id="voice" if="{chat.is-local}"><box class="{'loud ' + chat-input.voice}" /></box>
-      <input id="text" main="" value="{chat-input.text}" most="255" disabled="{chat-input.mode == 'off'}" />
-      <button id="mode" text="{tr('chat.mode.' + chat-input.mode)}" />
+      <box id="voice" if="{chat.is-local}" hint="{tr('chat.voice-hint')}"><box class="{'loud ' + chat-input.voice}" /></box>
+      <input id="text" main="" value="{chat-input.text}" prompt="{tr('chat.prompt')}" most="255" disabled="{chat-input.mode == 'off'}" />
+      <button id="mode" text="{tr('chat.mode.' + chat-input.mode)}" hint="{tr('chat.mode-hint')}" />
     </row>
   </column>
 </column>

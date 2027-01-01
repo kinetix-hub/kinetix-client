@@ -148,7 +148,15 @@ fn numbers(player: &Player, skills: &Skills, speed: u16) -> Vec<(&'static str, V
         ("soul", number(player.soul.into())),
         ("capacity", number(capacity)),
         ("most-capacity", number(most_capacity)),
-        ("capacity-change", if capacity == 0 { "worse" } else { "same" }.into()),
+        (
+            "capacity-change",
+            match (capacity, skills.capacity) {
+                (0, _) => "worse",
+                (_, (all, own)) if all > own => "better",
+                _ => "same",
+            }
+            .into(),
+        ),
         ("speed", number(speed.into())),
         ("base-speed", number(player.base_speed.into())),
         ("speed-change", change(speed, player.base_speed).into()),

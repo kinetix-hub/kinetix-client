@@ -5,7 +5,7 @@
 
 title = "Bênçãos"
 record = "Registro de bênçãos"
-charges-hint = "Você tem esta bênção {all} vezes. {bought} delas vieram da loja."
+charges-hint = "Você tem esta bênção {all} x. {bought} delas foram compradas na Store."
 status = "Promoção e conta premium"
 has-both = "Com a sua promoção e a conta premium, você perde *{saved}%* menos experiência."
 lacks-promotion = "Com uma promoção, você perderia *{saved}%* menos experiência."

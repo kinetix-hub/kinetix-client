@@ -10,7 +10,7 @@ beside it.
 |---|---|---|
 | `button` | a button | `text` |
 | `get-coins` | the green button of the coins; it opens the page `get-coins` of `config/client.toml` | |
-| `icon-button` | a small button with a picture | `icon`: `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom` |
+| `icon-button` | a small button with a picture | `icon`: `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom`; `covers`: it is covered when it is disabled |
 | `checkbox` | something to mark | `text`, `value`: path |
 | `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
@@ -18,7 +18,7 @@ beside it.
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
-| `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends |
+| `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends, or up to `1000` with Shift and Ctrl held |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `pager` | the buttons that turn the pages of a list | `value`: path of the page, from 0 to `last`; `page` and `pages`: what is read between the buttons |

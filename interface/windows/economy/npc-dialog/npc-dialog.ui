@@ -10,8 +10,8 @@
           <box class="word" for="word in npc.words" hint="{word.text}"><box class="picture" cell="{word.picture}" /></box>
         </row>
         <row class="entry">
-          <input class="saying" main="" value="{npc-input.text}" most="255" disabled="{chat-input.mode == 'off'}" />
-          <button class="mode" text="{tr('chat.mode.' + chat-input.mode)}" />
+          <input class="saying" main="" value="{npc-input.text}" most="255" prompt="{tr('chat.prompt')}" disabled="{chat-input.mode == 'off'}" />
+          <button class="mode" text="{tr('chat.mode.' + chat-input.mode)}" hint="{tr('chat.mode-hint')}" />
         </row>
       </column>
       <vertical-separator if="{shop.side}" />

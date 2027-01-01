@@ -8,7 +8,7 @@
       <box class="between" />
       <label class="currency" text="{shop.currency-name}" />
     </column>
-    <item-slot of="{shop.currency}" if="{shop.currency}" />
+    <box class="coin" if="{shop.currency}"><item of="{shop.currency}" /></box>
     <column class="sides">
       <button class="side buying" text="{tr('shop.buy')}" checked="{shop.side == 'buy'}" hint="{tr('shop.buy-from-' + shop.side)}" set="{trade.side}" to="buy" />
       <button class="side selling" text="{tr('shop.sell')}" checked="{shop.side == 'sell'}" hint="{tr('shop.sell-to-' + shop.side)}" set="{trade.side}" to="sell" />
