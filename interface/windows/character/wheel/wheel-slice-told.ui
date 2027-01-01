@@ -1,0 +1,34 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is known of a slice. The one that is pointed at has no buttons. -->
+<component name="wheel-slice-told" props="of head pointed">
+  <large-bar percent="{of.percent}" text="{of.bar}" full="{of.is-full}" />
+  <wheel-heading text="{tr('wheel.selection.small')}" about="{of.small-help}" if="{!pointed}" />
+  <wheel-heading text="{tr('wheel.selection.small')}" if="{pointed}" />
+  <label class="small-gives" text="{of.small}" disabled="{!of.has-points}" />
+  <wheel-heading text="{tr('wheel.selection.medium')}" about="{of.medium-help}" if="{!pointed}" />
+  <wheel-heading text="{tr('wheel.selection.medium')}" if="{pointed}" />
+  <label class="medium-name" text="{of.name}" disabled="{!of.is-unlocked}" />
+  <box class="medium-about" hint="{of.about}" if="{of.about}"><label text="{of.about}" disabled="{!of.is-unlocked}" /></box>
+  <row class="medium-step" if="{of.first}">
+    <box class="mark first {'has-' + of.has-first}" />
+    <label class="colon" text=":" />
+    <label class="gains" text="{of.first}" disabled="{!of.has-first}" />
+  </row>
+  <row class="medium-step" if="{of.second}">
+    <box class="mark second {'has-' + of.has-second}" />
+    <label class="colon" text=":" />
+    <label class="gains" text="{of.second}" disabled="{!of.has-second}" />
+  </row>
+  <box class="wheel-space" if="{!of.about}" />
+  <box if="{!pointed}">
+    <row class="wheel-steps" if="{head.is-own}">
+      <wheel-button act="less-all" text="{tr('wheel.selection.less-all')}" why="{of.less-why}" />
+      <wheel-step act="less" text="{tr('wheel.selection.less')}" why="{of.less-why}" />
+      <box class="wheel-between" />
+      <wheel-step act="more" text="{tr('wheel.selection.plus')}" why="{of.more-why}" />
+      <wheel-button act="more-all" text="{tr('wheel.selection.plus-all')}" why="{of.more-why}" />
+    </row>
+  </box>
+  <label class="clicks" text="{head.click}" if="{pointed}" />
+</component>

@@ -18,6 +18,8 @@ use crate::stage::Stage;
 
 /// Far more than an account can have; the rest of a wrong answer is left out.
 const MOST_CHARACTERS: usize = 200;
+/// The page that shows a wheel from its code.
+const PLANNER: &str = "wheel-planner";
 const DAY: i64 = 24 * 60 * 60;
 
 enum Step {
@@ -62,6 +64,10 @@ impl Entrance {
             let is_there = configuration.as_ref().is_ok_and(|configuration| configuration.link(name).is_some());
             stage.change(&format!("links.{name}"), Value::Bool(is_there));
         }
+        // This one is not opened: what is copied from the wheel begins with it.
+        let planner = configuration.as_ref().ok().and_then(|configuration| configuration.link(PLANNER));
+        stage.change(&format!("links.addresses.{PLANNER}"), planner.unwrap_or_default().into());
+        stage.change(&format!("links.{PLANNER}"), planner.is_some().into());
         stage.mark_outside(true);
         let mut new = Self {
             configuration: None,

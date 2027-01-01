@@ -96,6 +96,9 @@ impl Interface {
     fn paint_box(&mut self, canvas: &mut Canvas<'_>, node: usize, target: Rect, opacity: f32) {
         let style = self.nodes[node].style.clone();
         let tint = Color::WHITE.faded(opacity);
+        if self.nodes[node].shaped {
+            return self.paint_sector(canvas, node, opacity);
+        }
         canvas.list.solid(target, style.background.faded(opacity));
         let own = &self.nodes[node];
         let cell = (own.cell, own.rect.width.max(1.0), own.rect.height.max(1.0));
@@ -113,6 +116,7 @@ impl Interface {
                 shift: Point { x: -x, y: -y },
                 is_stretched: false,
                 is_shape: false,
+                is_light: style.is_light,
                 tint: style.background_tint.faded(opacity),
             };
             if !style.background_repeat || cell.0.is_some() {
@@ -234,6 +238,7 @@ impl Interface {
                 shift: Point::default(),
                 is_stretched: false,
                 is_shape: false,
+                is_light: false,
                 tint,
             };
             canvas.list.image(canvas.images, quad);
@@ -303,6 +308,7 @@ fn paint_frame(
                 shift: Point::default(),
                 is_stretched,
                 is_shape: false,
+                is_light: false,
                 tint,
             };
             canvas.list.image(canvas.images, quad);

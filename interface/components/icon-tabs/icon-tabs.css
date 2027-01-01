@@ -24,3 +24,4 @@ icon-tabs > .tab:checked { width: 200px; padding: 0 1px 0 5px; justify-content: 
 icon-tabs > .tab > .name { flex: 1; min-width: 0; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
 icon-tabs > .tab > .notice { position: absolute; top: 3px; right: 3px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
 icon-tabs > .tab > .picture { width: 32px; height: 32px; flex-shrink: 0; background-repeat: no-repeat; }
+icon-tabs > .tab > .dim { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; background-image: url(components/button/dim.png); }

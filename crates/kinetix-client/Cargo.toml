@@ -26,6 +26,7 @@ kinetix-script.workspace = true
 kinetix-state.workspace = true
 kinetix-ui.workspace = true
 memory-stats.workspace = true
+miniz_oxide.workspace = true
 notify.workspace = true
 open.workspace = true
 pollster.workspace = true

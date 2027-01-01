@@ -24,7 +24,7 @@
         </column>
         </row>
         <box class="worn-figure" if="{of.shows-outfit}"><item of="{of.look}" /></box>
-        <inspect-turn shows-outfit="{of.shows-outfit}" value="{cyclopedia-choice.worn.turn}" />
+        <row class="worn-views"><inspect-turn shows-outfit="{of.shows-outfit}" value="{cyclopedia-choice.worn.turn}" /><show-wheel of="{0}" /></row>
       </row>
       <label text="{tr('inspect.inspecting', name: of.name)}" />
     </column>

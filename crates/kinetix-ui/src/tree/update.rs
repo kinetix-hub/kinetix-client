@@ -9,6 +9,7 @@ use taffy::{AvailableSpace, Display, FlexDirection, Overflow, Position, compute_
 use super::Interface;
 use super::copies::file_name;
 use super::node::{Nodes, Pin, Target, TextBox};
+use super::sector::read_sector;
 use crate::style::{State, Style, declaration};
 use crate::value::overlap;
 
@@ -153,6 +154,14 @@ impl Interface {
                     let cell =
                         value.number().filter(|&cell| (0.0..=MOST_CELLS).contains(&cell)).map(|cell| cell as u32);
                     self.nodes[node].cell = Some(cell);
+                    self.repaint = true;
+                }
+                Target::Sector => {
+                    let sector = read_sector(&value);
+                    if sector.is_none() && value.is_true() && !binding.value.lacks_data(&store) {
+                        self.report(format!("sector of '{}': write it as '0 50 180 270'", self.nodes[node].tag));
+                    }
+                    self.nodes[node].sector = sector;
                     self.repaint = true;
                 }
                 Target::Checked => self.set_state(node, State::CHECKED, value.is_true()),

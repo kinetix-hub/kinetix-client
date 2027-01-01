@@ -59,6 +59,7 @@ pub const NAMES: &[&str] = &[
     "max-width",
     "min-height",
     "min-width",
+    "mix-blend-mode",
     "opacity",
     "open-sound",
     "overflow",
@@ -411,6 +412,10 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
             set(move |style| style.sounds.open = sound)
         }
         "opacity" => number(tokens).and_then(|opacity| set(move |style| style.opacity = opacity.min(1.0))),
+        "mix-blend-mode" => {
+            let is_light = choice(tokens, &[("normal", false), ("plus-lighter", true)])?;
+            set(move |style| style.is_light = is_light)
+        }
         "z-index" => number(tokens).and_then(|index| set(move |style| style.z_index = index as i32)),
         "font-family" => {
             let mut families = Vec::new();

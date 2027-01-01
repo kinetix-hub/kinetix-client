@@ -4,7 +4,7 @@
 //! What the messages of windows that do not exist yet are made of. When a window starts to read its own, it leaves
 //! this file.
 
-use super::layout::Part::{self, Bytes, EachBit, Few, Figure, If, Kind, Many, Text, Ware};
+use super::layout::Part::{self, Bytes, Few, Figure, If, Kind, Many, Text, Ware};
 
 /// `None` when the message is not of a window.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
@@ -12,7 +12,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
-        0x5F => WHEEL,
         0x74 => FRIENDS,
         // These only close something.
         0xBC | 0xC9 | 0xE3 => &[],
@@ -38,7 +37,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         ],
         // What came of a house: only a bid that was made tells whether it is the highest one.
         0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
-        0xC5 => &[Kind(&[(&[0], &[Bytes(2)]), (&[1], &[GEM])])],
         // Daily reward.
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
         0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],
@@ -51,23 +49,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
 /// Levels, vocations, places and when it starts, and then what it is for.
 const TEAM: Part = Bytes(13);
 const TEAM_GOAL: Part = Kind(&[(&[1, 3], &[Bytes(2)]), (&[2], &[Bytes(4)])]);
-
-/// How good it is, and one more of its gifts for each step.
-const GEM: Part = Kind(&[(&[0], &[Bytes(1)]), (&[1], &[Bytes(2)]), (&[2], &[Bytes(3)])]);
-const WHEEL: &[Part] = &[
-    Bytes(4),
-    If(&[
-        Bytes(6),
-        // The points of each slice.
-        Bytes(36 * 2),
-        Many(&[Bytes(3)]),
-        Bytes(3),
-        EachBit(&[Bytes(2)]),
-        Many(&[Bytes(3), GEM]),
-        Few(&[Bytes(2)]),
-        Few(&[Bytes(2)]),
-    ]),
-];
 
 const FRIENDS: &[Part] = &[Kind(&[
     (&[0], &[Kind(&[(&[1], &[Text])])]),
@@ -116,33 +97,11 @@ const REWARD: Part = Few(&[Kind(&[(&[1], &[Bytes(2), Text, Bytes(1)]), (&[2, 4],
 mod tests {
     use kinetix_core::ItemParts;
 
-    use super::super::{Message, Reader};
-    use crate::bytes::Output;
+    use super::super::Reader;
 
     /// 7 has tiers and the others are plain.
     fn types(id: u16) -> Option<ItemParts> {
         Some(if id == 7 { ItemParts::TIER } else { ItemParts::default() })
-    }
-
-    /// The message ends exactly where the layout says, and is not taken for a whole one without its last byte.
-    fn is_whole(name: &str, message: Output) {
-        let package = message.done();
-        let read = |bytes| Reader::default().read(bytes, &types).collect::<Result<Vec<_>, _>>();
-        assert!(matches!(read(&package).as_deref(), Ok([Message::Later(_)])), "{name}: {:?}", read(&package));
-        assert!(read(&package[..package.len() - 1]).is_err(), "{name} cut short");
-    }
-
-    fn begin(code: u8) -> Output {
-        Output::default().u8(code)
-    }
-
-    #[test]
-    fn the_wheel_has_a_gem_for_each_mark() {
-        is_whole("of someone who has none", begin(0x5F).u32(9).u8(0));
-        let points = begin(0x5F).u32(9).u8(1).bytes(&[1; 6]).bytes(&[0; 72]).u16(1).bytes(&[1; 3]).bytes(&[1; 3]);
-        let marks = points.u8(0b1010_0000).u16(5).u16(6);
-        let gems = marks.u16(2).u16(5).u8(0).u8(0).u8(1).u16(6).u8(1).u8(2).bytes(&[1; 3]);
-        is_whole("of the player", gems.u8(1).bytes(&[1; 2]).u8(0));
     }
 
     /// Garbage gives an error or messages, and always comes to an end.

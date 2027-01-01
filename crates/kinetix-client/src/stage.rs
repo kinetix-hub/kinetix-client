@@ -67,6 +67,8 @@ const WRITABLE: &[&str] = &[
     "prey-choice",
     "imbuing-choice",
     "forge-choice",
+    "wheel-choice",
+    "wheel-preset",
     "task-choice",
     "outfit-choice",
     "outfit-name",

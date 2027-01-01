@@ -67,6 +67,7 @@ pub enum Deed {
     OpenPrey,
     OpenTaskBoard,
     OpenForge,
+    OpenWheel,
     ToggleKillTracker,
     ToggleBestiaryTracker,
     ToggleImbuementTracker,
@@ -101,7 +102,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 101] = [
+const ALL: [(Deed, &str, When, &[&str]); 102] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -176,6 +177,7 @@ const ALL: [(Deed, &str, When, &[&str]); 101] = [
     (Deed::OpenPrey, "prey", Always, &[]),
     (Deed::OpenTaskBoard, "task-board", Always, &[]),
     (Deed::OpenForge, "forge", Always, &[]),
+    (Deed::OpenWheel, "wheel", Always, &[]),
     (Deed::ToggleKillTracker, "kill-tracker", Always, &[]),
     (Deed::ToggleBosstiaryTracker, "bosstiary-tracker", Always, &[]),
     (Deed::ToggleBossCooldowns, "boss-cooldowns", Always, &[]),

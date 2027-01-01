@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine and the forge.
+//! preys, the task board, the shrine, the forge and the wheel.
 
 use std::time::Instant;
 
@@ -23,6 +23,7 @@ use crate::quests::Quests;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
 use crate::wardrobe::Dressing;
+use crate::wheel::Destiny;
 
 #[derive(Default)]
 pub struct Books {
@@ -36,6 +37,7 @@ pub struct Books {
     tasks: Tasks,
     imbuing: Imbuing,
     forge: Forge,
+    destiny: Destiny,
 }
 
 impl Books {
@@ -50,6 +52,7 @@ impl Books {
         self.tasks.hear(message);
         self.imbuing.hear(message, now);
         self.forge.hear(message);
+        self.destiny.hear(message);
     }
 
     /// Reads what this character chose.
@@ -59,6 +62,7 @@ impl Books {
         self.guilds.close(stage);
         self.dressing.open(layouts);
         self.imbuing.open(layouts);
+        self.destiny.open(layouts);
     }
 
     /// Nothing of who played stays for the next character.
@@ -72,6 +76,7 @@ impl Books {
         self.tasks.close(stage);
         self.imbuing.close(stage);
         self.forge.close(stage);
+        self.destiny.close(stage);
         self.guilds.close(stage);
     }
 
@@ -99,6 +104,7 @@ impl Books {
         orders.extend(self.tasks.update(now, game, stage));
         orders.extend(self.imbuing.update(now, game, hands, stage, layouts));
         orders.extend(self.forge.update(now, game, stage));
+        orders.extend(self.destiny.update(game, stage, layouts));
         orders
     }
 

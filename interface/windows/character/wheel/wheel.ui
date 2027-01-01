@@ -1,0 +1,49 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The Wheel of Destiny: its slices, what each one gives, the presets, and everything that it gives together. -->
+<dialog id="wheel" escapes="" title="{wheel.head.title}">
+  <marked-tabs value="{wheel-choice.page}" items="{wheel.head.pages}" texts="wheel.tab" />
+  <row class="wheel-page" if="{wheel-choice.page == 'wheel'}">
+    <column class="wheel-side">
+      <frame class="wheel-selection" caption="{tr('wheel.selection.title')}">
+        <box class="wheel-told">
+          <wheel-slice-told of="{wheel.chosen}" head="{wheel.head}" if="{wheel.chosen.kind == 'slice'}" />
+          <wheel-large-told of="{wheel.chosen}" if="{wheel.chosen.kind == 'large'}" />
+        </box>
+        <separator />
+        <column class="wheel-points" hint="{wheel.points.hint}">
+          <label text="{tr('wheel.selection.points')}" />
+          <label text="{wheel.points.text}" />
+        </column>
+      </frame>
+      <box class="wheel-below">
+        <icon-tabs value="{wheel-choice.side}" items="{wheel.head.sides}" texts="wheel.side" hints="wheel.side" />
+        <box class="wheel-information" if="{wheel-choice.side == 'information'}">
+          <wheel-slice-told of="{wheel.pointed}" head="{wheel.head}" pointed="{true}" if="{wheel.pointed.kind == 'slice'}" />
+          <wheel-large-told of="{wheel.pointed}" pointed="{true}" if="{wheel.pointed.kind == 'large'}" />
+          <label class="{'warns-' + wheel.head.is-warning}" text="{wheel.head.told}" if="{!wheel.pointed}" />
+        </box>
+        <wheel-presets of="{wheel.foot}" if="{wheel-choice.side == 'presets'}" />
+      </box>
+    </column>
+    <wheel-drawing of="{wheel.drawing}" />
+    <wheel-summary of="{wheel.summary}" adds-up="{wheel-choice.adds-up}" />
+  </row>
+  <separator class="wheel-line" />
+  <row class="wheel-bottom">
+    <box class="wheel-to-store" set="{store-choice.open}" to="premium" hint="{tr('wheel.get-premium')}" if="{wheel.head.needs-premium}"><box class="sign" through="" /></box>
+    <balance class="wheel-long" amount="{wheel.foot.gold}" coin="gold" if="{wheel.head.is-own}" />
+    <balance class="wheel-long" amount="{wheel.foot.lesser}" coin="lesser-fragments" if="{wheel.head.is-own}" />
+    <balance class="wheel-long" amount="{wheel.foot.greater}" coin="greater-fragments" if="{wheel.head.is-own}" />
+    <box class="wheel-copy" set="{wheel-choice.act}" to="copy" hint="{tr('wheel.copy-hint')}" />
+    <label class="wheel-current" text="{tr('wheel.current', name: wheel.foot.preset)}" if="{wheel.foot.preset}" />
+    <box class="wheel-between" if="{!wheel.foot.preset}" />
+    <row class="wheel-keep" if="{wheel.head.can-change}">
+      <wheel-button act="ok" text="{tr('wheel.ok')}" why="{wheel.foot.apply-why}" />
+      <wheel-button act="apply" text="{tr('wheel.apply')}" why="{wheel.foot.apply-why}" about="{tr('wheel.apply-hint')}" />
+      <wheel-button act="reset" text="{tr('wheel.reset')}" why="{wheel.foot.reset-why}" />
+    </row>
+    <button set="{wheel-choice.act}" to="close" text="{tr('wheel.close')}" if="{!wheel.foot.is-dirty}" />
+    <button set="{wheel-choice.act}" to="close" text="{tr('wheel.cancel')}" if="{wheel.foot.is-dirty}" />
+  </row>
+</dialog>

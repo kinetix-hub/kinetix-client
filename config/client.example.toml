@@ -24,3 +24,5 @@ get-coins = ""
 # The help in the options.
 manual = ""
 faq = ""
+# A page that shows a Wheel of Destiny. It is not opened: the export code of a wheel is copied at its end.
+wheel-planner = ""

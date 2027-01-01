@@ -21,3 +21,4 @@ character-worn > text-area { flex: 1; }
 .worn-magic { gap: var(--margin-related); align-items: end; }
 worn-slot, worn-slot > .place { width: 34px; height: 34px; flex-shrink: 0; }
 worn-slot .around { position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-width: 1px; border-color: var(--chosen-place); }
+.worn-views { gap: var(--margin-tight); }

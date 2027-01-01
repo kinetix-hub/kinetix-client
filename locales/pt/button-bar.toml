@@ -29,6 +29,7 @@ task-board = "Quadro de tarefas"
 kill-tracker = "Rastreador de Caça"
 imbuement-tracker = "Rastreador de Imbuements"
 forge = "Exaltation Forge"
+wheel = "Roda do Destino"
 
 [hint]
 skills-false = "Abrir a janela de habilidades"
@@ -71,3 +72,5 @@ imbuement-tracker-false = "Abrir o rastreador de imbuements"
 imbuement-tracker-true = "Fechar o rastreador de imbuements"
 forge-false = "Abrir a Exaltation Forge"
 forge-true = "Abrir a Exaltation Forge"
+wheel-false = "Abrir a Roda do Destino"
+wheel-true = "Abrir a Roda do Destino"

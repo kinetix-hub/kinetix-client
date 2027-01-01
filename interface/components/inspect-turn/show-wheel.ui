@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Shows the Wheel of Destiny of the player with the number `of`, or the own one with 0. -->
+<component name="show-wheel" props="of">
+  <icon-button icon="wheel" set="{wheel-choice.of}" to="{of}" hint="{tr('inspect.to-wheel')}" />
+</component>

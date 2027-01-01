@@ -1,0 +1,108 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SkillWheelDialog.qml and SkillWheelPage.qml. */
+#wheel { width: 1000px; }
+#wheel > .content { gap: 0; }
+.wheel-page { height: 522px; margin-top: var(--margin-related); gap: var(--margin-unrelated); }
+.wheel-side, wheel-summary { width: 213px; gap: var(--margin-related); }
+.wheel-selection { flex: 1; min-height: 0; }
+.wheel-selection > .content { flex: 1; min-height: 0; }
+.wheel-told { flex: 1; min-height: 0; }
+.wheel-points { align-items: center; }
+.wheel-below { height: 267px; padding: 2px; background-image: url(foundation/background-dark.png); border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.wheel-below > icon-tabs > .tab:checked { flex: 1; width: auto; }
+.wheel-below > icon-tabs .picture.information { width: 26px; height: 28px; background-image: url(windows/character/wheel/information.png); }
+.wheel-below > icon-tabs .picture.presets { width: 29px; height: 29px; background-image: url(windows/character/wheel/presets.png); }
+.wheel-information { flex: 1; min-height: 0; padding: var(--margin-related); }
+.wheel-information > label { white-space: normal; }
+.warns-true { color: var(--text-short); }
+.wheel-line { margin: var(--margin-related) 0 var(--margin-unrelated) 0; }
+.wheel-bottom { align-items: center; gap: var(--margin-related); }
+.wheel-bottom .wheel-long { width: 130px; }
+.wheel-to-store { width: 26px; height: 20px; align-items: center; justify-content: center; border-image-source: url(components/button/blue.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
+.wheel-to-store:active { border-image-source: url(components/button/blue-pressed.png); }
+.wheel-to-store > .sign { width: 16px; height: 10px; background-image: url(windows/cyclopedia/cyclopedia/charms-store.png); }
+.wheel-copy { width: 20px; height: 20px; background-image: url(components/button/copy.png); click-sounds: var(--button-sounds); }
+.wheel-copy:active { background-image: url(components/button/copy-pressed.png); }
+.wheel-current { flex: 1; flex-basis: 0; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.wheel-between { flex: 1; }
+.wheel-keep { gap: var(--margin-related); }
+marked-tabs .icon.wheel { width: 26px; height: 26px; background-image: url(windows/character/wheel/tab-wheel.png); }
+marked-tabs .icon.atelier { width: 32px; height: 32px; background-image: url(windows/character/wheel/tab-atelier.png); }
+marked-tabs .icon.workshop { width: 32px; height: 32px; background-image: url(windows/character/wheel/tab-workshop.png); }
+
+/* SkillWheelTileInformation.qml and SkillWheelLargePerkInformation.qml. */
+wheel-slice-told, wheel-large-told { flex: 1; min-height: 0; }
+wheel-slice-told > large-bar, wheel-large-told > large-bar { width: auto; }
+wheel-slice-told > large-bar { margin-bottom: var(--margin-related); }
+wheel-heading { flex-direction: row; justify-content: center; margin-bottom: var(--margin-tight); }
+wheel-heading > help { position: absolute; right: 0; top: 1px; }
+.small-gives { height: 26px; margin-bottom: var(--margin-related); }
+.medium-about { flex: 1; min-height: 0; overflow: hidden; margin: var(--margin-tight) 0 var(--margin-related) 0; }
+.medium-about > label { white-space: normal; }
+.medium-step { margin-top: var(--margin-tight); }
+.medium-step > .mark { width: 11px; height: 11px; margin-top: 3px; flex-shrink: 0; }
+.medium-step > .colon { margin-right: 4px; }
+.medium-step > .gains { flex: 1; min-width: 0; max-height: 26px; white-space: normal; }
+.mark.first { background-image: url(windows/character/wheel/first-off.png); }
+.mark.first.has-true { background-image: url(windows/character/wheel/first.png); }
+.mark.second { background-image: url(windows/character/wheel/second-off.png); }
+.mark.second.has-true { background-image: url(windows/character/wheel/second.png); }
+.wheel-space { flex: 1; }
+.wheel-steps { gap: var(--margin-tight); }
+.wheel-steps button { width: 34px; min-width: 34px; }
+.clicks { white-space: normal; }
+wheel-step { width: 34px; height: 20px; }
+wheel-step label { font-size: 8px; line-height: 10px; color: var(--text-button); }
+wheel-step > box { width: 34px; height: 20px; align-items: center; justify-content: center; background-image: url(windows/character/wheel/step.png); }
+wheel-step > .works { click-sounds: var(--button-sounds); }
+wheel-step > .works:active { background-image: url(windows/character/wheel/step-pressed.png); }
+wheel-step > .works:active > label { top: 1px; left: 1px; }
+wheel-step > .blocked > label { color: var(--text-disabled); }
+wheel-large-told { gap: var(--margin-related); }
+.large-about { gap: var(--margin-tight); }
+.large-about > wheel-heading { margin-bottom: 0; }
+.large-about > label { white-space: normal; }
+.large-more { gap: var(--margin-related); align-items: center; }
+
+/* The presets. */
+wheel-presets { flex: 1; min-height: 0; gap: var(--margin-tight); }
+.preset-buttons { gap: var(--margin-tight); padding: var(--margin-related) var(--margin-related) 0 var(--margin-related); }
+.preset-line { gap: var(--margin-tight); }
+.preset-line > * { flex: 1; flex-basis: 0; min-width: 0; }
+.preset-line button { flex: 1; min-width: 0; }
+.preset-table { flex: 1; }
+.preset-table > table-head { margin-right: 0; }
+.preset-table > table-rows { overflow-y: auto; }
+.preset-name { flex: 1; min-width: 0; }
+.preset-points { width: 48px; justify-content: end; }
+
+/* The lists at the right. */
+wheel-summary frame > .content { padding: var(--margin-related) 2px 2px 7px; }
+wheel-summary .stretches { flex: 1; flex-basis: 0; min-height: 0; }
+wheel-summary .stretches > .content { flex: 1; min-height: 0; }
+/* Four and five lines, without a bar. */
+wheel-summary .of-four { height: 87px; }
+wheel-summary .of-five { height: 102px; }
+wheel-summary .of-four wheel-lines, wheel-summary .of-five wheel-lines { overflow-y: visible; }
+wheel-lines { flex: 1; min-height: 0; gap: var(--margin-tight); padding: 0 var(--margin-related) var(--margin-related) 0; overflow-y: auto; scrollbar-images: var(--scrollbar); }
+.summary-line { flex-shrink: 0; }
+.summary-line.inner-true { margin-left: var(--margin-related); }
+.summary-line > separator { margin: var(--margin-tight) 0; }
+.summary-of { align-items: center; gap: var(--margin-related); }
+.summary-name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.no-help { width: 12px; height: 12px; }
+.kind { width: 12px; height: 12px; }
+.kind.power { background-image: url(windows/character/wheel/power.png); }
+.kind.targets { background-image: url(windows/character/wheel/targets.png); }
+.kind.cooldown { background-image: url(windows/character/wheel/cooldown.png); }
+.kind.range { background-image: url(windows/character/wheel/range.png); }
+.kind.critical { background-image: url(windows/character/wheel/critical.png); }
+/* Beside the title, which is above what is in the frame. */
+.limits { position: absolute; top: -14px; right: 4px; }
+.limits.beside { right: 18px; }
+.sums { position: absolute; top: -15px; right: 2px; width: 14px; height: 14px; align-items: center; justify-content: center; border-image-source: url(components/button/normal.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
+.sums > .picture { width: 6px; height: 8px; background-image: url(windows/character/wheel/summary.png); }
+.sums:active, .sums:checked { border-image-source: url(components/button/pressed.png); }
+.sums:active > .picture, .sums:checked > .picture { top: 1px; left: 1px; }

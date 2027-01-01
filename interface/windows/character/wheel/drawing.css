@@ -1,0 +1,71 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SkillWheel.qml. Everything is in a square of 522. */
+wheel-drawing { width: 522px; height: 522px; flex-shrink: 0; background-image: url(windows/character/wheel/back.png); }
+wheel-drawing > .lights, wheel-drawing > .wheel-slice, wheel-drawing > .front, wheel-drawing > .marked { position: absolute; left: 0; top: 0; width: 522px; height: 522px; }
+.light { position: absolute; left: 0; top: 0; right: 0; bottom: 0; mix-blend-mode: plus-lighter; }
+.wheel-slice:hover, .wheel-large:hover { background-color: #80808067; mix-blend-mode: plus-lighter; }
+.slice-picture { position: absolute; width: 30px; height: 30px; background-image: url(windows/character/wheel/medium.png); }
+.small-picture { position: absolute; left: -3px; bottom: -3px; width: 16px; height: 16px; background-image: url(windows/character/wheel/small.png); }
+.marked { border-width: 2px; border-color: #ffffff; }
+.front.vocation-1 { background-image: url(windows/character/wheel/front-knight.png); }
+.front.vocation-2 { background-image: url(windows/character/wheel/front-paladin.png); }
+.front.vocation-3 { background-image: url(windows/character/wheel/front-sorcerer.png); }
+.front.vocation-4 { background-image: url(windows/character/wheel/front-druid.png); }
+.front.vocation-5 { background-image: url(windows/character/wheel/front-monk.png); }
+
+/* SkillWheelCorner.qml. */
+wheel-corner { position: absolute; left: 0; top: 0; width: 522px; height: 522px; }
+wheel-corner > box { position: absolute; }
+wheel-corner > .back { width: 85px; height: 85px; }
+wheel-corner > .circle { width: 50px; height: 50px; }
+wheel-corner > .blob { left: 0; top: 0; width: 522px; height: 522px; }
+wheel-corner > .shine { width: 118px; height: 85px; mix-blend-mode: plus-lighter; }
+wheel-corner > .rim { width: 178px; height: 178px; }
+wheel-corner > .large-picture { width: 34px; height: 34px; background-image: url(windows/character/wheel/large.png); }
+wheel-corner > .large-marker { width: 48px; height: 48px; background-image: url(windows/character/wheel/large-marker.png); }
+
+wheel-corner.green > .back { left: 0; top: 0; background-image: url(windows/character/wheel/corner-green.png); }
+wheel-corner.green > .circle { left: 16px; top: 16px; }
+wheel-corner.green > .shine { left: 0; top: 0; background-image: url(windows/character/wheel/shine-green.png); }
+wheel-corner.green > .rim { left: 0; top: 0; }
+wheel-corner.green > .rim.stage-0 { background-image: url(windows/character/wheel/rim-green-0.png); }
+wheel-corner.green > .rim.stage-1 { background-image: url(windows/character/wheel/rim-green-1.png); }
+wheel-corner.green > .rim.stage-2 { background-image: url(windows/character/wheel/rim-green-2.png); }
+wheel-corner.green > .rim.stage-3 { background-image: url(windows/character/wheel/rim-green-3.png); }
+wheel-corner.green > .large-picture { left: 24px; top: 24px; }
+wheel-corner.green > .large-marker { left: 17px; top: 17px; }
+
+wheel-corner.red > .back { right: 0; top: 0; background-image: url(windows/character/wheel/corner-red.png); }
+wheel-corner.red > .circle { right: 16px; top: 16px; }
+wheel-corner.red > .shine { right: 0; top: 0; background-image: url(windows/character/wheel/shine-red.png); }
+wheel-corner.red > .rim { right: 0; top: 0; }
+wheel-corner.red > .rim.stage-0 { background-image: url(windows/character/wheel/rim-red-0.png); }
+wheel-corner.red > .rim.stage-1 { background-image: url(windows/character/wheel/rim-red-1.png); }
+wheel-corner.red > .rim.stage-2 { background-image: url(windows/character/wheel/rim-red-2.png); }
+wheel-corner.red > .rim.stage-3 { background-image: url(windows/character/wheel/rim-red-3.png); }
+wheel-corner.red > .large-picture { right: 24px; top: 24px; }
+wheel-corner.red > .large-marker { right: 17px; top: 17px; }
+
+wheel-corner.blue > .back { left: 0; bottom: 0; background-image: url(windows/character/wheel/corner-blue.png); }
+wheel-corner.blue > .circle { left: 16px; bottom: 16px; }
+wheel-corner.blue > .shine { left: 0; bottom: 0; background-image: url(windows/character/wheel/shine-blue.png); }
+wheel-corner.blue > .rim { left: 0; bottom: 0; }
+wheel-corner.blue > .rim.stage-0 { background-image: url(windows/character/wheel/rim-blue-0.png); }
+wheel-corner.blue > .rim.stage-1 { background-image: url(windows/character/wheel/rim-blue-1.png); }
+wheel-corner.blue > .rim.stage-2 { background-image: url(windows/character/wheel/rim-blue-2.png); }
+wheel-corner.blue > .rim.stage-3 { background-image: url(windows/character/wheel/rim-blue-3.png); }
+wheel-corner.blue > .large-picture { left: 24px; bottom: 24px; }
+wheel-corner.blue > .large-marker { left: 17px; bottom: 17px; }
+
+wheel-corner.purple > .back { right: 0; bottom: 0; background-image: url(windows/character/wheel/corner-purple.png); }
+wheel-corner.purple > .circle { right: 16px; bottom: 16px; }
+wheel-corner.purple > .shine { right: 0; bottom: 0; background-image: url(windows/character/wheel/shine-purple.png); }
+wheel-corner.purple > .rim { right: 0; bottom: 0; }
+wheel-corner.purple > .rim.stage-0 { background-image: url(windows/character/wheel/rim-purple-0.png); }
+wheel-corner.purple > .rim.stage-1 { background-image: url(windows/character/wheel/rim-purple-1.png); }
+wheel-corner.purple > .rim.stage-2 { background-image: url(windows/character/wheel/rim-purple-2.png); }
+wheel-corner.purple > .rim.stage-3 { background-image: url(windows/character/wheel/rim-purple-3.png); }
+wheel-corner.purple > .large-picture { right: 24px; bottom: 24px; }
+wheel-corner.purple > .large-marker { right: 17px; bottom: 17px; }

@@ -2,4 +2,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="large-bar-example">
   <large-bar percent="{35}" text="35/100" />
+  <large-bar percent="{100}" text="100/100" full="{true}" />
 </component>

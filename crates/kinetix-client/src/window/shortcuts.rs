@@ -29,6 +29,7 @@ use crate::session::Session;
 use crate::talk::Channel;
 use crate::tasks::{self, Tasks};
 use crate::typing::edit;
+use crate::wheel;
 
 const MODE: &str = "chat-input.mode";
 
@@ -208,6 +209,7 @@ impl App {
             Deed::OpenPrey => self.toggle_window(prey::WINDOW),
             Deed::OpenTaskBoard => self.toggle_window(tasks::WINDOW),
             Deed::OpenForge => self.toggle_window(forge::WINDOW),
+            Deed::OpenWheel => self.toggle_window(wheel::WINDOW),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),

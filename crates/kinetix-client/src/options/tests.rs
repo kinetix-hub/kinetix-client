@@ -206,6 +206,7 @@ fn the_order_of_the_buttons_is_remembered() {
             "kill-tracker",
             "imbuement-tracker",
             "forge",
+            "wheel",
         ],
     );
     first.change("options.button-bar.shown", list(&shown));

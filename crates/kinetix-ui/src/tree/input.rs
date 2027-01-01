@@ -173,6 +173,11 @@ impl Interface {
         self.pointer.stride = Some(if shift { 10.0 } else { 1.0 } * if ctrl { 100.0 } else { 1.0 });
     }
 
+    /// How far a press goes with the keys that are held: 1, 10, 100 or 1000.
+    pub fn stride(&self) -> f64 {
+        self.pointer.stride.unwrap_or(1.0)
+    }
+
     pub fn pointer_left(&mut self) {
         self.pointer.at = None;
         self.follow();
@@ -537,6 +542,8 @@ impl Interface {
         if at.y < own.rect.y + own.style.scroll_padding && !self.scrollbar(node).contains(at) {
             return found;
         }
-        found.or_else(|| (!own.through && is_here(&own.rect) && is_here(&own.clip)).then_some(node))
+        found.or_else(|| {
+            (!own.through && is_here(&own.rect) && is_here(&own.clip) && self.is_in_sector(node, at)).then_some(node)
+        })
     }
 }

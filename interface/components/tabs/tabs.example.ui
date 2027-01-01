@@ -2,4 +2,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="tabs-example">
   <tabs value="{examples.choice}" items="{examples.choices}" texts="components.choice" />
+  <marked-tabs value="{examples.choice}" items="{examples.marked-tabs}" texts="components.choice" />
 </component>

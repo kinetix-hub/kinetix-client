@@ -5,6 +5,7 @@ use kinetix_core::Position;
 
 use super::*;
 use crate::message::{Outfit, PreyRenewal, StoreLink, StoreTarget};
+use crate::{SLICES, VESSELS};
 
 fn shown(target: StoreTarget) -> Order {
     Order::Store(StoreRequest::Show(StoreLink { target, sorting: 1, from: 3 }))
@@ -394,4 +395,22 @@ fn what_is_done_at_the_forge_is_written() {
     assert_eq!(bytes(ForgeRequest::MakeCore), [0xBF, 3]);
     assert_eq!(bytes(ForgeRequest::RaiseLimit), [0xBF, 4]);
     assert_eq!(bytes(ForgeRequest::Past(2)), [0xC0, 2, 0, 9]);
+}
+
+#[test]
+fn what_is_asked_of_the_wheel_is_written() {
+    let bytes = |request| Order::Wheel(Box::new(request)).write();
+    assert_eq!(bytes(WheelRequest::Ask(0x0102_0304)), [0x61, 4, 3, 2, 1]);
+    let (mut slices, mut vessels) = ([0; SLICES], [None; VESSELS]);
+    (slices[0], slices[35], vessels[0], vessels[7]) = (200, 300, Some(9), Some(10));
+    let written = bytes(WheelRequest::Apply { slices, vessels });
+    assert_eq!((written[..3].to_vec(), written[71..].to_vec()), (vec![0x62, 200, 0], vec![44, 1, 0x81, 9, 0, 10, 0]));
+    let gem = |request| bytes(WheelRequest::Gem(request));
+    assert_eq!(gem(GemRequest::Dismantle(300)), [0xE7, 0, 44, 1]);
+    assert_eq!(gem(GemRequest::Reveal(2)), [0xE7, 1, 2]);
+    assert_eq!(gem(GemRequest::Accept { gem: 300, place: 1 }), [0xE7, 2, 44, 1, 1]);
+    assert_eq!(gem(GemRequest::Lock(300)), [0xE7, 3, 44, 1]);
+    assert_eq!(gem(GemRequest::Improve { is_supreme: true, number: 9 }), [0xE7, 4, 0, 9]);
+    assert_eq!(gem(GemRequest::Improve { is_supreme: false, number: 9 }), [0xE7, 4, 1, 9]);
+    assert_eq!(gem(GemRequest::Reshape { gem: 300, place: 2 }), [0xE7, 5, 44, 1, 2]);
 }

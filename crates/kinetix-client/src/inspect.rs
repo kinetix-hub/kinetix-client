@@ -28,6 +28,8 @@ const MOST_LINES: usize = 64;
 #[derive(Default)]
 pub struct Inspections {
     person: Option<Person>,
+    /// The number of that player.
+    player: u32,
     things: Vec<Seen>,
     is_new_person: bool,
     has_new_things: bool,
@@ -36,8 +38,8 @@ pub struct Inspections {
 impl Inspections {
     pub fn hear(&mut self, message: &Message) {
         match message {
-            Message::CloserPlayer { worn, .. } => {
-                (self.person, self.is_new_person) = (Some(Person::new(worn)), true);
+            Message::CloserPlayer { player, worn } => {
+                (self.person, self.player, self.is_new_person) = (Some(Person::new(worn)), *player, true);
             }
             Message::Closer { in_cyclopedia: false, things } if !things.is_empty() => {
                 (self.things, self.has_new_things) = (things.clone(), true);
@@ -63,6 +65,7 @@ impl Inspections {
             let has_changed = person.choose(CHOICE, false, stage);
             if is_new || has_changed {
                 stage.change(&format!("{DATA}.character"), person.shown(files));
+                stage.change(&format!("{DATA}.character.id"), f64::from(self.player).into());
             }
             if is_new {
                 stage.open_window(PLAYER);

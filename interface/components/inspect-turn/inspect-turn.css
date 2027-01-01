@@ -5,3 +5,5 @@ inspect-turn { width: 33px; height: 33px; flex-shrink: 0; }
 inspect-turn > icon-button { width: 33px; height: 33px; }
 inspect-turn > icon-button > .icon.player { width: 30px; height: 28px; background-image: url(components/inspect-turn/player.png); }
 inspect-turn > icon-button > .icon.equipment { width: 32px; height: 28px; background-image: url(components/inspect-turn/equipment.png); }
+show-wheel, show-wheel > icon-button { width: 33px; height: 33px; flex-shrink: 0; }
+show-wheel > icon-button > .icon.wheel { width: 26px; height: 26px; background-image: url(components/inspect-turn/wheel.png); }

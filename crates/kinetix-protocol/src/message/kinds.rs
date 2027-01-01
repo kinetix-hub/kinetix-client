@@ -9,7 +9,7 @@ use super::{
     AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, Container, Effect, Followed, ForgeNews, Found,
     GuildAnswer, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk,
     Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech,
-    SpellChange, Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, Wardrobe, Worn, WornImbuements,
+    SpellChange, Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, Wardrobe, WheelNews, Worn, WornImbuements,
 };
 use crate::login::Greeting;
 
@@ -282,6 +282,8 @@ pub enum Message {
     Prey(Box<PreyNews>),
     Tasks(Box<TaskNews>),
     Forge(Box<ForgeNews>),
+    /// The Wheel of Destiny of a character, or what came of a gem.
+    Wheel(Box<WheelNews>),
     /// The window where things are imbued.
     Shrine(Box<Shrine>),
     ShrineClosed,

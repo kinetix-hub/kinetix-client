@@ -109,6 +109,7 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `border-image-slice` | one to four numbers: how much of the image is its edge |
 | `border-image-repeat` | `repeat`, or `stretch` for a middle that is made as large as the element |
 | `opacity` | from 0 to 1 |
+| `mix-blend-mode` | `normal`, or `plus-lighter` for the background, a color or a picture, to be added as light to what is behind it |
 | `cursor` | `default` or `ns-resize` |
 | `scroll-padding-top` | with `overflow-y`, how far from the top what is inside begins; only the bar is there, as beside the titles of a table |
 | `scrollbar-images` | `var(--scrollbar)`, or six images: track, handle, up, down, and the two buttons while pressed |

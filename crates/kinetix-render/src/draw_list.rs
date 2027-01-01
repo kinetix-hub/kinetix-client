@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::geometry::{Color, Point, Rect};
+use crate::geometry::{Color, Point, Rect, Sector};
 use crate::images::{ImageId, Images};
 use crate::text::{Fonts, TextBlock};
 
@@ -17,6 +17,10 @@ const TURNED: f32 = 3.0;
 const STRETCHED: f32 = 4.0;
 /// Only the shape of an image, in one color.
 const SHAPE: f32 = 5.0;
+/// A part of a ring.
+const SECTOR: f32 = 6.0;
+/// Added to what something is when it only adds its light to what is behind.
+const LIGHT: f32 = 10.0;
 
 /// Part of an image, which fills the target.
 #[derive(Debug, Clone, Copy)]
@@ -34,6 +38,8 @@ pub struct ImageQuad {
     pub is_stretched: bool,
     /// Only its shape is seen, in the color of the tint. Not for what is stretched.
     pub is_shape: bool,
+    /// Its light is added to what is behind it.
+    pub is_light: bool,
     pub tint: Color,
 }
 
@@ -81,6 +87,21 @@ impl DrawList {
         }
     }
 
+    /// A part of a ring around this point, or only a line of this width inside its border. Its light is added to what
+    /// is behind when `is_light`.
+    pub fn sector(&mut self, center: Point, sector: Sector, line: Option<f32>, color: Color, is_light: bool) {
+        if color.alpha == 0 || sector.is_empty() {
+            return;
+        }
+        let around = sector.bounds();
+        let (left, top) = ((center.x + around.x).floor() - 1.0, (center.y + around.y).floor() - 1.0);
+        let (right, bottom) = ((center.x + around.right()).ceil() + 1.0, (center.y + around.bottom()).ceil() + 1.0);
+        let shape = Rect::new(sector.inner, sector.outer, sector.from.to_radians(), sector.sweep().to_radians());
+        let middle = Point { x: center.x - left, y: center.y - top };
+        let kind = SECTOR + if is_light { LIGHT } else { 0.0 };
+        self.push(Rect::new(left, top, right - left, bottom - top), shape, middle, color, kind, line.unwrap_or(0.0));
+    }
+
     pub fn image(&mut self, images: &Images, quad: ImageQuad) {
         let Some(region) = images.region(quad.image) else {
             return;
@@ -91,12 +112,13 @@ impl DrawList {
         if source.is_empty() {
             return;
         }
+        let light = if quad.is_light { LIGHT } else { 0.0 };
         if quad.is_stretched {
             let size = Point { x: quad.target.width, y: quad.target.height };
-            self.push(quad.target, source, size, quad.tint, STRETCHED, 1.0);
+            self.push(quad.target, source, size, quad.tint, STRETCHED + light, 1.0);
         } else {
             let kind = if quad.is_shape { SHAPE } else { IMAGE };
-            self.push(quad.target, source, quad.shift, quad.tint, kind, quad.scale);
+            self.push(quad.target, source, quad.shift, quad.tint, kind + light, quad.scale);
         }
     }
 

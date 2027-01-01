@@ -1,11 +1,12 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Tabs of which only the one that is seen has its name: the others have a picture and a hint. Each of the `items` has its
-     `name`, and `calls` when something waits in it. The window gives the pictures: `icon-tabs .picture.<name>`. -->
+     `name`, `calls` when something waits in it, and `why` when it cannot be opened. The window gives the pictures: `icon-tabs .picture.<name>`. -->
 <component name="icon-tabs" props="value items texts hints">
-  <row class="tab" for="tab in items" set="{value}" to="{tab.name}" checked="{tab.name == value}" hint="{tr(hints + '.' + tab.name)}">
+  <row class="tab" for="tab in items" set="{value}" to="{tab.name}" checked="{tab.name == value}" hint="{tr(hints + '.' + tab.name)}" disabled="{tab.why}">
     <box class="picture {tab.name}" through="" />
     <box class="notice" through="" if="{tab.calls}" />
     <label class="name" through="" text="{tr(texts + '.' + tab.name)}" if="{tab.name == value}" />
+    <box class="dim" hint="{tab.why}" if="{tab.why}" />
   </row>
 </component>

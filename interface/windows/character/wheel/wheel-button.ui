@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A button that tells why it does nothing. `about` is what it tells when it works. -->
+<component name="wheel-button" props="act text why about">
+  <box class="blocked" hint="{why}" if="{why}"><button text="{text}" disabled="{true}" /></box>
+  <button set="{wheel-choice.act}" to="{act}" text="{text}" hint="{about}" if="{!why}" />
+</component>

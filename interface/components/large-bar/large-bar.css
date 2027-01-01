@@ -15,3 +15,4 @@ large-bar {
   border-image-slice: 1;
 }
 large-bar > .fill { position: absolute; left: 0; top: 0; bottom: 0; background-image: url(components/kill-progress/filling.png); }
+large-bar > .fill.full-true { background-image: url(components/kill-progress/filled.png); }

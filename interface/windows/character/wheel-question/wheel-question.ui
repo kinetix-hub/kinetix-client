@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is asked over the wheel. The client gives the text and the answers: Enter is the first one and Esc the last. -->
+<dialog id="wheel-question" modal="" title="{wheel-question.title}">
+  <label class="wheel-asked" text="{wheel-question.text}" />
+  <separator />
+  <row class="wheel-answers">
+    <button for="one in wheel-question.answers" set="{wheel-choice.answer}" to="{one.name}" text="{one.text}" />
+  </row>
+</dialog>

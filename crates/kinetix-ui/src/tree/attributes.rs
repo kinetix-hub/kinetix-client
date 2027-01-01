@@ -16,7 +16,7 @@ use crate::value::{Store, Value};
 /// Of an `item`.
 const MOST_ZOOM: f32 = 8.0;
 
-pub(super) const ATTRIBUTES: [&str; 43] = [
+pub(super) const ATTRIBUTES: [&str; 44] = [
     "text",
     "class",
     "style",
@@ -58,6 +58,7 @@ pub(super) const ATTRIBUTES: [&str; 43] = [
     "sizes",
     "folds",
     "cell",
+    "sector",
     "fixed",
     "multiline",
 ];
@@ -233,6 +234,10 @@ impl Interface {
             "cell" => {
                 self.nodes[node].cell = Some(None);
                 Target::Cell
+            }
+            "sector" => {
+                self.nodes[node].shaped = true;
+                Target::Sector
             }
             "class" => Target::Class,
             "style" => Target::Style,

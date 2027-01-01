@@ -1,7 +1,7 @@
 /* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
 /* SPDX-License-Identifier: GPL-3.0-only */
 
-tabs {
+tabs, marked-tabs {
   flex-direction: row;
   height: 36px;
   flex-shrink: 0;
@@ -9,7 +9,7 @@ tabs {
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }
-tabs > .tab {
+tabs > .tab, marked-tabs .tab {
   flex: 1;
   min-width: 0;
   align-items: center;
@@ -19,8 +19,13 @@ tabs > .tab {
   border-image-slice: 1;
   click-sounds: var(--button-sounds);
 }
-tabs > .tab > .icon { position: absolute; left: 6px; }
-tabs > .tab > .text { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
-tabs > .tab:active, tabs > .tab:checked { border-image-source: url(components/button/pressed.png); }
-tabs > .tab:active > .text, tabs > .tab:checked > .text { top: 1px; left: 1px; }
-tabs > .tab:active > .icon, tabs > .tab:checked > .icon { margin-top: 2px; left: 7px; }
+tabs > .tab > .icon, marked-tabs .tab > .icon { position: absolute; left: 6px; }
+tabs > .tab > .text, marked-tabs .tab > .text { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+tabs > .tab:active, tabs > .tab:checked, marked-tabs .tab:active, marked-tabs .tab:checked { border-image-source: url(components/button/pressed.png); }
+tabs > .tab:active > .text, tabs > .tab:checked > .text,
+marked-tabs .tab:active > .text, marked-tabs .tab:checked > .text { top: 1px; left: 1px; }
+tabs > .tab:active > .icon, tabs > .tab:checked > .icon,
+marked-tabs .tab:active > .icon, marked-tabs .tab:checked > .icon { margin-top: 2px; left: 7px; }
+marked-tabs > .place { flex: 1; flex-basis: 0; min-width: 0; }
+marked-tabs .tab:disabled > .text { color: var(--text-disabled); }
+marked-tabs .tab > .notice { position: absolute; top: 1px; right: 1px; width: 20px; height: 20px; background-image: url(components/tabs/notice.png); }

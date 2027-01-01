@@ -8,11 +8,11 @@ use serde_json::{Map, Value as Json, json};
 use toml::{Table, Value as Kind};
 
 use super::choice::known;
+use crate::base64::{decode, encode};
 
 /// The window shows a picture of each one.
 pub const MOST: usize = 50;
 pub const MOST_LETTERS: usize = 32;
-const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 /// Much more than one of these needs.
 const MOST_COPIED: usize = 4096;
 
@@ -99,7 +99,8 @@ pub fn copied_colors(colors: [u8; 4]) -> String {
 
 /// Anything may be in the clipboard. What is not one of these is nothing.
 pub fn read_copied(text: &str) -> Option<Copied> {
-    let bytes = decode(text.trim())?;
+    let text = text.trim();
+    let bytes = if text.len() > MOST_COPIED { None } else { decode(text) }?;
     let whole: Map<String, Json> = serde_json::from_slice(&bytes).ok()?;
     let colors = |of: &Map<String, Json>| {
         let color = |name: &str| of.get(name)?.as_u64()?.try_into().ok();
@@ -123,38 +124,6 @@ pub fn read_copied(text: &str) -> Option<Copied> {
         },
         familiar: part("summon").and_then(number).unwrap_or(0),
     }))
-}
-
-fn encode(bytes: &[u8]) -> String {
-    let mut text = String::new();
-    for three in bytes.chunks(3) {
-        let whole = three.iter().enumerate().fold(0, |whole, (at, byte)| whole | u32::from(*byte) << (16 - 8 * at));
-        for at in 0..4 {
-            let letter = ALPHABET.get((whole >> (18 - 6 * at) & 63) as usize).copied().unwrap_or(b'=');
-            text.push(if at > three.len() { '=' } else { char::from(letter) });
-        }
-    }
-    text
-}
-
-fn decode(text: &str) -> Option<Vec<u8>> {
-    if text.is_empty() || text.len() > MOST_COPIED || !text.len().is_multiple_of(4) {
-        return None;
-    }
-    let letters = text.trim_end_matches('=').as_bytes();
-    if text.len() - letters.len() > 2 {
-        return None;
-    }
-    let mut bytes = Vec::with_capacity(text.len() / 4 * 3);
-    for four in letters.chunks(4) {
-        let mut whole = 0;
-        for (at, letter) in four.iter().enumerate() {
-            whole |= (ALPHABET.iter().position(|known| known == letter)? as u32) << (18 - 6 * at);
-        }
-        let [_, one, two, three] = whole.to_be_bytes();
-        bytes.extend([one, two, three].into_iter().take(four.len().checked_sub(1)?));
-    }
-    Some(bytes)
 }
 
 #[cfg(test)]

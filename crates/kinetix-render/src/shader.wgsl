@@ -75,19 +75,46 @@ fn stretched_color(source: vec4<f32>, at: vec2<f32>) -> vec4<f32> {
     return mix(top, bottom, mixing.y);
 }
 
+// How much of a pixel is in a part of a ring. `source` is its inner and outer radius, where it begins and how far it
+// goes, in radians from the right side to below.
+fn sector_coverage(source: vec4<f32>, at: vec2<f32>, line: f32) -> f32 {
+    let far = length(at);
+    var depth = min(far - source.x, source.y - far);
+    if source.w < 6.283 {
+        let end = source.z + source.w;
+        let after = cos(source.z) * at.y - sin(source.z) * at.x;
+        let before = sin(end) * at.x - cos(end) * at.y;
+        depth = min(depth, select(max(after, before), min(after, before), source.w <= 3.1416));
+    }
+    let covered = clamp(depth + 0.5, 0.0, 1.0);
+    if line <= 0.0 {
+        return covered;
+    }
+    return covered * clamp(line - depth + 0.5, 0.0, 1.0);
+}
+
 @fragment
 fn fragment(pixel: Pixel) -> @location(0) vec4<f32> {
+    let color = painted(pixel);
+    // What only adds its light leaves all that is behind it.
+    return vec4<f32>(color.rgb, select(color.a, 0.0, pixel.shape.z > 9.5));
+}
+
+fn painted(pixel: Pixel) -> vec4<f32> {
     let position = pixel.position.xy;
     if any(position < pixel.clip.xy) || any(position >= pixel.clip.zw) {
         discard;
     }
     let tint = vec4<f32>(pixel.color.rgb * pixel.color.a, pixel.color.a);
-    let kind = pixel.shape.z;
+    let kind = pixel.shape.z % 10.0;
     if kind < 0.5 {
         return tint;
     }
     if kind < 1.5 {
         return image_color(pixel.source, pixel.inside / pixel.shape.w + pixel.shape.xy, pixel.shape.w) * tint;
+    }
+    if kind > 5.5 {
+        return tint * sector_coverage(pixel.source, pixel.inside - pixel.shape.xy, pixel.shape.w);
     }
     if kind > 4.5 {
         // Only the shape of the image, in one color.

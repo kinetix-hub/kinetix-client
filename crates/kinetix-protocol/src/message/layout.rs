@@ -23,8 +23,6 @@ pub(super) enum Part {
     If(&'static [Part]),
     /// One byte that says what comes next. Nothing does after those that are not here, as in the official client.
     Kind(&'static [(&'static [u8], &'static [Part])]),
-    /// One byte, and so many of these as it has bits that are on.
-    EachBit(&'static [Part]),
 }
 
 impl<T: ItemTypes> Messages<'_, T> {
@@ -57,10 +55,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                     let kind = self.input.u8()?;
                     let found = kinds.iter().find(|(values, _)| values.contains(&kind));
                     self.pass(found.map_or(&[], |(_, parts)| parts))?;
-                }
-                Part::EachBit(parts) => {
-                    let bits = self.input.u8()?;
-                    self.repeat(bits.count_ones(), parts)?;
                 }
             }
         }

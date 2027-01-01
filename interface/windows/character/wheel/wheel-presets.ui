@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The presets of the character, and what can be done with them. -->
+<component name="wheel-presets" props="of">
+  <column class="preset-buttons">
+    <row class="preset-line">
+      <wheel-button act="new" text="{tr('wheel.presets.new')}" why="{of.room-why}" />
+      <box class="blocked"><button set="{wheel-choice.act}" to="rename" text="{tr('wheel.presets.rename')}" disabled="{of.is-changed}" /></box>
+      <wheel-button act="delete" text="{tr('wheel.presets.delete')}" why="{of.delete-why}" />
+    </row>
+    <row class="preset-line">
+      <wheel-button act="apply" text="{tr('wheel.apply')}" why="{of.save-why}" about="{tr('wheel.apply-hint')}" />
+      <wheel-button act="import" text="{tr('wheel.presets.import')}" why="{of.room-why}" />
+      <box class="blocked"><button set="{wheel-choice.act}" to="export" text="{tr('wheel.presets.export')}" /></box>
+    </row>
+  </column>
+  <table class="preset-table">
+    <table-head>
+      <table-title class="preset-name" text="{tr('wheel.presets.name')}" />
+      <table-title class="preset-points" text="{tr('wheel.presets.points')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in of.presets" set="{wheel-choice.preset}" to="{one.number}" checked="{one.is-current}">
+        <table-cell class="preset-name" text="{one.name}" />
+        <table-cell class="preset-points" text="{one.points}" />
+      </table-row>
+    </table-rows>
+  </table>
+</component>

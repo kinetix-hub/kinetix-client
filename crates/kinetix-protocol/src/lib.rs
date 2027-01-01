@@ -31,17 +31,17 @@ pub use message::{
     News, NpcTalk, Occurrence, OfSkill, Offence, Offer, OfferEnd, OfferId, OfferPage, OnShrine, Origin, Outfit,
     OwnGuild, Paper, PartyHunt, Passive, PassiveState, PastWar, Place, Player, Podium, Prey, PreyBonus, PreyNews,
     PreyRenewal, PreyState, Profile, ProfileBase, ProfilePart, Quarry, Quest, RankGoal, RankLevel, Rates, Reader,
-    RerollClaim, Resistance, Seen, Shop, Shrine, Skill, Skills, Source, Speech, SpellChange, SpellPart, Standing,
-    StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage,
-    StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored,
-    Tactics, TalismanGift, TaskNews, TaskOffer, TaskOfferState, TaskWare, Tenancy, Thing, Tile, Title, Toll, Trail,
-    Unjust, Unjustified, Unseen, Victory, VictoryKind, WarOffer, Wardrobe, Ware, WeeklyDelivery, WeeklyKill,
-    WeeklyTasks, Worn, WornImbuements, WornThing,
+    RerollClaim, Resistance, SLICES, Seen, Shop, Shrine, Skill, Skills, Source, Speech, SpellChange, SpellPart,
+    Standing, StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews,
+    StorePage, StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble,
+    StoreWorld, Stored, Tactics, TalismanGift, TaskNews, TaskOffer, TaskOfferState, TaskWare, Tenancy, Thing, Tile,
+    Title, Toll, Trail, Unjust, Unjustified, Unseen, VESSELS, Victory, VictoryKind, WarOffer, Wardrobe, Ware,
+    WeeklyDelivery, WeeklyKill, WeeklyTasks, Wheel, WheelAccess, WheelGem, WheelNews, Worn, WornImbuements, WornThing,
 };
 pub use order::{
-    Aim, AtlasRequest, BeastRequest, CREATURE, ForgeRequest, GuildRequest, HouseRequest, ImbuingRequest,
+    Aim, AtlasRequest, BeastRequest, CREATURE, ForgeRequest, GemRequest, GuildRequest, HouseRequest, ImbuingRequest,
     InspectRequest, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, PreyRequest, ProfilePage, Spot, StoreAnswer,
-    StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest,
+    StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest, WheelRequest,
 };
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};

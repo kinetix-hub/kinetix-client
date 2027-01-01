@@ -90,6 +90,7 @@ They change the data without a script. The script is told of it with the event `
 | `sizes` | changes the height of a side panel |
 | `folds` | folds a side panel, and unfolds it |
 | `cell` | which square of the `background-image` is seen, counted from 0. The image has lines of squares with the size of the element. Without a number, none is |
+| `sector` | the element is only a part of a ring around its middle, as the slice of a wheel: `inner outer from to`, two radii and two angles in degrees, which go from the right side to below. With an empty text there is none. Only that part has the `background-color` and the border, drawn on its edge, and answers to the pointer |
 
 ### `input`, `lines`, `item`, `picture` and `plot`
 

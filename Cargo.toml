@@ -35,6 +35,7 @@ jiff = "0.2"
 kira = { version = "0.12", default-features = false }
 lzma-rs = { version = "0.3", features = ["raw_decoder"] }
 memory-stats = "1"
+miniz_oxide = "0.9"
 mlua = { version = "0.12", features = ["luau", "vendored"] }
 notify = "9"
 num-bigint = "0.4"

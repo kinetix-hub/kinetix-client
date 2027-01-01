@@ -13,7 +13,8 @@ use kinetix_protocol::ServerKey;
 use crate::settings::read;
 
 /// Each one is turned on in a button when the file has its address.
-pub const LINKS: [&str; 8] = [
+pub const LINKS: [&str; 9] = [
+    "wheel-planner",
     "create-account",
     "recover-account",
     "create-character",

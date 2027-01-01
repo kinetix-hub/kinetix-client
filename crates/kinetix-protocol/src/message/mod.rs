@@ -36,6 +36,7 @@ mod store;
 mod tasks;
 mod things;
 mod wardrobe;
+mod wheel;
 mod windows;
 
 #[cfg(test)]
@@ -94,6 +95,7 @@ pub use tasks::{
 };
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 pub use wardrobe::{Dressed, Garment, Source, Wardrobe};
+pub use wheel::{SLICES, VESSELS, Wheel, WheelAccess, WheelGem, WheelNews};
 
 /// The files of the game, as far as messages need them.
 pub trait ItemTypes {
@@ -217,6 +219,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7..=0xE9 => input.preys(code)?,
             0x5B => input.tasks()?,
             0x5D => self.worn_imbuements()?,
+            0x5F => input.wheel()?,
+            0xC5 => input.gem_news()?,
             0x86 => input.forge_prices()?,
             0x87 => self.forge_stock()?,
             0x88 => input.forge_past()?,

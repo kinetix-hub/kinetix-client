@@ -10,6 +10,7 @@ mod analysers;
 mod arguments;
 mod atlas;
 mod barter;
+mod base64;
 mod battle;
 mod books;
 mod bot;
@@ -67,6 +68,7 @@ mod typing;
 mod walks;
 mod wardrobe;
 mod wares;
+mod wheel;
 mod window;
 
 use std::path::Path;

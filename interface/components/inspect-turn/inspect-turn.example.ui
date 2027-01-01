@@ -1,5 +1,5 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="inspect-turn-example">
-  <row class="states"><inspect-turn shows-outfit="{false}" value="{examples.pressed}" /><inspect-turn shows-outfit="{true}" value="{examples.pressed}" /></row>
+  <row class="states"><inspect-turn shows-outfit="{false}" value="{examples.pressed}" /><inspect-turn shows-outfit="{true}" value="{examples.pressed}" /><show-wheel of="{1}" /></row>
 </component>

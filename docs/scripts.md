@@ -93,6 +93,8 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `imbuing` | `kind` (`nothing`, `thing` or `scroll`), `name`, `thing`, `places`, `offers`, `ingredients`, `lasts`, `price` and `gold` | `read.player` |
 | `forge` | `pages`, `purse`, `is-away`, `words`, `fusion`, `transfer`, `conversion` and `past`; what each of them takes has `amount` and `short` | `read.player` |
 | `forge-result` | `work`, `worked`, `first`, `second`, `arrows`, `has-ended`, `button`, `gift` and `gift-words` | `read.player` |
+| `wheel` | while it is open: `head`, `foot`, `pointed`, `chosen`, `drawing`, `summary` and `points` | `read.player` |
+| `wheel-question`, `wheel-preset` | what is asked before something is lost, and the name of a preset | `read.player` |
 | `imbuement-tracker` | `rows`, each with `item`, its `slot` and its `places`, with `state` (`empty`, `gone`, `used` or `lasting`), `picture`, `left` and `hint` | `read.player` |
 | `quest-tracker` | `rows`, the missions that stay at the side, each with `number`, `quest`, `name`, `text`, `is-done`, `is-pinned` and `is-new`, whether it changed a moment ago | `read.player` |
 | `blessings` | what the server told about them when it was asked: `all`, each with `name`, `icon`, `charges` and `from-store`; `premium`, `status` and `promotion`; `costs`, what a death takes, each with `kind`, `first` and `second`; `past`, each with `at`, `text` and `kind`: `gain` or `loss` | `read.player` |

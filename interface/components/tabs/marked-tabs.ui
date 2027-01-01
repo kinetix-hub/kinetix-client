@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- As `tabs`, but each of the `items` has its `name`, and may have: `why`, when it cannot be opened, and `notice`, what
+     waits in it. -->
+<component name="marked-tabs" props="value items texts">
+  <box class="place" for="tab in items" hint="{tab.why}">
+    <row class="tab" set="{value}" to="{tab.name}" checked="{tab.name == value}" disabled="{tab.why}">
+      <box class="icon {tab.name}" />
+      <label class="text" text="{tr(texts + '.' + tab.name)}" />
+      <box class="notice" hint="{tab.notice}" if="{tab.notice}" />
+    </row>
+  </box>
+</component>

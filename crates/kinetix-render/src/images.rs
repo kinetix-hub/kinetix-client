@@ -10,11 +10,12 @@ use crate::RenderError;
 use crate::atlas::Atlas;
 use crate::pictures::{BLOCK, LARGE, LARGE_BLOCKS, MOST_BLOCKS, PICTURE, Pictures, halved};
 
-/// How large the texture of interface images can become: 32 MB on the graphics card. It only has the height that is used.
-pub(crate) const SIZE: (u32, u32) = (1024, 8192);
+/// How large the texture of interface images can become: 64 MB on the graphics card. It only has the height
+/// that is used.
+pub(crate) const SIZE: (u32, u32) = (2048, 8192);
 /// It grows by this much: 4 MB.
-pub(crate) const STEP: u32 = 1024;
-const LARGEST_IMAGE: u32 = 512;
+pub(crate) const STEP: u32 = 512;
+const LARGEST_IMAGE: u32 = 544;
 /// Of what does not come with the client.
 const LARGEST_PICTURE: u32 = 1024;
 

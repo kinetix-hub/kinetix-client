@@ -13,6 +13,7 @@ mod store;
 mod target;
 mod tasks;
 mod wardrobe;
+mod wheel;
 
 use kinetix_core::{Direction, Way};
 
@@ -32,6 +33,7 @@ pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
 pub use tasks::TaskRequest;
 pub use wardrobe::WardrobeRequest;
+pub use wheel::{GemRequest, WheelRequest};
 
 /// How far something said in the open is heard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -182,6 +184,7 @@ pub enum Order {
     Tasks(TaskRequest),
     Imbuing(ImbuingRequest),
     Forge(ForgeRequest),
+    Wheel(Box<WheelRequest>),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
     /// Everything about a thing that is somewhere.
@@ -464,6 +467,7 @@ impl Order {
             Self::Tasks(request) => request.write(),
             Self::Imbuing(request) => request.write(),
             Self::Forge(request) => request.write(),
+            Self::Wheel(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
             Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
             Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),

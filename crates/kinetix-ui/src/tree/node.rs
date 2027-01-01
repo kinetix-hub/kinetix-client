@@ -6,7 +6,7 @@ use std::ops::{Index, IndexMut};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use kinetix_render::{Point, Rect, Size, TextBlock};
+use kinetix_render::{Point, Rect, Sector, Size, TextBlock};
 use taffy::NodeId;
 
 use super::bars::Panel;
@@ -47,6 +47,8 @@ pub enum Target {
     Cell,
     /// The name of a `picture`.
     Drawn,
+    /// The part of a ring that it is.
+    Sector,
 }
 
 pub struct Binding {
@@ -74,6 +76,7 @@ impl Target {
             Self::Thing | Self::Drawn => "of",
             Self::Valued => "valued",
             Self::Cell => "cell",
+            Self::Sector => "sector",
         }
     }
 }
@@ -267,6 +270,9 @@ pub struct Node {
     /// Its image has many squares with the size of the element, and only this one is shown. `None` when it has one
     /// picture, and `Some(None)` when none of them is chosen.
     pub cell: Option<Option<u32>>,
+    /// It is only a part of a ring around its middle: this one, when it is known.
+    pub shaped: bool,
+    pub sector: Option<Sector>,
     pub place: NodeId,
     /// Where it is, in interface pixels.
     pub rect: Rect,
@@ -326,6 +332,8 @@ impl Node {
             behind: false,
             revealed: false,
             cell: None,
+            shaped: false,
+            sector: None,
             place,
             rect: Rect::default(),
             clip: Rect::default(),

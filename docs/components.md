@@ -16,13 +16,15 @@ beside it.
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
 | `select` | a list that opens | `value`: path, `items`: list of names, or `choices`: list of things with `name`, `hint` and `is-locked`, `texts`: where their texts are, `none`: the text of an empty name, `each`: a text of the language that goes around each name, as `{name}` |
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
-| `icon-tabs` | tabs with a picture, of which only the one that is seen has its name | `value`: path, `items`: path of a list, each with `name` and, when something waits in it, `calls`; `texts` and `hints`: where their texts are. The window gives the pictures, as `icon-tabs .picture.<name>` |
+| `marked-tabs` | tabs that may be closed, or have something waiting in them | `value`, `items` and `texts` as in `tabs`, but each of the items has `name` and may have `why`, when it cannot be opened, and `notice`, what waits in it. The window gives the pictures, as `marked-tabs .icon.<name>` |
+| `icon-tabs` | tabs with a picture, of which only the one that is seen has its name | `value`: path, `items`: path of a list, each with `name` and, when something waits in it, `calls`; with `why` it is darker and cannot be opened; `texts` and `hints`: where their texts are. The window gives the pictures, as `icon-tabs .picture.<name>` |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
 | `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends, or up to `1000` with Shift and Ctrl held |
 | `large-thing` | a thing of the game twice as large, with the mark of its tier | `of`: path of the thing, with `large-tier` (from 0) beside its `tier` |
 | `imbuement-icon` | the picture of the magic that was put in a thing | `of`: path of `{sheet, cell}`, as in `inspect` |
 | `inspect-turn` | goes from what a player wears to its outfit, and back | `shows-outfit`: which one is seen now; `value`: made true when it is pressed |
+| `show-wheel` | opens the Wheel of Destiny of a player | `of`: the number of the player, or 0 for the own one |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty; `valued`: whether it also shows what its loot is worth, as the player chose in the options |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `pager` | the buttons that turn the pages of a list | `value`: path of the page, from 0 to `last`; `page` and `pages`: what is read between the buttons |
@@ -32,10 +34,10 @@ beside it.
 | `link` | a text to press | `text` |
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
-| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls`, `dust`, `slivers` or `exalted-cores` |
+| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls`, `dust`, `slivers`, `exalted-cores`, `lesser-fragments` or `greater-fragments` |
 | `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
 | `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower |
-| `large-bar` | a bar with a text over it | `percent`: from 0 to 100; `text` |
+| `large-bar` | a bar with a text over it | `percent`: from 0 to 100; `text`; `full`, when it is as full as it gets, which makes it green |
 | `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |

@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A large perk, at one of the corners of the wheel. -->
+<component name="wheel-corner" props="of" class="{of.name}" through="">
+  <box class="back" through="" />
+  <box class="circle" through="">
+    <box class="light" sector="{of.reached}" style="background-color: {of.light}" through="" if="{of.reached}" />
+    <box class="light" sector="{of.rest}" style="background-color: {of.faint}" through="" if="{of.rest}" />
+  </box>
+  <box class="blob" through=""><box class="light" sector="{of.blob}" style="background-color: {of.light}" through="" /></box>
+  <box class="{'circle wheel-large large-' + of.number}" sector="0 25 0 360" set="{wheel-choice.large}" to="{of.number}" />
+  <box class="shine" through="" />
+  <box class="{'rim stage-' + of.stage}" through="" />
+  <box class="large-picture" cell="{of.picture}" through="" />
+  <box class="large-marker" through="" if="{of.is-chosen}" />
+</component>

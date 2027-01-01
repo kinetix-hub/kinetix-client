@@ -23,7 +23,7 @@
         </column>
         <box class="figure" if="{inspect.character.shows-outfit}"><item of="{inspect.character.look}" /></box>
       </row>
-      <row class="views"><inspect-turn shows-outfit="{inspect.character.shows-outfit}" value="{inspect-choice.turn}" /></row>
+      <row class="views"><inspect-turn shows-outfit="{inspect.character.shows-outfit}" value="{inspect-choice.turn}" /><show-wheel of="{inspect.character.id}" /></row>
     </column>
     <column class="told">
       <row class="head">

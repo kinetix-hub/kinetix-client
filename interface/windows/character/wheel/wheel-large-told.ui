@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is known of one of the large perks at the corners. -->
+<component name="wheel-large-told" props="of pointed">
+  <large-bar percent="{of.percent}" text="{of.bar}" full="{of.is-full}" />
+  <column class="large-about">
+    <wheel-heading text="{tr('wheel.selection.large')}" about="{of.help}" if="{!pointed}" />
+    <wheel-heading text="{tr('wheel.selection.large')}" if="{pointed}" />
+    <label text="{of.name}" disabled="{!of.is-unlocked}" />
+    <label text="{of.about}" disabled="{!of.is-unlocked}" />
+  </column>
+  <row class="large-more" if="{!pointed}"><label text="{tr('wheel.selection.more')}" /><help text="{of.details}" /></row>
+  <label text="{of.stage}" />
+</component>

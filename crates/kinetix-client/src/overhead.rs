@@ -413,6 +413,7 @@ fn paint(over: &mut Over<'_>, mark: &Mark, x: f32, y: f32, scale: f32) {
         shift: Point::default(),
         is_stretched: false,
         is_shape: false,
+        is_light: false,
         tint: Color::WHITE,
     };
     over.list.image(over.images, quad);

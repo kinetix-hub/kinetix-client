@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the wheel gives: a list for each of its parts, or one with everything added up. -->
+<component name="wheel-summary" props="of adds-up">
+  <frame class="stretches" caption="{tr('wheel.summary.title')}" if="{adds-up}">
+    <wheel-lines of="{of.all}" />
+    <help class="limits beside" text="{tr('wheel.summary.limits')}" />
+    <box class="sums" toggle="{wheel-choice.adds-up}" checked="{true}" hint="{tr('wheel.summary.split-hint')}"><box class="picture" through="" /></box>
+  </frame>
+  <frame class="of-four" caption="{tr('wheel.summary.small')}" if="{!adds-up}">
+    <wheel-lines of="{of.small}" />
+    <box class="sums" toggle="{wheel-choice.adds-up}" hint="{tr('wheel.summary.all-hint')}"><box class="picture" through="" /></box>
+  </frame>
+  <frame class="stretches" caption="{tr('wheel.summary.medium')}" if="{!adds-up}">
+    <wheel-lines of="{of.medium}" />
+    <help class="limits" text="{tr('wheel.summary.limits')}" />
+  </frame>
+  <frame class="stretches" caption="{tr('wheel.summary.vessels')}" if="{!adds-up}">
+    <wheel-lines of="{of.vessels}" />
+    <help class="limits" text="{tr('wheel.summary.limits')}" />
+  </frame>
+  <frame class="of-five" caption="{tr('wheel.summary.large')}" if="{!adds-up}"><wheel-lines of="{of.large}" /></frame>
+</component>

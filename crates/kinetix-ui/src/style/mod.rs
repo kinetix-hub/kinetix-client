@@ -36,6 +36,8 @@ pub struct Style {
     /// Its middle is made as large as the element instead of repeated.
     pub border_stretch: bool,
     pub opacity: f32,
+    /// Its color and its image are added to what is behind.
+    pub is_light: bool,
     pub z_index: i32,
     /// Track, handle, up button and down button.
     pub scrollbar: Option<[Arc<str>; 6]>,
@@ -126,6 +128,7 @@ impl Style {
             border_slice: [0.0; 4],
             border_stretch: false,
             opacity: 1.0,
+            is_light: false,
             z_index: 0,
             scrollbar: None,
             ellipsis: false,

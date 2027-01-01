@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The name of a preset of the wheel, and where a new one comes from. -->
+<dialog id="wheel-preset" modal="" title="{tr('wheel.preset.' + wheel-preset.title)}">
+  <column class="wheel-naming">
+    <row class="wheel-named">
+      <label text="{tr('wheel.preset.name') + ':'}" />
+      <help class="warning" text="{tr('wheel.preset.bad-name')}" if="{wheel-preset.bad-name}" />
+    </row>
+    <input id="name" value="{wheel-preset.name}" most="32" prompt="{tr('wheel.preset.name-empty')}" />
+  </column>
+  <column class="wheel-naming" if="{!wheel-preset.is-rename}">
+    <radio value="{wheel-preset.kind}" option="empty" text="{tr('wheel.preset.empty')}" />
+    <radio value="{wheel-preset.kind}" option="copy" text="{tr('wheel.preset.copy', name: wheel-preset.current)}" />
+    <row class="wheel-named">
+      <radio value="{wheel-preset.kind}" option="import" text="{tr('wheel.preset.import')}" />
+      <help class="warning" text="{tr('wheel.preset.' + wheel-preset.problem)}" if="{wheel-preset.problem}" />
+    </row>
+    <input id="code" value="{wheel-preset.code}" most="256" prompt="{tr('wheel.preset.code-empty')}" />
+  </column>
+  <separator />
+  <row class="wheel-agree">
+    <button set="{wheel-choice.agreed}" to="{true}" text="{tr('wheel.ok')}" disabled="{!wheel-preset.can-agree}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

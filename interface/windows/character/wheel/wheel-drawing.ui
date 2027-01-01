@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The wheel itself. The light of its slices is added to the picture behind them. -->
+<component name="wheel-drawing" props="of">
+  <box class="lights" for="one in of.slices" through="">
+    <box class="light" sector="{one.filled}" style="background-color: {one.light}" through="" if="{one.filled}" />
+    <box class="light" sector="{one.rest}" style="background-color: {one.faint}" through="" if="{one.rest}" />
+  </box>
+  <box class="{'wheel-slice slice-' + one.number}" for="one in of.slices" sector="{one.sector}" set="{wheel-choice.slice}" to="{one.number}" />
+  <box class="slice-picture" for="one in of.slices" cell="{one.picture}" style="left: {one.x}px; top: {one.y}px" through="">
+    <box class="small-picture" cell="{one.small}" through="" />
+  </box>
+  <wheel-corner for="one in of.corners" of="{one}" />
+  <box class="{'front vocation-' + of.vocation}" through="" />
+  <box class="marked" for="one in of.slices" sector="{one.marked}" through="" if="{one.is-chosen}" />
+</component>

@@ -29,6 +29,7 @@ task-board = "Task Board"
 kill-tracker = "Kill Tracker"
 imbuement-tracker = "Imbuement Tracker"
 forge = "Exaltation Forge"
+wheel = "Wheel of Destiny"
 
 [hint]
 skills-false = "Open skills window"
@@ -71,3 +72,5 @@ imbuement-tracker-false = "Open imbuement tracker window"
 imbuement-tracker-true = "Close imbuement tracker window"
 forge-false = "Open Exaltation Forge"
 forge-true = "Open Exaltation Forge"
+wheel-false = "Open Wheel of Destiny"
+wheel-true = "Open Wheel of Destiny"
