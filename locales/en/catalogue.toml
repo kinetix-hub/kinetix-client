@@ -1,0 +1,37 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+level = "Level"
+level-hint = "Restrict list to objects that match your level"
+vocation = "Voc."
+vocation-hint = "Restrict list to objects that match your vocation"
+one-handed = "1H"
+one-handed-hint = "Restrict list to one-handed weapons"
+two-handed = "2H"
+two-handed-hint = "Restrict list to two-handed weapons"
+only-stored = "Show Locker only"
+items = "Items:"
+no-buyer = "No Trader Selected"
+hidden = "And {count} more. Search to see them."
+
+[classes]
+all = "All"
+0 = "None"
+1 = "Class 1"
+2 = "Class 2"
+3 = "Class 3"
+4 = "Class 4"
+
+[tiers]
+all = "All"
+0 = "Tier 0"
+1 = "Tier 1"
+2 = "Tier 2"
+3 = "Tier 3"
+4 = "Tier 4"
+5 = "Tier 5"
+6 = "Tier 6"
+7 = "Tier 7"
+8 = "Tier 8"
+9 = "Tier 9"
+10 = "Tier 10"

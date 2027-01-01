@@ -1,0 +1,48 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official market.qml, MarketOffersView.qml, MarketOwnOffers.qml and MarketHistoryView.qml. */
+#market { width: 1000px; }
+.page { height: 560px; min-height: 0; flex-shrink: 1; gap: var(--margin-unrelated); }
+.choosing { width: 160px; flex-shrink: 0; min-height: 0; }
+catalogue .kinds { height: 137px; }
+market-offers, market-details, market-side, market-past { flex: 1; min-width: 0; min-height: 0; }
+.offers { flex: 1; min-height: 0; min-width: 0; gap: var(--margin-related); }
+.side { flex: 1; min-height: 0; gap: var(--margin-related); }
+
+.line { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+.what { flex: 1; min-width: 0; }
+.units { width: 45px; text-align: right; }
+.much { width: 110px; text-align: right; }
+amount-slider { width: 150px; }
+.gold { width: 9px; height: 9px; flex-shrink: 0; background-image: url(components/balance/gold.png); }
+
+.list { flex: 1; }
+.by { width: 244px; }
+.ware { flex: 1; min-width: 0; }
+.number { width: 130px; justify-content: end; }
+.few { width: 75px; justify-content: end; }
+.money-of { width: 110px; justify-content: end; }
+.time { width: 150px; }
+.status { width: 70px; }
+.possible-false { color: var(--text-disabled); }
+.hidden { color: var(--text-disabled); padding: 2px; }
+
+.making { gap: var(--margin-unrelated); flex-shrink: 0; }
+.sides { width: 70px; gap: var(--margin-related); }
+.numbers { flex: 1; gap: var(--margin-related); }
+.numbers .name { width: 100px; }
+.price { width: 100px; text-align: right; }
+.sums { width: 220px; gap: var(--margin-tight); }
+.sum { align-items: center; gap: var(--margin-related); }
+.sum > label { flex: 1; }
+.end { justify-content: end; gap: var(--margin-unrelated); }
+.told { flex: 1; }
+.cancel { width: 80px; }
+
+separator { margin: var(--margin-unrelated) 0; }
+.offers separator { margin: 0; }
+.bottom { gap: var(--margin-related); align-items: center; }
+.money { width: 130px; }
+.between { flex: 1; }
+.turn { width: 75px; }

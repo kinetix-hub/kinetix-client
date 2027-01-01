@@ -61,7 +61,7 @@ pub fn add_functions(
     Ok(())
 }
 
-/// The stash and the search in the locker, which have windows of the client.
+/// The stash, the search in the locker and the market, which have windows of the client.
 fn add_storage(
     lua: &Lua,
     game: &Table,
@@ -78,6 +78,11 @@ fn add_storage(
         ("open_search", GameCommand::OpenSearch),
         ("search_locker", GameCommand::Search),
         ("take_found", GameCommand::TakeFound),
+        ("make_offer", GameCommand::MakeOffer),
+        ("accept_sell_offer", GameCommand::AcceptOffer { sells: true }),
+        ("accept_buy_offer", GameCommand::AcceptOffer { sells: false }),
+        ("cancel_sell_offer", GameCommand::CancelOffer { sells: true }),
+        ("cancel_buy_offer", GameCommand::CancelOffer { sells: false }),
     ];
     for (name, command) in plain {
         let run = act.clone();

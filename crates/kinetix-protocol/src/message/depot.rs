@@ -37,7 +37,8 @@ impl Input<'_> {
 }
 
 impl<T: ItemTypes> Messages<'_, T> {
-    fn kind(&mut self) -> Result<(u16, u8)> {
+    /// The number of a kind of thing and its tier.
+    pub(super) fn kind(&mut self) -> Result<(u16, u8)> {
         let id = self.input.u16()?;
         let parts = self.types.parts(id).ok_or(MessageProblem::NoItem(id))?;
         Ok((id, if parts.has(ItemParts::TIER) { self.input.u8()? } else { 0 }))

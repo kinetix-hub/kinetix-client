@@ -70,6 +70,14 @@ impl Input<'_> {
         Ok(Message::Goods(goods.collect::<Result<_>>()?))
     }
 
+    pub(super) fn coins(&mut self) -> Result<Message> {
+        self.u8()?;
+        let coins = Message::Coins { all: self.u32()?, transferable: self.u32()? };
+        // The ones in offers of the market.
+        self.u32()?;
+        Ok(coins)
+    }
+
     /// How much there is of something. A few kinds are short.
     pub(super) fn resource(&mut self) -> Result<Message> {
         let kind = self.u8()?;

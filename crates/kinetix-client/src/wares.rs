@@ -3,6 +3,9 @@
 
 //! Things as the market sorts them: of which kind each one is, and who can use it or buys it.
 
+mod catalogue;
+
+pub use catalogue::{Catalogue, Stock, has_tier};
 use kinetix_assets::{Appearances, Market};
 use kinetix_ui::Value;
 

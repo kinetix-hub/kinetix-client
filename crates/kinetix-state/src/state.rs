@@ -69,6 +69,8 @@ pub struct State {
     blessed: Blessed,
     /// What is only a number, by its kind.
     resources: BTreeMap<u8, u64>,
+    /// Of the account, that can change hands.
+    transferable_coins: u32,
     world_light: (u8, u8),
     world_time: (u8, u8),
     has_ended: bool,
@@ -136,6 +138,11 @@ impl State {
 
     pub fn blessed(&self) -> Blessed {
         self.blessed
+    }
+
+    /// Coins of the account that can change hands.
+    pub fn transferable_coins(&self) -> u32 {
+        self.transferable_coins
     }
 
     /// How much there is of something that is only a number.
@@ -252,6 +259,7 @@ impl State {
             Message::AtHand { stash, .. } => self.has_stash_at_hand = *stash,
             Message::OpenFights(count) => self.open_fights = *count,
             Message::Blessed(blessed) => self.blessed = *blessed,
+            Message::Coins { transferable, .. } => self.transferable_coins = *transferable,
             Message::Resource { kind, amount } => {
                 self.resources.insert(*kind, *amount);
             }
@@ -290,6 +298,10 @@ impl State {
             | Message::TradeClosed
             | Message::Stash(_)
             | Message::Goods(_)
+            | Message::Market { .. }
+            | Message::MarketClosed
+            | Message::MarketDetails(_)
+            | Message::Offers { .. }
             | Message::Later(_) => {}
         }
         Ok(())

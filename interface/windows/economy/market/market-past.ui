@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One side of the offers that the character has, or had. -->
+<component name="market-past" props="side data picked">
+  <column class="side">
+    <row class="line">
+      <label class="what" text="{tr('market.own-' + side, count: number(data.number))}" />
+      <button class="{'cancel cancel-' + side}" text="{tr('market.cancel')}" disabled="{!data.is-chosen}" if="{market-choice.page == 'own'}" />
+    </row>
+    <table class="list">
+      <table-head>
+        <table-title class="ware" text="{tr('market.item')}" />
+        <table-title class="few" text="{tr('market.units')}" />
+        <table-title class="money-of" text="{tr('market.price')}" />
+        <table-title class="money-of" text="{tr('market.whole-price')}" />
+        <table-title class="time" text="{tr('market.ends-at')}" if="{market-choice.page == 'own'}" />
+        <table-title class="time" text="{tr('market.ended-at')}" if="{market-choice.page == 'history'}" />
+        <table-title class="status" text="{tr('market.status')}" if="{market-choice.page == 'history'}" />
+      </table-head>
+      <table-rows>
+        <table-row for="offer in data.offers" set="{picked}" to="{offer.key}" checked="{offer.key == picked}">
+          <table-cell class="ware" text="{offer.name}" />
+          <table-cell class="few" text="{number(offer.amount)}" />
+          <table-cell class="money-of" text="{number(offer.price)}" />
+          <table-cell class="money-of" text="{number(offer.total)}" />
+          <table-cell class="time" text="{offer.time}" />
+          <table-cell class="status" text="{tr('market.ends.' + offer.end)}" if="{offer.end}" />
+        </table-row>
+        <label class="hidden" text="{tr('market.hidden', count: data.hidden)}" if="{data.hidden}" />
+      </table-rows>
+    </table>
+  </column>
+</component>

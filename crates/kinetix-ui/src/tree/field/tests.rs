@@ -22,3 +22,12 @@ fn a_field_never_passes_its_limit_and_has_one_line() {
     assert_eq!(field("", 0, 0, 9).replaced("a\nb\u{7}\tc"), ("a b c".into(), 5));
     assert_eq!(field("abc", 3, 3, 2).replaced("d"), ("abc".into(), 3));
 }
+
+#[test]
+fn what_is_seen_of_a_text_follows_the_cursor() {
+    // A short text at the right stays there, however many times it is drawn.
+    assert_eq!(first_seen(-70.0, 30.0, 30.0, 100.0), 0.0);
+    assert_eq!(first_seen(0.0, 130.0, 130.0, 100.0), 30.0);
+    assert_eq!(first_seen(30.0, 10.0, 130.0, 100.0), 10.0);
+    assert_eq!(first_seen(30.0, 120.0, 120.0, 100.0), 20.0);
+}

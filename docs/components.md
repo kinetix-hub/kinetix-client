@@ -29,6 +29,7 @@ beside it.
 | `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
+| `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it |
 | `balance` | an amount of money | `amount`, `coin`, `short` |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |

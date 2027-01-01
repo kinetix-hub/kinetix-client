@@ -412,10 +412,8 @@ impl Interface {
         let (Some(field), Some(text)) = (&mut own.field, &mut own.text) else { return };
         field.measure(text, &style, canvas.fonts);
         let caret = Rect { width: scale.round().max(1.0), ..inside };
-        // The cursor is always in sight, and there is no empty space after a long text.
         let place = field.stop(field.cursor);
-        let end = (field.stop(usize::MAX) + caret.width - inside.width).max(0.0);
-        let shift = field.shift.min(place).max(place + caret.width - inside.width).min(end);
+        let shift = first_seen(field.shift, place, field.stop(usize::MAX), inside.width - caret.width);
         let free = (inside.width - field.stop(usize::MAX) - caret.width).max(0.0);
         field.shift = if is_focused { shift } else { 0.0 } - (free * own.style.text.align).round();
         canvas.list.push_clip(inside);
@@ -445,6 +443,12 @@ impl Interface {
         }
         canvas.list.pop_clip();
     }
+}
+
+/// Where a text begins to be seen: the cursor is always in sight, and there is no empty space after a long text.
+/// `before` may be below zero, as it has the space before a text that is at the right.
+fn first_seen(before: f32, cursor: f32, length: f32, room: f32) -> f32 {
+    before.min(cursor).max(cursor - room).min((length - room).max(0.0)).max(0.0)
 }
 
 #[cfg(test)]

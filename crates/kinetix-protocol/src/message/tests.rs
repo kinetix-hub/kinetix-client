@@ -6,6 +6,8 @@ use kinetix_core::{EffectSource, SoundSource};
 use super::*;
 use crate::bytes::Output;
 
+mod market;
+
 /// 100 is plain, 101 has an amount, 102 has everything else and there is no 200.
 fn types(id: u16) -> Option<ItemParts> {
     let all = [ItemParts::CONTAINER, ItemParts::PODIUM, ItemParts::TIER, ItemParts::TIME, ItemParts::PACKED];

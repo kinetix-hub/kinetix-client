@@ -58,6 +58,7 @@ impl Permission {
                 "player-trade",
                 "stash",
                 "locker",
+                "market",
                 "blessings",
                 "analysers",
                 "bot",

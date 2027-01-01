@@ -1,0 +1,37 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+level = "Nível"
+level-hint = "Mostra só o que serve para o seu nível"
+vocation = "Voc."
+vocation-hint = "Mostra só o que serve para a sua vocação"
+one-handed = "1M"
+one-handed-hint = "Mostra só armas de uma mão"
+two-handed = "2M"
+two-handed-hint = "Mostra só armas de duas mãos"
+only-stored = "Só o que há no locker"
+items = "Itens:"
+no-buyer = "Nenhum comerciante"
+hidden = "E mais {count}. Procure para ver."
+
+[classes]
+all = "Todas"
+0 = "Nenhuma"
+1 = "Classe 1"
+2 = "Classe 2"
+3 = "Classe 3"
+4 = "Classe 4"
+
+[tiers]
+all = "Todos"
+0 = "Tier 0"
+1 = "Tier 1"
+2 = "Tier 2"
+3 = "Tier 3"
+4 = "Tier 4"
+5 = "Tier 5"
+6 = "Tier 6"
+7 = "Tier 7"
+8 = "Tier 8"
+9 = "Tier 9"
+10 = "Tier 10"

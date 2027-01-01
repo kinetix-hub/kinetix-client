@@ -1,0 +1,36 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What others sell, or buy: who, how many and for how much. -->
+<component name="market-side" props="side data choice picked">
+  <column class="side">
+    <row class="line">
+      <label class="what" text="{tr('market.' + side + '-offers')}" />
+      <label text="{tr('market.amount')}" />
+      <label class="units" text="{number(data.amount)}" />
+      <amount-slider value="{choice}" least="{data.least}" most="{data.most}" />
+      <label text="{tr('market.total')}" />
+      <label class="much" text="{number(data.total)}" />
+      <box class="gold" />
+      <button class="{'accept-' + side}" text="{tr('market.accept')}" disabled="{!data.is-ready}" />
+    </row>
+    <table class="list">
+      <table-head>
+        <table-title class="by" text="{tr('market.name')}" />
+        <table-title class="number" text="{tr('market.units')}" />
+        <table-title class="number" text="{tr('market.price')}" />
+        <table-title class="number" text="{tr('market.whole-price')}" />
+        <table-title class="time" text="{tr('market.ends-at')}" />
+      </table-head>
+      <table-rows>
+        <table-row class="{'offer possible-' + offer.is-possible}" for="offer in data.offers" set="{picked}" to="{offer.key}" checked="{offer.key == picked}">
+          <table-cell class="by" text="{offer.by}" />
+          <table-cell class="number" text="{number(offer.amount)}" />
+          <table-cell class="number" text="{number(offer.price)}" />
+          <table-cell class="number" text="{number(offer.total)}" />
+          <table-cell class="time" text="{offer.time}" />
+        </table-row>
+        <label class="hidden" text="{tr('market.hidden', count: data.hidden)}" if="{data.hidden}" />
+      </table-rows>
+    </table>
+  </column>
+</component>

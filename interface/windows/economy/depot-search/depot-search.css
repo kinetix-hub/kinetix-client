@@ -7,29 +7,6 @@ side-panel > .content { padding: 2px; }
 side-panel > .header > .icon { background-image: url(windows/economy/depot-search/icon.png); }
 
 .list, .found { flex: 1; min-height: 0; gap: var(--margin-related); }
-.kinds { height: 60px; flex-shrink: 0; }
-.kind { flex: 1; }
-.list > select { width: 100%; }
-.filters { flex-shrink: 0; gap: var(--margin-tight); }
-.filters > button { flex: 1; min-width: 0; }
-.filters > select { flex: 1; min-width: 0; width: 77px; }
-
-.things {
-  flex: 1;
-  min-height: 0;
-  padding: 1px;
-  overflow-y: scroll;
-  scrollbar-images: var(--scrollbar);
-  background-color: var(--table);
-  border-image-source: url(foundation/frames/sunken.png);
-  border-image-slice: 1;
-}
-.thing { height: 36px; flex-shrink: 0; padding: 1px; gap: 3px; align-items: center; }
-.thing:checked { background-color: var(--table-selection); }
-.name { flex: 1; min-width: 0; max-height: 24px; overflow: hidden; }
-.missing-true > item-slot { opacity: 0.5; }
-.missing-true > .name { color: var(--text-disabled); }
-
 .bottom { justify-content: end; gap: var(--margin-related); flex-shrink: 0; }
 icon-button .icon.refresh { width: 13px; height: 13px; background-image: url(windows/economy/depot-search/refresh.png); }
 icon-button .icon.show { width: 14px; height: 14px; background-image: url(windows/economy/depot-search/show.png); }

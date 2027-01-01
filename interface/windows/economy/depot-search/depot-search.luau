@@ -7,15 +7,6 @@ local function path(name)
     return "locker-choice." .. name
 end
 
--- A weapon is for one hand or for both.
-window:on("click", ".one", function()
-    state.set(path("two-handed"), false)
-end)
-
-window:on("click", ".two", function()
-    state.set(path("one-handed"), false)
-end)
-
 window:on("click", ".refresh", game.open_search)
 window:on("click", ".up", game.open_search)
 window:on("click", ".show", game.search_locker)

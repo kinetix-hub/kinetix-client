@@ -27,7 +27,6 @@ use crate::account::Entrance;
 use crate::action_bars::ActionBars;
 use crate::analysers::Analysers;
 use crate::arguments::Arguments;
-use crate::barter::Barter;
 use crate::battle::Battle;
 use crate::bot::Runner;
 use crate::button_bar::ButtonBar;
@@ -39,12 +38,10 @@ use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
 use crate::layouts::Layouts;
-use crate::locker::Locker;
 use crate::loot::Loot;
 use crate::map::{Land, MapView, Scene};
 use crate::measure::Tour;
 use crate::minimap::Minimap;
-use crate::npc::Npcs;
 use crate::options::Options;
 use crate::overhead::Overhead;
 use crate::panels::Panels;
@@ -57,6 +54,7 @@ use crate::spell_list::{SpellList, open_spells};
 use crate::split::Split;
 use crate::stage::Stage;
 use crate::talk::Talk;
+use crate::trades::Trades;
 use crate::typing::Typing;
 use choices::Followed;
 use mouse::{Cursors, Pointer, held};
@@ -156,12 +154,10 @@ pub fn run(arguments: Arguments) -> Result<()> {
         action_bars,
         spell_list,
         loot: Loot::default(),
-        locker: Locker::default(),
         sound,
         death: Death::default(),
         pvp: Pvp::default(),
-        npcs: Npcs::default(),
-        barter: Barter::default(),
+        trades: Trades::default(),
         analysers: Analysers::default(),
         bot: Runner::new(spells),
         walking: BTreeMap::new(),
@@ -285,12 +281,10 @@ struct App {
     action_bars: ActionBars,
     spell_list: SpellList,
     loot: Loot,
-    locker: Locker,
     sound: Sound,
     death: Death,
     pvp: Pvp,
-    npcs: Npcs,
-    barter: Barter,
+    trades: Trades,
     analysers: Analysers,
     bot: Runner,
     /// Keys that walk while they are held, chosen by the player.
@@ -523,9 +517,7 @@ impl ApplicationHandler<Signal> for App {
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
-            self.npcs.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
-            orders.extend(self.barter.update(&game.appearances, &mut self.stage));
-            orders.extend(self.locker.update(game, self.analysers.prices(), &mut self.stage, &self.layouts));
+            orders.extend(self.trades.update(game, self.analysers.prices(), &mut self.stage, &self.layouts));
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
@@ -587,7 +579,7 @@ impl ApplicationHandler<Signal> for App {
             self.split.wake_at(),
             self.panels.wake_at(),
             self.stage.wake_at(),
-            self.npcs.is_waiting().then(Instant::now),
+            self.trades.npcs.is_waiting().then(Instant::now),
             self.entrance.as_ref().and_then(Entrance::wake_at),
         ]
         .into_iter()

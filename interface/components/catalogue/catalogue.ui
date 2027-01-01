@@ -1,0 +1,36 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where a thing is chosen by its kind or its name. `data` is what the client shows and `choice` what is chosen. With `traders`,
+     also by who buys it. -->
+<component name="catalogue" props="data choice traders">
+  <table class="kinds">
+    <table-rows>
+      <table-row for="kind in data.kinds" set="{choice.kind}" to="{kind}" checked="{kind == choice.kind}">
+        <table-cell class="kind" text="{tr('container.kinds.' + kind)}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <select value="{choice.buyer}" items="{data.buyers}" none="{tr('catalogue.no-buyer')}" if="{traders}" />
+  <row class="filters">
+    <button toggle="{choice.level}" checked="{choice.level}" text="{tr('catalogue.level')}" hint="{tr('catalogue.level-hint')}" />
+    <button toggle="{choice.vocation}" checked="{choice.vocation}" text="{tr('catalogue.vocation')}" hint="{tr('catalogue.vocation-hint')}" />
+    <button class="one" toggle="{choice.one-handed}" checked="{choice.one-handed}"
+      disabled="{!data.has-arms}" text="{tr('catalogue.one-handed')}" hint="{tr('catalogue.one-handed-hint')}" />
+    <button class="two" toggle="{choice.two-handed}" checked="{choice.two-handed}"
+      disabled="{!data.has-arms}" text="{tr('catalogue.two-handed')}" hint="{tr('catalogue.two-handed-hint')}" />
+  </row>
+  <row class="filters">
+    <select value="{choice.class}" items="{data.classes}" texts="catalogue.classes" />
+    <select value="{choice.tier}" items="{data.tiers}" texts="catalogue.tiers" />
+  </row>
+  <checkbox text="{tr('catalogue.only-stored')}" value="{choice.only-stored}" />
+  <label text="{tr('catalogue.items')}" />
+  <column class="things">
+    <row class="thing {'missing-' + one.is-empty}" for="one in data.things" set="{choice.chosen}" to="{one.key}" checked="{one.key == choice.chosen}">
+      <item-slot of="{one.thing}" />
+      <label class="name" text="{one.name}" />
+    </row>
+    <label class="name" text="{tr('catalogue.hidden', count: data.hidden)}" if="{data.hidden}" />
+  </column>
+  <search value="{choice.search}" />
+</component>

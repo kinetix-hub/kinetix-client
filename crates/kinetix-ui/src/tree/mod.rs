@@ -217,6 +217,11 @@ impl Interface {
         self.locale.text(key, values)
     }
 
+    /// A number as the language writes it.
+    pub fn number(&self, number: f64) -> String {
+        self.locale.number(number)
+    }
+
     /// What the server said, in the language in use.
     pub fn server_text(&self, text: &str) -> String {
         self.locale.server_text(text)

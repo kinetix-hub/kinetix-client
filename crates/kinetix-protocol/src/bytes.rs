@@ -86,6 +86,10 @@ impl Output {
         self.bytes(&value.to_le_bytes())
     }
 
+    pub fn u64(self, value: u64) -> Self {
+        self.bytes(&value.to_le_bytes())
+    }
+
     pub fn bytes(mut self, bytes: &[u8]) -> Self {
         self.0.extend_from_slice(bytes);
         self

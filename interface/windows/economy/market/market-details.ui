@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the server tells of the kind of thing that is chosen, and for how much it was dealt. -->
+<component name="market-details">
+  <column class="offers">
+    <label text="{tr('market.about')}" />
+    <text-area class="told" text="{market.about}" />
+    <label text="{tr('market.statistics')}" />
+    <text-area class="told" text="{market.days}" />
+  </column>
+</component>

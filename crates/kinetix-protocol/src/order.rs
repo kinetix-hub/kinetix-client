@@ -4,7 +4,7 @@
 use kinetix_core::{Direction, Position, Way};
 
 use crate::bytes::Output;
-use crate::message::Tactics;
+use crate::message::{OfferId, OfferPage, Tactics};
 use crate::session::LEAVE;
 
 /// How far something said in the open is heard.
@@ -201,6 +201,20 @@ pub enum Order {
         id: u16,
         tier: Option<u8>,
     },
+    LeaveMarket,
+    /// Shows the offers of a page of the market, and whether the kind of thing has tiers.
+    SeeOffers(OfferPage, bool),
+    MakeOffer {
+        sells: bool,
+        id: u16,
+        tier: Option<u8>,
+        amount: u16,
+        /// Of each one.
+        price: u64,
+        is_anonymous: bool,
+    },
+    CancelOffer(OfferId),
+    AcceptOffer(OfferId, u16),
     /// Opens what something that was found is in.
     OpenFound {
         in_inbox: bool,
@@ -406,6 +420,18 @@ impl Order {
                 Stow::Alike => what.write(code(0x28).u8(2)),
             },
             Self::TakeFromStash { id, amount } => code(0x28).u8(3).u16(*id).u32(*amount),
+            Self::LeaveMarket => code(0xF4),
+            Self::SeeOffers(OfferPage::History, _) => code(0xF5).u8(1),
+            Self::SeeOffers(OfferPage::Own, _) => code(0xF5).u8(2),
+            Self::SeeOffers(OfferPage::Of { id, tier }, has_tier) => {
+                code(0xF5).u8(3).u16(*id).bytes(has_tier.then_some(*tier).as_slice())
+            }
+            Self::MakeOffer { sells, id, tier, amount, price, is_anonymous } => {
+                let kind = code(0xF6).u8((*sells).into()).u16(*id).bytes(tier.as_slice());
+                kind.u16(*amount).u64(*price).u8((*is_anonymous).into())
+            }
+            Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
+            Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),
             Self::OpenSearch => code(0x92),
             Self::CloseSearch => code(0x93),
             Self::Search { id, tier } => code(0x94).u16(*id).bytes(tier.as_slice()),

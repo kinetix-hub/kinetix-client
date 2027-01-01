@@ -1,0 +1,26 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official MarketCategorySelection.qml. */
+catalogue { flex: 1; min-height: 0; gap: var(--margin-related); }
+catalogue .kinds { height: 60px; flex-shrink: 0; }
+catalogue .kind { flex: 1; }
+catalogue > select { width: 100%; }
+catalogue .filters { flex-shrink: 0; gap: var(--margin-tight); }
+catalogue .filters > button { flex: 1; min-width: 0; }
+catalogue .filters > select { flex: 1; min-width: 0; width: 77px; }
+catalogue .things {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+catalogue .thing { height: 36px; flex-shrink: 0; padding: 1px; gap: 3px; align-items: center; }
+catalogue .thing:checked { background-color: var(--table-selection); }
+catalogue .name { flex: 1; min-width: 0; max-height: 24px; overflow: hidden; }
+catalogue .missing-true > item-slot { opacity: 0.5; }
+catalogue .missing-true > .name { color: var(--text-disabled); }

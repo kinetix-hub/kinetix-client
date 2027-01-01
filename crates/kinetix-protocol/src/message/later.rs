@@ -102,9 +102,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7 => input.skip(3)?,
             0xE8 => input.prey()?,
             0xE9 => input.skip(6)?,
-            // Coins: being counted, and counted.
+            // Coins being counted.
             0xF2 => input.skip(1)?,
-            0xDF => input.skip(13)?,
             0xD7 => self.beast()?,
             0xDA => {
                 // The page, and why there is nothing to see in it.

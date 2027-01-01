@@ -29,7 +29,7 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x74 => FRIENDS,
         0x76 => &[Kind(&[(&[0], &[Bytes(5), Few(&[SEEN])]), (&[1], &[Bytes(5), WORN])])],
         // These only close something.
-        0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC | 0xF7 => &[],
+        0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
         0x87 => FORGE,
@@ -92,14 +92,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xF0 => &[Many(&[Bytes(2), Text, Bytes(1)])],
         0xF1 => &[Bytes(2), Few(&[Bytes(2), Text, Text])],
         0xF4 => &[Few(&[Bytes(3), Text])],
-        // Market.
-        0xF6 => &[Bytes(1), Many(&[Ware, Bytes(2)])],
-        0xF8 => &[Ware, All(&[Text; 26]), Few(&[Bytes(28)]), Few(&[Bytes(28)])],
-        0xF9 => &[Kind(&[
-            (&[1], &[Long(&[Bytes(6), Ware, Bytes(11)]), Long(&[Bytes(6), Ware, Bytes(11)])]),
-            (&[2], &[Long(&[Bytes(6), Ware, Bytes(10)]), Long(&[Bytes(6), Ware, Bytes(10)])]),
-            (&[3], &[Ware, Long(&[Bytes(16), Text]), Long(&[Bytes(16), Text])]),
-        ])],
         0xFB => &[Many(&[Text, Bytes(1), Few(&[Text]), Text])],
         0xFD => &[Bytes(8), Few(&[Bytes(14), Text, Bytes(1)])],
         _ => return None,
@@ -338,9 +330,6 @@ mod tests {
 
     #[test]
     fn things_with_tiers_take_one_more_byte() {
-        is_whole("market", begin(0xF6).u8(1).u16(2).u16(7).u8(3).u16(1).u16(8).u16(1));
-        is_whole("offers", begin(0xF9).u8(3).u16(7).u8(1).u32(1).bytes(&[1; 16]).text("A").u32(0));
-        is_whole("own offers", begin(0xF9).u8(2).u32(1).bytes(&[1; 6]).u16(7).u8(1).bytes(&[1; 10]).u32(0));
         is_whole("forge", begin(0x8A).bytes(&[0, 0, 1]).u16(7).u8(1).u16(8).u8(2).u8(1));
     }
 

@@ -104,6 +104,16 @@ pub enum GameCommand {
     Search,
     /// Takes what the search shows.
     TakeFound,
+    /// Accepts the offer that is chosen, to sell or to buy, as the window of the market says.
+    AcceptOffer {
+        sells: bool,
+    },
+    /// Makes the offer that the window of the market describes.
+    MakeOffer,
+    /// Takes back the own offer that is chosen.
+    CancelOffer {
+        sells: bool,
+    },
     Buy {
         ware: (u16, u8),
         amount: u16,

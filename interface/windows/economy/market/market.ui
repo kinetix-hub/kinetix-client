@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The market: the offers of a kind of thing and what is told of it, and the offers of the character. The client opens it
+     when the server says so. -->
+<dialog id="market" title="{tr('market.title-' + market-choice.page)}">
+  <row class="page" if="{market.is-listing}">
+    <column class="choosing"><catalogue data="{market}" choice="{market-choice}" /></column>
+    <market-offers if="{market-choice.page == 'offers'}" />
+    <market-details if="{market-choice.page == 'details'}" />
+  </row>
+  <column class="page past" if="{!market.is-listing}">
+    <market-past side="sell" data="{market.sell}" picked="{market-choice.sell}" />
+    <market-past side="buy" data="{market.buy}" picked="{market-choice.buy}" />
+  </column>
+  <separator />
+  <row class="bottom">
+    <balance class="money" amount="{market.money}" coin="gold" />
+    <balance amount="{market.coins}" coin="transferable" />
+    <box class="between" />
+    <button class="turn" set="{market-choice.page}" to="offers" text="{tr('market.offers')}" if="{market.is-listing}" />
+    <button class="turn" set="{market-choice.page}" to="details" text="{tr('market.details')}" if="{market.is-listing}" />
+    <button class="turn" set="{market-choice.page}" to="own" text="{tr('market.title-own')}" if="{market.is-listing}" />
+    <button class="turn" set="{market-choice.page}" to="own" text="{tr('market.current')}" if="{!market.is-listing}" />
+    <button class="turn" set="{market-choice.page}" to="history" text="{tr('market.title-history')}" if="{!market.is-listing}" />
+    <button class="turn back" text="{tr('common.close')}" if="{market-choice.page == 'offers'}" />
+    <button class="turn back" text="{tr('market.title-offers')}" if="{!(market-choice.page == 'offers')}" />
+  </row>
+</dialog>

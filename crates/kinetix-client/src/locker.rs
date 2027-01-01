@@ -3,9 +3,7 @@
 
 //! The search in the locker: which things are in the depot, in the stash and in the inbox, and where.
 
-use std::collections::BTreeMap;
-
-use kinetix_assets::{Appearance, Appearances};
+use kinetix_assets::Appearances;
 use kinetix_core::ItemParts;
 use kinetix_protocol::{Found, Item, Message, Order};
 use kinetix_script::GameCommand;
@@ -17,17 +15,13 @@ use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 use crate::stash::{Stash, thing};
-use crate::wares::{self, Filter};
+use crate::wares::{Catalogue, Stock, has_tier};
 
 const WINDOW: &str = "depot-search";
 const DATA: &str = "locker";
 /// What the player does in the window.
 const CHOICE: &str = "locker-choice";
 const PLACES: [&str; 3] = ["depot", "stash", "inbox"];
-/// Things that are seen at once. The search finds the others.
-const MOST_SHOWN: usize = 1_000;
-const MOST_CLASS: u8 = 4;
-const MOST_TIER: u8 = 10;
 
 /// The place of something that was found, by what the window says under the pointer.
 pub fn place_of(path: &str, stage: &Stage) -> Option<(bool, u8)> {
@@ -35,24 +29,29 @@ pub fn place_of(path: &str, stage: &Stage) -> Option<(bool, u8)> {
     Some((stage.text("locker-choice.place") == "inbox", place))
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Given {
-    filter: Filter,
-    tier: Option<u8>,
-    only_stored: bool,
-    language: String,
-}
-
-#[derive(Default)]
 pub struct Locker {
     /// How many of each type and tier, after the server said it.
-    stored: Option<BTreeMap<(u16, u8), u16>>,
+    stored: Option<Stock>,
     found: Option<Box<Found>>,
     stash: Stash,
     is_new: bool,
     is_open: bool,
-    given: Option<Given>,
+    catalogue: Catalogue,
     place: String,
+}
+
+impl Default for Locker {
+    fn default() -> Self {
+        Self {
+            stored: None,
+            found: None,
+            stash: Stash::default(),
+            is_new: false,
+            is_open: false,
+            catalogue: Catalogue::new(DATA, CHOICE),
+            place: String::new(),
+        }
+    }
 }
 
 impl Locker {
@@ -90,19 +89,17 @@ impl Locker {
 
     /// Does what the windows asked for. `None` when it is not about this.
     pub fn order_of(&self, command: GameCommand, files: &Appearances, stage: &Stage) -> Option<Order> {
-        let tier_of = |id: u16, tier: u8| files.object(id).filter(has_tier).map(|_| tier);
         Some(match command {
             GameCommand::OpenSearch => Order::OpenSearch,
             GameCommand::Search if self.is_open => {
-                let chosen = stage.text("locker-choice.chosen");
-                let (id, tier) = chosen.split_once(':')?;
-                let (id, tier) = (id.parse().ok()?, tier.parse().ok()?);
-                Order::Search { id, tier: tier_of(id, tier) }
+                let (id, tier) = self.catalogue.chosen(files, stage)?;
+                Order::Search { id, tier }
             }
             GameCommand::TakeFound => {
                 let found = self.found.as_ref()?;
                 let in_inbox = stage.text("locker-choice.place") == "inbox";
-                Order::TakeFound { id: found.id, tier: tier_of(found.id, found.tier), in_inbox }
+                let tier = has_tier(found.id, files).then_some(found.tier);
+                Order::TakeFound { id: found.id, tier, in_inbox }
             }
             _ => return None,
         })
@@ -134,8 +131,7 @@ impl Locker {
             return None;
         }
         if !self.is_open {
-            let choice = [("search", ""), ("buyer", ""), ("class", "all"), ("tier", "all"), ("kind", "")];
-            stage.change(CHOICE, Value::map(choice.map(|(name, value)| (name, value.into()))));
+            self.catalogue.begin(stage);
             stage.open_window(WINDOW);
             self.is_open = true;
         }
@@ -145,93 +141,16 @@ impl Locker {
                 self.show_found(&found, is_new, files, stage);
                 self.found = Some(found);
             }
-            None => self.show_list(is_new, state, files, stage),
+            None => {
+                let none = Stock::new();
+                self.catalogue.show(is_new, self.stored.as_ref().unwrap_or(&none), state, files, stage);
+                if is_new {
+                    stage.change("locker.found", Value::Nil);
+                    stage.change("locker.items", Value::Nil);
+                }
+            }
         }
         None
-    }
-
-    fn show_list(&mut self, is_new: bool, state: &State, files: &Appearances, stage: &mut Stage) {
-        let text = |name: &str| stage.text(&format!("{CHOICE}.{name}"));
-        let is_on = |name: &str| stage.is_true(&format!("{CHOICE}.{name}"));
-        let search = text("search").trim().to_lowercase();
-        let kind = text("kind");
-        let filter = Filter {
-            // ASSUMED(15.40): what is written is looked for in every kind.
-            kind: if search.is_empty() { kind.clone() } else { wares::ALL.into() },
-            buyer: text("buyer"),
-            level: is_on("level").then(|| state.player().level),
-            vocation: is_on("vocation").then(|| wares::vocation(state.standing().vocation)),
-            one_handed: is_on("one-handed"),
-            two_handed: is_on("two-handed"),
-            class: text("class").parse().ok(),
-            search,
-        };
-        let given = Given {
-            filter,
-            tier: text("tier").parse().ok(),
-            only_stored: is_on("only-stored"),
-            language: stage.interface.language().to_owned(),
-        };
-        if self.given.as_ref().is_none_or(|before| before.language != given.language) {
-            let numbers = |most: u8| ["all".to_owned()].into_iter().chain((0..=most).map(|number| number.to_string()));
-            stage.change("locker.kinds", wares::listed(wares::kinds(stage)));
-            stage.change("locker.buyers", wares::buyers(files));
-            stage.change("locker.classes", wares::listed(numbers(MOST_CLASS)));
-            stage.change("locker.tiers", wares::listed(numbers(MOST_TIER)));
-        }
-        // What is written takes the kind away, and the other way around.
-        let was_searching = self.given.as_ref().is_some_and(|before| !before.filter.search.is_empty());
-        if !given.filter.search.is_empty() && !kind.is_empty() {
-            let (path, value) = if was_searching { ("search", "") } else { ("kind", "") };
-            stage.change(&format!("{CHOICE}.{path}"), value.into());
-            if was_searching {
-                return self.show_list(true, state, files, stage);
-            }
-        }
-        if !is_new && self.given.as_ref() == Some(&given) {
-            return;
-        }
-        let has_arms = given.filter.has_arms();
-        stage.change("locker.has-arms", has_arms.into());
-        if !has_arms && (given.filter.one_handed || given.filter.two_handed) {
-            stage.change(&format!("{CHOICE}.one-handed"), false.into());
-            stage.change(&format!("{CHOICE}.two-handed"), false.into());
-            return self.show_list(is_new, state, files, stage);
-        }
-        let rows = self.rows(&given, files);
-        let hidden = rows.len().saturating_sub(MOST_SHOWN);
-        let rows = rows.into_iter().take(MOST_SHOWN).map(|(id, tier, amount)| {
-            Value::map([
-                ("key", format!("{id}:{tier}").into()),
-                ("number", u32::from(id).into()),
-                ("name", files.name(id).into()),
-                ("tier", u32::from(tier).into()),
-                ("units", u32::from(amount).into()),
-                ("is-empty", (amount == 0).into()),
-                ("thing", thing(id, tier, amount.into())),
-            ])
-        });
-        stage.change("locker.things", Value::List(rows.collect()));
-        stage.change("locker.hidden", if hidden > 0 { (hidden as u32).into() } else { Value::Nil });
-        stage.change("locker.found", Value::Nil);
-        stage.change("locker.items", Value::Nil);
-        self.given = Some(given);
-    }
-
-    fn rows(&self, given: &Given, files: &Appearances) -> Vec<(u16, u8, u16)> {
-        let Some(stored) = &self.stored else { return Vec::new() };
-        let mut all = stored.clone();
-        if !given.only_stored {
-            for (id, _) in files.marketed() {
-                let tier = given.tier.filter(|_| files.object(id).is_some_and(|object| has_tier(&object)));
-                all.entry((id, tier.unwrap_or_default())).or_default();
-            }
-        }
-        let is_seen =
-            |&(id, tier): &(u16, u8)| given.tier.is_none_or(|wanted| wanted == tier) && given.filter.allows(id, files);
-        let mut rows: Vec<_> = all.into_iter().filter(|(one, _)| is_seen(one)).collect();
-        rows.sort_by_cached_key(|((id, tier), _)| (files.name(*id).to_lowercase(), *id, *tier));
-        rows.into_iter().map(|((id, tier), amount)| (id, tier, amount)).collect()
     }
 
     fn show_found(&mut self, found: &Found, is_new: bool, files: &Appearances, stage: &mut Stage) {
@@ -278,10 +197,6 @@ impl Locker {
         stage.change("locker.items", Value::List(items.iter().map(shown).collect()));
         self.place = place;
     }
-}
-
-fn has_tier(object: &&Appearance) -> bool {
-    object.parts.has(ItemParts::TIER)
 }
 
 fn shown(item: &Item) -> Value {

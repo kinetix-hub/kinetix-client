@@ -12,6 +12,7 @@ mod layout;
 mod loot;
 mod magic;
 mod map;
+mod market;
 mod news;
 mod npc;
 mod player;
@@ -33,6 +34,7 @@ pub use depot::{Found, Stored};
 pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
+pub use market::{MARKET_TEXTS, MarketDay, MarketDetails, Offer, OfferEnd, OfferId, OfferPage};
 pub use news::{Effect, News, Speech, Trail};
 pub use npc::{NpcTalk, Shop, Ware};
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
@@ -277,6 +279,19 @@ pub enum Message {
     Stored(Vec<Stored>),
     Found(Box<Found>),
     SearchClosed,
+    /// The market opens, or what could be sold in it changed.
+    Market {
+        /// Offers that the character has.
+        own: u8,
+        goods: Vec<Stored>,
+    },
+    MarketClosed,
+    MarketDetails(Box<MarketDetails>),
+    Offers {
+        page: OfferPage,
+        buys: Vec<Offer>,
+        sells: Vec<Offer>,
+    },
     ShopClosed,
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
@@ -284,6 +299,11 @@ pub enum Message {
     Resource {
         kind: u8,
         amount: u64,
+    },
+    /// The coins of the account: every one, and the ones that can change hands.
+    Coins {
+        all: u32,
+        transferable: u32,
     },
     /// The character left the world.
     Ended(u8),
@@ -419,6 +439,11 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x94 => self.stored()?,
             0x99 => self.found()?,
             0x9A => Message::SearchClosed,
+            0xF6 => self.market()?,
+            0xF7 => Message::MarketClosed,
+            0xF8 => self.market_details()?,
+            0xF9 => self.offers()?,
+            0xDF => input.coins()?,
             0xEE => input.resource()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
