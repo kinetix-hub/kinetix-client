@@ -1,0 +1,11 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* As in OutfitPreviewPanel.qml: five tiles by three, twice as large. */
+figure-stand { position: relative; width: 320px; height: 192px; flex-shrink: 0; background-image: url(foundation/background-dark.png); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+figure-stand > .figure { position: absolute; left: 1px; top: 1px; width: 318px; height: 190px; }
+figure-stand > .turn { position: absolute; bottom: 2px; width: 20px; height: 20px; click-sounds: var(--button-sounds); }
+figure-stand > .turn.to-left { left: 2px; background-image: url(components/figure-stand/turn-left.png); }
+figure-stand > .turn.to-left:active { background-image: url(components/figure-stand/turn-left-pressed.png); }
+figure-stand > .turn.to-right { right: 2px; background-image: url(components/figure-stand/turn-right.png); }
+figure-stand > .turn.to-right:active { background-image: url(components/figure-stand/turn-right-pressed.png); }

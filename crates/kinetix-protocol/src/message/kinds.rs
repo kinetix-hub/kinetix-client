@@ -6,11 +6,11 @@
 use kinetix_core::{Direction, Position};
 
 use super::{
-    AtlasNews, BeastNews, Blessed, Blessings, Calendar, Carried, Closeness, CloserWindow, Container, DailyNews, Effect,
-    Followed, ForgeNews, Found, GuildAnswer, Highscores, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails,
-    MarketPrice, Mission, Monk, News, NpcTalk, Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews,
-    ProficiencyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech, SpellChange, Standing, StoreNews, Stored,
-    TaskNews, Thing, Toll, Unjust, VipNews, Wardrobe, WheelNews, Worn, WornImbuements,
+    AtlasNews, BeastNews, Blessed, Blessings, Calendar, Carried, Closeness, CloserWindow, Container, CreaturePodium,
+    DailyNews, Effect, Followed, ForgeNews, Found, GuildAnswer, Highscores, HouseNews, Hunted, Inside, Item,
+    LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk, Offer, OfferPage, Paper, PartyHunt, Passive,
+    Player, PreyNews, ProficiencyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech, SpellChange, Standing,
+    StoreNews, Stored, TaskNews, Thing, Toll, Unjust, VipNews, Wardrobe, WheelNews, Worn, WornImbuements,
 };
 use crate::login::Greeting;
 
@@ -278,6 +278,7 @@ pub enum Message {
     Quests(Vec<Quest>),
     /// The window where the player chooses how somebody looks.
     Wardrobe(Box<Wardrobe>),
+    CreaturePodium(Box<CreaturePodium>),
     Atlas(AtlasNews),
     Houses(Box<HouseNews>),
     Prey(Box<PreyNews>),

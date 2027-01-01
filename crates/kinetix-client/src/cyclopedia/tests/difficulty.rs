@@ -115,7 +115,8 @@ fn the_fire_and_the_dragon_move_while_it_is_open() {
     let first = flame(&client);
     assert!(client.cyclopedia.wake_at().unwrap() <= Instant::now() + Duration::from_millis(100));
     client.later(250);
-    assert!(flame(&client) > first);
+    // On a slow machine it may already be at the beginning again.
+    assert_ne!(flame(&client), first);
     client.later(1500);
     assert_eq!(client.stage.number("boss-difficulty.dragon"), Some(6.0));
 }

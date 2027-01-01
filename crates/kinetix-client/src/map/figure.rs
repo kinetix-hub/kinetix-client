@@ -106,7 +106,11 @@ fn addons(thing: &Appearance, worn: u8, direction: Direction) -> [Option<u32>; 2
 }
 
 /// Everything a creature may look like soon: standing, walking and, for the player, turned to any side.
-pub fn figures<'a>(files: &'a Appearances, creature: &Creature, at: Position) -> impl Iterator<Item = Figure<'a>> {
+pub fn figures<'a>(
+    files: &'a Appearances,
+    creature: &Creature,
+    at: Position,
+) -> impl Iterator<Item = Figure<'a>> + use<'a> {
     let creature = *creature;
     let sides = if creature.is_own { 4 } else { 1 };
     let turned = Direction::ALL.into_iter().cycle().skip(creature.direction as usize).take(sides);

@@ -19,18 +19,14 @@
   <box class="shelf">
     <column class="cards">
       <row class="card-lines">
-        <column class="outfit-card sold-{one.is-sold}" for="one in outfit.cards" set="{outfit-choice.pick}" to="{one.place}">
+        <look-card class="sold-{one.is-sold}" for="one in outfit.cards" set="{outfit-choice.pick}" to="{one.place}" name="{server(one.name)}" unnamed="{tr('outfit.no-outfits')}" chosen="{one.is-chosen}">
           <item of="{one.look}" through="" />
-          <box class="card-name" through=""><label text="{server(one.name)}" if="{one.name}" /><label text="{tr('outfit.no-outfits')}" if="{!one.name}" /></box>
           <help if="{one.help}" hint="{tr('outfit.help-' + one.help)}" />
-          <box class="card-chosen" through="" if="{one.is-chosen}" />
-        </column>
-        <column class="outfit-card preset has-{one.has-all}" for="one in outfit.presets" set="{outfit-choice.preset}" to="{one.place}">
+        </look-card>
+        <look-card class="preset has-{one.has-all}" for="one in outfit.presets" set="{outfit-choice.preset}" to="{one.place}" name="{one.name}" chosen="{one.is-chosen}">
           <picture class="preset-figure" of="{one.picture}" through="" />
-          <box class="card-name" through=""><label text="{one.name}" /></box>
           <help if="{!one.has-all}" hint="{tr('outfit.help-preset')}" />
-          <box class="card-chosen" through="" if="{one.is-chosen}" />
-        </column>
+        </look-card>
       </row>
     </column>
   </box>

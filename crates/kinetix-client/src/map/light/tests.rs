@@ -50,7 +50,13 @@ impl Land for Room {
         let is_here = (at.x, at.y) == (X, Y);
         let here = self.here.iter().filter(|_| is_here);
         let things = self.everywhere.iter().chain(here).filter(|(z, _)| *z == at.z);
-        contents.items.extend(things.map(|&(_, id)| Item { id, amount: 0, is_lit: false, has_loot: false }));
+        contents.items.extend(things.map(|&(_, id)| Item {
+            id,
+            amount: 0,
+            is_lit: false,
+            has_loot: false,
+            podium: None,
+        }));
         if is_here && at.z == self.camera {
             contents.creatures.extend(self.player.map(|light| Creature { light, is_own: true, ..Creature::default() }));
         }

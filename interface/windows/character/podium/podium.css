@@ -1,0 +1,22 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ConfigureCreaturePodiumDialog.qml and BossOutfitSelection.qml. */
+#podium { width: 754px; }
+#podium > .content { gap: var(--margin-related); }
+.podium-parts { height: 246px; flex-shrink: 0; gap: var(--margin-related); }
+.toggles { width: 135px; }
+.seen { width: 332px; }
+.toggles > .content, .seen > .content { padding: 5px 5px 2px 5px; }
+.toggles option { width: 122px; height: 22px; padding: 0 0 0 5px; }
+.seen .floor { width: 118px; height: 22px; padding: 0 0 0 5px; align-self: center; }
+
+.creatures { flex: 1; min-width: 0; gap: var(--margin-related); }
+.filter { height: 50px; flex-shrink: 0; }
+.filter > .content { padding: 5px 10px; }
+.filter search { height: 20px; }
+.shelf { width: 244px; height: 190px; align-self: end; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.cards { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; padding: 5px 0 7px 5px; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+.card-lines { flex-wrap: wrap; gap: 2px; flex-shrink: 0; }
+
+.podium-buttons { justify-content: end; gap: var(--margin-unrelated); }

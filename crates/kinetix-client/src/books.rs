@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards, the VIPs and the
-//! highscores.
+//! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards, the VIPs, the
+//! highscores and the podiums.
 
 use std::time::Instant;
 
@@ -21,6 +21,7 @@ use crate::imbuing::Imbuing;
 use crate::inspect::Inspections;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
+use crate::podium::Podiums;
 use crate::prey::Preys;
 use crate::proficiency::Masteries;
 use crate::quests::Quests;
@@ -48,6 +49,7 @@ pub struct Books {
     rewards: Rewards,
     vips: Vips,
     ranks: Ranks,
+    podiums: Podiums,
 }
 
 impl Books {
@@ -67,6 +69,7 @@ impl Books {
         self.rewards.hear(message, now);
         self.vips.hear(message, now);
         self.ranks.hear(message);
+        self.podiums.hear(message);
     }
 
     /// Reads what this character chose.
@@ -96,6 +99,7 @@ impl Books {
         self.rewards.close(stage);
         self.vips.close(stage);
         self.ranks.close(stage);
+        self.podiums.close(stage);
         self.guilds.close(stage);
     }
 
@@ -128,6 +132,7 @@ impl Books {
         orders.extend(self.rewards.update(now, game, stage));
         orders.extend(self.vips.update(now, &game.state, stage, layouts));
         orders.extend(self.ranks.update(clock::now(), stage));
+        orders.extend(self.podiums.update(&game.races, stage));
         orders
     }
 

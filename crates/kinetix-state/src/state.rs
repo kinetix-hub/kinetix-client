@@ -358,6 +358,7 @@ impl State {
             | Message::CloserPlayer { .. }
             | Message::Profile(_)
             | Message::Wardrobe(_)
+            | Message::CreaturePodium(_)
             | Message::Quests(_)
             | Message::Missions { .. }
             | Message::Followed { .. }

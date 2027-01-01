@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Somebody that can be chosen: the picture, which goes inside, and the name below. -->
+<component name="look-card" props="name unnamed chosen">
+  <slot />
+  <box class="card-name" through=""><label text="{name}" if="{name}" /><label text="{unnamed}" if="{!name}" /></box>
+  <box class="card-chosen" through="" if="{chosen}" />
+</component>

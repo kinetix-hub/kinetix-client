@@ -12,11 +12,7 @@
           <option value="{outfit-choice.checks.familiar}" disabled="{outfit.limits.familiar}" text="{tr('outfit.show-familiar')}" if="{outfit.previews.familiar}" />
           <option value="{outfit-choice.checks.floor}" disabled="{outfit.limits.floor}" text="{tr('outfit.show-floor')}" if="{outfit.previews.floor}" />
           </column>
-          <box class="stand">
-            <picture class="figure" of="{outfit.picture}" zoom="2" />
-            <box class="turn to-left" set="{outfit-choice.press}" to="left" />
-            <box class="turn to-right" set="{outfit-choice.press}" to="right" />
-          </box>
+          <figure-stand picture="{outfit.picture}" turn="{outfit-choice.press}" />
         </row>
       </frame>
       <row class="parts">

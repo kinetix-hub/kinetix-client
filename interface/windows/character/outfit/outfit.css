@@ -9,13 +9,6 @@
 .seen-parts { justify-content: space-between; }
 .toggles { gap: var(--margin-related); }
 .seen .toggles { width: 128px; }
-.stand { width: 320px; height: 192px; background-image: url(foundation/background-dark.png); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
-.figure { position: absolute; left: 1px; top: 1px; width: 318px; height: 190px; }
-.turn { position: absolute; bottom: 2px; width: 20px; height: 20px; click-sounds: var(--button-sounds); }
-.turn.to-left { left: 2px; background-image: url(windows/character/outfit/turn-left.png); }
-.turn.to-left:active { background-image: url(windows/character/outfit/turn-left-pressed.png); }
-.turn.to-right { right: 2px; background-image: url(windows/character/outfit/turn-right.png); }
-.turn.to-right:active { background-image: url(windows/character/outfit/turn-right-pressed.png); }
 
 .parts { gap: var(--margin-related); }
 .configure { width: 142px; }

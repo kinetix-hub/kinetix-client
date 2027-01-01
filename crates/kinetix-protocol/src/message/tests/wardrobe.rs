@@ -57,3 +57,32 @@ fn without_an_outfit_there_are_no_colors() {
     let Message::Wardrobe(wardrobe) = one(out) else { panic!("it is a wardrobe") };
     assert_eq!((wardrobe.outfit, wardrobe.familiar), (Outfit::default(), 991));
 }
+
+#[test]
+fn a_podium_shows_creatures_or_bosses_which_bring_their_looks() {
+    let end = |out: Output| out.u16(100).u16(200).u8(7).u16(5).u8(1).u8(1).u8(0).u8(1);
+    let podium = |outfit, race, skins| {
+        Message::CreaturePodium(Box::new(CreaturePodium {
+            outfit,
+            race,
+            skins,
+            at: Position { x: 100, y: 200, z: 7 },
+            id: 5,
+            stack: 1,
+            shows_podium: true,
+            shows_creature: false,
+            direction: Direction::East,
+        }))
+    };
+    let beasts = Output::default().u8(0xC2).u16(0).u16(0).u16(0).u8(0).u16(2).u16(21).u16(35);
+    let skins = [21, 35].map(|race| Skin { race, own: None }).to_vec();
+    assert_eq!(one(end(beasts)), podium(Outfit::default(), 0, skins));
+    let rat = Outfit { look: 21, colors: [1, 2, 3, 4], addons: 1, ..Outfit::default() };
+    let figure = |out: Output| out.u16(21).bytes(&[1, 2, 3, 4]).u8(1);
+    let bosses = figure(Output::default().u8(0xC2)).u16(7).u8(1).u16(2).u16(7).text("Ratto");
+    let bosses = figure(bosses).u16(8).text("Head").u16(0).u16(39003);
+    let head = Outfit { item: 39003, ..Outfit::default() };
+    let skins =
+        vec![Skin { race: 7, own: Some(("Ratto".into(), rat)) }, Skin { race: 8, own: Some(("Head".into(), head)) }];
+    assert_eq!(one(end(bosses)), podium(rat, 7, skins));
+}

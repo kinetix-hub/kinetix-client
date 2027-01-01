@@ -67,7 +67,52 @@ pub struct Wardrobe {
     pub dressed: Dressed,
 }
 
+/// A podium for a creature that the player knows well, and those that can be there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CreaturePodium {
+    /// What is there now.
+    pub outfit: Outfit,
+    pub race: u16,
+    pub skins: Vec<Skin>,
+    pub at: Position,
+    pub id: u16,
+    pub stack: u8,
+    pub shows_podium: bool,
+    pub shows_creature: bool,
+    pub direction: Direction,
+}
+
+/// A creature that can be on a podium.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skin {
+    pub race: u16,
+    /// Only a boss comes with its name and its look. The others are in the files of the game.
+    pub own: Option<(String, Outfit)>,
+}
+
 impl Input<'_> {
+    pub(super) fn creature_podium(&mut self) -> Result<Message> {
+        let (outfit, race, is_of_bosses) = (self.figure()?, self.u16()?, self.flag()?);
+        let count = self.u16()?;
+        let skin = |_| {
+            let race = self.u16()?;
+            let own = if is_of_bosses { Some((self.text()?, self.figure()?)) } else { None };
+            Ok(Skin { race, own })
+        };
+        let skins = (0..count).map(skin).collect::<Result<_>>()?;
+        Ok(Message::CreaturePodium(Box::new(CreaturePodium {
+            outfit,
+            race,
+            skins,
+            at: self.position()?,
+            id: self.u16()?,
+            stack: self.u8()?,
+            shows_podium: self.flag()?,
+            shows_creature: self.flag()?,
+            direction: self.direction()?,
+        })))
+    }
+
     pub(super) fn wardrobe(&mut self) -> Result<Message> {
         let look = self.u16()?;
         let mut outfit = Outfit { look, ..Outfit::default() };

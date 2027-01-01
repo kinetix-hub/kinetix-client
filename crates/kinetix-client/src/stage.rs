@@ -78,6 +78,7 @@ const WRITABLE: &[&str] = &[
     "task-choice",
     "calendar-choice",
     "outfit-choice",
+    "podium-choice",
     "outfit-name",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.

@@ -12,24 +12,8 @@ outfit-list { width: 240px; flex-shrink: 0; gap: var(--margin-related); }
 .shelf { flex: 1; min-height: 0; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
 .cards { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; padding: 2px; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
 .card-lines { flex-wrap: wrap; gap: 2px; flex-shrink: 0; }
-.outfit-card {
-  width: 108px;
-  height: 100px;
-  flex-shrink: 0;
-  padding: var(--margin-related);
-  gap: 2px;
-  align-items: center;
-  border-image-source: url(components/button/normal.png);
-  border-image-slice: 1;
-  click-sounds: var(--button-sounds);
-}
-.outfit-card.sold-true { border-image-source: url(components/button/blue.png); }
-.outfit-card.preset { width: 218px; }
-.outfit-card.has-false { border-image-source: url(components/button/dark-grey.png); }
-.outfit-card > item { width: 64px; height: 64px; flex-shrink: 0; }
+look-card.sold-true { border-image-source: url(components/button/blue.png); }
+look-card.preset { width: 218px; }
+look-card.has-false { border-image-source: url(components/button/dark-grey.png); }
 .preset-figure { width: 208px; height: 64px; flex-shrink: 0; }
-.card-name { flex: 1; min-height: 0; justify-content: end; }
-.card-name > label { max-width: 99px; max-height: 26px; overflow: hidden; text-align: center; }
-.preset > .card-name > label { max-width: 208px; max-height: 13px; white-space: nowrap; text-overflow: ellipsis; }
-.outfit-card > help { position: absolute; top: 5px; right: 5px; }
-.card-chosen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 1px; border-color: var(--chosen-place); }
+look-card.preset > .card-name > label { max-width: 208px; max-height: 13px; white-space: nowrap; text-overflow: ellipsis; }

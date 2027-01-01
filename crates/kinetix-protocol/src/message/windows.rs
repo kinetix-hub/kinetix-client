@@ -26,13 +26,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         }
         0xB6 => &[Bytes(2)],
         0xBA => &[Many(&[Bytes(2)])],
-        // A podium for a creature, or for a boss, which come with their looks.
-        0xC2 => &[
-            Figure,
-            Bytes(2),
-            Kind(&[(&[0], &[Many(&[Bytes(2)])]), (&[1], &[Many(&[Bytes(2), Text, Figure])])]),
-            Bytes(11),
-        ],
         0xF4 => &[Few(&[Bytes(3), Text])],
         _ => return None,
     })

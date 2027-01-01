@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a podium of a creature shows. -->
+<dialog id="podium" escapes="" title="{tr('podium.title')}">
+  <row class="podium-parts">
+    <frame class="toggles" caption="{tr('podium.configure')}">
+      <option value="{podium-choice.creature}" text="{tr('podium.show-creature')}" />
+      <option value="{podium-choice.podium}" text="{tr('podium.show-podium')}" />
+    </frame>
+    <frame class="seen" caption="{tr('podium.preview')}">
+      <figure-stand picture="{podium.picture}" turn="{podium-choice.press}" />
+      <option class="floor" value="{podium-choice.floor}" text="{tr('podium.show-floor')}" />
+    </frame>
+    <column class="creatures">
+      <frame class="filter" caption="{tr('podium.filter')}"><search value="{podium-choice.search}" /></frame>
+      <box class="shelf">
+        <column class="cards">
+          <row class="card-lines">
+            <look-card for="one in podium.cards" set="{podium-choice.pick}" to="{one.race}" name="{one.name}" chosen="{one.is-chosen}">
+              <item of="{one.look}" through="" />
+            </look-card>
+          </row>
+        </column>
+      </box>
+    </column>
+  </row>
+  <separator />
+  <row class="podium-buttons">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!podium.can-confirm}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

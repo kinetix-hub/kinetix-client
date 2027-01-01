@@ -15,9 +15,9 @@ use kinetix_render::Images;
 use super::pieces::{self, Piece, Store, TILE, add, empty, shift_of};
 use crate::map::{Body, Creature, Figure, bodies, foot, foot_takes};
 
-/// The ground and the podium of the official window.
+/// The ground and the podium of the official windows.
 const FLOOR: u16 = 429;
-const PODIUM: u16 = 35973;
+pub const PODIUM: u16 = 35973;
 /// How long a tile takes to walk, and how far the ground is from a whole tile.
 const TAKES: u64 = 600;
 const GROUND: i32 = -16;
@@ -37,7 +37,8 @@ pub struct Posed {
     pub direction: Direction,
     pub walks: bool,
     pub has_floor: bool,
-    pub has_podium: bool,
+    /// The podium below, or 0.
+    pub podium: u16,
     /// What the creature takes of its sprites is in the middle of the picture, and not its place on a tile.
     pub is_centered: bool,
 }
@@ -123,7 +124,7 @@ fn pieces_of(posed: &Posed, size: (u32, u32), time: u64, files: &Appearances, ne
     }
     let moved = if posed.familiar == 0 { 0 } else { WITH_FAMILIAR };
     let middle = (size.0.div_ceil(2) as i32 + moved, size.1.div_ceil(2) as i32);
-    let podium = files.object(PODIUM).filter(|_| posed.has_podium && !posed.walks);
+    let podium = files.object(posed.podium).filter(|_| posed.podium > 0 && !posed.walks);
     if let Some(podium) = podium {
         let figure = Figure::item(podium, Position::default(), 0, 1);
         pieces::add(figure, phase_of(figure, time, files, next), middle, files, &mut pieces);

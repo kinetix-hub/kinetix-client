@@ -27,9 +27,9 @@ pub use figure::hook;
 pub use figure::tests::outfits as dressed_files;
 pub use figure::{Body, Figure, bodies, foot, foot_takes};
 use frames::TileMark;
-use land::Contents;
 pub use land::Creature;
 pub use land::Land;
+use land::{Contents, Podium};
 use light::{Lights, Seen};
 pub use scene::Scene;
 pub use spots::Spot;
@@ -222,7 +222,9 @@ impl MapView {
         let items = self.contents.items.iter();
         let objects = items.filter_map(|item| Some((files.object(item.id)?, item.amount)));
         let objects = objects.map(|(object, amount)| Figure::item(object, at, hook, amount));
-        let creatures = self.contents.creatures.iter().flat_map(|creature| figures(&files, creature, at));
+        let standing = self.contents.items.iter().filter_map(|item| item.podium?.who());
+        let creatures = self.contents.creatures.iter().copied().chain(standing);
+        let creatures = creatures.flat_map(|creature| figures(&files, &creature, at));
         let effects = self.contents.effects.iter().filter_map(|passing| passing::effect(&files, passing, at));
         for figure in objects.chain(creatures).chain(effects).collect::<Vec<_>>() {
             self.want_phases(figure);
@@ -362,8 +364,13 @@ impl MapView {
                 if first == (part == Part::Ground) {
                     let raised = if current == 4 { 0 } else { elevation };
                     self.light(item.is_lit.then_some(Lit::Pointed));
-                    self.animated(Figure::item(object, at, hook, item.amount), place, raised, now);
+                    if item.podium.is_none_or(|podium| podium.is_seen) {
+                        self.animated(Figure::item(object, at, hook, item.amount), place, raised, now);
+                    }
                     self.light(None);
+                    if let Some(who) = item.podium.and_then(Podium::who) {
+                        self.creature(&who, at, place, raised + i32::from(object.elevation), now);
+                    }
                     if let Some(shine) = files.effect(LOOT_SHINE).filter(|_| item.has_loot && self.shows_loot) {
                         self.animated(Figure::new(shine, Look::default()), place, raised, now);
                     }

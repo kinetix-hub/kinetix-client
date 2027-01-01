@@ -21,7 +21,7 @@ use toml::{Table, Value as Kept};
 use crate::game::Game;
 use crate::hands::copy;
 use crate::layouts::Layouts;
-use crate::pictures::figures::Posed;
+use crate::pictures::figures::{PODIUM, Posed};
 use crate::stage::Stage;
 use choice::{CHECKS, Check, Choice, Habits, KINDS, Kind, Purpose};
 use presets::{Copied, MOST, MOST_LETTERS, Preset, copied_colors, read_copied};
@@ -425,7 +425,7 @@ impl Open {
             direction: self.choice.direction,
             walks: self.choice.is_on(Check::Movement),
             has_floor: self.choice.is_on(Check::Floor),
-            has_podium: self.choice.is_on(Check::Podium),
+            podium: if self.choice.is_on(Check::Podium) { PODIUM } else { 0 },
             is_centered: false,
         }
     }

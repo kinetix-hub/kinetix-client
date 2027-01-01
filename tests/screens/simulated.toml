@@ -10,6 +10,7 @@ version = "0.1.0"
 [examples]
 calendar = [{ name = "Active", day = { width = 112, kind = "marked", line = true, number = "", has-top = true, is-alone = true, marks = [{ name = "season", about = "Winterlight Solstice:\nSnow in Thais." }], about = "Bewitched:\nSomething in the air.\n\nRapid Respawn:\nCreatures come back sooner.", events = [{ text = "Bewitched", color = "#5b2c6f" }, { text = "Rapid Respawn", color = "#2d7400" }] } }, { name = "Monday", day = { width = 112, kind = "near", line = false, number = "6", has-top = true, is-alone = false, marks = [{ name = "season", about = "Winterlight Solstice:\nSnow in Thais." }, { name = "reward", about = "Gift:\nA reward waits." }], about = "Rapid Respawn:\nCreatures come back sooner.\n\nBewitched:\nSomething in the air.\n\nExaltation Overload:\nThe forge glows.\n\nHidden One:\nIt does not fit.", events = [{ text = "Rapid Respawn", color = "#2d7400" }, { text = "Bewitched", color = "#5b2c6f" }, { text = "Exaltation Overload", color = "#1f618d" }] } }]
 pile = 40
+creature = { outfit = 5, colors = [0, 0, 0, 0], addons = 0 }
 pressed = false
 imbuements = [{ sheet = "first", cell = 1 }, { sheet = "first", cell = 41 }, { sheet = "second", cell = 15 }]
 items = { sword = { id = 3264, amount = 0, tier = 3, large-tier = 2 }, coins = { id = 3031, amount = 87, count = "87" } }
@@ -2282,3 +2283,14 @@ now = { width = 112, kind = "marked", line = true, number = "", has-top = true, 
 next = { width = 112, kind = "away", line = false, number = "", has-top = false, is-alone = true, marks = [], about = "Double Loot and Skill Weekend:\nMore loot.", events = [{ text = "Double Loot and Skill Weekend", color = "#4a3c0a" }] }
 creature = "Minotaur"
 boss = "Orshabaal"
+
+[podium]
+picture = "podium-preview"
+can-confirm = true
+cards = [{ race = 5, name = "Cyclops", look = { outfit = 22, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }, { race = 7, name = "Demon", look = { outfit = 35, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = true }, { race = 9, name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }, { race = 11, name = "Dragon Lord of the Long Name", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }, { race = 13, name = "Orc", look = { outfit = 5, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }, { race = 15, name = "Orc Warlord", look = { outfit = 2, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }, { race = 17, name = "Rat", look = { outfit = 21, colors = [0, 0, 0, 0], addons = 0 }, is-chosen = false }]
+
+[podium-choice]
+creature = true
+podium = true
+floor = true
+search = ""

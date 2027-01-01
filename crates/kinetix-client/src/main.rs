@@ -51,6 +51,7 @@ mod panels;
 mod paper;
 mod party;
 mod pictures;
+mod podium;
 mod prey;
 mod prices;
 mod proficiency;

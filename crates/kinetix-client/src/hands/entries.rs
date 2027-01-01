@@ -197,6 +197,10 @@ fn add_things(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &
     if has(Flags::ROTATES) {
         entries.add("rotate", "", Act::Rotate(found));
     }
+    if object.parts.has(ItemParts::PODIUM) {
+        // ASSUMED(15.40): right after this one, as their names are in the official client.
+        entries.add("customise-podium", "", Act::Ask(Order::Wardrobe(WardrobeRequest::OpenPodium(found.target))));
+    }
     if is_on_map {
         add_loot(entries, place, reach, preset, found);
         entries.separate();

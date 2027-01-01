@@ -285,7 +285,8 @@ fn what_somebody_wears_is_written_for_each_one() {
         ..Outfit::default()
     };
     let at = Position { x: 258, y: 3, z: 7 };
-    let orders: [(WardrobeRequest, &[u8]); 6] = [
+    let podium = Target { spot: Spot::Tile { at, index: 1 }, id: 5 };
+    let orders: [(WardrobeRequest, &[u8]); 8] = [
         (WardrobeRequest::Open, &[0xD2, 0]),
         (WardrobeRequest::Try(258), &[0xD2, 1, 2, 1]),
         (
@@ -298,6 +299,19 @@ fn what_somebody_wears_is_written_for_each_one() {
             &[0xD3, 2, 128, 0, 1, 2, 3, 4, 3, 2, 1, 3, 0, 7, 5, 0, 1, 2, 1, 5, 6, 7, 8, 3, 1],
         ),
         (WardrobeRequest::Ride(true), &[0xD4, 1]),
+        (WardrobeRequest::OpenPodium(podium), &[0x86, 2, 1, 3, 0, 7, 5, 0, 1]),
+        (
+            WardrobeRequest::ShowCreature {
+                race: 258,
+                at,
+                id: 5,
+                stack: 1,
+                direction: Direction::East,
+                shows_podium: true,
+                shows_creature: false,
+            },
+            &[0x9F, 2, 1, 0, 0, 2, 1, 3, 0, 7, 5, 0, 1, 1, 1, 0],
+        ),
     ];
     for (request, message) in orders {
         assert_eq!(Order::Wardrobe(request.clone()).write(), message, "{request:?}");

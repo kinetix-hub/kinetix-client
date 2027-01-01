@@ -105,7 +105,7 @@ pub use tasks::{
 };
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 pub use vips::{Vip, VipGroup, VipNews, VipState};
-pub use wardrobe::{Dressed, Garment, Source, Wardrobe};
+pub use wardrobe::{CreaturePodium, Dressed, Garment, Skin, Source, Wardrobe};
 pub use wheel::{SLICES, VESSELS, Wheel, WheelAccess, WheelGem, WheelNews};
 
 /// The files of the game, as far as messages need them.
@@ -226,6 +226,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x76 => self.closer()?,
             0x77 => Message::Closeness { player: input.u32()?, closeness: input.closeness()? },
             0xC3 | 0xC6 | 0xC7 => input.houses(code)?,
+            0xC2 => input.creature_podium()?,
             0xC8 => input.wardrobe()?,
             0xE7..=0xE9 => input.preys(code)?,
             0x5B => input.tasks()?,

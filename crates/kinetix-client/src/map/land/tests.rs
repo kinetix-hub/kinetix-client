@@ -35,3 +35,16 @@ fn loose_items_come_from_the_lowest_to_the_one_on_top() {
     assert_eq!(contents.items.iter().map(|item| item.id).collect::<Vec<_>>(), [100, 111, 110]);
     assert_eq!((game.camera(), game.mismatches), (Some((at, (0.0, 0.0))), 0));
 }
+
+#[test]
+fn a_podium_shows_an_outfit_a_thing_or_only_a_mount() {
+    let podium = |outfit| Podium { outfit, direction: Direction::West, is_seen: true };
+    assert_eq!(podium(Outfit::default()).who(), None);
+    let dressed = Outfit { look: 5, mount: 9, colors: [1, 2, 3, 4], addons: 3, ..Outfit::default() };
+    let who = podium(dressed).who().unwrap();
+    assert_eq!((who.outfit, who.mount, who.addons, who.direction), (5, 9, 3, Direction::West));
+    assert_eq!(podium(Outfit { item: 110, ..Outfit::default() }).who().unwrap().item, 110);
+    // The mount is the one that is seen, with its own colors.
+    let mount = podium(Outfit { look: 0, mount_colors: [7; 4], ..dressed }).who().unwrap();
+    assert_eq!((mount.outfit, mount.colors, mount.mount, mount.addons), (9, [7; 4], 0, 0));
+}

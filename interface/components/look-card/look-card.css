@@ -1,0 +1,22 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official OutfitSelectionList.qml, PresetSelectionList.qml and BossOutfitSelection.qml. */
+look-card {
+  position: relative;
+  width: 108px;
+  height: 100px;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: var(--margin-related);
+  gap: 2px;
+  align-items: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+look-card > item { width: 64px; height: 64px; flex-shrink: 0; }
+look-card > .card-name { flex: 1; min-height: 0; justify-content: end; }
+look-card > .card-name > label { max-width: 99px; max-height: 26px; overflow: hidden; text-align: center; }
+look-card > help { position: absolute; top: 5px; right: 5px; }
+look-card > .card-chosen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 1px; border-color: var(--chosen-place); }

@@ -1,0 +1,10 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Customise Podium"
+configure = "Configure"
+show-creature = "Show Creature"
+show-podium = "Show Podium"
+preview = "Preview"
+show-floor = "Show Floor"
+filter = "Filter Creatures"

@@ -146,12 +146,12 @@ fn a_podium_may_have_nothing_on_it() {
 #[test]
 fn what_is_chosen_is_asked_for_when_it_is_owned() {
     let mut ana = Dresser::new(Dressed::Own { any_mount: true });
-    ana.click(".outfit-card.sold-true");
+    ana.click("look-card.sold-true");
     assert!(!ana.stage.is_true("outfit.can-confirm"));
     assert_eq!(ana.stage.value("outfit.kinds.0.offer").to_string(), "offer-70");
     assert_eq!(ana.set("press", "ok".into()), None);
     assert!(ana.stage.interface.is_open(WINDOW));
-    ana.click(".outfit-card");
+    ana.click("look-card");
     ana.check("mount", true);
     let order = ana.click("#ok");
     let outfit = Outfit { look: LOOK, colors: [1, 2, 3, 0], addons: 1, mount: MOUNT, mount_colors: [0; 4], item: 0 };
@@ -182,7 +182,7 @@ fn looks_are_kept_with_a_name() {
     assert!(ana.names().is_empty());
     ana.set("press", "new".into());
     assert_eq!(ana.dressing.presets.len(), 1);
-    ana.click(".outfit-card.preset");
+    ana.click("look-card.preset");
     ana.set("press", "rename".into());
     assert!(ana.stage.interface.is_open(NAMING));
     ana.stage.change("outfit-name.text", " Hunt ".into());
@@ -195,7 +195,7 @@ fn looks_are_kept_with_a_name() {
     ana.set("color", 94.into());
     ana.check("mount", true);
     ana.set("kind", "presets".into());
-    ana.click(".outfit-card.preset");
+    ana.click("look-card.preset");
     assert_eq!(ana.choice().colors, [1, 2, 3, 0]);
     ana.set("press", "delete".into());
     assert!(ana.dressing.presets.is_empty());

@@ -3,6 +3,7 @@
 
 use kinetix_assets::Flags;
 use kinetix_core::{Direction, Position};
+use kinetix_protocol::Outfit;
 use kinetix_state::Thing;
 
 use crate::effects::{Missile, Passing};
@@ -61,6 +62,32 @@ pub struct Item {
     pub is_lit: bool,
     /// It has something for the player to take.
     pub has_loot: bool,
+    /// What it shows, if it is a podium.
+    pub podium: Option<Podium>,
+}
+
+/// What a podium shows on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Podium {
+    pub outfit: Outfit,
+    pub direction: Direction,
+    /// The podium itself can be seen.
+    pub is_seen: bool,
+}
+
+impl Podium {
+    /// Who stands on it. Without the outfit of a player, only the mount is there.
+    pub fn who(self) -> Option<Creature> {
+        let outfit = self.outfit;
+        let is_mount = outfit.look == 0 && outfit.item == 0;
+        let worn = Creature::wearing(outfit, self.direction);
+        let who = if is_mount {
+            Creature { outfit: outfit.mount, colors: outfit.mount_colors, addons: 0, mount: 0, ..worn }
+        } else {
+            worn
+        };
+        (who.outfit != 0 || who.item != 0).then_some(who)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -90,6 +117,21 @@ pub struct Creature {
     pub lit: Option<Lit>,
     /// The player, who can turn at any moment.
     pub is_own: bool,
+}
+
+impl Creature {
+    fn wearing(outfit: Outfit, direction: Direction) -> Self {
+        Self {
+            outfit: outfit.look,
+            item: outfit.item,
+            colors: outfit.colors,
+            addons: outfit.addons,
+            mount: outfit.mount,
+            mount_colors: outfit.mount_colors,
+            direction,
+            ..Self::default()
+        }
+    }
 }
 
 impl Land for Game {
@@ -123,6 +165,11 @@ impl Land for Game {
                         amount: item.amount,
                         is_lit: lit == Some(index),
                         has_loot: item.has_loot,
+                        podium: item.podium.as_ref().map(|podium| Podium {
+                            outfit: podium.outfit,
+                            direction: podium.direction,
+                            is_seen: podium.shown,
+                        }),
                     });
                     loose += usize::from(!object.is_some_and(|object| object.flags.has(Flags::BELOW_CREATURES)));
                 }
@@ -153,21 +200,16 @@ impl Game {
     fn creature(&self, id: u32) -> Option<Creature> {
         let creature = self.state.creatures().get(id)?;
         let walking = self.walking.get(&id);
+        let direction = walking.map_or(creature.direction, |walking| walking.way.facing());
         Some(Creature {
             id,
-            outfit: creature.outfit.look,
-            item: creature.outfit.item,
-            colors: creature.outfit.colors,
-            addons: creature.outfit.addons,
-            mount: creature.outfit.mount,
-            mount_colors: creature.outfit.mount_colors,
             light: creature.light,
-            direction: walking.map_or(creature.direction, |walking| walking.way.facing()),
             offset: walking.map_or((0.0, 0.0), |walking| walking.offset),
             feet: walking.map(|walking| walking.feet),
             frames: self.fight.frames_on_map(id, creature.frame, self.now()),
             lit: self.fight.lit(id),
             is_own: self.own() == Some(id),
+            ..Creature::wearing(creature.outfit, direction)
         })
     }
 }
