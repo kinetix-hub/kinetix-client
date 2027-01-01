@@ -7,6 +7,10 @@ window:on("click", "#close", function()
     window:close()
 end)
 
+window:on("click", "get-coins", function()
+    client.open_link("get-coins")
+end)
+
 window:on("submit", "#store-search", function()
     state.set("store-choice.do", "search")
 end)

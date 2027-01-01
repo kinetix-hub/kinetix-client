@@ -46,9 +46,15 @@ lines = [
     { name = "Shovel", amount = 1 },
 ]
 
-[site]
-recover = true
-create = true
+[links]
+create-account = true
+recover-account = true
+create-character = true
+manage-account = true
+get-premium = true
+get-coins = true
+manual = true
+faq = true
 
 [login]
 email = "ana@example.com"

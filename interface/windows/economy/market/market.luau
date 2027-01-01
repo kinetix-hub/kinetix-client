@@ -14,6 +14,9 @@ end
 
 window:on("click", ".back", back)
 window:on("cancel", "*", back)
+window:on("click", "get-coins", function()
+    client.open_link("get-coins")
+end)
 window:on("click", ".make", game.make_offer)
 window:on("click", ".accept-sell", game.accept_sell_offer)
 window:on("click", ".accept-buy", game.accept_buy_offer)

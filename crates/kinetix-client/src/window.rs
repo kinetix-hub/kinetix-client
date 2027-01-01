@@ -100,7 +100,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
     stage.open_addons(kept.clone());
     let language = Language::open(kept.clone(), arguments.language.as_deref(), &mut stage);
     let entrance =
-        arguments.logs_in().then(|| Entrance::open(arguments.open_server(), arguments.data.clone(), &mut stage));
+        arguments.logs_in().then(|| Entrance::open(arguments.open_configuration(), arguments.data.clone(), &mut stage));
     let _watcher = watch(&arguments, stage.addon_folders(), events.create_proxy())?;
     let explored = kept.as_ref().and_then(Kept::folder).map(|folder| folder.join("minimap"));
     let minimap = Minimap::new(explored, Arc::new(waker(&events.create_proxy())));

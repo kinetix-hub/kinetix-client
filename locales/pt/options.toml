@@ -3,7 +3,6 @@
 
 title = "Opções"
 advanced = "Mostrar opções avançadas"
-unfinished = "Esta página ainda não existe."
 
 [menu]
 basic = "Opções"
@@ -235,7 +234,13 @@ team-finder = "Team Finder"
 raids = "Avisos de raid"
 system = "Avisos do sistema"
 
+[support]
+manual = "Manual"
+faq = "Perguntas frequentes"
+
 [help]
+manual = "Abre o manual no navegador, com a explicação de cada parte do jogo."
+faq = "Abre no navegador as dúvidas mais comuns dos jogadores."
 shown-buttons = "Os botões abaixo do inventário, na ordem em que aparecem lá. Clique duas vezes em um para tirar."
 hidden-buttons = "Clique duas vezes em um para colocar de volta na barra."
 mouse = """

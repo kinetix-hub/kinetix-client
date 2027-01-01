@@ -14,6 +14,7 @@ mod books;
 mod bot;
 mod button_bar;
 mod character;
+mod configuration;
 mod containers;
 mod death;
 mod effects;

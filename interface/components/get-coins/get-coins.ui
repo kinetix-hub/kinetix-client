@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Opens the page where coins are bought, when `config/client.toml` has it. -->
+<component name="get-coins">
+  <label class="text" through="" text="{tr('get-coins.text')}" />
+  <box class="coin" through="" />
+</component>

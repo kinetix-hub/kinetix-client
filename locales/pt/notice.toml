@@ -4,7 +4,7 @@
 asking = "Carregando a sua lista de personagens. Aguarde."
 entering = "Entrando no mundo do jogo. Aguarde."
 full = { one = "Nova tentativa de entrar em {seconds} segundo.", other = "Nova tentativa de entrar em {seconds} segundos." }
-no-server-file = "Não foi possível usar o arquivo assets/server.toml, que diz onde fica o servidor."
+no-configuration = "Não foi possível usar o arquivo config/client.toml, que diz onde fica o servidor."
 no-files = "Os arquivos do jogo não foram encontrados."
 no-world = "O mundo deste personagem não foi encontrado."
 bad-address = "O endereço do site não é válido."

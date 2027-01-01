@@ -28,8 +28,6 @@ too-many = "A busca por \"{words}\" tem muitos resultados, e só alguns aparecem
 world-locked = "fechado"
 world-premium = "só Premium"
 trade-character-hint = "Criar um leilão para vender o personagem atual."
-get = "Obter"
-get-hint = "Obter Tibia Coins"
 show = "Mostrar {name}"
 few-transferable = "Você não tem Transferable Tibia Coins suficientes."
 

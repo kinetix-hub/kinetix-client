@@ -47,8 +47,8 @@ pub enum Command {
     ComeBack(bool),
     /// Does what a key would do, by its name in the file of the keys.
     Act(String),
-    /// Opens a page of the site, by its name, in the browser.
-    OpenPage(String),
+    /// Opens a page of `config/client.toml`, by its name, in the browser.
+    OpenLink(String),
     Chat(ChatCommand),
     Game(GameCommand),
     /// Opens a menu where the pointer is, with these entries.
@@ -312,7 +312,7 @@ impl Script {
             ("set_language", Command::SetLanguage as fn(String) -> Command),
             ("play", Command::Play as fn(String) -> Command),
             ("act", Command::Act as fn(String) -> Command),
-            ("open_page", Command::OpenPage as fn(String) -> Command),
+            ("open_link", Command::OpenLink as fn(String) -> Command),
             ("open_addon", Command::OpenAddon as fn(String) -> Command),
         ] {
             let command = command.clone();

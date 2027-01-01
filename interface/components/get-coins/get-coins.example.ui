@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="get-coins-example">
+  <row class="states">
+    <get-coins hint="{tr('get-coins.hint')}" />
+    <get-coins disabled="{true}" />
+  </row>
+</component>

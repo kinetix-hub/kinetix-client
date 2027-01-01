@@ -1,49 +1,18 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Where the server is, which comes with the client, and what the player asked to be remembered.
+//! What the player asked to be remembered.
 
-use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result, bail};
-use kinetix_protocol::ServerKey;
+use anyhow::{Context as _, Result};
 
 /// More than every button of the bars with its longest text.
 const MOST_BYTES: u64 = 512 * 1024;
 /// The name of a file has a limit in every system, and one letter can become many.
 const LONGEST_NAME: usize = 180;
-
-/// `assets/server.toml`.
-pub struct Server {
-    /// Where the site answers to a login.
-    pub login: String,
-    pub key: ServerKey,
-    /// Pages of the site by their name, such as `recover`.
-    pub pages: BTreeMap<String, String>,
-}
-
-impl Server {
-    pub fn open(path: &Path) -> Result<Self> {
-        Self::read(&read(path)?).with_context(|| path.display().to_string())
-    }
-
-    fn read(table: &toml::Table) -> Result<Self> {
-        let text = |name: &str| table.get(name).and_then(toml::Value::as_str).with_context(|| format!("no '{name}'"));
-        let mut pages = BTreeMap::new();
-        for (name, address) in table.get("pages").and_then(toml::Value::as_table).into_iter().flatten() {
-            let address = address.as_str().unwrap_or_default();
-            // Anything else could start a program instead of the browser.
-            if !address.starts_with("https://") && !address.starts_with("http://") {
-                bail!("the page '{name}' is not an address of the web");
-            }
-            pages.insert(name.clone(), address.to_owned());
-        }
-        Ok(Self { login: text("login")?.to_owned(), key: ServerKey::from_hex(text("key")?)?, pages })
-    }
-}
 
 /// What is kept for the player, in a folder that updates of the client do not touch.
 #[derive(Clone)]
@@ -137,7 +106,7 @@ pub fn file_named(kind: &str, name: &str) -> Option<String> {
     (!name.is_empty() && file.len() <= LONGEST_NAME).then(|| format!("{file}.toml"))
 }
 
-fn read(path: &Path) -> Result<toml::Table> {
+pub fn read(path: &Path) -> Result<toml::Table> {
     let mut text = String::new();
     File::open(path)?.take(MOST_BYTES).read_to_string(&mut text)?;
     Ok(text.parse()?)
@@ -158,19 +127,6 @@ fn folder_of_the_player() -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_page_can_only_be_of_the_web() {
-        let key = format!("{}1", "C".repeat(255));
-        let read = |page: &str| {
-            let text = format!("login = 'https://example.com'\nkey = '{key}'\n[pages]\nrecover = '{page}'");
-            Server::read(&text.parse().unwrap())
-        };
-        assert_eq!(read("https://example.com/recover").unwrap().pages.len(), 1);
-        assert!(read("file:///C:/Windows/notepad.exe").is_err() && read("").is_err());
-        assert!(Server::read(&"login = 'https://example.com'\nkey = 'zz'".parse().unwrap()).is_err());
-        assert!(Server::read(&toml::Table::new()).is_err());
-    }
 
     #[test]
     fn only_the_email_is_kept_and_the_rest_of_the_file_stays() {

@@ -4,7 +4,7 @@
 asking = "Your character list is being loaded. Please wait."
 entering = "Connecting to the game world. Please wait."
 full = { one = "Trying to enter again in {seconds} second.", other = "Trying to enter again in {seconds} seconds." }
-no-server-file = "The file assets/server.toml, which says where the server is, could not be used."
+no-configuration = "The file config/client.toml, which says where the server is, could not be used."
 no-files = "The files of the game were not found."
 no-world = "The world of this character was not found."
 bad-address = "The address of the site is not valid."

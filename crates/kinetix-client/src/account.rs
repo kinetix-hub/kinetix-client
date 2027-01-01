@@ -11,8 +11,9 @@ use kinetix_protocol::LoginRequest;
 use kinetix_script::Command;
 use kinetix_ui::Value;
 
+use crate::configuration::{Configuration, LINKS};
 use crate::session::Over;
-use crate::settings::{Kept, Server};
+use crate::settings::Kept;
 use crate::stage::Stage;
 
 /// Far more than an account can have; the rest of a wrong answer is left out.
@@ -38,7 +39,7 @@ pub enum Request {
 }
 
 pub struct Entrance {
-    server: Option<Server>,
+    configuration: Option<Configuration>,
     kept: Kept,
     step: Step,
     /// Kept only while the site waits for a code.
@@ -50,25 +51,32 @@ pub struct Entrance {
 
 impl Entrance {
     /// Shows the login.
-    pub fn open(server: anyhow::Result<Server>, folder: Option<PathBuf>, stage: &mut Stage) -> Self {
+    pub fn open(configuration: anyhow::Result<Configuration>, folder: Option<PathBuf>, stage: &mut Stage) -> Self {
         let kept = Kept::open(folder);
         let email = kept.email();
         stage.change("login.remember", Value::Bool(email.is_some()));
         // A remembered email is not shown to who is looking at the screen.
         stage.change("login.show-email", Value::Bool(false));
         stage.change("login.email", Value::Text(email.unwrap_or_default()));
-        let has = |name| server.as_ref().is_ok_and(|server| server.pages.contains_key(name));
-        stage.change("site.recover", Value::Bool(has("recover")));
-        stage.change("site.create", Value::Bool(has("create")));
+        for name in LINKS {
+            let is_there = configuration.as_ref().is_ok_and(|configuration| configuration.link(name).is_some());
+            stage.change(&format!("links.{name}"), Value::Bool(is_there));
+        }
         stage.mark_outside(true);
-        let mut new =
-            Self { server: None, kept, step: Step::Outside, typed: None, account: None, character: String::new() };
+        let mut new = Self {
+            configuration: None,
+            kept,
+            step: Step::Outside,
+            typed: None,
+            account: None,
+            character: String::new(),
+        };
         new.forget(stage);
-        match server {
-            Ok(server) => new.server = Some(server),
+        match configuration {
+            Ok(configuration) => new.configuration = Some(configuration),
             Err(error) => {
                 eprintln!("{error:#}");
-                sorry(stage, "no-server-file", "");
+                sorry(stage, "no-configuration", "");
             }
         }
         new
@@ -111,8 +119,8 @@ impl Entrance {
     /// Does what a window asked for.
     pub fn obey(&mut self, command: Command, stage: &mut Stage, wake: impl Fn() + Send + 'static) -> Option<Request> {
         match (command, &self.step) {
-            (Command::OpenPage(name), _) => {
-                if let Some(page) = self.server.as_ref().and_then(|server| server.pages.get(&name))
+            (Command::OpenLink(name), _) => {
+                if let Some(page) = self.configuration.as_ref().and_then(|configuration| configuration.link(&name))
                     && let Err(error) = open::that_detached(page)
                 {
                     eprintln!("the browser did not open: {error}");
@@ -148,8 +156,8 @@ impl Entrance {
     }
 
     fn ask(&mut self, stage: &mut Stage, wake: impl Fn() + Send + 'static) {
-        let Some(server) = &self.server else {
-            return sorry(stage, "no-server-file", "");
+        let Some(server) = &self.configuration else {
+            return sorry(stage, "no-configuration", "");
         };
         let credentials = if let Some((kind, typed)) = &self.typed {
             let code = stage.text("secret.code").trim().to_owned();
@@ -258,7 +266,7 @@ impl Entrance {
     }
 
     fn enter(&mut self, stage: &mut Stage) -> Option<Request> {
-        let (server, account) = (self.server.as_ref()?, self.account.as_ref()?);
+        let (server, account) = (self.configuration.as_ref()?, self.account.as_ref()?);
         let character = account.characters.iter().find(|one| one.name == self.character)?;
         let world = account.worlds.iter().find(|world| world.id == character.world && !world.host.is_empty());
         let Some(world) = world else {

@@ -5,7 +5,7 @@
   <row class="with-help"><label class="caption" text="{caption}" /><help text="{help}" /></row>
   <row class="list">
     <table>
-      <table-rows>
+      <table-rows class="untitled">
         <table-row for="button in buttons" set="{chosen}" to="{button}" checked="{chosen == button}">
           <table-cell class="wide"><label class="text" text="{tr('button-bar.name.' + button)}" /></table-cell>
         </table-row>

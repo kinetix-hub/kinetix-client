@@ -5,7 +5,7 @@
   <row class="both">
     <frame class="side" caption="{tr('quests.lines')}">
       <table class="quests">
-        <table-rows>
+        <table-rows class="untitled">
           <table-row for="quest in quests.rows" set="{quest-choice.quest}" to="{quest.number}"
             checked="{quest.number == quest-choice.quest}" reveal="{quest.number == quest-choice.quest}">
             <table-cell class="done"><box class="yes" if="{quest.is-done}" hint="{tr('quests.done')}" /></table-cell>
@@ -36,7 +36,7 @@
     </frame>
     <frame class="side" caption="{quests.name}" if="{quests.name}">
       <table class="missions">
-        <table-rows>
+        <table-rows class="untitled">
           <table-row for="mission in quests.missions" set="{quest-choice.mission}" to="{mission.number}"
             checked="{mission.number == quest-choice.mission}" reveal="{mission.number == quest-choice.mission}">
             <table-cell class="done"><box class="yes" if="{mission.is-done}" hint="{tr('quests.done')}" /></table-cell>

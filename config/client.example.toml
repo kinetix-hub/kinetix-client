@@ -1,0 +1,26 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Where the client connects, and the pages that its buttons open in the browser. Everything of this kind is here.
+# Copy this file to `client.toml`, in this folder, and write your own addresses. The client reads it when it opens.
+
+[server]
+# Where the site answers to a login. The answer says the address and the port of each world.
+login = "https://example.com/api/login"
+# The public key of the server, as `openssl rsa -pubin -modulus -noout` writes it, without "Modulus=".
+key = ""
+
+# Only `https://` and `http://` are opened. A button whose address is empty, or is not here, is turned off.
+[links]
+# The window of the login.
+create-account = "https://example.com/register"
+recover-account = "https://example.com/recover"
+# The list of characters.
+create-character = ""
+manage-account = ""
+get-premium = ""
+# The store and the market.
+get-coins = ""
+# The help in the options.
+manual = ""
+faq = ""

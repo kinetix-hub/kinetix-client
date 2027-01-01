@@ -9,6 +9,9 @@ vocation = "Vocation"
 world = "World"
 account = "Account Status:"
 show-hidden = "Show Hidden Characters"
+create-character = "Create Character"
+manage-account = "Manage Account"
+get-premium = "Get Premium"
 
 [kind]
 free = "Free Account"

@@ -16,6 +16,9 @@ cargo run --release
 cargo run --release -- --help
 ```
 
+Copy `config/client.example.toml` to `config/client.toml` and write there where the server is. The pages that the buttons
+open are in the same file: a new account, buying coins, the manual and the others. `--config` uses another file.
+
 The files of the game are read from `assets/things/`, or from the folder given with `--things`, and its
 sounds from `assets/sounds/`, or the one given with `--sounds`. They are not here either, and without the sounds the client is only silent.
 

@@ -1,6 +1,11 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <dialog id="characters" modal="" title="{tr('characters.title')}">
+  <row class="account">
+    <box class="space" />
+    <button id="create-character" text="{tr('characters.create-character')}" disabled="{!links.create-character}" />
+    <button id="manage-account" text="{tr('characters.manage-account')}" disabled="{!links.manage-account}" />
+  </row>
   <table>
     <table-head>
       <table-title id="name" text="{tr('characters.character')}" order="{characters.arrows.name}" />
@@ -26,13 +31,18 @@
       </table-row>
     </table-rows>
   </table>
-  <column class="status">
-    <label text="{tr('characters.account')}" />
-    <row class="premium">
-      <box class="{'badge ' + account.kind}" />
-      <label text="{tr('characters.kind.' + account.kind, count: account.days)}" />
-    </row>
-  </column>
+  <row class="status">
+    <column class="about">
+      <label text="{tr('characters.account')}" />
+      <row class="premium">
+        <box class="{'badge ' + account.kind}" />
+        <label text="{tr('characters.kind.' + account.kind, count: account.days)}" />
+      </row>
+    </column>
+    <box class="space" />
+    <button id="get-premium" class="green" text="{tr('characters.get-premium')}" if="{account.kind == 'free'}"
+      disabled="{!links.get-premium}" />
+  </row>
   <separator />
   <row class="buttons">
     <checkbox text="{tr('characters.show-hidden')}" value="{characters.show-hidden}" />

@@ -20,7 +20,11 @@ table-row { height: 29px; }
 .day.taken { background-image: url(windows/account/characters/reward-taken.png); }
 .hidden-one { background-image: url(windows/account/characters/hidden.png); }
 
-.status { gap: var(--margin-related); flex-shrink: 0; }
+.account { gap: var(--margin-related); flex-shrink: 0; }
+#create-character, #manage-account { width: 108px; }
+.status { align-items: end; flex-shrink: 0; }
+.about { gap: var(--margin-related); }
+#get-premium { width: 86px; }
 .premium { gap: var(--margin-related); align-items: center; }
 .badge { width: 22px; height: 19px; background-repeat: no-repeat; }
 .badge.premium { background-image: url(windows/account/characters/premium.png); }

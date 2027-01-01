@@ -14,7 +14,7 @@
   </row>
   <column class="related">
     <checkbox text="{tr('login.remember')}" value="{login.remember}" />
-    <link id="recover" text="{tr('login.recover')}" if="{site.recover}" />
+    <link id="recover" text="{tr('login.recover')}" if="{links.recover-account}" />
   </column>
   <row class="line">
     <label class="name" text="{tr('login.language')}" />
@@ -22,7 +22,7 @@
   </row>
   <separator />
   <row class="buttons">
-    <button id="create" text="{tr('login.create')}" if="{site.create}" />
+    <button id="create" text="{tr('login.create')}" if="{links.create-account}" />
     <!-- The music is off in the options, and here it cannot be turned on. -->
     <box class="mute" if="{options.sound.music == 0}" disabled="{true}" hint="{tr('login.no-music')}"><box class="notes" /></box>
     <row if="{!(options.sound.music == 0)}">

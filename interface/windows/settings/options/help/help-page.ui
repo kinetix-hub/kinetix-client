@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="help-page" class="options-page">
+  <column class="part">
+    <row class="with-help">
+      <button id="manual" class="widest" text="{tr('options.support.manual')}" disabled="{!links.manual}" />
+      <help text="{tr('options.help.manual')}" />
+    </row>
+    <row class="with-help">
+      <button id="faq" class="widest" text="{tr('options.support.faq')}" disabled="{!links.faq}" />
+      <help text="{tr('options.help.faq')}" />
+    </row>
+  </column>
+</component>

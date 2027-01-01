@@ -85,3 +85,9 @@ characters:on("submit", "*", play)
 characters:on("click", "#ok", play)
 characters:on("cancel", "*", client.log_out)
 characters:on("click", "#cancel", client.log_out)
+
+for _, page in { "create-character", "manage-account", "get-premium" } do
+    characters:on("click", `#{page}`, function()
+        client.open_link(page)
+    end)
+end

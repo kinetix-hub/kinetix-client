@@ -154,7 +154,6 @@ separator { margin: var(--margin-unrelated) 0; }
 .broad { flex-direction: row; width: 64px; height: 20px; align-items: center; justify-content: center; }
 .broad, .look { border-image-source: url(components/button/normal.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
 .broad:active, .look:active { border-image-source: url(components/button/pressed.png); }
-.broad.green { gap: 4px; font-size: 8px; line-height: 10px; border-image-source: url(components/button/green.png); }
 .broad:disabled { opacity: 0.6; }
 .give { width: 45px; height: 14px; background-image: url(windows/economy/store/give.png); }
 .trade-character { width: 15px; height: 15px; background-image: url(windows/economy/store/trade-character.png); }

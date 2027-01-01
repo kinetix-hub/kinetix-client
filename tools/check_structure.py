@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-ROOT_FOLDERS = {".github", "addons", "crates", "docs", "interface", "locales", "packaging", "tests", "tools"}
+ROOT_FOLDERS = {".github", "addons", "config", "crates", "docs", "interface", "locales", "packaging", "tests", "tools"}
 ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", "CHANGELOG.md", "Cargo.lock", "Cargo.toml", "LICENSE",
     "README.md", "clippy.toml", "deny.toml", "rust-toolchain.toml", "rustfmt.toml",

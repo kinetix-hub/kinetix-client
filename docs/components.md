@@ -9,6 +9,7 @@ beside it.
 | Component | What it is | What it is given |
 |---|---|---|
 | `button` | a button | `text` |
+| `get-coins` | the green button of the coins; it opens the page `get-coins` of `config/client.toml` | |
 | `icon-button` | a small button with a picture | `icon`: `erase`, `less`, `more`, `least`, `most`, `up`, `down`, `first`, `last`, `top` or `bottom` |
 | `checkbox` | something to mark | `text`, `value`: path |
 | `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
@@ -76,6 +77,7 @@ names themselves.
 </table>
 ```
 
-`table`, `table-head`, `table-rows` and `table-row` hold what is inside them. `table-title` is given `text` and `order`
+`table`, `table-head`, `table-rows` and `table-row` hold what is inside them. Without titles, it is
+`<table-rows class="untitled">`. `table-title` is given `text` and `order`
 (`up` or `down` in the column that decides the order), and `table-cell` is given `text`. The width of each column is in the
 style of the window, by its class.

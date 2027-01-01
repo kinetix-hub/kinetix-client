@@ -14,6 +14,9 @@
 *.log
 *.pdb
 
+# Where this computer connects; `client.example.toml` is the model
+/config/client.toml
+
 # Files of the original game, which are never published
 /assets/
 

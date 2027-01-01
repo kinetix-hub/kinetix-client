@@ -28,8 +28,6 @@ too-many = "Your search for \"{words}\" has many results, and only some of them 
 world-locked = "locked"
 world-premium = "Premium only"
 trade-character-hint = "Set up an auction to sell your current character."
-get = "Get"
-get-hint = "Get Tibia Coins"
 show = "Show {name}"
 few-transferable = "You do not have enough Transferable Tibia Coins."
 

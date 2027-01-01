@@ -32,7 +32,7 @@
       <label text="{number(store.purse.coins)}" /><box class="coin" hint="{tr('balance.tibia-coin')}" />
       <label class="of-them" text="{tr('store.including')}" /><label class="how-many" text="{number(store.purse.transferable)}" /><box class="coin transferable" hint="{tr('balance.transferable')}" /><label text=")" />
     </row>
-    <box class="broad green" disabled="{true}" hint="{tr('store.get-hint')}"><label through="" text="{tr('store.get')}" /><box class="coin" through="" /></box>
+    <get-coins disabled="{!links.get-coins}" hint="{tr('get-coins.hint')}" />
     <box class="broad" set="{store-choice.do}" to="gift" hint="{tr('store.gift-hint')}"><box class="give" through="" /></box>
     <box class="broad" disabled="{true}" hint="{tr('store.trade-character-hint')}"><box class="trade-character" through="" /></box>
     <vertical-separator />

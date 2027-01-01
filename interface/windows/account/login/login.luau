@@ -14,11 +14,11 @@ login:on("cancel", "*", function()
 end)
 
 login:on("click", "#recover", function()
-    client.open_page("recover")
+    client.open_link("recover-account")
 end)
 
 login:on("click", "#create", function()
-    client.open_page("create")
+    client.open_link("create-account")
 end)
 
 login:on("change", "#language", function()

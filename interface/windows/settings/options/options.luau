@@ -159,6 +159,12 @@ options:on("click", "#button-down", function()
     move_button(1)
 end)
 
+for _, page in { "manual", "faq" } do
+    options:on("click", `#{page}`, function()
+        client.open_link(page)
+    end)
+end
+
 options:on("click", "#apply", keep)
 
 options:on("click", "#ok", function()

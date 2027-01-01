@@ -59,6 +59,7 @@ shown-bars > help { position: absolute; top: 5px; right: 5px; }
 }
 .part > volume-amount > option-amount { padding: 0; min-height: 12px; border-image-source: none; }
 .inside { padding: 0 0 0 17px; }
+.widest { width: 128px; }
 .with-help { justify-content: space-between; align-items: center; }
 
 /* Without "All" the bars are not shown, but each one can still be chosen. */

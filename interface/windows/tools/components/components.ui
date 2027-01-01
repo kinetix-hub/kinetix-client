@@ -12,6 +12,7 @@
       <frame caption="link"><link-example /></frame>
       <frame caption="help"><help-example /></frame>
       <frame caption="hint"><hint-example /></frame>
+      <frame caption="get-coins"><get-coins-example /></frame>
     </column>
     <column class="group" if="{examples.page == 'entry'}">
       <frame caption="input"><input-example /></frame>

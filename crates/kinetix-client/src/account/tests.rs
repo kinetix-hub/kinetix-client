@@ -21,11 +21,11 @@ impl Player {
         let given = ["--root", PROJECT].map(str::to_owned);
         let mut stage = Stage::open(&Arguments::read(given.into_iter()).unwrap()).unwrap();
         stage.set_view(1280, 720, 1.0);
-        let key = kinetix_protocol::ServerKey::from_hex(&format!("{}1", "C".repeat(255))).unwrap();
         // Nothing listens there, and the question fails at once.
-        let server = Server { login: "http://127.0.0.1:9/login".into(), key, pages: [].into() };
+        let configuration =
+            Configuration::of_tests("http://127.0.0.1:9/login", &[("get-premium", "https://example.com")]);
         let folder = std::env::temp_dir().join("kinetix-nothing-here");
-        let entrance = Entrance::open(Ok(server), Some(folder), &mut stage);
+        let entrance = Entrance::open(Ok(configuration), Some(folder), &mut stage);
         let mut new = Self { stage, entrance };
         new.stage.change("login.remember", Value::Bool(false));
         new.step();
@@ -122,6 +122,21 @@ fn the_keyboard_is_enough_to_log_in() {
     assert_eq!(player.stage.text("secret.password"), "");
     player.click("#notice #cancel");
     assert!(player.is_open(&["login"]) && player.entrance.typed.is_none());
+}
+
+#[test]
+fn only_the_links_of_the_configuration_can_be_opened() {
+    let mut player = Player::new();
+    player.answer(Ok(Answer::Entered(account())));
+    player.stage.change("account.kind", Value::Text("free".into()));
+    player.step();
+    player.stage.click("#get-premium").unwrap();
+    player.stage.update();
+    let asked = std::mem::take(&mut player.stage.requests);
+    assert!(matches!(&asked[..], [Command::OpenLink(name)] if name == "get-premium"), "{asked:?}");
+    player.stage.click("#manage-account").unwrap();
+    player.stage.update();
+    assert!(player.stage.requests.is_empty(), "{:?}", player.stage.requests);
 }
 
 #[test]

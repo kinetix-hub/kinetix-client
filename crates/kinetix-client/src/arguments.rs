@@ -10,9 +10,9 @@ use anyhow::{Context as _, Result, bail};
 use kinetix_assets::{Appearances, Catalog};
 use kinetix_core::Way;
 
+use crate::configuration::Configuration;
 use crate::game::Game;
 use crate::map::{MapView, Scene};
-use crate::settings::Server;
 
 const HELP: &str = "\
 kinetix-client [options]
@@ -23,7 +23,7 @@ kinetix-client [options]
   --backend <dx12|vulkan|gl>
   --card <name>         part of the name of the graphics card, for who has more than one
   --open <window>       opens it with made up data; can be repeated
-  --server <file>       where the server is (default: assets/server.toml)
+  --config <file>       where the server and the pages of the buttons are (default: config/client.toml)
   --data <folder>       what is remembered of the player (default: the folder of the system for it)
   --snapshot <file.png> saves a picture instead of opening the window
   --scene <name>        shows a piece of the map, from assets/scenes
@@ -66,7 +66,7 @@ pub struct Arguments {
     pub backends: wgpu::Backends,
     pub card: Option<String>,
     pub windows: Vec<String>,
-    pub server: Option<PathBuf>,
+    pub config: Option<PathBuf>,
     pub data: Option<PathBuf>,
     pub snapshot: Option<PathBuf>,
     pub clicks: Vec<String>,
@@ -94,7 +94,7 @@ impl Arguments {
             backends: wgpu::Backends::DX12 | wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::GL,
             card: None,
             windows: Vec::new(),
-            server: None,
+            config: None,
             data: None,
             snapshot: None,
             clicks: Vec::new(),
@@ -156,7 +156,7 @@ impl Arguments {
                 }
                 "--card" => arguments.card = Some(value),
                 "--open" => arguments.windows.push(value),
-                "--server" => arguments.server = Some(value.into()),
+                "--config" => arguments.config = Some(value.into()),
                 "--data" => arguments.data = Some(value.into()),
                 "--snapshot" => arguments.snapshot = Some(value.into()),
                 "--scene" => arguments.scene = Some(value),
@@ -204,9 +204,9 @@ impl Arguments {
             && !self.measure
     }
 
-    /// Where the server is.
-    pub fn open_server(&self) -> Result<Server> {
-        Server::open(&self.server.clone().unwrap_or_else(|| self.root.join("assets/server.toml")))
+    /// Where the server is, and the pages of the buttons.
+    pub fn open_configuration(&self) -> Result<Configuration> {
+        Configuration::open(&self.config.clone().unwrap_or_else(|| self.root.join("config/client.toml")))
     }
 
     /// The files of the game, a view of the map and a game that did not begin.
