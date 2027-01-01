@@ -18,16 +18,16 @@ pub use frame::{BodyError, Receiving, Sending, body_size, open_first, seal_login
 pub use login::{Challenge, Greeting, LoginError, LoginRequest, Reply};
 pub use message::{
     BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength, Blessed,
-    BlessedLevel, Blessing, BlessingEvent, Blessings, Boost, Candidate, Carried, Chances, Container, Creature, Echo,
-    Effect, Followed, FollowedBeast, Found, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList,
-    GuildNews, GuildPage, GuildRank, GuildWar, Hunted, Hunter, Icon, Inside, Item, ItemTypes, Joined, Kind, LootPlace,
-    LootPlaces, MARKET_TEXTS, MarketDay, MarketDetails, MarketPrice, Member, Message, MessageError, MessageProblem,
-    Messages, Mission, Monk, News, NpcTalk, Offer, OfferEnd, OfferId, OfferPage, Outfit, OwnGuild, Paper, PartyHunt,
-    Passive, PassiveState, PastWar, Place, Player, Podium, Quest, RankGoal, RankLevel, Rates, Reader, Shop, Skill,
-    Skills, Speech, SpellChange, SpellPart, Standing, StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine,
-    StoreLink, StoreLook, StoreMark, StoreNews, StorePage, StorePart, StoreProduct, StoreQuestion, StoreSection,
-    StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored, Tactics, Thing, Tile, Toll, Trail, Unjust,
-    Unjustified, WarOffer, Ware,
+    BlessedLevel, Blessing, BlessingEvent, Blessings, Boost, Candidate, Carried, Chances, Charm, CharmBook,
+    CharmTarget, Container, Creature, Echo, Effect, Followed, FollowedBeast, Found, Guild, GuildAnswer, GuildEmblem,
+    GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage, GuildRank, GuildWar, Hunted, Hunter, Icon, Inside,
+    Item, ItemTypes, Joined, Kind, LootPlace, LootPlaces, MARKET_TEXTS, MarketDay, MarketDetails, MarketPrice, Member,
+    Message, MessageError, MessageProblem, Messages, Mission, Monk, News, NpcTalk, Offer, OfferEnd, OfferId, OfferPage,
+    Outfit, OwnGuild, Paper, PartyHunt, Passive, PassiveState, PastWar, Place, Player, Podium, Quest, RankGoal,
+    RankLevel, Rates, Reader, Shop, Skill, Skills, Speech, SpellChange, SpellPart, Standing, StoreAmount, StoreBanner,
+    StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage, StorePart, StoreProduct,
+    StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored, Tactics, Thing, Tile,
+    Toll, Trail, Unjust, Unjustified, WarOffer, Ware,
 };
 pub use order::{
     Aim, BeastRequest, CREATURE, GuildRequest, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, Spot, StoreAnswer,

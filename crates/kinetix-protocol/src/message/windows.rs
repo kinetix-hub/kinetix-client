@@ -57,8 +57,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xC3 => &[Bytes(4), Kind(&[(&[1], &[Kind(&[(&[0], &[Bytes(1)])])]), (&[0, 2, 3, 4, 5, 6, 7], &[Bytes(1)])])],
         0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
         0xC5 => &[Kind(&[(&[0], &[Bytes(2)]), (&[1], &[GEM])])],
-        // The charms.
-        0xD8 => &[Bytes(8), Few(&[Bytes(2), If(&[Bytes(6)])]), Bytes(1), Many(&[Bytes(3), If(&[Bytes(1)])])],
         // Daily reward.
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
         0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],

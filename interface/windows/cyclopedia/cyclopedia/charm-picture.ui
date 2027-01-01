@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A charm with the border of its tier. It is covered while it is locked. -->
+<component name="charm-picture" props="of">
+  <box class="charm-frame {'charm-tier-' + of.tier}" hint="{of.name}: {tr('charms.about.' + of.key, percent: of.percent)}">
+    <box class="charm-hole" through="" />
+    <box class="charm {of.key}" through="" />
+    <box class="charm-cover" through="" if="{of.tier == 0}" />
+  </box>
+</component>

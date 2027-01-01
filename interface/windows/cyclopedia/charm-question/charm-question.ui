@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before a charm is unlocked, made better, turned against a creature or taken from it, and before all are given back. -->
+<dialog id="charm-question" modal="" title="{tr('charms.questions.' + charm-question.about + '-title')}">
+  <label class="charm-asked" text="{tr('charms.questions.' + charm-question.about, name: charm-question.name, price: number(charm-question.price), coin: tr('charms.coins.' + charm-question.coin))}" />
+  <separator />
+  <row class="charm-answers">
+    <button id="yes" set="{cyclopedia-choice.charm-agreed}" to="{true}" text="{tr('common.yes')}" />
+    <button id="no" text="{tr('common.no')}" />
+  </row>
+</dialog>

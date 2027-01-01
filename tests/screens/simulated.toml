@@ -383,7 +383,8 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "bestiary" }]
+tabs = [{ name = "bestiary" }, { name = "charms" }]
+can-back = false
 follows = true
 is-full = false
 purse = { gold = 1254300, points = 120, all-points = 485, echoes = 35, all-echoes = 60 }
@@ -453,8 +454,69 @@ loot = [
     { rarity = "very-rare", slots = [{ is-used = true, is-event = true, many = false, name = "royal helmet", thing = { id = 3392 } }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }] },
 ]
 
+[cyclopedia.slots]
+major = { number = 1, name = "Enflame", key = "enflame", tier = 2, percent = 10 }
+chosen = "minor"
+charms = ["Bless", "Cripple", "Gut"]
+can-choose = true
+clears = false
+price = 0
+is-short = false
+can-do = true
+
+[cyclopedia.charms]
+kind = "major"
+has-limit = true
+free = 4
+has-premium = true
+reset-price = 1750000
+is-short = true
+why-not-reset = "charms.why.no-gold-to-reset"
+cards = [
+    { number = 8, name = "Dodge", key = "dodge", tier = 3, percent = 11, look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0 }, is-picked = false, is-chosen = false },
+    { number = 1, name = "Enflame", key = "enflame", tier = 2, percent = 10, look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0 }, is-picked = true, is-chosen = true },
+    { number = 4, name = "Zap", key = "zap", tier = 1, percent = 5, is-picked = false, is-chosen = false },
+    { number = 22, name = "Carnage", key = "carnage", tier = 0, percent = 10, is-picked = false, is-chosen = false },
+    { number = 5, name = "Curse", key = "curse", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 16, name = "Divine Wrath", key = "divine-wrath", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 3, name = "Freeze", key = "freeze", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 15, name = "Low Blow", key = "low-blow", tier = 0, percent = 4, is-picked = false, is-chosen = false },
+    { number = 24, name = "Overflux", key = "overflux", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 23, name = "Overpower", key = "overpower", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 7, name = "Parry", key = "parry", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 2, name = "Poison", key = "poison", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+    { number = 19, name = "Savage Blow", key = "savage-blow", tier = 0, percent = 20, is-picked = false, is-chosen = false },
+    { number = 0, name = "Wound", key = "wound", tier = 0, percent = 5, is-picked = false, is-chosen = false },
+]
+
+[cyclopedia.charms.chosen]
+number = 1
+name = "Enflame"
+key = "enflame"
+tier = 2
+percent = 10
+cost = 2000
+coin = "charm-points"
+is-short = true
+next-percent = 11
+price = 0
+is-short-of-gold = false
+can-pick = true
+creatures = [{ number = 1, name = "Dragon", is-picked = true }, { number = 2, name = "Dragon Lord", is-picked = false }, { number = 3, name = "Frost Dragon", is-picked = false }, { number = 4, name = "Giant Spider", is-picked = false }, { number = 5, name = "Rat", is-picked = false }]
+look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0 }
+why-not-improve = "charms.why.no-points"
+why-not-clear = "charms.why.not-used"
+
+[charm-question]
+about = "upgrade"
+name = "Enflame"
+coin = "points"
+price = 2000
+
 [cyclopedia-choice]
 tab = "bestiary"
+slot-charm = "Bless"
+charm-search = ""
 search = ""
 
 [bestiary-tracker]

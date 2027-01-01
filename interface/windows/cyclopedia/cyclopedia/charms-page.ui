@@ -1,0 +1,39 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The charms: above, the one that is chosen; below, all of its kind. -->
+<component name="charms-page">
+  <row class="charm-above">
+    <charm-chosen of="{cyclopedia.charms.chosen}" />
+    <column class="charm-beside">
+      <label class="charm-free none-{cyclopedia.charms.free == 0}" text="{tr('charms.free', count: cyclopedia.charms.free)}" if="{cyclopedia.charms.has-limit}" />
+      <row class="charm-store" if="{cyclopedia.charms.has-limit}">
+        <help text="{tr('charms.more-' + cyclopedia.charms.has-premium)}" />
+        <box class="charm-to-store">
+          <button class="blue" set="{store-choice.open}" to="charm-expansion" if="{cyclopedia.charms.has-premium}" />
+          <button class="blue" set="{store-choice.open}" to="premium" if="{!cyclopedia.charms.has-premium}" />
+          <box class="charm-store-sign" through="" />
+        </box>
+      </row>
+      <button id="charm-reset" set="{cyclopedia-choice.charm-do}" to="reset" disabled="{cyclopedia.charms.why-not-reset}" hint="{tr(cyclopedia.charms.why-not-reset)}" text="{tr('charms.reset')}" />
+      <balance amount="{cyclopedia.charms.reset-price}" short="{cyclopedia.charms.is-short}" coin="gold" />
+    </column>
+  </row>
+  <column class="charm-below">
+    <row class="charm-kinds">
+      <row class="charm-kind" set="{cyclopedia-choice.charm-kind}" to="major" checked="{cyclopedia.charms.kind == 'major'}"><box class="charm-sign major" through="" /><label through="" text="{tr('charms.major')}" /></row>
+      <row class="charm-kind" set="{cyclopedia-choice.charm-kind}" to="minor" checked="{cyclopedia.charms.kind == 'minor'}"><box class="charm-sign minor" through="" /><label through="" text="{tr('charms.minor')}" /></row>
+    </row>
+    <column class="charm-cards">
+      <row class="charm-lines">
+        <box class="charm-card chosen-{card.is-chosen}" for="card in cyclopedia.charms.cards" set="{cyclopedia-choice.charm}" to="{card.number}">
+          <frame caption="{card.name}">
+            <row class="charm-inside">
+              <box class="charm-place"><charm-picture of="{card}" /></box>
+              <box class="charm-creature picked-{card.is-picked}"><item of="{card.look}" through="" /></box>
+            </row>
+          </frame>
+        </box>
+      </row>
+    </column>
+  </column>
+</component>

@@ -4,8 +4,8 @@
 /* Sizes of the page of a creature in the official MonstersDialog.qml. */
 bestiary-creature { height: 390px; }
 .creature-page { flex: 1; }
-.creature-page > .content { flex: 1; min-height: 0; padding: 5px 5px 5px 5px; gap: var(--margin-unrelated); }
-.above { flex: 1; min-height: 0; gap: var(--margin-unrelated); }
+.creature-page > .content { flex: 1; min-height: 0; padding: 5px; gap: var(--margin-related); }
+.above { height: 177px; flex-shrink: 0; gap: var(--margin-unrelated); }
 .portrait { width: 128px; flex-shrink: 0; }
 .large { position: absolute; left: 0; top: 0; width: 128px; height: 128px; }
 .portrait > .mark { top: -5px; }
@@ -23,7 +23,7 @@ bestiary-creature { height: 390px; }
 bestiary-strength { flex-shrink: 0; }
 .strength { gap: var(--margin-related); }
 .ranks { width: 110px; gap: var(--margin-tight); }
-.rank { height: 14px; align-items: center; gap: var(--margin-tight); align-self: start; }
+.rank { height: 13px; align-items: center; gap: var(--margin-tight); align-self: start; }
 .rank.points, .fact { gap: var(--margin-related); }
 .star, .diamond { width: 9px; height: 10px; }
 .star.is-true { background-image: url(windows/cyclopedia/cyclopedia/star.png); }
@@ -31,7 +31,7 @@ bestiary-strength { flex-shrink: 0; }
 .diamond.is-true { background-image: url(windows/cyclopedia/cyclopedia/diamond.png); }
 .diamond.is-false { background-image: url(windows/cyclopedia/cyclopedia/diamond-off.png); }
 .facts { flex: 1; gap: var(--margin-tight); }
-.fact { height: 14px; align-items: center; }
+.fact { height: 13px; align-items: center; }
 .sign { width: 9px; height: 9px; flex-shrink: 0; }
 .sign.near { background-image: url(windows/cyclopedia/cyclopedia/near.png); }
 .sign.afar { background-image: url(windows/cyclopedia/cyclopedia/afar.png); }
@@ -58,7 +58,7 @@ bestiary-strength { flex-shrink: 0; }
 .where { margin-top: var(--margin-unrelated); flex-shrink: 0; }
 .places { flex: 1; margin-top: var(--margin-related); }
 
-bestiary-loot { height: 178px; flex-shrink: 0; }
+bestiary-loot { flex: 1; min-height: 0; }
 .loot {
   flex: 1;
   min-height: 0;

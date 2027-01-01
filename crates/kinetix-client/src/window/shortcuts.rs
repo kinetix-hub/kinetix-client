@@ -189,6 +189,10 @@ impl App {
                 self.stage.change("cyclopedia-choice.tab", "bestiary".into());
                 self.stage.open_window("cyclopedia");
             }
+            Deed::OpenCharms => {
+                self.stage.change("cyclopedia-choice.tab", "charms".into());
+                self.stage.open_window("cyclopedia");
+            }
             Deed::ToggleBestiaryTracker => self.toggle_window("bestiary-tracker"),
             Deed::ToggleQuestLog => self.toggle_window("quest-log"),
             Deed::ToggleQuestTracker => self.toggle_window("quest-tracker"),

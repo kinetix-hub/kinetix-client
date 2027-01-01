@@ -4,6 +4,7 @@
 //! The bestiary: its classes, the creatures of each one, and what is known of a creature. The more of them the
 //! character kills, the more the server tells.
 
+use super::charms::CharmBook;
 use super::{Message, MessageProblem, Result};
 use crate::bytes::Input;
 
@@ -24,6 +25,7 @@ pub enum BeastNews {
     Page(Box<BeastPage>),
     /// Something new is known of this creature.
     Learned(u16),
+    Charms(CharmBook),
     /// The creatures, or the bosses, that stay in sight at the side.
     Followed {
         bosses: bool,
@@ -133,6 +135,7 @@ impl Input<'_> {
                 BeastNews::List { class, beasts, masteries: self.u16()? }
             }
             0xD7 => BeastNews::Page(Box::new(self.beast_page()?)),
+            0xD8 => BeastNews::Charms(self.charm_book()?),
             0xD9 => BeastNews::Learned(self.u16()?),
             _ => {
                 let (bosses, count) = (self.flag()?, self.u8()?);

@@ -5,15 +5,16 @@
   <icon-tabs value="{cyclopedia-choice.tab}" items="{cyclopedia.tabs}" texts="cyclopedia.tabs" hints="cyclopedia.tabs" />
   <column class="sheet">
     <bestiary-page if="{cyclopedia-choice.tab == 'bestiary'}" />
+    <charms-page if="{cyclopedia-choice.tab == 'charms'}" />
   </column>
   <separator />
   <row class="bottom">
     <balance class="wide" amount="{cyclopedia.purse.gold}" coin="gold" />
     <balance class="wide" amount="{cyclopedia.purse.points}" all="{cyclopedia.purse.all-points}" coin="charm-points" />
     <balance class="wide" amount="{cyclopedia.purse.echoes}" all="{cyclopedia.purse.all-echoes}" coin="charm-echoes" />
-    <button id="tracker" text="{tr('cyclopedia.tracker')}" />
+    <button id="tracker" if="{cyclopedia-choice.tab == 'bestiary'}" text="{tr('cyclopedia.tracker')}" />
     <box class="between" />
-    <button id="back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.bestiary.can-back}" text="{tr('cyclopedia.back')}" />
+    <button id="back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.can-back}" text="{tr('cyclopedia.back')}" />
     <button id="close" text="{tr('common.close')}" />
   </row>
 </dialog>

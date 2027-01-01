@@ -11,6 +11,22 @@ window:on("click", "#close", function()
     window:close()
 end)
 
+-- The other button of the mouse shows a charm in its own page.
+local function view(kind)
+    local charm = state.get("cyclopedia.slots." .. kind)
+    if charm then
+        state.set("cyclopedia-choice.charm-view", charm.number)
+    end
+end
+
+window:on("right-click", ".charm-slot.of-major", function()
+    view("major")
+end)
+
+window:on("right-click", ".charm-slot.of-minor", function()
+    view("minor")
+end)
+
 window:on("submit", "#bestiary-search", function()
     state.set("cyclopedia-choice.find", true)
 end)

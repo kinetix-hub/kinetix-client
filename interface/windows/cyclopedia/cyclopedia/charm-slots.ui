@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The two charms of a creature. A charm goes to the place that is chosen, or leaves it. -->
+<component name="charm-slots" props="of">
+  <column class="charm-slots">
+    <row class="charm-slot-line">
+      <box class="charm-slot of-major chosen-{of.chosen == 'major'}" set="{cyclopedia-choice.slot}" to="major">
+        <charm-picture of="{of.major}" if="{of.major}" /><box class="charm-slot-empty" hint="{tr('charms.slot-major')}" if="{!of.major}" />
+      </box>
+      <box class="charm-slot of-minor chosen-{of.chosen == 'minor'}" set="{cyclopedia-choice.slot}" to="minor">
+        <charm-picture of="{of.minor}" if="{of.minor}" /><box class="charm-slot-empty" hint="{tr('charms.slot-minor')}" if="{!of.minor}" />
+      </box>
+      <column class="charm-slot-deed">
+        <button id="charm-slot-do" set="{cyclopedia-choice.slot-do}" to="{true}" disabled="{!of.can-do}" hint="{tr(of.why-not)}" text="{tr('charms.slot-clears-' + of.clears)}" />
+        <balance amount="{of.price}" short="{of.is-short}" coin="gold" if="{of.clears}" />
+      </column>
+    </row>
+    <select value="{cyclopedia-choice.slot-charm}" items="{of.charms}" none="{tr(of.none)}" disabled="{!of.can-choose}" />
+  </column>
+</component>

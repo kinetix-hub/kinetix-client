@@ -110,9 +110,18 @@ impl Bestiary {
                 self.creature = Some(page.clone());
             }
             BeastNews::Learned(_) => self.has_news = true,
-            BeastNews::Followed { .. } => {}
+            BeastNews::Charms(_) | BeastNews::Followed { .. } => return,
         }
         self.is_stale = true;
+    }
+
+    /// The creature whose page is seen.
+    pub fn creature(&self) -> Option<&BeastLine> {
+        self.creature.as_ref().filter(|_| self.place == Place::Creature).map(|page| &page.line)
+    }
+
+    pub fn can_go_back(&self) -> bool {
+        self.place != Place::Classes
     }
 
     /// The window opened, and has nothing yet.
@@ -230,7 +239,7 @@ impl Bestiary {
             ("pages", (last as u32 + 1).into()),
             ("is-first", (page == 0).into()),
             ("is-last", (page == last).into()),
-            ("can-back", (self.place != Place::Classes).into()),
+            ("can-back", self.can_go_back().into()),
         ];
         match (self.place, &self.creature) {
             (Place::Classes, _) => {

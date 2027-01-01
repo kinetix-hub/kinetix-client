@@ -56,6 +56,7 @@ pub enum Deed {
     /// The same for the whole Cyclopedia. Each of its pages has a key.
     ToggleCyclopedia,
     OpenBestiary,
+    OpenCharms,
     ToggleBestiaryTracker,
     ToggleQuestLog,
     ToggleQuestTracker,
@@ -86,7 +87,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 86] = [
+const ALL: [(Deed, &str, When, &[&str]); 87] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -151,6 +152,7 @@ const ALL: [(Deed, &str, When, &[&str]); 86] = [
     (Deed::ToggleGuild, "guild", Always, &[]),
     (Deed::ToggleCyclopedia, "cyclopedia", Always, &[]),
     (Deed::OpenBestiary, "bestiary", Always, &[]),
+    (Deed::OpenCharms, "charms", Always, &[]),
     (Deed::ToggleBestiaryTracker, "bestiary-tracker", Always, &[]),
     (Deed::ToggleQuestLog, "quest-log", Always, &["Ctrl+U"]),
     (Deed::ToggleQuestTracker, "quest-tracker", Always, &[]),

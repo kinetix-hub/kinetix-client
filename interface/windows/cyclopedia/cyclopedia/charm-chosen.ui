@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The charm that is chosen: what it does, what it costs, and the creature that it is for. -->
+<component name="charm-chosen" props="of">
+  <frame class="charm-details" caption="{of.name}">
+    <row class="charm-detail" if="{of}">
+      <label class="charm-about" text="{tr('charms.about.' + of.key, percent: of.percent)}" />
+      <charm-picture of="{of}" />
+      <column class="charm-prices">
+        <button id="charm-improve" set="{cyclopedia-choice.charm-do}" to="improve" disabled="{of.why-not-improve}" hint="{tr(of.why-not-improve)}" text="{tr('charms.improve-' + of.tier, percent: of.next-percent)}" />
+        <balance amount="{of.cost}" short="{of.is-short}" coin="{of.coin}" />
+        <button id="charm-clear" set="{cyclopedia-choice.charm-do}" to="clear" disabled="{of.why-not-clear}" hint="{tr(of.why-not-clear)}" text="{tr('charms.clear')}" />
+        <balance amount="{of.price}" short="{of.is-short-of-gold}" coin="gold" />
+      </column>
+      <column class="charm-finding">
+        <search value="{cyclopedia-choice.charm-search}" disabled="{!of.can-pick}" />
+        <column class="charm-names" disabled="{!of.can-pick}">
+          <row class="charm-name" for="creature in of.creatures" set="{cyclopedia-choice.charm-race}" to="{creature.number}" checked="{creature.is-picked}"><label through="" text="{creature.name}" /></row>
+        </column>
+      </column>
+      <column class="charm-picking">
+        <button id="charm-assign" set="{cyclopedia-choice.charm-do}" to="assign" disabled="{of.why-not-assign}" hint="{tr(of.why-not-assign)}" text="{tr('charms.select')}" />
+        <box class="charm-creature"><item of="{of.look}" through="" /></box>
+      </column>
+    </row>
+  </frame>
+</component>

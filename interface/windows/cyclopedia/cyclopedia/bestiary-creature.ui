@@ -18,6 +18,7 @@
         <label class="title" text="{tr('bestiary.kills')}" />
         <kill-progress of="{of.kills}" />
         <bestiary-strength of="{of}" />
+        <charm-slots of="{cyclopedia.slots}" />
       </column>
       <column class="beside">
         <row class="elements">

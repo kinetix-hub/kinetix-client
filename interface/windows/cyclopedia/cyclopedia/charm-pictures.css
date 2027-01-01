@@ -1,0 +1,29 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+.charm { width: 32px; height: 32px; }
+.charm.wound { background-image: url(windows/cyclopedia/cyclopedia/charm-wound.png); }
+.charm.enflame { background-image: url(windows/cyclopedia/cyclopedia/charm-enflame.png); }
+.charm.poison { background-image: url(windows/cyclopedia/cyclopedia/charm-poison.png); }
+.charm.freeze { background-image: url(windows/cyclopedia/cyclopedia/charm-freeze.png); }
+.charm.zap { background-image: url(windows/cyclopedia/cyclopedia/charm-zap.png); }
+.charm.curse { background-image: url(windows/cyclopedia/cyclopedia/charm-curse.png); }
+.charm.cripple { background-image: url(windows/cyclopedia/cyclopedia/charm-cripple.png); }
+.charm.parry { background-image: url(windows/cyclopedia/cyclopedia/charm-parry.png); }
+.charm.dodge { background-image: url(windows/cyclopedia/cyclopedia/charm-dodge.png); }
+.charm.adrenaline-burst { background-image: url(windows/cyclopedia/cyclopedia/charm-adrenaline-burst.png); }
+.charm.numb { background-image: url(windows/cyclopedia/cyclopedia/charm-numb.png); }
+.charm.cleanse { background-image: url(windows/cyclopedia/cyclopedia/charm-cleanse.png); }
+.charm.bless { background-image: url(windows/cyclopedia/cyclopedia/charm-bless.png); }
+.charm.scavenge { background-image: url(windows/cyclopedia/cyclopedia/charm-scavenge.png); }
+.charm.gut { background-image: url(windows/cyclopedia/cyclopedia/charm-gut.png); }
+.charm.low-blow { background-image: url(windows/cyclopedia/cyclopedia/charm-low-blow.png); }
+.charm.divine-wrath { background-image: url(windows/cyclopedia/cyclopedia/charm-divine-wrath.png); }
+.charm.vampiric-embrace { background-image: url(windows/cyclopedia/cyclopedia/charm-vampiric-embrace.png); }
+.charm.voids-call { background-image: url(windows/cyclopedia/cyclopedia/charm-voids-call.png); }
+.charm.savage-blow { background-image: url(windows/cyclopedia/cyclopedia/charm-savage-blow.png); }
+.charm.fatal-hold { background-image: url(windows/cyclopedia/cyclopedia/charm-fatal-hold.png); }
+.charm.void-inversion { background-image: url(windows/cyclopedia/cyclopedia/charm-void-inversion.png); }
+.charm.carnage { background-image: url(windows/cyclopedia/cyclopedia/charm-carnage.png); }
+.charm.overpower { background-image: url(windows/cyclopedia/cyclopedia/charm-overpower.png); }
+.charm.overflux { background-image: url(windows/cyclopedia/cyclopedia/charm-overflux.png); }

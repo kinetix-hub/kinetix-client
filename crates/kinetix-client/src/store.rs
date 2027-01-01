@@ -42,6 +42,7 @@ const HOME: &str = "Home";
 const ORDERS: [&str; 3] = ["popular", "name", "newest"];
 /// The pages and the offers that other windows open, which have numbers that never change.
 const PAGES: [&str; 8] = ["premium", "boosts", "blessings", "potions", "runes", "outfits", "mounts", "services"];
+const CHARM_EXPANSION: u8 = 3;
 const DEATH_REDEMPTION: u8 = 11;
 /// A banner that says nothing about its time.
 const LEAST_TURN: u64 = 2;
@@ -239,6 +240,7 @@ impl Store {
         let shows = self.button.has_sale || self.button.has_new;
         let target = match what {
             "button" => None,
+            "charm-expansion" => Some(StoreTarget::KnownOffer(CHARM_EXPANSION)),
             "death-redemption" => Some(StoreTarget::KnownOffer(DEATH_REDEMPTION)),
             page => PAGES.iter().position(|name| *name == page).map(|place| StoreTarget::KnownPage(place as u8)),
         };

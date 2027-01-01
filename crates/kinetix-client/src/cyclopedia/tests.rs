@@ -7,8 +7,8 @@ use std::rc::Rc;
 
 use kinetix_assets::{Appearances, Races};
 use kinetix_protocol::{
-    BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength,
-    FollowedBeast,
+    BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength, Charm,
+    CharmBook, CharmTarget, FollowedBeast,
 };
 
 use super::*;
@@ -296,4 +296,129 @@ fn the_creatures_at_the_side_are_sorted_and_open_their_pages() {
     client.cyclopedia.close(&mut client.stage);
     client.step();
     assert_eq!(client.stage.value(TRACKER), Value::Nil);
+}
+
+fn charm(number: u8, tier: u8, used: Option<(u16, u32)>) -> Charm {
+    Charm { number, tier, used }
+}
+
+/// Enflame and Bless are free, Dodge is turned against the cave rat, and Wound is locked.
+fn book() -> CharmBook {
+    let target = |race, only_minor, charmed| CharmTarget { race, only_minor, charmed };
+    CharmBook {
+        reset_price: 5_000,
+        charms: vec![charm(0, 0, None), charm(1, 1, None), charm(8, 3, Some((2, 800))), charm(12, 2, None)],
+        free: Some(4),
+        targets: vec![target(1, false, None), target(2, false, Some(true)), target(3, true, None)],
+    }
+}
+
+impl Client {
+    fn with_charms(gold: u64, points: u64) -> Self {
+        let mut client = Self::opened();
+        for (kind, amount) in [(1, gold), (0x1E, points), (0x1F, 500)] {
+            client.game.state.apply(&Message::Resource { kind, amount }, &|_| false).unwrap();
+        }
+        client.stage.change("cyclopedia-choice.tab", "charms".into());
+        client.hear(BeastNews::Charms(book()));
+        client
+    }
+
+    fn charms(&self, path: &str) -> Value {
+        self.stage.value(&format!("cyclopedia.charms.{path}"))
+    }
+
+    fn set(&mut self, path: &str, value: impl Into<Value>) -> Vec<Order> {
+        self.stage.change(&format!("cyclopedia-choice.{path}"), value.into());
+        self.step()
+    }
+
+    /// Nothing is asked of the server before the player agrees.
+    fn agree(&mut self, button: &str) -> Vec<Order> {
+        assert_eq!(self.click(button), [], "{button}");
+        assert!(self.stage.interface.is_open(QUESTION), "{button}");
+        let orders = self.click("#charm-question #yes");
+        assert!(!self.stage.interface.is_open(QUESTION));
+        orders
+    }
+}
+
+#[test]
+fn the_charms_are_shown_and_one_is_always_chosen() {
+    let mut client = Client::with_charms(1_000, 300);
+    let names = |client: &Client| client.texts("cyclopedia.charms.cards", "name");
+    assert_eq!(names(&client), ["Dodge", "Enflame", "Wound"]);
+    assert_eq!(client.charms("chosen.name"), "Dodge".into());
+    assert_eq!(client.charms("chosen.why-not-improve"), "charms.why.complete".into());
+    assert_eq!(client.texts("cyclopedia.charms.chosen.creatures", "name"), ["Cave Rat"]);
+    assert_eq!(client.charms("why-not-reset"), "charms.why.no-gold-to-reset".into());
+
+    client.set("charm", 1_u32);
+    assert_eq!((client.charms("chosen.cost"), client.charms("chosen.is-short")), (600_u32.into(), true.into()));
+    assert_eq!(client.charms("chosen.next-percent"), Value::Number(10.0));
+    assert_eq!(client.texts("cyclopedia.charms.chosen.creatures", "name"), ["Rat"], "the others cannot have it");
+
+    client.set("charm-kind", "minor");
+    assert_eq!(names(&client), ["Bless"]);
+    assert_eq!(client.texts("cyclopedia.charms.chosen.creatures", "name"), ["Cave Rat", "Rat", "Spider"]);
+    client.set("charm-search", "RAT");
+    assert_eq!(client.texts("cyclopedia.charms.chosen.creatures", "name"), ["Cave Rat", "Rat"]);
+    client.set("charm-kind", "major");
+    assert_eq!(client.charms("chosen.name"), "Enflame".into(), "each kind keeps its own");
+    assert_eq!(client.stage.text("cyclopedia-choice.charm-search"), "");
+}
+
+#[test]
+fn a_change_of_a_charm_is_asked_first() {
+    let mut client = Client::with_charms(6_000, 900);
+    assert_eq!(client.agree("#charm-clear"), beasts([BeastRequest::RemoveCharm(8)]));
+    assert_eq!(client.agree("#charm-reset"), beasts([BeastRequest::ResetCharms]));
+    client.set("charm", 1_u32);
+    assert_eq!(client.agree("#charm-improve"), beasts([BeastRequest::ImproveCharm(1)]));
+    assert_eq!(client.charms("chosen.why-not-assign"), "charms.why.no-creature".into());
+    client.click("#cyclopedia .charm-name");
+    assert!(client.stage.is_true("cyclopedia.charms.cards.1.is-picked"));
+    assert_eq!(client.agree("#charm-assign"), beasts([BeastRequest::AssignCharm { charm: 1, race: 1 }]));
+
+    client.click("#charm-improve");
+    client.click("#charm-question #no");
+    assert_eq!(client.set("charm-agreed", true), [], "it was refused");
+    client.hear(BeastNews::Charms(CharmBook { free: Some(0), targets: Vec::new(), ..book() }));
+    assert_eq!(client.charms("chosen.why-not-assign"), "charms.why.none-left".into());
+    client.hear(BeastNews::Charms(CharmBook { free: None, charms: Vec::new(), ..book() }));
+    assert_eq!((client.charms("chosen"), client.charms("has-limit")), (Value::Nil, false.into()));
+    assert_eq!(client.charms("why-not-reset"), "charms.why.no-charms".into());
+}
+
+#[test]
+fn a_creature_gets_and_loses_charms_in_its_page() {
+    let mut client = Client::with_charms(1_000, 0);
+    client.cyclopedia.bestiary.look_at(1);
+    client.hear(BeastNews::Page(Box::new(page(1, 4))));
+    client.set("tab", "bestiary");
+    assert!(!client.stage.is_true("cyclopedia.slots.can-do"));
+    client.click("#cyclopedia .charm-slot.of-minor");
+    assert_eq!(client.stage.text("cyclopedia-choice.slot-charm"), "Bless");
+    assert_eq!(client.agree("#charm-slot-do"), beasts([BeastRequest::AssignCharm { charm: 12, race: 1 }]));
+    let charms = vec![charm(12, 2, Some((1, 800))), charm(1, 1, None)];
+    client.hear(BeastNews::Charms(CharmBook { charms, ..book() }));
+    assert_eq!(client.stage.text("cyclopedia.slots.minor.name"), "Bless");
+    assert!(client.stage.is_true("cyclopedia.slots.clears"));
+    assert_eq!(client.agree("#charm-slot-do"), beasts([BeastRequest::RemoveCharm(12)]));
+    client.click("#cyclopedia .charm-slot.of-minor");
+    assert_eq!(client.stage.value("cyclopedia.slots.chosen"), Value::Nil, "a second click lets go of it");
+
+    let slot = client.stage.interface.area("#cyclopedia .charm-slot.of-minor").unwrap();
+    client.stage.interface.pointer_moved(slot.x + 20.0, slot.y + 20.0);
+    client.stage.interface.pointer_pressed_right();
+    client.stage.interface.pointer_released_right();
+    client.step();
+    client.step();
+    assert_eq!(client.stage.text("cyclopedia-choice.tab"), "charms");
+    assert_eq!(client.charms("chosen.name"), "Bless".into());
+
+    client.set("tab", "bestiary");
+    client.hear(BeastNews::Page(Box::new(page(1, 3))));
+    client.click("#cyclopedia .charm-slot.of-major");
+    assert!(!client.stage.is_true("cyclopedia.slots.can-do"), "not all is known of it");
 }

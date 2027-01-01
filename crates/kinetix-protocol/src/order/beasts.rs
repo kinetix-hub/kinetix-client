@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! What is asked of the bestiary.
+//! What is asked of the bestiary and of its charms.
 
 use crate::bytes::Output;
 
@@ -22,6 +22,17 @@ pub enum BeastRequest {
         race: u16,
         on: bool,
     },
+    /// Unlocks a charm, or makes it better.
+    ImproveCharm(u8),
+    /// Turns a charm against a creature.
+    AssignCharm {
+        charm: u8,
+        race: u16,
+    },
+    /// Takes it from its creature, for gold.
+    RemoveCharm(u8),
+    /// Gives all the points back, for gold.
+    ResetCharms,
 }
 
 impl BeastRequest {
@@ -36,6 +47,10 @@ impl BeastRequest {
             }
             Self::Show(race) => code(0xE3).u16(*race),
             Self::Follow { race, on } => code(0x2A).u16(*race).u8((*on).into()),
+            Self::ImproveCharm(charm) => code(0xE4).u8(0).u8(*charm),
+            Self::AssignCharm { charm, race } => code(0xE4).u8(1).u8(*charm).u16(*race),
+            Self::RemoveCharm(charm) => code(0xE4).u8(2).u8(*charm),
+            Self::ResetCharms => code(0xE4).u8(3),
         }
     }
 }
