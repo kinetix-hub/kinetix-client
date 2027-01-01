@@ -38,7 +38,7 @@ fn other_items_change_with_the_place() {
 
 /// Outfit 5, with two addons, mounted or not, painted; and outfit 9, a mount without colors. Each picture has a sprite
 /// with its own number: 1000 for the mask, 100 for the mount, 10 for the addon and 1 for the side.
-fn outfits(flags: &[u8]) -> Appearances {
+pub fn outfits(flags: &[u8]) -> Appearances {
     let message = |field: u8, inside: &[u8]| {
         let length = [inside.len() as u8 & 0x7F | 0x80, (inside.len() >> 7) as u8];
         [&[field << 3 | 2][..], &length, inside].concat()

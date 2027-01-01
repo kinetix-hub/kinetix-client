@@ -1,0 +1,35 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official OutfitDialog.qml and OutfitDialogLayout.qml. */
+#outfit { width: 756px; }
+#outfit > .content { gap: var(--margin-unrelated); }
+.wardrobe { gap: var(--margin-related); }
+.dressed { width: 479px; gap: var(--margin-related); flex-shrink: 0; }
+.seen-parts { justify-content: space-between; }
+.toggles { gap: var(--margin-related); }
+.seen .toggles { width: 128px; }
+.stand { width: 320px; height: 192px; background-image: url(foundation/background-dark.png); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.figure { position: absolute; left: 1px; top: 1px; width: 318px; height: 190px; }
+.turn { position: absolute; bottom: 2px; width: 20px; height: 20px; click-sounds: var(--button-sounds); }
+.turn.to-left { left: 2px; background-image: url(windows/character/outfit/turn-left.png); }
+.turn.to-left:active { background-image: url(windows/character/outfit/turn-left-pressed.png); }
+.turn.to-right { right: 2px; background-image: url(windows/character/outfit/turn-right.png); }
+.turn.to-right:active { background-image: url(windows/character/outfit/turn-right-pressed.png); }
+
+.parts { gap: var(--margin-related); }
+.configure { width: 142px; }
+.configure > .content { flex: 1; }
+.nothing { flex: 1; align-items: center; justify-content: center; }
+.nothing > label { text-align: center; }
+.appearance { flex: 1; min-width: 0; }
+.kinds { gap: 2px; }
+outfit-kind { flex-direction: row; align-items: center; justify-content: space-between; }
+.chosen-name, .to-store { width: 230px; height: 20px; padding: 0 var(--margin-related); align-items: center; justify-content: center; }
+.chosen-name { border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.chosen-name > label, .to-store > label { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.to-store { gap: var(--margin-related); border-image-source: url(components/button/blue.png); border-image-slice: 1; click-sounds: var(--button-sounds); }
+.to-store:active { border-image-source: url(components/button/blue-pressed.png); }
+.store-mark { width: 19px; height: 16px; flex-shrink: 0; background-image: url(shell/button-bar/store.png); }
+
+.outfit-buttons { justify-content: end; gap: var(--margin-unrelated); }

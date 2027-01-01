@@ -16,7 +16,7 @@ use crate::value::{Store, Value};
 /// Of an `item`.
 const MOST_ZOOM: f32 = 8.0;
 
-pub(super) const ATTRIBUTES: [&str; 42] = [
+pub(super) const ATTRIBUTES: [&str; 43] = [
     "text",
     "class",
     "style",
@@ -49,6 +49,7 @@ pub(super) const ATTRIBUTES: [&str; 42] = [
     "hint",
     "soon",
     "repeats",
+    "sweeps",
     "popup",
     "prompt",
     "shows",
@@ -134,11 +135,14 @@ impl Interface {
                 Target::Thing
             }
             "of" if self.nodes[node].tag == "picture" => {
-                let Expression::Literal(Value::Text(name)) = value else {
-                    return Err("needs the name of a picture, such as minimap".into());
-                };
-                self.nodes[node].drawn = Some(name);
-                return Ok(());
+                if let Expression::Literal(Value::Text(name)) = value {
+                    self.nodes[node].drawn = Some(name);
+                    return Ok(());
+                }
+                if !matches!(value, Expression::Path(_)) {
+                    return Err("needs the name of a picture, such as minimap, or the path of one".into());
+                }
+                Target::Drawn
             }
             "of" if self.nodes[node].tag == "plot" => {
                 let Expression::Path(path) = &value else {
@@ -190,6 +194,10 @@ impl Interface {
                 self.nodes[node].repeats = true;
                 return Ok(());
             }
+            "sweeps" => {
+                self.nodes[node].sweeps = true;
+                return Ok(());
+            }
             "shows" => {
                 for name in value.evaluate(&Store::default(), &self.locale).to_string().split_whitespace() {
                     self.nodes[node].state.set(State::named(name)?, true);
@@ -205,7 +213,9 @@ impl Interface {
             }
             "valued" if self.nodes[node].tag != "item" => return Err("only an item has it".into()),
             "valued" => Target::Valued,
-            "zoom" if self.nodes[node].tag != "item" => return Err("only an item has it".into()),
+            "zoom" if !["item", "picture"].contains(&self.nodes[node].tag.as_str()) => {
+                return Err("only an item and a picture have it".into());
+            }
             "zoom" => {
                 let zoom = literal_number(&value)? as f32;
                 if !(1.0..=MOST_ZOOM).contains(&zoom) {

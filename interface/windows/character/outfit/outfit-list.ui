@@ -1,0 +1,37 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Everything of the kind that is chosen, or the looks that the player keeps. -->
+<component name="outfit-list">
+  <frame class="filter" caption="{tr('outfit.filter')}" if="{!outfit.is-of-presets}">
+    <row class="filters">
+      <checkbox value="{outfit-choice.mine}" text="{tr('outfit.only-mine')}" disabled="{!outfit.has-owned}" if="{outfit.has-filter}" />
+      <search value="{outfit-choice.search}" />
+    </row>
+  </frame>
+  <frame class="filter" caption="{tr('outfit.manage')}" if="{outfit.is-of-presets}">
+    <row class="filters keeps">
+      <button set="{outfit-choice.press}" to="new" text="{tr('outfit.new')}" disabled="{!outfit.has-room}" />
+      <button set="{outfit-choice.press}" to="rename" text="{tr('outfit.rename')}" disabled="{!outfit.has-preset}" />
+      <button set="{outfit-choice.press}" to="save" text="{tr('outfit.save')}" disabled="{!outfit.has-preset}" />
+      <button set="{outfit-choice.press}" to="delete" text="{tr('outfit.delete')}" disabled="{!outfit.has-preset}" />
+    </row>
+  </frame>
+  <box class="shelf">
+    <column class="cards">
+      <row class="card-lines">
+        <column class="outfit-card sold-{one.is-sold}" for="one in outfit.cards" set="{outfit-choice.pick}" to="{one.place}">
+          <item of="{one.look}" through="" />
+          <box class="card-name" through=""><label text="{server(one.name)}" if="{one.name}" /><label text="{tr('outfit.no-outfits')}" if="{!one.name}" /></box>
+          <help if="{one.help}" hint="{tr('outfit.help-' + one.help)}" />
+          <box class="card-chosen" through="" if="{one.is-chosen}" />
+        </column>
+        <column class="outfit-card preset has-{one.has-all}" for="one in outfit.presets" set="{outfit-choice.preset}" to="{one.place}">
+          <picture class="preset-figure" of="{one.picture}" through="" />
+          <box class="card-name" through=""><label text="{one.name}" /></box>
+          <help if="{!one.has-all}" hint="{tr('outfit.help-preset')}" />
+          <box class="card-chosen" through="" if="{one.is-chosen}" />
+        </column>
+      </row>
+    </column>
+  </box>
+</component>

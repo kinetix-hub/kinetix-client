@@ -3,6 +3,8 @@
 
 //! The items that are seen in the windows. Their sprites are opened in another thread, apart from the ones of the map.
 
+pub mod figures;
+mod pieces;
 pub mod preview;
 mod remote;
 
@@ -19,6 +21,7 @@ use kinetix_ui::{Look, Things, Worth};
 use crate::map::Figure;
 use crate::options::LootColor;
 use crate::prices::Prices;
+use figures::Figures;
 use preview::SpellPreview;
 use remote::Remote;
 
@@ -69,6 +72,8 @@ pub struct ItemPictures {
     pub remote: Remote,
     /// What is seen of a spell before it is cast.
     pub preview: SpellPreview,
+    /// The previews of who is being dressed.
+    pub figures: Figures,
     /// When one of them changes.
     next: Option<Instant>,
     /// What things are worth, and how the player wants to see it.
@@ -93,6 +98,7 @@ impl ItemPictures {
             pieces: HashMap::new(),
             remote: Remote::default(),
             preview: SpellPreview::default(),
+            figures: Figures::default(),
             next: None,
             prices: Rc::default(),
             loot_color: LootColor::None,
@@ -106,7 +112,10 @@ impl ItemPictures {
     /// Before everything is painted again: keeps what is ready.
     pub fn begin(&mut self, images: &mut Images) {
         while let Some(loaded) = self.loader.take() {
-            let is_for_preview = loaded.sprite.as_ref().is_ok_and(|sprite| self.preview.hear(loaded.id, sprite));
+            let is_for_preview = loaded
+                .sprite
+                .as_ref()
+                .is_ok_and(|sprite| self.preview.hear(loaded.id, sprite) | self.figures.hear(loaded.id, sprite));
             if is_for_preview && !self.pieces_wanted.contains(&loaded.id) {
                 continue;
             }
@@ -130,7 +139,9 @@ impl ItemPictures {
         self.remote.begin();
         let (missing, changes) = self.preview.draw(&self.files, &self.broken, images);
         self.wanted.extend(missing);
-        self.next = Instant::now().checked_add(changes);
+        let (missing, turns) = self.figures.draw(&self.files, &self.broken, images);
+        self.wanted.extend(missing);
+        self.next = Instant::now().checked_add(changes.min(turns));
     }
 
     /// After it: asks for what is missing.

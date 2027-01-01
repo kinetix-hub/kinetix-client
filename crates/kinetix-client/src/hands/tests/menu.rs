@@ -71,6 +71,10 @@ fn the_menu_says_who_may_look_closely_at_whom() {
     assert_eq!(choices, [("ask-to-inspect", Order::Inspect(InspectRequest::Ask(RAT)))]);
     // Nobody does it to itself.
     assert_eq!(entries::inspect_choices(&player.state, OWN, false), []);
+    // Only the player changes what it wears.
+    assert_eq!(entries::look_choices(&player.state, RAT), []);
+    let names = |state| entries::look_choices(state, OWN).into_iter().map(|(name, _)| name).collect::<Vec<_>>();
+    assert_eq!(names(&player.state), ["customise", "mount"]);
 }
 
 #[test]

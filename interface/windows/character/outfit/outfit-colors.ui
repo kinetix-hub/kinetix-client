@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The colors of each part, and what copies them from one look to another. -->
+<component name="outfit-colors">
+  <box class="picker">
+    <row class="color-tabs">
+      <box class="color-tab" set="{outfit-choice.part}" to="head" checked="{outfit-choice.part == 'head'}"><label text="{tr('outfit.color-head')}" through="" /></box>
+      <box class="color-tab" set="{outfit-choice.part}" to="primary" checked="{outfit-choice.part == 'primary'}"><label text="{tr('outfit.color-primary')}" through="" /></box>
+      <box class="color-tab" set="{outfit-choice.part}" to="secondary" checked="{outfit-choice.part == 'secondary'}"><label text="{tr('outfit.color-secondary')}" through="" /></box>
+      <box class="color-tab" set="{outfit-choice.part}" to="detail" checked="{outfit-choice.part == 'detail'}"><label text="{tr('outfit.color-detail')}" through="" /></box>
+    </row>
+    <box class="palette">
+      <row class="palette-colors">
+        <box class="color" for="one in outfit.palette" sweeps="" set="{outfit-choice.color}" to="{one.number}" disabled="{!outfit.is-painted}">
+          <box class="paint" style="{one.style}" through="" />
+          <box class="picked" through="" if="{outfit-choice.color == one.number}" />
+        </box>
+      </row>
+    </box>
+    <box class="no-colors" if="{!outfit.is-painted}" />
+  </box>
+  <column class="copies">
+    <row class="sexes" if="{outfit.sex}">
+      <icon-button icon="male" set="{outfit-choice.press}" to="male" checked="{outfit.sex == 'male'}" hint="{tr('outfit.male')}" />
+      <icon-button icon="female" set="{outfit-choice.press}" to="female" checked="{outfit.sex == 'female'}" hint="{tr('outfit.female')}" />
+    </row>
+    <box class="between" />
+    <button class="tall" set="{outfit-choice.press}" to="copy" text="{tr('outfit.copy')}" />
+    <button class="tall" set="{outfit-choice.press}" to="copy-colors" text="{tr('outfit.copy-colors')}" disabled="{!outfit.is-painted}" />
+    <button class="tall" set="{outfit-choice.press}" to="paste" text="{tr('outfit.' + outfit.paste)}" disabled="{!outfit.can-paste}" />
+  </column>
+</component>

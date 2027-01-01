@@ -141,6 +141,10 @@ impl Interface {
                     }
                 }
                 Target::Thing => self.repaint = true,
+                Target::Drawn => {
+                    self.nodes[node].drawn = Some(value.to_string());
+                    self.repaint = true;
+                }
                 Target::Valued => {
                     self.nodes[node].is_valued = value.is_true();
                     self.repaint = true;

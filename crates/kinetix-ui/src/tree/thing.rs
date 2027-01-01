@@ -78,8 +78,13 @@ impl Interface {
     /// The thing in the middle of its element, as large as it fits.
     pub(super) fn paint_thing(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
         if let Some(name) = &self.nodes[node].drawn {
-            if let Some(image) = canvas.images.drawing(name) {
-                self.paint_image(canvas, self.nodes[node].rect, image, opacity);
+            let (place, zoom) = (self.nodes[node].rect, self.nodes[node].zoom);
+            match canvas.images.drawing(name) {
+                Some(image) if zoom > 1.0 => {
+                    self.paint_zoomed(canvas, place, image, Color::WHITE.faded(opacity), zoom);
+                }
+                Some(image) => self.paint_image(canvas, place, image, opacity),
+                None => {}
             }
             return;
         }

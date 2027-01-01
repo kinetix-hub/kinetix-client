@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::{Closeness, InspectRequest, Kind, OfferPage, Order, Stow};
+use kinetix_protocol::{Closeness, InspectRequest, Kind, OfferPage, Order, Stow, WardrobeRequest};
 use kinetix_script::entry_of;
 use kinetix_state::State;
 use kinetix_ui::{Interface, Value};
@@ -106,8 +106,10 @@ pub fn of(
         if reach.someone(place).is_none() {
             entries.separate();
         }
-        for (name, order) in
-            party::choices(reach.state, id).into_iter().chain(inspect_choices(reach.state, id, lets_everyone))
+        for (name, order) in look_choices(reach.state, id)
+            .into_iter()
+            .chain(party::choices(reach.state, id))
+            .chain(inspect_choices(reach.state, id, lets_everyone))
         {
             let name = format!("context-menu.{name}");
             let text = interface.translate(&name, &[("name", creature.name.as_str().into())]);
@@ -118,6 +120,16 @@ pub fn of(
     }
     entries.entries.pop_if(|last| last.get("separator").is_some());
     (entries.acts, entries.entries)
+}
+
+/// What the player does about its own looks.
+// ASSUMED(15.40): before the ones of the party.
+pub(super) fn look_choices(state: &State, id: u32) -> Vec<(&'static str, Order)> {
+    let is_own = state.greeting().is_some_and(|greeting| greeting.player == id);
+    let Some(own) = state.creatures().get(id).filter(|_| is_own) else { return Vec::new() };
+    let rides = own.outfit.mount != 0;
+    let ride = if rides { "dismount" } else { "mount" };
+    vec![("customise", Order::Wardrobe(WardrobeRequest::Open)), (ride, Order::Wardrobe(WardrobeRequest::Ride(!rides)))]
 }
 
 /// Who may look closely at whom. Without `lets_everyone`, the player may also say it for this one.

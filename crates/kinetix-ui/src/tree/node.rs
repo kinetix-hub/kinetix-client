@@ -45,6 +45,8 @@ pub enum Target {
     Valued,
     /// Which square of its image is shown.
     Cell,
+    /// The name of a `picture`.
+    Drawn,
 }
 
 pub struct Binding {
@@ -69,7 +71,7 @@ impl Target {
             Self::Prompt => "prompt",
             Self::Hint => "hint",
             Self::Reveal => "reveal",
-            Self::Thing => "of",
+            Self::Thing | Self::Drawn => "of",
             Self::Valued => "valued",
             Self::Cell => "cell",
         }
@@ -257,6 +259,8 @@ pub struct Node {
     pub hints_soon: bool,
     /// Keeps clicking while it is held.
     pub repeats: bool,
+    /// Acts as soon as the pointer is over it with the button down.
+    pub sweeps: bool,
     /// Painted before the world, which covers it.
     pub behind: bool,
     pub revealed: bool,
@@ -318,6 +322,7 @@ impl Node {
             hint: String::new(),
             hints_soon: false,
             repeats: false,
+            sweeps: false,
             behind: false,
             revealed: false,
             cell: None,

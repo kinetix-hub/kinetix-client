@@ -3,21 +3,20 @@
 
 //! What a spell looks like: a small scene that is drawn into one picture of the interface, and begins again by itself.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use kinetix_assets::{Appearances, Deed, Look, Preview, Sprite};
 use kinetix_core::{Direction, Position};
 use kinetix_render::Images;
 
-use super::{painted, put_at};
+use super::pieces::{self, Piece, Store, TILE, empty};
 use crate::effects::{FLIES, side};
 use crate::map::Figure;
 
 /// The picture, and its size in the window of the spells.
 pub const PICTURE: &str = "spell-preview";
 pub const SIZE: (u32, u32) = (465, 195);
-const TILE: i32 = 32;
 /// Before the first thing happens, and after the last one.
 const BEFORE: u64 = 1000;
 const AFTER: u64 = 2000;
@@ -47,15 +46,6 @@ struct Seen {
     at: (f32, f32),
 }
 
-/// A sprite, the mask of its colors, and the pixel where its corner is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Piece {
-    sprite: u32,
-    mask: Option<u32>,
-    at: (i32, i32),
-    shift: (i32, i32),
-}
-
 struct Scene {
     spell: u16,
     preview: Preview,
@@ -68,8 +58,7 @@ struct Scene {
 #[derive(Default)]
 pub struct SpellPreview {
     scene: Option<Scene>,
-    sprites: HashMap<u32, Sprite>,
-    wanted: HashSet<u32>,
+    sprites: Store,
     /// What was drawn last.
     drawn: Vec<Piece>,
 }
@@ -171,11 +160,7 @@ impl SpellPreview {
 
     /// Keeps a sprite, if it asked for it.
     pub fn hear(&mut self, id: u32, sprite: &Sprite) -> bool {
-        let is_wanted = self.wanted.remove(&id);
-        if is_wanted {
-            self.sprites.insert(id, sprite.clone());
-        }
-        is_wanted
+        self.sprites.hear(id, sprite)
     }
 
     /// Draws what changed. Returns the sprites that it needs, and in how long it changes again.
@@ -188,11 +173,8 @@ impl SpellPreview {
             next = next.min(add(seen, files, elapsed, &mut pieces).into());
         }
         let next = Duration::from_millis(next.max(1));
-        let needed = pieces.iter().flat_map(|piece| [Some(piece.sprite), piece.mask]).flatten();
-        let is_missing = |id: &u32| !self.sprites.contains_key(id) && !broken.contains(id);
-        let missing: Vec<u32> = needed.filter(is_missing).collect::<HashSet<_>>().into_iter().collect();
-        if !missing.is_empty() && self.sprites.len() + missing.len() <= MOST_SPRITES {
-            self.wanted.extend(&missing);
+        let missing = self.sprites.missing(&pieces, broken, MOST_SPRITES);
+        if !missing.is_empty() {
             return (missing, next);
         }
         if pieces != self.drawn {
@@ -226,32 +208,15 @@ fn add(seen: Seen, files: &Appearances, elapsed: u64, pieces: &mut Vec<Piece>) -
     // Who casts it stands still.
     let moves = if seen.what == What::Caster { None } else { files.phase(figure.thing, age) };
     let (phase, left) = moves.unwrap_or((0, u32::MAX));
-    let shift = (figure.thing.shift.0.into(), figure.thing.shift.1.into());
-    for look in figure.looks(phase) {
-        let sprite = |look| files.sprite(figure.thing, look);
-        if let Some(id) = sprite(look) {
-            pieces.push(Piece { sprite: id, mask: figure.mask(look).and_then(sprite), at, shift });
-        }
-    }
+    pieces::add(figure, phase, at, files, pieces);
     left
 }
 
 /// Puts the sprites together, and makes the whole as small as it has to be to be seen in the picture.
-fn picture(pieces: &[Piece], sprites: &HashMap<u32, Sprite>, first: (i32, i32), tiles: (i32, i32)) -> Vec<u8> {
+fn picture(pieces: &[Piece], sprites: &Store, first: (i32, i32), tiles: (i32, i32)) -> Vec<u8> {
     let (wide, high) = ((tiles.0 + 2) * TILE, (tiles.1 + 2) * TILE);
-    let pixels = vec![0; (wide * high * 4) as usize];
-    let mut whole = Sprite { width: wide as u32, height: high as u32, pixels };
-    let corner = ((first.0 - 1) * TILE, (first.1 - 1) * TILE);
-    for piece in pieces {
-        let Some(sprite) = sprites.get(&piece.sprite) else { continue };
-        let place = |at: i32, corner: i32, size: u32, shift: i32| at - corner + TILE - size as i32 - shift;
-        let x = place(piece.at.0, corner.0, sprite.width, piece.shift.0);
-        let y = place(piece.at.1, corner.1, sprite.height, piece.shift.1);
-        match piece.mask.and_then(|mask| sprites.get(&mask)) {
-            Some(mask) => put_at(&mut whole, &painted(sprite, Some(mask), CASTER.1), x, y),
-            None => put_at(&mut whole, sprite, x, y),
-        }
-    }
+    let mut whole = empty(wide as u32, high as u32);
+    sprites.put(&mut whole, pieces, ((first.0 - 1) * TILE, (first.1 - 1) * TILE));
     let shrinks = |tiles: i32, size: u32| (tiles * TILE) as f32 / size as f32;
     shrunk(&whole, shrinks(tiles.0, SIZE.0).max(shrinks(tiles.1, SIZE.1)).max(1.0))
 }
@@ -295,6 +260,8 @@ fn shrunk(whole: &Sprite, times: f32) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+
     use super::*;
 
     fn scene(steps: Vec<(u32, Vec<Deed>)>) -> Scene {
@@ -327,7 +294,8 @@ mod tests {
 
     #[test]
     fn the_whole_scene_is_in_the_middle_of_the_picture() {
-        let sprites = HashMap::from([(1, Sprite { width: 32, height: 32, pixels: [200, 100, 50, 255].repeat(1024) })]);
+        let sprite = Sprite { width: 32, height: 32, pixels: [200, 100, 50, 255].repeat(1024) };
+        let sprites = Store::of(HashMap::from([(1, sprite)]));
         let piece = |x, y| Piece { sprite: 1, mask: None, at: (x * 32, y * 32), shift: (0, 0) };
         let seen = |pixels: &[u8], x: u32, y: u32| pixels[((y * SIZE.0 + x) * 4 + 3) as usize] > 0;
         // One tile, with room for it: 32 pixels in the middle of 465 and of 195.

@@ -11,6 +11,7 @@ mod market;
 mod paper;
 mod quests;
 mod store;
+mod wardrobe;
 
 /// 100 is plain, 101 has an amount, 102 has everything else and there is no 200.
 fn types(id: u16) -> Option<ItemParts> {
@@ -279,12 +280,8 @@ fn spells_their_waits_and_what_is_carried_are_kept() {
 #[test]
 fn messages_nobody_uses_yet_are_read_to_the_end() {
     let start = |code: u8| Output::default().u8(code);
-    let wardrobe = start(0xC8).u16(128).bytes(&[1, 2, 3, 4, 0]).u16(0).bytes(&[0; 4]).u16(0);
-    let wardrobe = wardrobe.u16(2).u16(128).text("Citizen").u8(3).u8(0).u16(129).text("Hunter").u8(0).u8(1).u32(7);
-    let wardrobe = wardrobe.u16(1).u16(368).text("Widow Queen").u8(0).u16(0).bytes(&[0, 0, 0]);
     let prey = start(0xE8).u8(0).u8(3).u8(2).text("Rat").u16(21).bytes(&[0; 5]).text("Item").u16(0).u16(100);
     let all = [
-        wardrobe,
         prey.u32(0).u8(0),
         start(0x75).u8(9).u16(128).text("Citizen").u8(0),
         start(0xDD).u8(7).u8(1).u16(5).u8(2).bytes(&[0; 8]),

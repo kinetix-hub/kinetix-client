@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::*;
-use crate::message::{StoreLink, StoreTarget};
+use crate::message::{Outfit, StoreLink, StoreTarget};
 
 fn shown(target: StoreTarget) -> Order {
     Order::Store(StoreRequest::Show(StoreLink { target, sorting: 1, from: 3 }))
@@ -38,7 +38,6 @@ fn a_thing_is_told_by_where_it_is() {
     let inside = Target { spot: Spot::Inside { container: 2, slot: 5 }, id: 9 };
     for (order, message) in [
         (Order::TurnWhenBlocked(true), &[0x2E, 0, 1][..]),
-        (Order::LetEveryoneInspect(false), &[0xCE, 7]),
         (Order::ShowTitle(9), &[0x81, 14, 9]),
         (Order::Look(coin), &[0x8C, 2, 1, 4, 3, 7, 0xD7, 0x0B, 2][..]),
         (Order::Use { what: worn, window: 1 }, &[0x82, 0xFF, 0xFF, 3, 0, 0, 0x26, 0x0B, 0, 1]),
@@ -269,5 +268,35 @@ fn what_is_said_goes_with_who_hears_it() {
         (Order::OpenPrivate("Bo".into()), &[0x9A, 2, 0, b'B', b'o']),
     ] {
         assert_eq!(order.write(), message, "{order:?}");
+    }
+}
+
+#[test]
+fn what_somebody_wears_is_written_for_each_one() {
+    let outfit = Outfit {
+        look: 128,
+        colors: [1, 2, 3, 4],
+        addons: 3,
+        mount: 258,
+        mount_colors: [5, 6, 7, 8],
+        ..Outfit::default()
+    };
+    let at = Position { x: 258, y: 3, z: 7 };
+    let orders: [(WardrobeRequest, &[u8]); 6] = [
+        (WardrobeRequest::Open, &[0xD2, 0]),
+        (WardrobeRequest::Try(258), &[0xD2, 1, 2, 1]),
+        (
+            WardrobeRequest::Wear { outfit, rides: true, familiar: 9, any_mount: false },
+            &[0xD3, 0, 128, 0, 1, 2, 3, 4, 3, 2, 1, 5, 6, 7, 8, 1, 9, 0, 0],
+        ),
+        (WardrobeRequest::DressHireling { outfit, creature: 9 }, &[0xD3, 1, 128, 0, 1, 2, 3, 4, 3, 9, 0, 0, 0]),
+        (
+            WardrobeRequest::Show { outfit, at, id: 5, stack: 1, direction: Direction::West, shows_podium: true },
+            &[0xD3, 2, 128, 0, 1, 2, 3, 4, 3, 2, 1, 3, 0, 7, 5, 0, 1, 2, 1, 5, 6, 7, 8, 3, 1],
+        ),
+        (WardrobeRequest::Ride(true), &[0xD4, 1]),
+    ];
+    for (request, message) in orders {
+        assert_eq!(Order::Wardrobe(request.clone()).write(), message, "{request:?}");
     }
 }

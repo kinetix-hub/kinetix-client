@@ -1,0 +1,48 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Where an outfit, a mount and a familiar are chosen, for the character or for somebody else. -->
+<dialog id="outfit" escapes="" title="{tr('outfit.for-' + outfit.purpose)}">
+  <row class="wardrobe">
+    <column class="dressed">
+      <frame class="seen" caption="{tr('outfit.preview')}">
+        <row class="seen-parts">
+          <column class="toggles">
+          <option value="{outfit-choice.checks.movement}" disabled="{outfit.limits.movement}" text="{tr('outfit.show-movement')}" if="{outfit.previews.movement}" />
+          <option value="{outfit-choice.checks.outfit}" disabled="{outfit.limits.outfit}" text="{tr('outfit.show-outfit')}" if="{outfit.previews.outfit}" />
+          <option value="{outfit-choice.checks.familiar}" disabled="{outfit.limits.familiar}" text="{tr('outfit.show-familiar')}" if="{outfit.previews.familiar}" />
+          <option value="{outfit-choice.checks.floor}" disabled="{outfit.limits.floor}" text="{tr('outfit.show-floor')}" if="{outfit.previews.floor}" />
+          </column>
+          <box class="stand">
+            <picture class="figure" of="{outfit.picture}" zoom="2" />
+            <box class="turn to-left" set="{outfit-choice.press}" to="left" />
+            <box class="turn to-right" set="{outfit-choice.press}" to="right" />
+          </box>
+        </row>
+      </frame>
+      <row class="parts">
+        <frame class="configure" caption="{tr('outfit.configure')}">
+          <column class="toggles">
+          <option value="{outfit-choice.checks.outfit}" disabled="{outfit.limits.outfit}" text="{tr('outfit.show-outfit')}" if="{outfit.changes.outfit}" />
+          <option value="{outfit-choice.checks.first-addon}" disabled="{outfit.limits.first-addon}" text="{tr('outfit.show-first-addon')}" if="{outfit.changes.first-addon}" />
+          <option value="{outfit-choice.checks.second-addon}" disabled="{outfit.limits.second-addon}" text="{tr('outfit.show-second-addon')}" if="{outfit.changes.second-addon}" />
+          <option value="{outfit-choice.checks.mount}" disabled="{outfit.limits.mount}" text="{tr('outfit.show-mount')}" if="{outfit.changes.mount}" />
+          <option value="{outfit-choice.checks.any-mount}" disabled="{outfit.limits.any-mount}" text="{tr('outfit.show-any-mount')}" if="{outfit.changes.any-mount}" />
+          <option value="{outfit-choice.checks.podium}" disabled="{outfit.limits.podium}" text="{tr('outfit.show-podium')}" if="{outfit.changes.podium}" />
+          </column>
+          <box class="nothing" if="{!outfit.has-changes}"><label text="{tr('outfit.nothing')}" /></box>
+        </frame>
+        <frame class="appearance" caption="{tr('outfit.appearance')}">
+          <column class="kinds"><outfit-kind for="one in outfit.kinds" of="{one}" /></column>
+          <outfit-colors />
+        </frame>
+      </row>
+    </column>
+    <outfit-list />
+  </row>
+  <separator />
+  <row class="outfit-buttons">
+    <button id="ok" text="{tr('common.ok')}" disabled="{!outfit.can-confirm}" if="{outfit.confirms}" />
+    <button id="cancel" text="{tr('common.cancel')}" if="{outfit.is-own}" />
+    <button id="close" text="{tr('common.close')}" if="{!outfit.is-own}" />
+  </row>
+</dialog>

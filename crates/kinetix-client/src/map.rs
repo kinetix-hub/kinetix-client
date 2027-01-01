@@ -21,11 +21,14 @@ use kinetix_assets::{Appearance, Appearances, Catalog, Flags, Look, SpriteLoader
 use kinetix_core::{GROUND_FLOOR, Position, View, outfit_color};
 use kinetix_render::{LightMap, Paint, Point, Rect, Size, World};
 
-pub use figure::Figure;
-use figure::{Body, bodies, figures, foot, hook};
+#[cfg(test)]
+pub use figure::tests::outfits as dressed_files;
+pub use figure::{Body, Figure, bodies, foot};
+use figure::{figures, hook};
 use frames::TileMark;
+use land::Contents;
+pub use land::Creature;
 pub use land::Land;
-use land::{Contents, Creature};
 use light::{Lights, Seen};
 pub use scene::Scene;
 pub use spots::Spot;

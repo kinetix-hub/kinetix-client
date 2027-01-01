@@ -34,6 +34,8 @@ const MOST_DESCRIPTIONS: usize = 500;
 const FEWEST_LETTERS: usize = 3;
 /// The lines of the history that fit in the window.
 const LINES: u8 = 26;
+/// Before the number of an offer that another window opens.
+const OFFER: &str = "offer-";
 /// From where the player came, as the server counts it.
 const FROM_WINDOW: u8 = 0;
 const FROM_STORE: u8 = 1;
@@ -235,13 +237,17 @@ impl Store {
         requests.into_iter().map(Order::Store).collect()
     }
 
-    /// Something outside of the store opens it. `what` is the button, or the name of what is looked for.
+    /// Something outside of the store opens it. `what` is the button, the name of what is looked for or the number of
+    /// an offer.
     fn open(&mut self, what: &str) -> Vec<StoreRequest> {
         let shows = self.button.has_sale || self.button.has_new;
         let target = match what {
             "button" => None,
             "charm-expansion" => Some(StoreTarget::KnownOffer(CHARM_EXPANSION)),
             "death-redemption" => Some(StoreTarget::KnownOffer(DEATH_REDEMPTION)),
+            offer if offer.starts_with(OFFER) => {
+                offer.strip_prefix(OFFER).and_then(|number| number.parse().ok()).map(StoreTarget::Offer)
+            }
             page => PAGES.iter().position(|name| *name == page).map(|place| StoreTarget::KnownPage(place as u8)),
         };
         let link = match target {

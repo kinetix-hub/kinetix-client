@@ -86,6 +86,10 @@ pub(super) enum Drag {
     Choose {
         node: usize,
     },
+    /// Chooses what it passes over. This was the last one.
+    Sweep {
+        node: usize,
+    },
 }
 
 impl Pointer {
@@ -112,7 +116,9 @@ impl Pointer {
         });
         self.drag = self.drag.take().filter(|drag| match drag {
             Drag::Slider { node, .. } | Drag::Window { node, .. } | Drag::Scroll { node, .. } => nodes[*node].alive,
-            Drag::Choose { node } | Drag::Pull { node, .. } | Drag::Size { node, .. } => nodes[*node].alive,
+            Drag::Sweep { node } | Drag::Choose { node } | Drag::Pull { node, .. } | Drag::Size { node, .. } => {
+                nodes[*node].alive
+            }
             Drag::Panel(carry) => nodes[carry.node].alive,
         });
     }
@@ -229,6 +235,10 @@ impl Interface {
         let Some(node) = above.into_iter().find(|&node| !self.nodes[node].actions.is_empty()) else {
             return;
         };
+        if self.nodes[node].sweeps {
+            self.sweep(at, None);
+            return;
+        }
         if self.nodes[node].repeats {
             self.pointer.held = Some(Held::Element(node));
         }
@@ -363,6 +373,7 @@ impl Interface {
                 store.set(&format!("{path}.y"), Value::Number(f64::from(at.y - self.nodes[node].rect.y)));
             }
             Drag::Choose { node } => self.point(node, at, true),
+            Drag::Sweep { node } => self.sweep(at, Some(node)),
             Drag::Panel(carry) => self.pointer.drag = Some(Drag::Panel(self.carry(carry, at))),
             Drag::Size { node, from, height } => self.size_panel(node, height + at.y - from),
             Drag::Scroll { node, hold } => {
@@ -434,7 +445,7 @@ impl Interface {
         }
     }
 
-    fn act(&mut self, action: &Action) -> bool {
+    pub(super) fn act(&mut self, action: &Action) -> bool {
         let mut store = self.store.borrow_mut();
         let (path, value) = match action {
             Action::Toggle(path) => (path, Value::Bool(!store.get(path).is_some_and(Value::is_true))),
@@ -499,7 +510,7 @@ impl Interface {
     }
 
     /// The element in front at this point.
-    fn hit(&self, at: Point) -> Option<usize> {
+    pub(super) fn hit(&self, at: Point) -> Option<usize> {
         let modal = self.modal();
         // What is raised around a modal window, as the place where the dialogs are, does not answer either.
         let answers = |&node: &usize| {

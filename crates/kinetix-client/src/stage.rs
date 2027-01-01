@@ -64,6 +64,8 @@ const WRITABLE: &[&str] = &[
     "boss-difficulty-choice",
     "guild-choice",
     "store-choice",
+    "outfit-choice",
+    "outfit-name",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
 const MOST_REQUESTS: usize = 64;

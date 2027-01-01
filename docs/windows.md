@@ -82,6 +82,7 @@ They change the data without a script. The script is told of it with the event `
 | `grip` | with `drag`: the width of the handle, in pixels |
 | `pull` | while it is held, the value has `up` and `right` (how much it went up and to the right), and `x` and `y` (where the pointer is, from the corner). After that it is empty |
 | `repeats` | goes on while the button of the mouse is held |
+| `sweeps` | does it as soon as the button goes down, and also when the pointer passes over it with the button down, as in a table of colors |
 | `dismiss` | makes a value false when something else is pressed, for lists that open |
 | `closes` | closes the window |
 | `moves` | carries a window that is over the game |
@@ -102,9 +103,9 @@ They change the data without a script. The script is told of it with the event `
 | `multiline` | of `input`: the text has many lines, and the field is as high as they need |
 | `fixed` | of `input`: what it has can be read and copied, but not changed |
 | `main` | of `input`: has the keyboard when no other field has it. Not for addons |
-| `zoom` | of `item`: how many times larger than its picture a thing may be drawn, from 1 to 8, when there is room for it: `zoom="2"`. Without it, a thing is only made larger from 64 pixels on |
+| `zoom` | of `item` and `picture`: how many times larger than its picture it may be drawn, from 1 to 8, when there is room for it: `zoom="2"`. Without it, a thing is only made larger from 64 pixels on |
 | `valued` | of `item`: whether it also shows what its loot is worth, when the player chose to see it in the options |
-| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`; with `colored`, the text says the color of some words, as in `{#f0f000|these}`; with `links`, what is between `{` and `}` in the text can be pressed, has the color `text-mark` and comes in `event.word`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`, or `outfit` and `colors`, or `picture`, one of the store; with `is-shadow` only its shape is seen. Of `picture`: `minimap`. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
+| `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`; with `colored`, the text says the color of some words, as in `{#f0f000|these}`; with `links`, what is between `{` and `}` in the text can be pressed, has the color `text-mark` and comes in `event.word`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`, or `outfit` and `colors`, or `picture`, one of the store; with `is-shadow` only its shape is seen. Of `picture`: `minimap`, or the path of its name. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
 
 With `limits="1 100"` an `input` only takes numbers.
 

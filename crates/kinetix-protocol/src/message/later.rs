@@ -29,7 +29,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.text()?;
             }
             0xFA => input.dialog()?,
-            0xC8 => input.wardrobe()?,
             0xC6 => {
                 input.skip(10)?;
                 let own = input.u8()?;
@@ -222,40 +221,6 @@ impl Input<'_> {
             self.skip(usize::from(tiers) * size)?;
         }
         self.skip(1)
-    }
-
-    /// The window where the player chooses how to look.
-    fn wardrobe(&mut self) -> Result<()> {
-        if self.u16()? != 0 {
-            self.skip(5)?;
-        }
-        // Mount with its colors, and familiar.
-        self.skip(2 + 4 + 2)?;
-        // Outfits, which have addons, mounts and familiars.
-        for addons in [1, 0, 0] {
-            for _ in 0..self.u16()? {
-                self.skip(2)?;
-                self.text()?;
-                self.skip(addons)?;
-                let is_sold = self.u8()? == 1;
-                self.skip(if is_sold { 4 } else { 0 })?;
-            }
-        }
-        let used_for = self.u8()?;
-        // Whether the player rides.
-        self.skip(1)?;
-        match used_for {
-            0 => self.skip(1)?,
-            3 => self.skip(4)?,
-            4 => self.list(4)?,
-            // A podium: what goes together, where it is, which one it is and what it shows.
-            5 => {
-                self.list(4)?;
-                self.skip(5 + 3 + 3)?;
-            }
-            _ => {}
-        }
-        Ok(())
     }
 
     fn calendar(&mut self) -> Result<()> {

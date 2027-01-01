@@ -36,7 +36,7 @@ pub struct Images {
     others: Vec<(String, PathBuf)>,
     known: HashMap<String, ImageId>,
     /// What the client draws by itself, by its name.
-    drawings: HashMap<&'static str, ImageId>,
+    drawings: HashMap<String, ImageId>,
     regions: Vec<Region>,
     pictures: Pictures,
     /// Where each of the pictures is.
@@ -165,7 +165,7 @@ impl Images {
     }
 
     /// Keeps a picture that is drawn again and again, always with the same size. False when it does not fit.
-    pub fn draw(&mut self, name: &'static str, width: u32, height: u32, pixels: Vec<u8>) -> bool {
+    pub fn draw(&mut self, name: &str, width: u32, height: u32, pixels: Vec<u8>) -> bool {
         if pixels.len() != (width * height * 4) as usize {
             return false;
         }
@@ -174,7 +174,7 @@ impl Images {
             let (x, y) = self.atlas.reserve(width, height)?;
             let region = Region { x, y, width, height };
             let id = self.add_region(region);
-            self.drawings.insert(name, id);
+            self.drawings.insert(name.to_owned(), id);
             Some(region)
         });
         let place = place.filter(|place| (place.width, place.height) == (width, height));

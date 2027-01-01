@@ -1,0 +1,25 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the color picker of the official OutfitDialog.qml. */
+outfit-colors { flex-direction: row; justify-content: space-between; }
+.picker { width: 254px; height: 114px; flex-shrink: 0; }
+.color-tabs { height: 18px; z-index: 1; }
+.color-tab { flex: 1; min-width: 0; height: 18px; align-items: center; justify-content: center; border-image-source: url(windows/chat/chat/tab.png); border-image-slice: 2; }
+.color-tab:checked { border-image-source: url(windows/chat/chat/tab-current.png); }
+.color-tab > label { font-size: 8px; line-height: 10px; white-space: nowrap; }
+.palette { position: absolute; left: 0; top: 16px; width: 254px; height: 98px; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.palette-colors { position: absolute; left: 4px; top: 3px; width: 247px; flex-wrap: wrap; }
+.color { width: 13px; height: 13px; flex-shrink: 0; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.color > .paint { position: absolute; left: 2px; top: 2px; width: 9px; height: 9px; }
+.color > .picked { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border-width: 1px; border-color: var(--chosen-place); }
+.no-colors { position: absolute; z-index: 2; left: 1px; top: 1px; width: 252px; height: 112px; background-image: url(components/button/dim.png); }
+
+.copies { width: 54px; gap: 2px; }
+.copies > .between { flex: 1; }
+.sexes { gap: var(--margin-related); }
+.sexes > icon-button { flex: 1; }
+icon-button > .icon.male { width: 7px; height: 7px; background-image: url(windows/character/outfit/male.png); }
+icon-button > .icon.female { width: 5px; height: 8px; background-image: url(windows/character/outfit/female.png); }
+.tall { height: 28px; padding: 0; }
+.tall > .text { text-align: center; }

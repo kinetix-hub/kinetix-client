@@ -17,6 +17,7 @@ mod node;
 mod paint;
 mod plot;
 mod sounds;
+mod sweep;
 mod thing;
 mod update;
 

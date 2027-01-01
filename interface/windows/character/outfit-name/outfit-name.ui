@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="outfit-name" modal="" title="{tr('outfit.rename-title')}">
+  <column class="what">
+    <label class="text" text="{tr('outfit.ask-name')}" />
+    <input id="name" value="{outfit-name.text}" most="32" />
+  </column>
+  <separator />
+  <row class="buttons">
+    <button id="ok" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

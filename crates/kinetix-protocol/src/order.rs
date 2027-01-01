@@ -5,6 +5,7 @@ mod beasts;
 mod guild;
 mod profile;
 mod store;
+mod wardrobe;
 
 use kinetix_core::{Direction, Position, Way};
 
@@ -16,6 +17,7 @@ pub use beasts::BeastRequest;
 pub use guild::GuildRequest;
 pub use profile::{InspectRequest, ProfilePage};
 pub use store::{StoreAnswer, StoreRequest};
+pub use wardrobe::WardrobeRequest;
 
 /// How far something said in the open is heard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -140,8 +142,6 @@ pub enum Order {
     Turn(Direction),
     /// Whether the character turns to where it cannot walk.
     TurnWhenBlocked(bool),
-    /// Whether every player can look closely at the character.
-    LetEveryoneInspect(bool),
     /// The title that the character shows, by its number, or none with 0.
     ShowTitle(u8),
     Say(Voice, String),
@@ -240,6 +240,7 @@ pub enum Order {
         page: ProfilePage,
     },
     Inspect(InspectRequest),
+    Wardrobe(WardrobeRequest),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
     /// Everything about a thing that is somewhere.
@@ -450,7 +451,6 @@ impl Order {
             Self::Turn(Direction::West) => code(0x72),
             Self::TurnWhenBlocked(turns) => code(0x2E).u8(0).u8((*turns).into()),
             Self::ShowTitle(title) => code(0x81).u8(14).u8(*title),
-            Self::LetEveryoneInspect(lets) => code(0xCE).u8(if *lets { 6 } else { 7 }),
             Self::Say(voice, text) => {
                 let mode = match voice {
                     Voice::Say => 1,
@@ -516,6 +516,7 @@ impl Order {
             Self::Beasts(request) => request.write(),
             Self::Profile { player, page } => page.write(*player),
             Self::Inspect(request) => request.write(),
+            Self::Wardrobe(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
             Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
             Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),

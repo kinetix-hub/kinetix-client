@@ -10,7 +10,7 @@
   </row>
   <column class="looks-grid">
     <row>
-      <column class="look" for="one in of.lines">
+      <column class="look" for="one in of.lines" set="{outfit-choice.see}" to="{one.look.outfit}">
         <item of="{one.look}" through="" />
         <label text="{server(one.name)}" through="" if="{one.name}" /><label text="{tr('character.unknown')}" through="" if="{!one.name}" />
         <box class="of-store" hint="{tr('character.looks.store-' + of.kind)}" if="{one.is-of-store}" />

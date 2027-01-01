@@ -1161,6 +1161,7 @@ dependencies = [
  "notify",
  "open",
  "pollster",
+ "serde_json",
  "sys-locale",
  "toml",
  "wgpu",

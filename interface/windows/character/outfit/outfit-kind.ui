@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the things that can be chosen, with what is chosen now. What is not owned goes to the Store. -->
+<component name="outfit-kind" props="of">
+  <radio value="{outfit-choice.kind}" option="{of.kind}" text="{tr('outfit.kind-' + of.kind)}" />
+  <box class="chosen-name" if="{!of.offer}">
+    <label text="{server(of.name)}" if="{of.is-there}" /><label text="{tr('outfit.no-' + of.kind)}" if="{!of.is-there}" />
+  </box>
+  <row class="to-store" set="{store-choice.open}" to="{of.offer}" if="{of.offer}">
+    <box class="store-mark" through="" />
+    <label text="{server(of.name)}" through="" />
+  </row>
+</component>

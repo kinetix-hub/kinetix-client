@@ -28,6 +28,7 @@ mod pvp;
 mod quests;
 mod store;
 mod things;
+mod wardrobe;
 mod windows;
 
 #[cfg(test)]
@@ -73,6 +74,7 @@ pub use store::{
     StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld,
 };
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
+pub use wardrobe::{Dressed, Garment, Source, Wardrobe};
 
 /// The files of the game, as far as messages need them.
 pub trait ItemTypes {
@@ -348,6 +350,8 @@ pub enum Message {
     Profile(Box<Profile>),
     /// Every quest that the character began.
     Quests(Vec<Quest>),
+    /// The window where the player chooses how somebody looks.
+    Wardrobe(Box<Wardrobe>),
     /// The missions of one of them, as far as the character got.
     Missions {
         quest: u16,
@@ -483,6 +487,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x2F | 0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
             0x76 => self.closer()?,
             0x77 => Message::Closeness { player: input.u32()?, closeness: input.closeness()? },
+            0xC8 => input.wardrobe()?,
             0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

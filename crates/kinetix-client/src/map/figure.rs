@@ -156,4 +156,4 @@ pub fn foot(time: u64, takes: u64, phases: u32) -> u32 {
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

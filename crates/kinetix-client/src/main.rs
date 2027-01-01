@@ -60,6 +60,7 @@ mod talk;
 mod trades;
 mod typing;
 mod walks;
+mod wardrobe;
 mod wares;
 mod window;
 

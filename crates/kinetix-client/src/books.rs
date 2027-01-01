@@ -16,6 +16,7 @@ use crate::layouts::Layouts;
 use crate::paper::Papers;
 use crate::quests::Quests;
 use crate::stage::Stage;
+use crate::wardrobe::Dressing;
 
 #[derive(Default)]
 pub struct Books {
@@ -24,6 +25,7 @@ pub struct Books {
     guilds: Guilds,
     cyclopedia: Cyclopedia,
     inspections: Inspections,
+    dressing: Dressing,
 }
 
 impl Books {
@@ -33,6 +35,7 @@ impl Books {
         self.guilds.hear(message, now);
         self.cyclopedia.hear(message);
         self.inspections.hear(message);
+        self.dressing.hear(message);
     }
 
     /// Reads what this character chose.
@@ -40,6 +43,7 @@ impl Books {
         self.quests.open(stage, layouts);
         self.cyclopedia.open(layouts);
         self.guilds.close(stage);
+        self.dressing.open(layouts);
     }
 
     /// Nothing of who played stays for the next character.
@@ -48,6 +52,7 @@ impl Books {
         self.quests.close(stage);
         self.cyclopedia.close(stage);
         self.inspections.close(stage);
+        self.dressing.close(stage);
         self.guilds.close(stage);
     }
 
@@ -63,10 +68,12 @@ impl Books {
         let mut orders = self.quests.update(now, stage, layouts);
         orders.extend(self.guilds.update(now, stage));
         orders.extend(self.cyclopedia.update(now, game, stage, layouts));
+        orders.extend(self.dressing.update(now, game, stage, layouts));
         orders
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        [self.quests.wake_at(), self.guilds.wake_at(), self.cyclopedia.wake_at()].into_iter().flatten().min()
+        let wakes = [self.quests.wake_at(), self.guilds.wake_at(), self.cyclopedia.wake_at(), self.dressing.wake_at()];
+        wakes.into_iter().flatten().min()
     }
 }

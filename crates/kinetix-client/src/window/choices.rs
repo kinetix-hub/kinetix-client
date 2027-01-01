@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use kinetix_protocol::Order;
+use kinetix_protocol::{InspectRequest, Order};
 use winit::window::Fullscreen;
 
 use super::{App, Shown};
@@ -75,7 +75,7 @@ impl App {
         }
         let told = self.followed.told.replace(wanted);
         self.with_session(|session: &mut Session| {
-            let orders = [Order::TurnWhenBlocked(wanted[0]), Order::LetEveryoneInspect(wanted[1])];
+            let orders = [Order::TurnWhenBlocked(wanted[0]), Order::Inspect(InspectRequest::AllowAll(wanted[1]))];
             for (place, order) in orders.into_iter().enumerate() {
                 if told.is_none_or(|told| told.get(place) != wanted.get(place)) {
                     session.ask(order);
