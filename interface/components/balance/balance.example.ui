@@ -6,5 +6,7 @@
     <balance amount="{examples.gold}" coin="bank" short="{true}" />
     <balance amount="{examples.percent}" coin="tibia-coin" />
     <balance amount="{examples.percent}" coin="transferable" />
+    <balance amount="{examples.percent}" usual="{examples.gold}" coin="cosmetic-token" />
+    <balance amount="0" free="{true}" coin="transferable" />
   </row>
 </component>

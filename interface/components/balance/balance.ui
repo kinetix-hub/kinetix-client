@@ -1,7 +1,10 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- An amount of money. `coin` is one of gold, bank, tibia-coin and transferable. `short` when it is not enough. -->
-<component name="balance" props="amount coin short">
-  <label class="amount short-{short}" text="{number(amount)}" />
-  <box class="coin {coin}" hint="{tr('balance.' + coin)}" />
+<!-- An amount of money. `coin` is one of gold, bank, tibia-coin, transferable and cosmetic-token. `short` when it is not
+     enough, `usual` is what it was before it cost less, and `free` when nothing is paid. -->
+<component name="balance" props="amount coin short usual free">
+  <box class="usual" if="{usual}"><label text="{number(usual)}" /><box class="line" /></box>
+  <label class="amount short-{short}" text="{number(amount)}" if="{!free}" />
+  <box class="coin {coin}" hint="{tr('balance.' + coin)}" if="{!free}" />
+  <label class="amount" text="{tr('balance.free')}" if="{free}" />
 </component>

@@ -9,9 +9,10 @@ table {
   border-image-slice: 1;
 }
 
-/* The titles end where the bar of the rows begins. */
+/* The bar goes from the top to the bottom, beside the titles. */
 table-head { flex-direction: row; height: 16px; flex-shrink: 0; margin-right: 12px; background-color: var(--table-header); }
-table-rows { flex: 1; min-height: 0; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+table-head > separator { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+table-rows { flex: 1; min-height: 0; margin-top: -16px; scroll-padding-top: 16px; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
 
 table-row { flex-direction: row; min-height: 16px; flex-shrink: 0; background-color: var(--table-row); }
 table-row:even { background-color: var(--table-row-other); }
@@ -20,9 +21,10 @@ table-row:checked { background-color: var(--table-selection); color: var(--text-
 table-title, table-cell {
   flex-direction: row;
   padding: 1px 5px 0 2px;
-  border-width: 0 1px 0 0;
-  border-color: var(--table-line);
+  border-image-source: url(components/table/line.png);
+  border-image-slice: 0 2 0 0;
 }
+table-title:last, table-cell:last { border-image-source: none; }
 table-cell { gap: var(--margin-related); }
 table-title > .text, table-cell > .text { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 table-title > .order {

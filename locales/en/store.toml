@@ -1,0 +1,153 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Store"
+home = "Home"
+found = "Search Results"
+recent = "Recently Added"
+all = "Show All"
+history = "History"
+including = "(Including:"
+gift-hint = "Gift Tibia Coins to another character."
+or = "or"
+buy = "Buy"
+buy-many = "Buy {count}"
+configure = "Configure"
+try = "Try On"
+contents = "This package contains:"
+sale-of = "-{percent}%, {left}"
+days-left = { one = "{count} day left", other = "{count} days left" }
+hours-left = { one = "{count} hour left", other = "{count} hours left" }
+minutes-left = "less than one hour left"
+not-available = "The product is not available for this character:"
+few-coins = "You do not have enough Tibia Coins."
+few-tokens = "You do not have enough Cosmetic Tokens."
+all-blocked = "The product is currently not available for this character. See the {button} button tooltip for details."
+some-blocked = "Not all quantities are currently available for this character. See the {button} button tooltip for details."
+too-many = "Your search for \"{words}\" has many results, and only some of them are shown. Try again with more precise words."
+world-locked = "locked"
+world-premium = "Premium only"
+trade-character-hint = "Set up an auction to sell your current character."
+get = "Get"
+get-hint = "Get Tibia Coins"
+show = "Show {name}"
+few-transferable = "You do not have enough Transferable Tibia Coins."
+
+[orders]
+popular = "Most Popular First"
+name = "Alphabetically"
+newest = "Newest First"
+
+[marks]
+new = "New"
+sale = "Sale"
+timed = "Time"
+
+[about]
+character = "only the character that buys it can use it"
+usablebyall = "every character with access to the house can use it"
+box = "comes in a box that only the character that buys it can unwrap"
+storeinbox = "goes to your Store inbox, and can only be kept there and in the depot box"
+house = "can only be unwrapped in a house of the character that buys it"
+once = "can only be bought once"
+limit = "most that a character can own: {number}"
+backtoinbox = "goes back to the inbox when the character that bought it no longer owns the house"
+vocationlevelcheck = "only for a character with the right vocation and level"
+speedboost = "makes the character faster"
+activated = "works as soon as it is bought"
+battlesign = "cannot be bought with the battle sign or the protection zone block"
+capacity = "cannot be bought without free capacity"
+use = "has an animation when it is used"
+transferableprice = "can only be paid with Transferable Tibia Coins"
+account = "every character of the account can use it"
+
+[past]
+time = "Date"
+amount = "Balance"
+what = "Description"
+details = "Details"
+back = "Previous Page"
+next = "Next Page"
+page = "Page {page}/{pages}"
+gift = "Gift"
+refund = "Refund"
+free = "Free"
+
+[payment]
+title = "Confirmation of Purchase"
+asked = "Do you want to buy the product \"{name}\"?"
+at-once = "Do not show this dialog again!"
+price = "Price:"
+
+[questions]
+name-title = "Enter New Character Name"
+name = "Please enter the new name for your character:"
+hireling-title = "Customise Hireling"
+hireling = "Here you can choose the name and the sex of your hireling. The name has to follow the rules of the game, or another one may be given to it."
+character-title = "Select your new main character"
+character = "You don't have a character which you could choose as new main character."
+world-title = "Change the World"
+world = "Choose the world that the character goes to."
+sure-title = "Confirm the Purchase"
+sure = "Do you want to buy it?"
+new-name = "Name:"
+sex = "Sex:"
+male = "Male"
+female = "Female"
+hireling-name-title = "Hireling Name Change"
+hireling-name = "Please enter the new name for your hireling:"
+button-blue = "Buy Now"
+button-plain = "Ok"
+
+[hindrances]
+red-skull = "The character has a red skull."
+black-skull = "The character has a black skull."
+guild = "The character leads a guild."
+house = "The character has a house."
+market = "The character has offers of Tibia Coins in the market."
+
+[rules]
+open = "Open PvP"
+optional = "Optional PvP"
+hardcore = "Hardcore PvP"
+retro-open = "Retro Open PvP"
+retro-hardcore = "Retro Hardcore PvP"
+
+[columns]
+character-first = "Character"
+character-second = "World"
+character-third = "Vocation"
+character-fourth = "Level"
+world-first = "World"
+world-second = "PvP"
+world-third = "Premium"
+world-fourth = "State"
+
+[told]
+bought = "Purchase completed successfully"
+purchase = "Purchase failed"
+network = "Store"
+history = "Coins History"
+transfer = "Gifting not possible"
+information = "Information"
+
+[gift]
+title = "Gift Tibia Coins"
+asked = "Choose how many Tibia Coins to gift, and write the name of the character that receives them."
+to = "Recipient:"
+has = "Transferable Tibia Coins: {coins}"
+amount = "Amount to gift: {coins}"
+give = "Gift"
+
+[deal]
+title = "Transaction Details"
+time = "Date:"
+what = "Description:"
+character = "Character:"
+sold = "Sold Tibia Coins:"
+standing = "Tibia Coins Still in Market:"
+price = "Piece Price:"
+bought = "Purchased Tibia Coins:"
+received = "Received Gold:"
+spent = "Spent Gold:"
+offer = "Total Offer:"

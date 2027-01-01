@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A product in a list. -->
+<component name="store-card" props="of">
+  <box class="frame blocked-{of.is-blocked}" through="">
+    <box class="place" through=""><item of="{of.look}" through="" /></box>
+    <label class="name mark-{of.mark}" through="" text="{of.name}" />
+    <column class="prices" through="">
+      <row class="price" through="" for="one in of.amounts">
+        <label class="count mark-{one.mark}" through="" text="{one.count}" if="{one.count}" />
+        <balance amount="{one.price.amount}" coin="{one.price.coin}" short="{one.price.short}" usual="{one.price.usual}" free="{one.price.is-free}" />
+      </row>
+    </column>
+    <box class="flag {of.mark}" through="" if="{of.mark}" />
+    <box class="shade" through="" if="{of.is-blocked}" />
+  </box>
+</component>

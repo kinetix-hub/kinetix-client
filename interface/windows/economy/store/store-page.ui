@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The products of a section, or what a search found, and the one that is looked at. -->
+<component name="store-page">
+  <row class="choosing">
+    <select class="groups" value="{store-choice.group}" items="{store.groups}" none="{tr('store.all')}" each="store.show" disabled="{!store.has-groups}" />
+    <select class="orders" value="{store-choice.sorting}" items="{store.orders}" texts="store.orders" />
+  </row>
+  <row class="goods">
+    <column class="products">
+      <store-card for="card in store.cards" of="{card}" hint="{card.hint}" set="{store-choice.card}" to="{card.offer}" checked="{card.is-chosen}" reveal="{card.is-chosen}" />
+    </column>
+    <store-product if="{store.product}" />
+  </row>
+</component>

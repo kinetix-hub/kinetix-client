@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is told of a product, and the buttons that buy it. -->
+<component name="store-product">
+  <label class="offered" text="{store.product.name}" />
+  <row class="offer">
+    <box class="portrait">
+      <item of="{store.product.look}" />
+      <box class="sex male" set="{store-choice.sex}" to="male" checked="{store.product.sex == 'male'}" if="{store.product.sex}" />
+      <box class="sex female" set="{store-choice.sex}" to="female" checked="{store.product.sex == 'female'}" if="{store.product.sex}" />
+    </box>
+    <column class="buttons">
+      <store-buy for="one in store.product.buttons" of="{one}" deed="{store-choice.buy}" />
+      <row class="or" if="{store.product.token-buttons}"><separator /><label text="{tr('store.or')}" /><separator /></row>
+      <store-buy for="one in store.product.token-buttons" of="{one}" deed="{store-choice.buy-with-tokens}" />
+      <box class="space" />
+      <button text="{tr('store.try')}" disabled="{true}" if="{store.product.can-be-tried}" />
+    </column>
+  </row>
+  <column class="about">
+    <label class="note" text="{store.product.note}" if="{store.product.note}" />
+    <row class="passage" for="line in store.product.lines">
+      <box class="sign" cell="{line.icon}" if="{line.icon}" /><label class="text" text="{line.text}" />
+    </row>
+    <label class="inside" text="{tr('store.contents')}" if="{store.product.contents}" />
+    <row class="bundled" for="one in store.product.contents"><item of="{one.look}" /><label text="{one.name}" /></row>
+    <box class="bottom-room" />
+  </column>
+</component>

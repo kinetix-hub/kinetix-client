@@ -46,6 +46,8 @@ pub struct Style {
     pub prompt: Color,
     /// The bar of a list is there even when everything fits.
     pub always_scrolls: bool,
+    /// At its top, where only its bar is, and not what is inside it.
+    pub scroll_padding: f32,
     pub cursor: Cursor,
     pub sounds: Sounds,
 }
@@ -127,6 +129,7 @@ impl Style {
             selection: Color::TRANSPARENT,
             prompt: Color::TRANSPARENT,
             always_scrolls: false,
+            scroll_padding: 0.0,
             cursor: Cursor::Arrow,
             sounds: Sounds::default(),
         }

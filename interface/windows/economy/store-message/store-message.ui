@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the store tells: that something was bought, or what went wrong. -->
+<dialog id="store-message" class="tells-{store.dialog.kind}" modal="" title="{tr('store.told.' + store.dialog.kind)}">
+  <box class="dragon" cell="{store.dialog.dragon}" through="" if="{store.dialog.kind == 'bought'}" />
+  <row class="bought" if="{store.dialog.kind == 'bought'}">
+    <text-area text="{store.dialog.text}" />
+    <box class="seal" set="{store-choice.answer}" to="yes">
+      <box class="picture" cell="{store.dialog.frame}" through="" if="{!store.dialog.is-pressed}" />
+      <box class="picture pressed" cell="{store.dialog.frame}" through="" if="{store.dialog.is-pressed}" />
+    </box>
+  </row>
+  <label class="told" text="{store.dialog.text}" if="{!(store.dialog.kind == 'bought')}" />
+  <separator if="{!(store.dialog.kind == 'bought')}" />
+  <row class="answers" if="{!(store.dialog.kind == 'bought')}">
+    <button id="ok" set="{store-choice.answer}" to="yes" text="{tr('common.ok')}" />
+  </row>
+</dialog>

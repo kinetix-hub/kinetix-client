@@ -347,6 +347,14 @@ impl Interface {
         found
     }
 
+    /// Whether the pointer is over an element that the selector describes, or over something inside of it.
+    pub fn is_pointed(&self, selector: &str) -> bool {
+        let Ok(selector) = Selector::parse(selector) else { return false };
+        self.pointer
+            .hover
+            .is_some_and(|hover| self.nodes.above(hover).any(|node| selector.matches(self.nodes.element(node))))
+    }
+
     /// Where a window is, by its name.
     pub fn window_area(&self, name: &str) -> Option<Rect> {
         let (_, node) = self.windows().into_iter().find(|(open, _)| **open == *name)?;

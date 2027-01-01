@@ -1,7 +1,9 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-gold = "Gold coins"
-bank = "Gold in the bank"
+gold = "Gold Coins"
+bank = "Gold stored in your bank"
 tibia-coin = "Tibia Coins"
 transferable = "Transferable Tibia Coins"
+cosmetic-token = "Cosmetic Tokens"
+free = "Free"

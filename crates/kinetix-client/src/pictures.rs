@@ -3,6 +3,8 @@
 
 //! The items that are seen in the windows. Their sprites are opened in another thread, apart from the ones of the map.
 
+mod remote;
+
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -14,15 +16,18 @@ use kinetix_render::{ImageId, Images};
 use kinetix_ui::{Look, Things};
 
 use crate::map::Figure;
+use remote::Remote;
 
 /// The next look at what was asked for.
 const LOADING: Duration = Duration::from_millis(15);
+/// The same for what comes from another computer.
+const DOWNLOADING: Duration = Duration::from_millis(100);
 /// Pieces of creatures that wait for the others, and creatures that are known by a number.
 const MOST_PIECES: usize = 256;
 const MOST_LOOKS: usize = 1024;
-/// Far from the numbers of the sprites of the files.
 /// The largest that is kept for the windows.
 const PICTURE: u32 = 32;
+/// Far from the numbers of the sprites of the files.
 const FIRST_LOOK: u32 = 0x8000_0000;
 
 pub struct ItemPictures {
@@ -40,6 +45,8 @@ pub struct ItemPictures {
     /// Sprites to be put together, and the ones that are already here.
     pieces_wanted: HashSet<u32>,
     pieces: HashMap<u32, Sprite>,
+    /// What does not come with the game.
+    pub remote: Remote,
     /// When one of them changes.
     next: Option<Instant>,
 }
@@ -59,6 +66,7 @@ impl ItemPictures {
             last_look: 0,
             pieces_wanted: HashSet::new(),
             pieces: HashMap::new(),
+            remote: Remote::default(),
             next: None,
         })
     }
@@ -83,6 +91,7 @@ impl ItemPictures {
                 }
             }
         }
+        self.remote.begin();
         self.next = None;
     }
 
@@ -92,6 +101,10 @@ impl ItemPictures {
         if self.is_loading {
             self.loader.ask(&mut self.wanted);
             self.next = Some(Instant::now() + LOADING);
+        }
+        if self.remote.is_waiting {
+            let soon = Instant::now() + DOWNLOADING;
+            self.next = Some(self.next.map_or(soon, |next| next.min(soon)));
         }
     }
 
@@ -170,6 +183,10 @@ impl Things for ItemPictures {
         let whole = whole?;
         let whole = look.quarter.map_or_else(|| fitted(&whole), |quarter| part(&whole, quarter.into()));
         images.keep_picture(key, whole.width, whole.height, whole.pixels)
+    }
+
+    fn remote(&mut self, images: &mut Images, name: &str) -> Option<ImageId> {
+        self.remote.picture(images, name)
     }
 }
 

@@ -68,6 +68,7 @@ pub const NAMES: &[&str] = &[
     "prompt-color",
     "right",
     "row-gap",
+    "scroll-padding-top",
     "scrollbar-images",
     "scrollbar-sounds",
     "selection-color",
@@ -380,6 +381,16 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
             let repeat = choice(tokens, &[("repeat", true), ("no-repeat", false)])?;
             set(move |style| style.background_repeat = repeat)
         }
+        "scroll-padding-top" => match single(tokens)? {
+            Token::Pixels(size) => {
+                let size = *size;
+                set(move |style| {
+                    style.scroll_padding = size;
+                    style.layout.padding.top = LengthPercentage::length(size);
+                })
+            }
+            _ => Err("expected a size in px".into()),
+        },
         "scrollbar-images" => {
             let images: Vec<_> = tokens.iter().map(image).collect::<Result<Option<_>, _>>()?.unwrap_or_default();
             let images: [Arc<str>; 6] = images

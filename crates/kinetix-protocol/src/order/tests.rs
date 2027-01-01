@@ -2,6 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::*;
+use crate::message::{StoreLink, StoreTarget};
+
+fn shown(target: StoreTarget) -> Order {
+    Order::Store(StoreRequest::Show(StoreLink { target, sorting: 1, from: 3 }))
+}
+
+fn bought(with_tokens: bool, answer: StoreAnswer) -> Order {
+    Order::Store(StoreRequest::Buy { offer: 9, with_tokens, answer })
+}
 
 #[test]
 fn each_order_has_its_code() {
@@ -153,6 +162,29 @@ fn a_fight_is_told_by_the_number_of_the_creature() {
         (
             Order::MakeOffer { sells: true, id: 9, tier: Some(2), amount: 5, price: 7, is_anonymous: true },
             &[0xF6, 1, 9, 0, 2, 5, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1],
+        ),
+        (Order::Store(StoreRequest::Open), &[0xFA]),
+        (shown(StoreTarget::Home), &[0xFB, 0, 1, 3]),
+        (shown(StoreTarget::KnownPage(9)), &[0xFB, 1, 9, 1, 3]),
+        (shown(StoreTarget::Page { name: "A".into(), group: "B".into() }), &[0xFB, 2, 1, 0, b'A', 1, 0, b'B', 1, 3]),
+        (shown(StoreTarget::KnownOffer(8)), &[0xFB, 3, 8, 1, 3]),
+        (shown(StoreTarget::Offer(9)), &[0xFB, 4, 9, 0, 0, 0, 1, 3]),
+        (shown(StoreTarget::Search("A".into())), &[0xFB, 5, 1, 0, b'A', 1, 3]),
+        (bought(true, StoreAnswer::None), &[0xFC, 9, 0, 0, 0, 1, 0]),
+        (bought(false, StoreAnswer::Name("A".into())), &[0xFC, 9, 0, 0, 0, 0, 1, 1, 0, b'A']),
+        (
+            bought(false, StoreAnswer::Hireling { name: "A".into(), is_male: false }),
+            &[0xFC, 9, 0, 0, 0, 0, 3, 1, 0, b'A', 2],
+        ),
+        (bought(false, StoreAnswer::Character("A".into())), &[0xFC, 9, 0, 0, 0, 0, 4, 1, 0, b'A']),
+        (Order::Store(StoreRequest::Describe(9)), &[0xE8, 9, 0, 0, 0]),
+        (Order::Store(StoreRequest::OpenHistory(20)), &[0xFD, 20]),
+        (Order::Store(StoreRequest::TurnHistory { page: 2, lines: 20 }), &[0xFE, 2, 0, 0, 0, 20]),
+        (Order::Store(StoreRequest::Examine(7)), &[0xC9, 7, 0, 0, 0]),
+        (Order::Store(StoreRequest::GiveCoins { to: "A".into(), coins: 25 }), &[0xEF, 1, 0, b'A', 25, 0, 0, 0]),
+        (
+            Order::Store(StoreRequest::NameHireling { name: "A".into(), offer: 9, hireling: 1 }),
+            &[0xEC, 1, 0, b'A', 9, 0, 0, 0, 1, 0, 0, 0],
         ),
         (Order::CancelOffer(OfferId { time: 9, number: 3 }), &[0xF7, 9, 0, 0, 0, 3, 0]),
         (Order::AcceptOffer(OfferId { time: 9, number: 3 }, 4), &[0xF8, 9, 0, 0, 0, 3, 0, 4, 0]),

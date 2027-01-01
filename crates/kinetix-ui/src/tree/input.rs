@@ -512,6 +512,10 @@ impl Interface {
         let children = own.children.iter().rev().filter(|&&child| self.nodes[child].style.z_index <= 0);
         let found = children.copied().find_map(|child| self.hit_inside(child, at));
         let is_here = |rect: &Rect| rect.contains(at);
+        // What is beside the top of its bar belongs to something else.
+        if at.y < own.rect.y + own.style.scroll_padding && !self.scrollbar(node).contains(at) {
+            return found;
+        }
         found.or_else(|| (!own.through && is_here(&own.rect) && is_here(&own.clip)).then_some(node))
     }
 }

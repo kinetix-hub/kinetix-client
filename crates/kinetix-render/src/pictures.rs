@@ -10,22 +10,29 @@ use std::collections::HashMap;
 pub const PICTURE: u32 = 32;
 /// Places are asked in squares with this many on each side.
 pub const BLOCK: u32 = 8;
-/// Together they use a quarter of the texture.
+/// Together they use a tenth of the texture.
 pub(crate) const MOST_BLOCKS: usize = 4;
+/// The side and the blocks of the ones that do not come with the game.
+pub const LARGE: u32 = 64;
+pub(crate) const LARGE_BLOCKS: usize = 1;
 
 struct Cell {
     key: Option<u32>,
     seen: u64,
 }
 
-#[derive(Default)]
 pub struct Pictures {
+    most_blocks: usize,
     cells: Vec<Cell>,
     known: HashMap<u32, usize>,
     frame: u64,
 }
 
 impl Pictures {
+    pub fn new(most_blocks: usize) -> Self {
+        Self { most_blocks, cells: Vec::new(), known: HashMap::new(), frame: 0 }
+    }
+
     pub fn next_frame(&mut self) {
         self.frame += 1;
     }
@@ -39,7 +46,8 @@ impl Pictures {
 
     /// Whether there has to be another block before `take`.
     pub fn needs_block(&self) -> bool {
-        self.cells.len() < MOST_BLOCKS * (BLOCK * BLOCK) as usize && self.cells.iter().all(|cell| cell.key.is_some())
+        self.cells.len() < self.most_blocks * (BLOCK * BLOCK) as usize
+            && self.cells.iter().all(|cell| cell.key.is_some())
     }
 
     pub fn add_block(&mut self) {
@@ -87,7 +95,7 @@ mod tests {
 
     #[test]
     fn the_one_not_seen_for_longest_gives_its_place() {
-        let mut pictures = Pictures::default();
+        let mut pictures = Pictures::new(MOST_BLOCKS);
         pictures.next_frame();
         assert!(pictures.needs_block());
         assert_eq!(pictures.take(1), None);

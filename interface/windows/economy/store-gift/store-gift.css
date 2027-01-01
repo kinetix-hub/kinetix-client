@@ -1,0 +1,14 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TransferCreditsDialog.qml. */
+#store-gift { width: 280px; }
+#store-gift > .content { gap: var(--margin-unrelated); }
+.asked { white-space: normal; }
+.line { align-items: center; gap: var(--margin-related); }
+.to { margin-right: 30px; }
+.line > input { flex: 1; min-width: 0; }
+.coin { width: 12px; height: 12px; background-image: url(components/balance/transferable.png); }
+amount-slider { width: 100%; }
+separator { margin-top: var(--margin-related); }
+.answers { justify-content: end; gap: var(--margin-unrelated); }

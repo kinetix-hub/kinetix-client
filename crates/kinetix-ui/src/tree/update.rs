@@ -75,7 +75,8 @@ impl Interface {
         let above = self.nodes.above(node).skip(1).find(|&node| self.nodes[node].scroll_range > 0.0);
         let Some(list) = above else { return };
         let (own, view) = (self.nodes[node].rect, self.nodes[list].rect);
-        let by = (own.bottom() - view.bottom()).max(0.0) + (own.y - view.y).min(0.0);
+        let top = view.y + self.nodes[list].style.scroll_padding;
+        let by = (own.bottom() - view.bottom()).max(0.0) + (own.y - top).min(0.0);
         if by != 0.0 {
             self.scroll(list, by);
         }
@@ -189,6 +190,10 @@ impl Interface {
         while let Some(node) = pending.pop() {
             let mut asked = None;
             let is_inside_off = self.nodes[node].parent.is_some_and(|parent| self.nodes[parent].off);
+            let parent = self.nodes[node].parent.map(|parent| &self.nodes[parent]);
+            let last = parent.and_then(|parent| parent.children.iter().rev().find(|&&child| !self.nodes[child].hidden));
+            let is_last = last == Some(&node);
+            self.nodes[node].state.set(State::LAST, is_last);
             self.nodes[node].off = is_inside_off || self.nodes[node].state.has(State::DISABLED);
             let own = &self.nodes[node];
             let inherited = own.parent.map_or_else(Default::default, |parent| self.nodes[parent].style.text.clone());
@@ -336,9 +341,9 @@ impl Interface {
         if own.style.layout.overflow.y != Overflow::Visible {
             clip = clip.intersect(&Rect::new(
                 rect.x + layout.border.left,
-                rect.y + layout.border.top,
+                rect.y + layout.border.top + own.style.scroll_padding,
                 rect.width - layout.border.left - layout.border.right - own.style.layout.scrollbar_width,
-                rect.height - layout.border.top - layout.border.bottom,
+                rect.height - layout.border.top - layout.border.bottom - own.style.scroll_padding,
             ));
         }
         let children = own.children.clone();

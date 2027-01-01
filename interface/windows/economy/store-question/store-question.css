@@ -1,0 +1,24 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Sizes of the official GenericEnterTextDialog.qml, HirelingConfigurationDialog.qml and MainCharacterChangeDialog.qml. */
+#store-question { width: 350px; }
+#store-question.asks-name, #store-question.asks-hireling-name { width: 360px; }
+#store-question.asks-character, #store-question.asks-world { width: 650px; }
+#store-question > .content { gap: var(--margin-unrelated); }
+#store-question.asks-name > .content > input, #store-question.asks-hireling-name > .content > input { margin-top: -5px; }
+.asked { white-space: normal; }
+.fields, .names, .values { gap: var(--margin-unrelated); }
+.names > label { height: 20px; margin-top: 3px; margin-bottom: -3px; }
+.values { flex: 1; min-width: 0; }
+.values > select { width: 100%; }
+.held { color: var(--text-short); gap: 2px; }
+.held > label { white-space: normal; }
+table { height: 200px; }
+.first { flex: 1; }
+.second { width: 150px; }
+.third { width: 115px; }
+.fourth { width: 45px; }
+.asks-world .fourth { width: 65px; }
+.answers { justify-content: end; gap: var(--margin-unrelated); }
+button.blue, .blue-beside { width: 64px; }
+button.blue > .text { color: var(--text-highlight); }

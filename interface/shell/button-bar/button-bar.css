@@ -14,9 +14,13 @@
   justify-content: center;
   border-image-source: url(components/button/blue.png);
   border-image-slice: 1;
+  click-sounds: var(--button-sounds);
 }
 .store > .name { font-size: 8px; line-height: 10px; font-weight: bold; color: var(--text-button); }
-.store:disabled > .name { color: var(--text-disabled); }
+.store:active { border-image-source: url(components/button/blue-pressed.png); }
+.store > .corner { position: absolute; top: 0; width: 20px; height: 20px; }
+.store > .corner.new { left: 0; background-image: url(shell/button-bar/store-new.png); }
+.store > .corner.sale { right: 0; background-image: url(shell/button-bar/store-sale.png); }
 .chest { width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }
 
 .fold, .party-list, .quest-tracker, .guild, .manage {

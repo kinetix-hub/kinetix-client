@@ -1,0 +1,44 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The store: its sections, and at their side the first page, the products of one section or what was paid before. The
+     client opens it when the server sends the first page. -->
+<dialog id="store" title="{tr('store.title')}">
+  <row class="main">
+    <column class="navigation">
+      <column class="sections">
+        <box class="alone"><box class="section" set="{store-choice.section}" to="Home" checked="{store.mode == 'home'}">
+          <box class="icon home" through="" /><label through="" text="{tr('store.home')}" />
+        </box></box>
+        <store-section for="section in store.sections" of="{section}" />
+        <box class="alone" if="{store.is-search}"><box class="section" checked="{true}">
+          <box class="icon found" through="" /><label through="" text="{tr('store.found')}" />
+        </box></box>
+      </column>
+      <row class="search">
+        <input id="store-search" value="{store-choice.search}" most="50" prompt="{tr('common.search')}" />
+        <box class="look" set="{store-choice.do}" to="search" disabled="{!store.can-search}"><box class="glass" through="" /><box class="dim" through="" if="{!store.can-search}" /></box>
+      </row>
+    </column>
+    <column class="shown">
+      <store-home if="{store.mode == 'home'}" />
+      <store-page if="{store.mode == 'page'}" />
+      <store-past if="{store.mode == 'past'}" />
+      <box class="loading" through="" if="{store.is-loading}"><box class="wait" /></box>
+    </column>
+  </row>
+  <separator />
+  <row class="bottom">
+    <row class="purse">
+      <label text="{number(store.purse.coins)}" /><box class="coin" hint="{tr('balance.tibia-coin')}" />
+      <label class="of-them" text="{tr('store.including')}" /><label class="how-many" text="{number(store.purse.transferable)}" /><box class="coin transferable" hint="{tr('balance.transferable')}" /><label text=")" />
+    </row>
+    <box class="broad green" disabled="{true}" hint="{tr('store.get-hint')}"><label through="" text="{tr('store.get')}" /><box class="coin" through="" /></box>
+    <box class="broad" set="{store-choice.do}" to="gift" hint="{tr('store.gift-hint')}"><box class="give" through="" /></box>
+    <box class="broad" disabled="{true}" hint="{tr('store.trade-character-hint')}"><box class="trade-character" through="" /></box>
+    <vertical-separator />
+    <balance class="tokens" amount="{store.purse.tokens}" coin="cosmetic-token" />
+    <box class="between" />
+    <button class="history" set="{store-choice.do}" to="history" disabled="{store.is-loading}" text="{tr('store.history')}" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

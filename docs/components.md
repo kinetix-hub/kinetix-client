@@ -13,7 +13,7 @@ beside it.
 | `checkbox` | something to mark | `text`, `value`: path |
 | `option` | a `checkbox` that can have a `help` beside it | `text`, `value`: path, `help` |
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
-| `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are, `none`: the text of an empty name |
+| `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are, `none`: the text of an empty name, `each`: a text of the language that goes around each name, as `{name}` |
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
@@ -32,7 +32,7 @@ beside it.
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
 | `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it |
-| `balance` | an amount of money | `amount`, `coin`, `short` |
+| `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable` or `cosmetic-token`; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |

@@ -3,16 +3,18 @@
 
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{BufRead, BufReader, Cursor, Seek};
 use std::path::{Path, PathBuf};
 
 use crate::RenderError;
 use crate::atlas::Atlas;
-use crate::pictures::{BLOCK, PICTURE, Pictures, halved};
+use crate::pictures::{BLOCK, LARGE, LARGE_BLOCKS, MOST_BLOCKS, PICTURE, Pictures, halved};
 
 /// Size of the texture of interface images: 10 MB on the graphics card.
-pub(crate) const SIZE: (u32, u32) = (1024, 2560);
+pub(crate) const SIZE: (u32, u32) = (1024, 3072);
 const LARGEST_IMAGE: u32 = 512;
+/// Of what does not come with the client.
+const LARGEST_PICTURE: u32 = 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ImageId(usize);
@@ -37,6 +39,9 @@ pub struct Images {
     pictures: Pictures,
     /// Where each of the pictures is.
     picture_ids: Vec<ImageId>,
+    /// The same for the ones that do not come with the game.
+    large: Pictures,
+    large_ids: Vec<ImageId>,
     pub(crate) atlas: Atlas,
 }
 
@@ -48,8 +53,10 @@ impl Images {
             known: HashMap::new(),
             drawings: HashMap::new(),
             regions: Vec::new(),
-            pictures: Pictures::default(),
+            pictures: Pictures::new(MOST_BLOCKS),
             picture_ids: Vec::new(),
+            large: Pictures::new(LARGE_BLOCKS),
+            large_ids: Vec::new(),
             atlas: Atlas::new(SIZE),
         }
     }
@@ -86,6 +93,7 @@ impl Images {
     /// Before everything is painted again. Pictures that are not asked for in a frame can lose their place.
     pub fn next_frame(&mut self) {
         self.pictures.next_frame();
+        self.large.next_frame();
     }
 
     /// A picture that was kept, by its number.
@@ -119,6 +127,38 @@ impl Images {
         let id = self.picture_ids.get(index).copied()?;
         let place = self.region(id)?;
         self.atlas.replace(place, bottom_right(width, height, &pixels));
+        Some(id)
+    }
+
+    /// A picture that did not come with the game, by its number.
+    pub fn large_picture(&mut self, key: u32) -> Option<ImageId> {
+        let index = self.large.find(key)?;
+        self.large_ids.get(index).copied()
+    }
+
+    /// Keeps one of those, of any size that fits in its place. `None` when there are too many on the screen.
+    pub fn keep_large(&mut self, key: u32, width: u32, height: u32, pixels: Vec<u8>) -> Option<ImageId> {
+        if !(1..=LARGE).contains(&width)
+            || !(1..=LARGE).contains(&height)
+            || pixels.len() != (width * height * 4) as usize
+        {
+            return None;
+        }
+        if self.large.needs_block()
+            && let Some((x, y)) = self.atlas.reserve(BLOCK * LARGE, BLOCK * LARGE)
+        {
+            self.large.add_block();
+            for number in 0..BLOCK * BLOCK {
+                let (x, y) = (x + number % BLOCK * LARGE, y + number / BLOCK * LARGE);
+                let id = self.add_region(Region { x, y, width: LARGE, height: LARGE });
+                self.large_ids.push(id);
+            }
+        }
+        let index = self.large.take(key)?;
+        let id = self.large_ids.get(index).copied()?;
+        let region = self.regions.get_mut(id.0)?;
+        (region.width, region.height) = (width, height);
+        self.atlas.replace(*region, pixels);
         Some(id)
     }
 
@@ -172,14 +212,23 @@ pub fn read_image(path: &Path) -> Result<(u32, u32, Vec<u8>), RenderError> {
     decode(path).map_err(|reason| RenderError::Image { path: path.to_owned(), reason })
 }
 
+/// The same for one that came from somewhere else, as it was sent.
+pub fn read_png(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
+    decode_from(Cursor::new(bytes), LARGEST_PICTURE)
+}
+
 fn decode(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
     let file = File::open(path).map_err(|error| error.to_string())?;
-    let mut decoder = png::Decoder::new(BufReader::new(file));
+    decode_from(BufReader::new(file), LARGEST_IMAGE)
+}
+
+fn decode_from(from: impl BufRead + Seek, largest: u32) -> Result<(u32, u32, Vec<u8>), String> {
+    let mut decoder = png::Decoder::new(from);
     decoder.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA);
     let mut reader = decoder.read_info().map_err(|error| error.to_string())?;
     let (width, height) = reader.info().size();
-    if width > LARGEST_IMAGE || height > LARGEST_IMAGE {
-        return Err(format!("{width}x{height} is larger than {LARGEST_IMAGE}x{LARGEST_IMAGE}"));
+    if width > largest || height > largest {
+        return Err(format!("{width}x{height} is larger than {largest}x{largest}"));
     }
     let mut buffer = vec![0; reader.output_buffer_size().ok_or("too large")?];
     let frame = reader.next_frame(&mut buffer).map_err(|error| error.to_string())?;
@@ -229,9 +278,25 @@ mod tests {
                 }
             }
         }
-        for _ in 0..crate::pictures::MOST_BLOCKS {
+        for _ in 0..MOST_BLOCKS {
             images.atlas.reserve(BLOCK * PICTURE, BLOCK * PICTURE).unwrap();
         }
+        images.atlas.reserve(BLOCK * LARGE, BLOCK * LARGE).unwrap();
+        // The large one of the first page of the store.
+        images.atlas.reserve(576, 200).unwrap();
+    }
+
+    #[test]
+    fn what_came_from_somewhere_else_is_as_large_as_it_was() {
+        let mut images = Images::new("images");
+        images.next_frame();
+        let id = images.keep_large(7, 13, 13, vec![9; 13 * 13 * 4]).unwrap();
+        assert_eq!((images.large_picture(7), images.size(id)), (Some(id), (13, 13)));
+        let other = images.keep_large(8, 64, 64, vec![9; 64 * 64 * 4]).unwrap();
+        assert!(other != id && images.size(other) == (64, 64));
+        assert!(images.keep_large(9, 65, 1, vec![0; 65 * 4]).is_none());
+        assert!(images.keep_large(9, 1, 1, vec![0; 3]).is_none() && images.keep_large(9, 0, 0, vec![]).is_none());
+        assert!(read_png(b"not a picture").is_err());
     }
 
     #[test]

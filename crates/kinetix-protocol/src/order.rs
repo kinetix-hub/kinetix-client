@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 mod guild;
+mod store;
 
 use kinetix_core::{Direction, Position, Way};
 
@@ -10,6 +11,7 @@ use crate::message::{OfferId, OfferPage, Tactics};
 use crate::session::LEAVE;
 
 pub use guild::GuildRequest;
+pub use store::{StoreAnswer, StoreRequest};
 
 /// How far something said in the open is heard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -224,6 +226,7 @@ pub enum Order {
     KnowsExtras,
     /// Something of the window of the guilds, which only our server has.
     AskGuild(GuildRequest),
+    Store(StoreRequest),
     AskQuests,
     /// Asks for the missions of a quest.
     AskMissions(u16),
@@ -484,6 +487,7 @@ impl Order {
                 let kind = code(0xF6).u8((*sells).into()).u16(*id).bytes(tier.as_slice());
                 kind.u16(*amount).u64(*price).u8((*is_anonymous).into())
             }
+            Self::Store(request) => request.write(),
             Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
             Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),
             Self::OpenSearch => code(0x92),

@@ -14,7 +14,7 @@
             <box class="charges" hint="{tr('blessings.charges-hint', all: one.charges, bought: one.from-store)}" if="{!one.missing}">
               <label text="{one.charges} ({one.from-store})" through="" />
             </box>
-            <box class="store" if="{one.missing}" />
+            <box class="store" set="{store-choice.open}" to="blessings" if="{one.missing}" />
           </column>
         </row>
       </frame>
@@ -23,7 +23,7 @@
           <label class="text told" text="{tr('blessings.' + blessings.status, saved: blessings.promotion)}" />
           <box class="premium">
             <button if="{blessings.premium}" checked="{true}" disabled="{true}" />
-            <button class="blue" if="{!blessings.premium}" disabled="{true}" />
+            <button class="blue" if="{!blessings.premium}" set="{store-choice.open}" to="premium" />
             <box class="mark {'has-' + blessings.premium}" through="" />
           </box>
         </row>

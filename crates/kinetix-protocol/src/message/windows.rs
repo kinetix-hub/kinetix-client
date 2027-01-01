@@ -57,25 +57,14 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xC3 => &[Bytes(4), Kind(&[(&[1], &[Kind(&[(&[0], &[Bytes(1)])])]), (&[0, 2, 3, 4, 5, 6, 7], &[Bytes(1)])])],
         0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
         0xC5 => &[Kind(&[(&[0], &[Bytes(2)]), (&[1], &[GEM])])],
-        0xCB => &[
-            Bytes(4),
-            Kind(&[
-                (&[0], &[Bytes(4), Text, Text, Bytes(20)]),
-                (&[1], &[Text, Bytes(28), Many(&[Bytes(4), Text, Bytes(9)])]),
-            ]),
-        ],
         // The bestiary: classes, creatures of one and charms. A creature alone is in `beast`.
         0xD5 => &[Many(&[Text, Bytes(4)])],
         0xD6 => &[Text, Many(&[Bytes(3), If(&[Bytes(2)]), Bytes(2)]), Bytes(2)],
         0xD8 => &[Bytes(8), Few(&[Bytes(2), If(&[Bytes(6)])]), Bytes(1), Many(&[Bytes(3), If(&[Bytes(1)])])],
-        0xDB => &[Bytes(8)],
-        0xE0 | 0xFE => &[Bytes(1), Text],
-        0xE1 => STORE_QUESTION,
         // Daily reward.
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
         0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],
         0xE5 => &[Few(&[Bytes(5), Text, Bytes(2)])],
-        0xEA => &[Bytes(4), Text],
         0xEB => &[
             Kind(&[
                 (&[0], &[Bytes(1)]),
@@ -86,8 +75,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             Long(&[Bytes(4)]),
         ],
         0xF4 => &[Few(&[Bytes(3), Text])],
-        0xFB => &[Many(&[Text, Bytes(1), Few(&[Text]), Text])],
-        0xFD => &[Bytes(8), Few(&[Bytes(14), Text, Bytes(1)])],
         _ => return None,
     })
 }
@@ -184,43 +171,10 @@ const HIGHSCORES: &[Part] = &[Kind(&[(
     ],
 )])];
 
-const STORE_QUESTION: &[Part] = &[
-    Bytes(5),
-    Kind(&[
-        (&[2], &[Bytes(1), Few(&[Text, Bytes(3)]), Bytes(5)]),
-        (&[4], &[Few(&[Text, Text, Text, Bytes(2)])]),
-        (&[6], &[Text]),
-    ]),
-];
-
 /// Things, prey cards, an experience boost or something that is only counted.
 const REWARD: Part = Few(&[Kind(&[(&[1], &[Bytes(2), Text, Bytes(1)]), (&[2, 4], &[Bytes(1)]), (&[3], &[Bytes(4)])])]);
 
 const IMBUEMENT: Part = All(&[Bytes(4), Text, Text, Bytes(7), Few(&[Bytes(2), Text, Bytes(2)]), Bytes(4)]);
-
-/// How something of the store looks: a picture, a mount, an outfit, an item or a hireling.
-const STORE_LOOK: Part = Kind(&[(&[0], &[Text]), (&[1, 3], &[Bytes(2)]), (&[2], &[Bytes(6)]), (&[4], &[Bytes(9)])]);
-/// How many come together: the price, why it cannot be bought and until when it costs less.
-const STORE_AMOUNT: Part = All(&[Bytes(11), If(&[Few(&[Bytes(2)])]), Kind(&[(&[2], &[Bytes(8)])]), Bytes(1)]);
-
-/// A page of the store, after its title.
-pub(super) const STORE_PRODUCTS: &[Part] = &[
-    Bytes(5),
-    Few(&[Text]),
-    Text,
-    Many(&[Text]),
-    Many(&[Text, Few(&[STORE_AMOUNT]), STORE_LOOK, Bytes(1), Text, Bytes(7), Many(&[Text, STORE_LOOK])]),
-];
-
-/// Pictures that take turns, with what each one opens, and for how long each stays.
-pub(super) const STORE_BANNERS: &[Part] = &[
-    Few(&[
-        Text,
-        Kind(&[(&[1, 3], &[Bytes(1)]), (&[2], &[Text, Text]), (&[4], &[Bytes(4)]), (&[5], &[Text])]),
-        Bytes(2),
-    ]),
-    Bytes(1),
-];
 
 /// Pages of the Cyclopedia about a character.
 pub(super) fn profile(page: u8) -> &'static [Part] {
@@ -356,19 +310,6 @@ mod tests {
         is_whole("being left", house(4).text("A").u32(9).u8(1).bytes(&[0; 2]).u32(7).u8(0));
         let given = house(3).text("A").u32(9).u8(0).u32(7).text("B").u8(1).bytes(&[1; 8]).u8(1).bytes(&[9, 0]);
         is_whole("being given", given);
-    }
-
-    #[test]
-    fn the_store_ends_as_its_page_says() {
-        let page = |title| {
-            let page = begin(0xFC).text(title).u32(0).u8(1).u8(1).text("G").text("").u16(1).text("No").u16(1);
-            let refused = page.text("A").u8(2).bytes(&[1; 11]).u8(1).u8(1).u16(0).u8(0).u8(1);
-            let on_sale = refused.bytes(&[1; 11]).u8(0).u8(2).u32(9).u32(50).u8(0);
-            on_sale.u8(1).u16(5).u8(1).text("G").bytes(&[1; 7]).u16(1).text("B").u8(4).bytes(&[1; 9])
-        };
-        is_whole("a page", page("Boosts"));
-        is_whole("a search", page("Search").u8(0));
-        is_whole("the first page", page("Home").u8(1).text("image").u8(4).u32(6).bytes(&[0, 2]).u8(5));
     }
 
     /// Garbage gives an error or messages, and always comes to an end.

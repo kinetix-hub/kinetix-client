@@ -124,7 +124,7 @@ impl Login {
 }
 
 /// Only this computer can be asked without protection, which is how a site is tried before it is published.
-fn check(address: &str) -> Result<(), SiteError> {
+pub(crate) fn check(address: &str) -> Result<(), SiteError> {
     let address: ureq::http::Uri = address.parse().map_err(|_| SiteError::BadAddress)?;
     match (address.scheme_str(), address.host()) {
         (Some("https"), Some(_)) | (Some("http"), Some("localhost" | "127.0.0.1" | "[::1]")) => Ok(()),
@@ -133,19 +133,23 @@ fn check(address: &str) -> Result<(), SiteError> {
     }
 }
 
-fn ask(address: &str, credentials: &Credentials) -> Result<Answer, SiteError> {
-    check(address)?;
+/// Who asks. It only goes to the address that it is given, and to no other.
+pub(crate) fn agent(answering: Duration) -> ureq::Agent {
     // The certificates are the ones of the system.
     let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(ANSWERING))
-        // The password goes to this address and to no other.
+    ureq::Agent::config_builder()
+        .timeout_global(Some(answering))
         .max_redirects(0)
         .http_status_as_error(false)
         .user_agent("kinetix-client")
         .tls_config(tls)
         .build()
-        .into();
+        .into()
+}
+
+fn ask(address: &str, credentials: &Credentials) -> Result<Answer, SiteError> {
+    check(address)?;
+    let agent = agent(ANSWERING);
     let mut question = serde_json::json!({
         "type": "login",
         "email": credentials.email,

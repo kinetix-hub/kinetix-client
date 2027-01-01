@@ -11,7 +11,7 @@ table-row { height: 29px; }
 #reward, .reward { width: 55px; flex-shrink: 0; }
 #level, .level { width: 50px; flex-shrink: 0; }
 #vocation, .vocation { width: 115px; flex-shrink: 0; }
-#world, .world { width: 200px; flex-shrink: 0; border-width: 0; }
+#world, .world { width: 200px; flex-shrink: 0; }
 .world { flex-direction: column; gap: 0; }
 
 .main { width: 9px; height: 8px; margin-top: 3px; background-image: url(windows/account/characters/main.png); }

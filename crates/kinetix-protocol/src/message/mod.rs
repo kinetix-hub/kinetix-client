@@ -20,6 +20,7 @@ mod paper;
 mod player;
 mod pvp;
 mod quests;
+mod store;
 mod things;
 mod windows;
 
@@ -48,6 +49,10 @@ pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
 pub use quests::{Followed, Mission, Quest};
+pub use store::{
+    StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage,
+    StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld,
+};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 
 /// The files of the game, as far as messages need them.
@@ -314,6 +319,7 @@ pub enum Message {
     GuildMessage(String),
     /// What only our server tells, about guilds.
     Guild(Box<GuildAnswer>),
+    Store(Box<StoreNews>),
     /// Every quest that the character began.
     Quests(Vec<Quest>),
     /// The missions of one of them, as far as the character got.
@@ -540,10 +546,13 @@ impl<T: ItemTypes> Messages<'_, T> {
                 }
             },
             0xEF => Message::WorldTime(input.u8()?, input.u8()?),
-            _ => {
-                self.later(code)?;
-                Message::Later(code)
-            }
+            _ => match input.store(code)? {
+                Some(message) => message,
+                None => {
+                    self.later(code)?;
+                    Message::Later(code)
+                }
+            },
         })
     }
 }

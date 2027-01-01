@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 store = "Store"
-store-hint = "The store cannot be opened yet"
+store-hint = "Open the Store"
 open-true = "Hide the buttons"
 open-false = "Show the buttons"
 options = "Open the options"

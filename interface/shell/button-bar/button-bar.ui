@@ -3,9 +3,10 @@
 <!-- Below the inventory: the store, and the buttons that open the windows. The player chooses them in the options. -->
 <column id="button-bar" dock="pane">
   <row class="top">
-    <box class="store" hint="{tr('button-bar.store-hint')}" disabled="{true}">
+    <box class="store" hint="{tr('button-bar.store-hint')}" set="{store-choice.open}" to="button">
       <box class="chest" through="" />
       <label class="name" through="" text="{tr('button-bar.store')}" />
+      <box class="corner new" through="" if="{store.button.has-new}" /><box class="corner sale" through="" if="{store.button.has-sale}" />
     </box>
     <box class="fold" toggle="{layout.button-bar.open}" checked="{layout.button-bar.open}"
       hint="{tr('button-bar.open-' + layout.button-bar.open)}"><box class="arrows" through="" /></box>

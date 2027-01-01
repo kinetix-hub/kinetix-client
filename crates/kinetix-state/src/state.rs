@@ -70,6 +70,7 @@ pub struct State {
     /// What is only a number, by its kind.
     resources: BTreeMap<u8, u64>,
     /// Of the account, that can change hands.
+    coins: u32,
     transferable_coins: u32,
     world_light: (u8, u8),
     world_time: (u8, u8),
@@ -140,7 +141,12 @@ impl State {
         self.blessed
     }
 
-    /// Coins of the account that can change hands.
+    /// Every coin of the account.
+    pub fn coins(&self) -> u32 {
+        self.coins
+    }
+
+    /// The ones that can change hands.
     pub fn transferable_coins(&self) -> u32 {
         self.transferable_coins
     }
@@ -259,7 +265,7 @@ impl State {
             Message::AtHand { stash, .. } => self.has_stash_at_hand = *stash,
             Message::OpenFights(count) => self.open_fights = *count,
             Message::Blessed(blessed) => self.blessed = *blessed,
-            Message::Coins { transferable, .. } => self.transferable_coins = *transferable,
+            Message::Coins { all, transferable } => (self.coins, self.transferable_coins) = (*all, *transferable),
             Message::Resource { kind, amount } => {
                 self.resources.insert(*kind, *amount);
             }
@@ -302,6 +308,7 @@ impl State {
             | Message::NameList { .. }
             | Message::GuildMessage(_)
             | Message::Guild(_)
+            | Message::Store(_)
             | Message::Quests(_)
             | Message::Missions { .. }
             | Message::Followed { .. }

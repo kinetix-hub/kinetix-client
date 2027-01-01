@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A button that buys, with its price. `deed` is the place where the offer goes. -->
+<component name="store-buy" props="of deed">
+  <box hint="{of.why}" soon=""><button class="blue" set="{deed}" to="{of.offer}" text="{of.text}" disabled="{of.is-blocked}" /></box>
+  <balance amount="{of.price.amount}" coin="{of.price.coin}" short="{of.price.short}" usual="{of.price.usual}" free="{of.price.is-free}" hint="{of.price.hint}" />
+</component>

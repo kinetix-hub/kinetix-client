@@ -49,6 +49,7 @@ mod spell_list;
 mod split;
 mod stage;
 mod stash;
+mod store;
 mod talk;
 mod trades;
 mod typing;

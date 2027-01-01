@@ -584,7 +584,7 @@ impl ApplicationHandler<Signal> for App {
             self.split.wake_at(),
             self.panels.wake_at(),
             self.stage.wake_at(),
-            self.trades.npcs.is_waiting().then(Instant::now),
+            self.trades.wake_at(),
             self.entrance.as_ref().and_then(Entrance::wake_at),
         ]
         .into_iter()

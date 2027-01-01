@@ -1,0 +1,153 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Store"
+home = "Início"
+found = "Resultados da busca"
+recent = "Novidades"
+all = "Mostrar tudo"
+history = "Histórico"
+including = "(Incluindo:"
+gift-hint = "Dar Tibia Coins a outro personagem."
+or = "ou"
+buy = "Comprar"
+buy-many = "Comprar {count}"
+configure = "Configurar"
+try = "Provar"
+contents = "Este pacote contém:"
+sale-of = "-{percent}%, {left}"
+days-left = { one = "falta {count} dia", other = "faltam {count} dias" }
+hours-left = { one = "falta {count} hora", other = "faltam {count} horas" }
+minutes-left = "falta menos de uma hora"
+not-available = "O produto não está disponível para este personagem:"
+few-coins = "Você não tem Tibia Coins suficientes."
+few-tokens = "Você não tem Cosmetic Tokens suficientes."
+all-blocked = "O produto não está disponível agora para este personagem. Deixe o ponteiro no botão {button} para ver o motivo."
+some-blocked = "Nem todas as quantidades estão disponíveis agora para este personagem. Deixe o ponteiro no botão {button} para ver o motivo."
+too-many = "A busca por \"{words}\" tem muitos resultados, e só alguns aparecem. Tente de novo com palavras mais precisas."
+world-locked = "fechado"
+world-premium = "só Premium"
+trade-character-hint = "Criar um leilão para vender o personagem atual."
+get = "Obter"
+get-hint = "Obter Tibia Coins"
+show = "Mostrar {name}"
+few-transferable = "Você não tem Transferable Tibia Coins suficientes."
+
+[orders]
+popular = "Mais vendidos primeiro"
+name = "Por nome"
+newest = "Mais novos primeiro"
+
+[marks]
+new = "Novo"
+sale = "Promoção"
+timed = "Tempo"
+
+[about]
+character = "só o personagem que compra pode usar"
+usablebyall = "todos os personagens com acesso à casa podem usar"
+box = "vem numa caixa que só o personagem que compra pode abrir"
+storeinbox = "vai para a sua Store inbox e só pode ficar nela e na caixa do depósito"
+house = "só pode ser montado numa casa do personagem que compra"
+once = "só pode ser comprado uma vez"
+limit = "máximo que um personagem pode ter: {number}"
+backtoinbox = "volta para a inbox quando o personagem que comprou deixa de ser dono da casa"
+vocationlevelcheck = "só para personagem com a vocação e o nível certos"
+speedboost = "deixa o personagem mais rápido"
+activated = "vale assim que é comprado"
+battlesign = "não pode ser comprado com o sinal de luta nem com o bloqueio de zona de proteção"
+capacity = "não pode ser comprado sem capacidade livre"
+use = "tem uma animação quando é usado"
+transferableprice = "só pode ser pago com Transferable Tibia Coins"
+account = "todos os personagens da conta podem usar"
+
+[past]
+time = "Data"
+amount = "Saldo"
+what = "Descrição"
+details = "Ver mais"
+back = "Anterior"
+next = "Próxima"
+page = "Página {page}/{pages}"
+gift = "Presente"
+refund = "Devolução"
+free = "Grátis"
+
+[payment]
+title = "Confirmação da compra"
+asked = "Você quer comprar o produto \"{name}\"?"
+at-once = "Não mostrar esta janela de novo!"
+price = "Preço:"
+
+[questions]
+name-title = "Novo nome do personagem"
+name = "Escreva o novo nome do seu personagem:"
+hireling-title = "Configurar o hireling"
+hireling = "Aqui você escolhe o nome e o sexo do seu hireling. O nome precisa seguir as regras do jogo, ou o hireling pode receber outro."
+character-title = "Escolha o novo personagem principal"
+character = "Você não tem um personagem que possa ser o novo principal."
+world-title = "Trocar de mundo"
+world = "Escolha o mundo para onde o personagem vai."
+sure-title = "Confirmar a compra"
+sure = "Você quer comprar?"
+new-name = "Nome:"
+sex = "Sexo:"
+male = "Masculino"
+female = "Feminino"
+hireling-name-title = "Trocar o nome do hireling"
+hireling-name = "Escreva o novo nome do seu hireling:"
+button-blue = "Comprar"
+button-plain = "Ok"
+
+[hindrances]
+red-skull = "O personagem está com red skull."
+black-skull = "O personagem está com black skull."
+guild = "O personagem lidera uma guilda."
+house = "O personagem tem uma casa."
+market = "O personagem tem ofertas de Tibia Coins no Market."
+
+[rules]
+open = "Open PvP"
+optional = "Optional PvP"
+hardcore = "Hardcore PvP"
+retro-open = "Retro Open PvP"
+retro-hardcore = "Retro Hardcore PvP"
+
+[columns]
+character-first = "Personagem"
+character-second = "Mundo"
+character-third = "Vocação"
+character-fourth = "Nível"
+world-first = "Mundo"
+world-second = "PvP"
+world-third = "Premium"
+world-fourth = "Estado"
+
+[told]
+bought = "Compra concluída com sucesso"
+purchase = "A compra falhou"
+network = "Store"
+history = "Histórico de moedas"
+transfer = "Não foi possível dar"
+information = "Informação"
+
+[gift]
+title = "Dar Tibia Coins"
+asked = "Escolha quantas Tibia Coins dar e escreva o nome do personagem que vai receber."
+to = "Para:"
+has = "Transferable Tibia Coins: {coins}"
+amount = "Quantidade: {coins}"
+give = "Dar"
+
+[deal]
+title = "Detalhes da transação"
+time = "Data:"
+what = "Descrição:"
+character = "Personagem:"
+sold = "Tibia Coins vendidas:"
+standing = "Tibia Coins ainda no Market:"
+price = "Preço de cada uma:"
+bought = "Tibia Coins compradas:"
+received = "Gold recebido:"
+spent = "Gold gasto:"
+offer = "Total da oferta:"

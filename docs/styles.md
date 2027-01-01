@@ -33,6 +33,7 @@ what is not in this page is a mistake, shown with its file and line. The file of
 | `:receives-inside` | it would go into an `item` that is inside this one |
 | `:new` | the panel just opened |
 | `:even` | the second, the fourth and so on of a `for` |
+| `:last` | the last one that is seen of what it is in |
 
 An `id` is stronger than any number of classes, and a class or a state is stronger than any number of elements. Between
 equals, the last one wins. The [inspector](README.md#the-inspector) (Ctrl+Shift+I) shows which styles reached an element.
@@ -109,6 +110,7 @@ The elements inside have the same, unless they say otherwise. Only `text-overflo
 | `border-image-repeat` | `repeat`, or `stretch` for a middle that is made as large as the element |
 | `opacity` | from 0 to 1 |
 | `cursor` | `default` or `ns-resize` |
+| `scroll-padding-top` | with `overflow-y`, how far from the top what is inside begins; only the bar is there, as beside the titles of a table |
 | `scrollbar-images` | `var(--scrollbar)`, or six images: track, handle, up, down, and the two buttons while pressed |
 | `click-sounds` | `var(--button-sounds)`, `none`, or two sounds: when it is pressed and when it is let go |
 | `open-sound` | of a window: `var(--window-sound)`, `none`, or the sound of when it opens |

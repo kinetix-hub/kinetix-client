@@ -22,7 +22,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x75 => input.event()?,
             0x5A => input.calendar()?,
             0x86 => input.forge_prices()?,
-            0xA8 => input.skip(7)?,
             0x1A | 0xDE => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
@@ -36,7 +35,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xD9 => input.skip(2)?,
             0xE6 => input.skip(4)?,
             0xFA => input.dialog()?,
-            0x19 => input.skip(2)?,
             // Followed creatures or bosses.
             0xB9 => {
                 input.skip(1)?;
@@ -81,8 +79,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7 => input.skip(3)?,
             0xE8 => input.prey()?,
             0xE9 => input.skip(6)?,
-            // Coins being counted.
-            0xF2 => input.skip(1)?,
             0xD7 => self.beast()?,
             0xDA => {
                 // The page, and why there is nothing to see in it.
@@ -106,7 +102,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                     _ => 0,
                 })?;
             }
-            0xFC => self.store_page()?,
             0x63 => {
                 let size = input.u32()?;
                 input.skip(size as usize)?;
@@ -140,17 +135,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             self.pass(&[Part::Few(&[Part::Bytes(3)]), Part::Many(&[Part::Text])])?;
         }
         Ok(())
-    }
-
-    fn store_page(&mut self) -> Result<()> {
-        let title = self.input.text()?;
-        self.pass(windows::STORE_PRODUCTS)?;
-        // The official client also knows these two pages by their names.
-        self.pass(match title.as_str() {
-            "Home" => windows::STORE_BANNERS,
-            "Search" => &[Part::Bytes(1)],
-            _ => &[],
-        })
     }
 }
 

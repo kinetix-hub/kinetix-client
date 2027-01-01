@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A section, and the ones inside it while one of them is seen. -->
+<component name="store-section" props="of">
+  <box class="section" set="{store-choice.section}" to="{of.name}" checked="{of.is-chosen}">
+    <item class="icon" of="{of.icon}" through="" /><label through="" text="{of.text}" />
+    <box class="closed" through="" if="{of.has-more == !of.is-open}" />
+  </box>
+  <row class="inner" for="section in of.inside">
+    <box class="stem"><box class="arrow" if="{section.is-chosen}" /></box>
+    <box class="section" set="{store-choice.section}" to="{section.name}" checked="{section.is-chosen}">
+      <item class="icon" of="{section.icon}" through="" /><label through="" text="{section.text}" />
+    </box>
+  </row>
+</component>

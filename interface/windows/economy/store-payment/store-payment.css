@@ -1,0 +1,27 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Sizes of the official StorePurchaseConfirmationDialog.qml. */
+#store-payment { width: 380px; }
+#store-payment > .content { gap: var(--margin-unrelated); }
+.asked { white-space: normal; }
+.product { height: 80px; gap: var(--margin-unrelated); }
+.picture, .facts { background-color: var(--table); border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.picture { width: 80px; flex-shrink: 0; align-items: center; justify-content: center; }
+.picture > item { width: 64px; height: 64px; }
+.flag { position: absolute; left: 0; bottom: 0; width: 28px; height: 28px; }
+.flag.new { background-image: url(windows/economy/store/new.png); }
+.flag.sale { background-image: url(windows/economy/store/sale.png); }
+.flag.timed { width: 10px; height: 15px; background-image: url(windows/economy/store/timed.png); }
+.facts { flex: 1; min-width: 0; padding: 0 var(--margin-unrelated); gap: var(--margin-related); justify-content: center; }
+.facts > .name { white-space: nowrap; text-overflow: ellipsis; }
+.state { color: var(--text-better); }
+.state.sale { color: var(--text-sale); }
+.state.timed { color: var(--text-store); }
+.price { align-items: center; gap: var(--margin-related); }
+.usual { color: var(--text-disabled); }
+.struck { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background-color: var(--text-disabled); }
+.coin { width: 12px; height: 12px; }
+.coin.tibia-coin { background-image: url(components/balance/tibia-coin.png); }
+.coin.transferable { background-image: url(components/balance/transferable.png); }
+.coin.cosmetic-token { background-image: url(components/balance/cosmetic-token.png); }
+.answers { justify-content: end; gap: var(--margin-related); }

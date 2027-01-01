@@ -59,6 +59,7 @@ impl Permission {
                 "stash",
                 "locker",
                 "market",
+                "store",
                 "blessings",
                 "guild",
                 "quests",

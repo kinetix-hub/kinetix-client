@@ -73,9 +73,14 @@ impl Player {
         self.step();
     }
 
+    /// The names of the table, from the first row to the last one.
     fn names(&self) -> Vec<String> {
-        let shown = self.stage.interface.texts();
-        shown.filter(|text| ["Ana", "Bia", "Caio"].contains(text)).map(str::to_owned).collect()
+        let Value::List(rows) = self.stage.value("characters.rows") else { return Vec::new() };
+        let names: Vec<_> =
+            (0..rows.len()).map(|row| self.stage.text(&format!("characters.rows.{row}.name"))).collect();
+        let shown: Vec<_> = self.stage.interface.texts().collect();
+        assert!(names.iter().all(|name| shown.contains(&name.as_str())));
+        names
     }
 }
 

@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is going to be paid, before it is. -->
+<dialog id="store-payment" modal="" title="{tr('store.payment.title')}">
+  <label class="asked" text="{tr('store.payment.asked', name: store.dialog.name)}" />
+  <row class="product">
+    <box class="picture">
+      <item of="{store.dialog.look}" />
+      <box class="flag {store.dialog.mark}" hint="{store.dialog.price.hint}" if="{store.dialog.mark}" />
+    </box>
+    <column class="facts">
+      <label class="state {store.dialog.mark}" text="{tr('store.marks.' + store.dialog.mark)}" if="{store.dialog.mark}" />
+      <label class="name" text="{store.dialog.name}" />
+      <row class="price" hint="{store.dialog.price.hint}">
+        <label text="{tr('store.payment.price')}" />
+        <box class="usual" if="{store.dialog.price.usual}"><label text="{number(store.dialog.price.usual)}" /><box class="struck" /></box>
+        <label text="{number(store.dialog.price.amount)}" if="{!store.dialog.price.is-free}" />
+        <label text="{tr('balance.free')}" if="{store.dialog.price.is-free}" />
+        <box class="coin {store.dialog.price.coin}" hint="{tr('balance.' + store.dialog.price.coin)}" if="{!store.dialog.price.is-free}" />
+        <label class="state sale" text="({store.dialog.price.hint})" if="{store.dialog.price.hint}" />
+      </row>
+    </column>
+  </row>
+  <option text="{tr('store.payment.at-once')}" value="{store-choice.at-once}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" class="blue" set="{store-choice.answer}" to="yes" text="{tr('store.buy')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

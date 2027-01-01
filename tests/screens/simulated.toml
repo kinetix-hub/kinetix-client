@@ -992,3 +992,93 @@ entries = [
     { id = 1, icon = 5, name = "Light Healing", about = "exura", level = 8 },
     { id = 2, icon = 6, name = "Intense Healing", about = "exura gran", level = 20 },
 ]
+
+[store]
+mode = "page"
+is-loading = false
+can-search = false
+has-groups = true
+groups = ["", "Health", "Mana"]
+orders = ["popular", "name", "newest"]
+button = { has-sale = true, has-new = true }
+purse = { coins = 1250, transferable = 500, tokens = 12 }
+sections = [
+    { name = "Premium Time", text = "Premium Time", icon = { picture = "13/Category_PremiumTime.png" }, has-more = false, is-open = false, inside = [] },
+    { name = "Consumables", text = "Consumables", icon = { picture = "13/Category_Consumables.png" }, has-more = true, is-open = true, inside = [
+        { name = "Blessings", text = "Blessings", icon = { picture = "13/Category_Blessings.png" } },
+        { name = "Potions", text = "Potions", icon = { picture = "13/Category_Potions.png" }, is-chosen = true },
+    ] },
+    { name = "Cosmetics", text = "Cosmetics", icon = { picture = "13/Category_Cosmetics.png" }, has-more = true, is-open = false, inside = [] },
+]
+cards = [
+    { offer = 1, name = "Great Health Potion", look = { id = 239, amount = 1 }, mark = "", is-chosen = false, is-blocked = false, amounts = [
+        { count = "100x", mark = "", price = { amount = 18, coin = "transferable" } },
+        { count = "250x", mark = "", price = { amount = 41, coin = "transferable" } },
+    ] },
+    { offer = 3, name = "Great Mana Potion", look = { id = 238, amount = 1 }, mark = "sale", hint = "-23%, 3 d left", is-chosen = true, is-blocked = false, amounts = [
+        { count = "100x", mark = "", price = { amount = 11, coin = "transferable" } },
+        { count = "250x", mark = "sale", price = { amount = 20, usual = 26, coin = "transferable", hint = "-23%, 3 d left" } },
+    ] },
+    { offer = 5, name = "Full Armoured Archer Outfit with a very long name", look = { outfit = 1619, colors = [20, 30, 40, 50], addons = 3 }, mark = "new", is-chosen = false, is-blocked = true, amounts = [
+        { count = "", mark = "new", price = { amount = 1870, coin = "transferable", short = true } },
+    ] },
+    { offer = 6, name = "Temple Teleport", look = { picture = "64/Product_Transportation_TempleTeleport.png" }, mark = "timed", is-chosen = false, is-blocked = false, amounts = [
+        { count = "", mark = "timed", price = { amount = 0, is-free = true, coin = "transferable" } },
+    ] },
+]
+banner = { picture = "home/banner_armouredarcher.png", has-others = true }
+past = { page = 0, read = 1, pages = 3, next = 1, rows = [
+    { number = 1, time = "2027-01-01, 12:00:00", amount = "-20", sign = "loss", coin = "transferable", text = "Great Mana Potion" },
+    { number = 2, time = "2027-01-01, 11:00:00", amount = "+250", sign = "gain", coin = "transferable", text = "Tibia Coins", has-details = true },
+    { number = 3, time = "2026-12-30, 10:00:00", amount = "-5", sign = "loss", coin = "cosmetic-token", text = "Podium of Tenacity" },
+    { number = 4, time = "2026-12-30, 09:00:00", amount = "Gift", sign = "given", text = "Tibia Coins" },
+] }
+
+[store.product]
+name = "Great Mana Potion"
+look = { id = 238, amount = 1 }
+sex = "male"
+can-be-tried = true
+note = "Not all quantities are currently available for this character. See the Buy button tooltip for details."
+buttons = [
+    { offer = 3, text = "Buy 100", is-blocked = false, price = { amount = 11, coin = "transferable" } },
+    { offer = 4, text = "Buy 250", is-blocked = true, why = "This character cannot buy it now:\n- You do not have enough Tibia Coins.", price = { amount = 20, usual = 26, coin = "transferable", short = true } },
+]
+token-buttons = [{ offer = 3, text = "Buy 100", is-blocked = false, price = { amount = 11, coin = "cosmetic-token" } }]
+lines = [
+    { text = "Refills your character's mana." }, { text = "" },
+    { icon = 1, text = "Only the character that buys it can use it." },
+    { icon = 8, text = "The vocation and the level to use it still count." },
+    { icon = 4, text = "It goes to the Store inbox." },
+]
+contents = [{ name = "Great Mana Potion", look = { id = 238, amount = 1 } }]
+
+[store.dialog]
+kind = "name"
+button = "plain"
+is-explained = true
+has-name = true
+dragon = 6
+sexes = ["male", "female"]
+name = "250x Great Mana Potion"
+look = { id = 238, amount = 1 }
+mark = "sale"
+price = { amount = 20, usual = 26, coin = "transferable" }
+text = "You have purchased Great Mana Potion for 20 coins."
+frame = 0
+coins = 500
+packs = 20
+pack = 25
+amount = 125
+is-ready = true
+facts = [{ name = "character", value = "Ana da Silva" }, { name = "bought", value = "+250", coin = "transferable" }, { name = "spent", value = "-9,500,000", coin = "gold" }]
+parts = [{ time = "2027-01-01, 12:00:00", text = "Accepted by Bob", amount = "+125", sign = "gain", coin = "transferable" }]
+
+[store-choice]
+search = ""
+group = ""
+sorting = "popular"
+name = "Ana"
+packs = 5
+at-once = false
+hireling-sex = "male"

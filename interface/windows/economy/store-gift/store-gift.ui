@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Coins for another player. They go in packs. -->
+<dialog id="store-gift" modal="" title="{tr('store.gift.title')}">
+  <label class="asked" text="{tr('store.gift.asked')}" />
+  <row class="line"><label class="to" text="{tr('store.gift.to')}" /><input value="{store-choice.name}" most="29" /></row>
+  <row class="line"><label text="{tr('store.gift.has', coins: number(store.dialog.coins))}" /><box class="coin" /></row>
+  <row class="line"><label text="{tr('store.gift.amount', coins: number(store.dialog.amount))}" /><box class="coin" /></row>
+  <amount-slider value="{store-choice.packs}" least="{1}" most="{store.dialog.packs}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{store-choice.answer}" to="yes" disabled="{!store.dialog.is-ready}" text="{tr('store.gift.give')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

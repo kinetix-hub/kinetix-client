@@ -23,6 +23,8 @@ impl State {
     pub const NEW: Self = Self(1 << 8);
     /// The second, the fourth and so on of a list.
     pub const EVEN: Self = Self(1 << 5);
+    /// The last one that is seen of what it is in.
+    pub const LAST: Self = Self(1 << 9);
 
     pub fn named(name: &str) -> Result<Self, String> {
         let state = STATES.iter().find(|(known, _)| *known == name).map(|(_, state)| *state);
@@ -52,13 +54,14 @@ impl BitOrAssign for State {
     }
 }
 
-pub const STATES: [(&str, State); 9] = [
+pub const STATES: [(&str, State); 10] = [
     ("hover", State::HOVER),
     ("active", State::ACTIVE),
     ("disabled", State::DISABLED),
     ("checked", State::CHECKED),
     ("focus", State::FOCUS),
     ("even", State::EVEN),
+    ("last", State::LAST),
     ("receives", State::RECEIVES),
     ("receives-inside", State::RECEIVES_INSIDE),
     ("new", State::NEW),

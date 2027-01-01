@@ -85,7 +85,7 @@ def image_problems():
                 yield f"{place}: the image '{name}' does not exist"
     # The ones that the client opens by itself, such as the pointers of the mouse.
     for source in ROOT.glob("crates/*/src/**/*.rs"):
-        used.update(re.findall(r'"(foundation/[a-z0-9/-]+\.png)"', source.read_text(encoding="utf-8")))
+        used.update(re.findall(r'"((?:foundation|windows)/[a-z0-9/-]+\.png)"', source.read_text(encoding="utf-8")))
     # The images are not published, so this part only runs where they are.
     for path in sorted(images.rglob("*")):
         if path.is_file() and path.relative_to(images).as_posix() not in used:

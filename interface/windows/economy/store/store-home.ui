@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The first page: large pictures that take turns, and what is new. -->
+<component name="store-home">
+  <box class="banner">
+    <item of="{store.banner}" set="{store-choice.banner}" to="open" />
+    <box class="turn back" set="{store-choice.turn-banner}" to="back" if="{store.banner.has-others}"><box class="arrow" through="" /></box>
+    <box class="turn next" set="{store-choice.turn-banner}" to="next" if="{store.banner.has-others}"><box class="arrow" through="" /></box>
+  </box>
+  <frame class="recent" caption="{tr('store.recent')}">
+    <column class="cards"><row class="pairs">
+      <store-card class="jumps" for="card in store.cards" of="{card}" hint="{card.hint}" set="{store-choice.card}" to="{card.offer}" />
+    </row></column>
+  </frame>
+</component>

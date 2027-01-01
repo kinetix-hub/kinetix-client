@@ -10,6 +10,7 @@ mod guild;
 mod market;
 mod paper;
 mod quests;
+mod store;
 
 /// 100 is plain, 101 has an amount, 102 has everything else and there is no 200.
 fn types(id: u16) -> Option<ItemParts> {

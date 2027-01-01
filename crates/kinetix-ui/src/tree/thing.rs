@@ -11,7 +11,8 @@ use super::paint::Canvas;
 use crate::style::State;
 use crate::value::Value;
 
-/// From this size on, someone is seen as on the map: a whole tile and what is around it.
+/// From this size on, someone is seen as on the map: a whole tile and what is around it. In a place twice as large,
+/// everything is twice as large.
 const WHOLE: f32 = 64.0;
 
 /// How the things of the game look.
@@ -21,6 +22,11 @@ pub trait Things {
 
     /// The same for someone, still and seen from the front.
     fn creature(&mut self, images: &mut Images, look: Look) -> Option<ImageId>;
+
+    /// A picture that does not come with the game, by its name.
+    fn remote(&mut self, _: &mut Images, _: &str) -> Option<ImageId> {
+        None
+    }
 }
 
 /// Where the pointer is in a `picture`, in interface pixels from its corner.
@@ -65,6 +71,27 @@ impl Interface {
             return;
         }
         let Some(path) = &self.nodes[node].thing else { return };
+        let place = self.nodes[node].rect;
+        // What a list does not show would take the place of what is seen.
+        let clip = self.nodes[node].clip;
+        let is_seen = place.x < clip.x + clip.width
+            && clip.x < place.x + place.width
+            && place.y < clip.y + clip.height
+            && clip.y < place.y + place.height;
+        if !is_seen {
+            return;
+        }
+        let most = (place.width / WHOLE).max(1.0);
+        let name = match self.store.borrow().get(&format!("{path}.picture")) {
+            Some(Value::Text(name)) => Some(name.clone()),
+            _ => None,
+        };
+        if let Some(name) = name {
+            if let Some(image) = canvas.things.remote(canvas.images, &name) {
+                self.paint_zoomed(canvas, place, image, opacity, most.min(2.0));
+            }
+            return;
+        }
         let number = |name: &str| {
             let store = self.store.borrow();
             let number = store.get(&format!("{path}.{name}")).and_then(Value::number)?;
@@ -74,14 +101,14 @@ impl Interface {
         let image = if let Some(outfit) = number("outfit").filter(|&outfit| outfit > 0) {
             let colors = ["colors.0", "colors.1", "colors.2", "colors.3"].map(small);
             let look = Look { outfit, colors, addons: small("addons"), quarter: None };
-            let place = self.nodes[node].rect;
             if place.width >= WHOLE {
                 for quarter in 0..4 {
                     let look = Look { quarter: Some(quarter), ..look };
                     if let Some(image) = canvas.things.creature(canvas.images, look) {
                         let (width, height) = (place.width / 2.0, place.height / 2.0);
                         let (x, y) = (f32::from(quarter % 2) * width, f32::from(quarter / 2) * height);
-                        self.paint_image(canvas, Rect::new(place.x + x, place.y + y, width, height), image, opacity);
+                        let quarter = Rect::new(place.x + x, place.y + y, width, height);
+                        self.paint_zoomed(canvas, quarter, image, opacity, most);
                     }
                 }
                 return;
@@ -92,14 +119,18 @@ impl Interface {
             canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1))
         };
         if let Some(image) = image {
-            self.paint_image(canvas, self.nodes[node].rect, image, opacity);
+            self.paint_zoomed(canvas, place, image, opacity, most);
         }
     }
 
     fn paint_image(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, opacity: f32) {
+        self.paint_zoomed(canvas, own, image, opacity, 1.0);
+    }
+
+    fn paint_zoomed(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, opacity: f32, most: f32) {
         let (width, height) = canvas.images.size(image);
         let (width, height) = (width as f32, height as f32);
-        let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(1.0);
+        let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(most);
         let (wide, tall) = (width * zoom, height * zoom);
         let target = Rect::new(own.x + (own.width - wide) / 2.0, own.y + (own.height - tall) / 2.0, wide, tall);
         let quad = ImageQuad {

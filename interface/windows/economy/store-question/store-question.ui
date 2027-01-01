@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the store asks before something is paid: a name, one of a list, or only whether the player is sure. -->
+<dialog id="store-question" class="asks-{store.dialog.kind}" modal="" title="{tr('store.questions.' + store.dialog.kind + '-title')}">
+  <label class="asked" text="{store.dialog.text}" if="{store.dialog.text}" />
+  <label class="asked" text="{tr('store.questions.' + store.dialog.kind)}" if="{store.dialog.is-explained}" />
+  <input value="{store-choice.name}" most="29" if="{store.dialog.has-name}" />
+  <row class="fields" if="{store.dialog.kind == 'hireling'}">
+    <column class="names"><label text="{tr('store.questions.new-name')}" /><label text="{tr('store.questions.sex')}" /></column>
+    <column class="values">
+      <input value="{store-choice.name}" most="29" />
+      <select value="{store-choice.hireling-sex}" items="{store.dialog.sexes}" texts="store.questions" />
+    </column>
+  </row>
+  <column class="held" if="{store.dialog.held}"><label for="one in store.dialog.held" text="{one}" /></column>
+  <table if="{store.dialog.rows}">
+    <table-head>
+      <table-title class="first" text="{tr('store.columns.' + store.dialog.kind + '-first')}" /><table-title class="second" text="{tr('store.columns.' + store.dialog.kind + '-second')}" />
+      <table-title class="third" text="{tr('store.columns.' + store.dialog.kind + '-third')}" /><table-title class="fourth" text="{tr('store.columns.' + store.dialog.kind + '-fourth')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in store.dialog.rows" set="{store-choice.pick}" to="{one.name}" checked="{one.name == store-choice.pick}">
+        <table-cell class="first" text="{one.name}" /><table-cell class="second" text="{one.second}" />
+        <table-cell class="third" text="{one.third}" /><table-cell class="fourth" text="{one.fourth}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <separator />
+  <row class="answers">
+    <button id="ok" class="{store.dialog.button}" set="{store-choice.answer}" to="yes" disabled="{!store.dialog.is-ready}" text="{tr('store.questions.button-' + store.dialog.button)}" if="{!store.dialog.is-empty}" />
+    <button id="cancel" class="{store.dialog.button}-beside" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

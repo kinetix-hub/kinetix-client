@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- More about a line of the history: coins that were sold or bought in the market. -->
+<dialog id="store-deal" modal="" title="{tr('store.deal.title')}">
+  <row class="facts">
+    <column class="names"><label for="fact in store.dialog.facts" text="{tr('store.deal.' + fact.name)}" /></column>
+    <column class="values">
+      <row class="value" for="fact in store.dialog.facts"><label text="{fact.value}" /><box class="coin {fact.coin}" if="{fact.coin}" /></row>
+    </column>
+  </row>
+  <row class="headline" if="{store.dialog.parts}"><separator /><label text="{tr('store.history')}" /><separator /></row>
+  <table if="{store.dialog.parts}">
+    <table-head>
+      <table-title class="when" text="{tr('store.past.time')}" /><table-title class="what" text="{tr('store.past.what')}" />
+      <table-title class="sum" text="{tr('store.past.amount')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="part in store.dialog.parts">
+        <table-cell class="when" text="{part.time}" /><table-cell class="what" text="{part.text}" />
+        <table-cell class="sum" text="{part.amount}"><box class="coin {part.coin}" /></table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+  <separator />
+  <row class="answers"><button id="ok" set="{store-choice.answer}" to="yes" text="{tr('common.close')}" /></row>
+</dialog>
