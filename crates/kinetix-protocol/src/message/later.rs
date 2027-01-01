@@ -17,8 +17,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x1D | 0x1E => {}
             // Celebrates something, or takes a picture of it.
             0x75 => input.event()?,
-            0x5A => input.calendar()?,
-            0x1A | 0xDE => input.skip(1)?,
+            0x1A => input.skip(1)?,
             // A mark of the tutorial.
             0xDC => input.skip(1)?,
             // A warning of the game.
@@ -100,21 +99,5 @@ impl Input<'_> {
         self.skip(before)?;
         self.text()?;
         self.skip(after)
-    }
-
-    fn calendar(&mut self) -> Result<()> {
-        self.skip(3)?;
-        for _day in 0..self.u8()? {
-            for _gift in 0..self.u8()? {
-                self.skip(5)?;
-                self.text()?;
-                self.skip(1)?;
-            }
-            self.skip(3)?;
-            if self.flag()? {
-                self.skip(4)?;
-            }
-        }
-        Ok(())
     }
 }

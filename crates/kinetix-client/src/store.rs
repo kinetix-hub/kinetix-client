@@ -46,6 +46,7 @@ const ORDERS: [&str; 3] = ["popular", "name", "newest"];
 const PAGES: [&str; 8] = ["premium", "boosts", "blessings", "potions", "runes", "outfits", "mounts", "services"];
 const PREY_SLOT: u8 = 0;
 const PREY_WILDCARDS: u8 = 1;
+const REWARD_TOKENS: u8 = 2;
 const CHARM_EXPANSION: u8 = 3;
 const DEATH_REDEMPTION: u8 = 11;
 const WEEKLY_EXPANSION: u8 = 13;
@@ -248,6 +249,7 @@ impl Store {
             "button" => None,
             "prey-slot" => Some(StoreTarget::KnownOffer(PREY_SLOT)),
             "prey-wildcards" => Some(StoreTarget::KnownOffer(PREY_WILDCARDS)),
+            "instant-access" => Some(StoreTarget::KnownOffer(REWARD_TOKENS)),
             "charm-expansion" => Some(StoreTarget::KnownOffer(CHARM_EXPANSION)),
             "death-redemption" => Some(StoreTarget::KnownOffer(DEATH_REDEMPTION)),
             "weekly-expansion" => Some(StoreTarget::KnownOffer(WEEKLY_EXPANSION)),

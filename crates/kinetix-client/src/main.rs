@@ -54,6 +54,7 @@ mod prices;
 mod proficiency;
 mod pvp;
 mod quests;
+mod rewards;
 mod session;
 mod settings;
 mod sound;

@@ -1,0 +1,143 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official RewardWallDialog.qml. */
+#reward-wall { width: 832px; }
+#reward-wall > .content { gap: var(--margin-related); }
+.reward-both { gap: var(--margin-unrelated); align-items: center; }
+.reward-both > frame { align-self: stretch; }
+.reward-daily { flex: 1; min-width: 0; }
+.reward-daily > .content { gap: 0; }
+.reward-arrow { width: 14px; height: 25px; flex-shrink: 0; background-image: url(windows/character/reward-wall/arrow.png); }
+.reward-lines { white-space: normal; min-width: 0; }
+
+/* The seven days. */
+.reward-days { justify-content: center; }
+reward-day { width: 71px; height: 91px; flex-shrink: 0; }
+reward-day:last { width: 66px; }
+.reward-gift {
+  width: 66px;
+  height: 66px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.reward-gift.open-true { border-image-source: url(components/button/normal.png); click-sounds: var(--button-sounds); }
+.reward-gift.open-true:active { border-image-source: url(components/button/pressed.png); }
+.reward-scroll { position: absolute; left: 1px; top: 1px; width: 64px; height: 64px; background-image: url(windows/character/reward-wall/scroll.png); }
+.reward-picture { position: absolute; left: 13px; top: 13px; width: 30px; height: 30px; }
+.reward-picture.scroll { background-image: url(windows/character/reward-wall/temple-scroll.png); }
+.reward-picture.experience { background-image: url(windows/character/reward-wall/experience.png); }
+.reward-picture.wildcards { background-image: url(windows/character/reward-wall/wildcards.png); }
+.reward-picture.cosmetic { background-image: url(windows/character/reward-wall/cosmetic.png); }
+.reward-banner { position: absolute; left: 1px; top: 1px; width: 22px; height: 23px; background-image: url(windows/character/reward-wall/premium.png); }
+.reward-amount { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: var(--reward-ink); }
+.open-true > .reward-amount { left: -2px; }
+.open-true:active > .reward-scroll, .open-true:active > .reward-banner { left: 2px; top: 2px; }
+.open-true:active > .reward-picture { left: 14px; top: 14px; }
+.open-true:active > .reward-amount { left: 0; bottom: 13px; }
+.reward-dim { position: absolute; left: 1px; top: 1px; width: 64px; height: 64px; background-image: url(windows/character/reward-wall/dim.png); }
+.reward-step { position: absolute; left: 66px; top: 30px; width: 5px; height: 7px; background-image: url(windows/character/reward-wall/step.png); }
+.reward-step.active-true { background-image: url(windows/character/reward-wall/step-active.png); }
+
+/* Below each of them. */
+.reward-state { margin-top: 5px; width: 66px; height: 20px; }
+.whole { width: 66px; }
+.reward-taken {
+  width: 66px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.reward-done, .reward-mark.done { width: 26px; height: 13px; background-image: url(windows/character/reward-wall/done.png); }
+reward-bar {
+  width: 66px;
+  height: 20px;
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.reward-filling { position: absolute; left: 0; top: 0; bottom: 0; background-image: url(windows/character/reward-wall/filling.png); }
+.reward-filling.runs { background-image: url(components/kill-progress/filling.png); }
+.reward-time { color: var(--text-bar); white-space: nowrap; }
+.reward-mark.lock { width: 11px; height: 12px; background-image: url(windows/character/reward-wall/lock.png); }
+.reward-loop { align-self: center; width: 435px; height: 13px; flex-shrink: 0; background-image: url(windows/character/reward-wall/loop.png); }
+.reward-loop.active-true { background-image: url(windows/character/reward-wall/loop-active.png); }
+
+/* What is told of the day under the pointer. */
+.reward-told { align-self: center; width: 492px; flex: 1; gap: var(--margin-related); }
+.reward-premium { width: 128px; flex-shrink: 0; margin: 10px; gap: var(--margin-related); }
+.reward-get, .reward-have {
+  width: 128px;
+  height: 37px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/pressed.png);
+  border-image-slice: 1;
+}
+.reward-get { border-image-source: url(components/button/blue.png); click-sounds: var(--button-sounds); }
+.reward-get:active { border-image-source: url(components/button/blue-pressed.png); }
+.reward-get:active > .reward-get-sign { left: 1px; top: 1px; }
+.reward-get-sign { width: 107px; height: 19px; background-image: url(windows/character/reward-wall/get-premium.png); }
+.reward-have-sign { width: 92px; height: 19px; background-image: url(windows/character/reward-wall/have-premium.png); }
+.reward-between { margin-top: 10px; }
+.reward-words { flex: 1; margin: 10px; }
+
+/* The streak. */
+.reward-streak { width: 248px; flex-shrink: 0; }
+.reward-streak > .content { padding: 0; }
+.reward-keep { margin-top: 15px; justify-content: center; align-items: center; gap: var(--margin-related); }
+.reward-medal { width: 66px; height: 66px; align-items: center; justify-content: center; }
+.reward-metal { width: 66px; height: 44px; background-image: url(windows/character/reward-wall/plain.png); }
+.reward-metal.bronze { background-image: url(windows/character/reward-wall/bronze.png); }
+.reward-metal.silver { background-image: url(windows/character/reward-wall/silver.png); }
+.reward-metal.gold { background-image: url(windows/character/reward-wall/gold.png); }
+.reward-length { position: absolute; left: 16px; top: 13px; width: 34px; text-align: center; }
+.reward-needs { gap: var(--margin-related); }
+.reward-line { gap: var(--margin-related); align-items: center; }
+.reward-jokers { width: 66px; }
+.reward-separator { margin: 10px; }
+.reward-bonus { margin: 0 10px; gap: var(--margin-related); align-items: center; }
+.reward-bonus > label { flex: 1; }
+
+/* The past, in the place of the rest. */
+.reward-both > .reward-history { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 1; background-image: url(foundation/background.png); }
+.reward-history > .content { flex: 1; min-height: 0; padding: 5px; }
+reward-past { flex: 1; min-height: 0; }
+reward-past > table { flex: 1; }
+.past-row { height: 30px; }
+.past-row.support-true { color: var(--text-better); }
+.past-row > table-cell { height: 30px; align-items: center; overflow: hidden; }
+.past-at { width: 150px; }
+.past-streak { width: 50px; }
+.past-row > .past-streak { justify-content: end; }
+.past-told { flex: 1; min-width: 0; }
+.past-lines { flex: 1; min-width: 0; white-space: normal; }
+
+/* The last line. */
+.reward-last { margin-top: 5px; }
+.reward-foot { gap: var(--margin-related); align-items: center; }
+.reward-owned { width: 52px; }
+.reward-access { gap: 2px; }
+.reward-store {
+  width: 26px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/blue.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.reward-store:active { border-image-source: url(components/button/blue-pressed.png); }
+.reward-store:active > .reward-store-sign { top: 1px; left: 1px; }
+.reward-store-sign { width: 16px; height: 10px; background-image: url(windows/cyclopedia/cyclopedia/charms-store.png); }
+.reward-rest { flex: 1; }

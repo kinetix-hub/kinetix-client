@@ -1,0 +1,89 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Reward Wall"
+daily = "Daily Rewards"
+streak = "Reward Streak Bonus"
+take = "Claim"
+get-premium = "Get Premium"
+premium-true = "Your Premium status gives you the most that there is in each reward."
+premium-false = "With a Premium account, each reward would have more in it."
+last-minute = "< 1 min"
+less-than-minute = "less than one minute"
+expired = "Expired"
+bonus = "Your streak gives you a {chance}% chance to gain double weapon proficiency XP."
+no-bonus = "You have no Reward Streak Bonus now."
+more-access = "Go to the Store to get more Instant Reward Access!"
+
+[past]
+title = "History"
+date = "Date"
+streak = "Streak"
+event = "Event"
+by-support = "The support changed this reward streak"
+
+[gifts]
+cosmetic = { one = "{count} Cosmetic Token", other = "{count} Cosmetic Tokens" }
+wildcards = { one = "{count}x Prey Wildcard", other = "{count}x Prey Wildcards" }
+experience = "{minutes} minutes XP Boost {percent}%"
+with-premium = " (with Premium: {amount})"
+
+[about]
+gives = "You get:"
+taken = "You already have this reward.\nThe wall has 7 rewards, one for each day you claim, and then it begins again. This one comes back when the next round gets here."
+locked = "This reward is still locked.\nThe ones before it have to be claimed first."
+opens-in = "You can claim this reward in {time}, after the next regular server save."
+open = "You can claim this reward now."
+at-shrine = "You are at a reward shrine, so it costs nothing!"
+away = "Claiming it here costs one Instant Reward Access. At a reward shrine it is free."
+hurry = "Claim your reward in the next {time}, before the regular server save, and your streak grows by one."
+done = "You claimed your reward in time. There is another one after the next regular server save."
+lost = { one = "You are too late! The last server save came before you claimed your reward. Your streak goes back to 1, because you do not have {count} Daily Reward Joker to keep it.", other = "You are too late! The last server save came before you claimed your reward. Your streak goes back to 1, because you do not have {count} Daily Reward Jokers to keep it." }
+uses = { one = "{count} Daily Reward Joker will be used to keep your streak.", other = "{count} Daily Reward Jokers will be used to keep your streak." }
+paused = "Your streak is paused, and goes on when you claim your reward. Try to claim one every day."
+first = "Welcome to the Reward Wall! After each regular server save there is a reward here for you. The first one can be claimed right now."
+jokers = "A joker keeps your streak when you miss a day: one of them for each day.\nYou get one on the first day of each month, and can have up to 3.\nIt is still safer to claim your reward every day."
+streak = "Your streak grows when you claim one reward between two regular server saves. It gives a chance of up to 7% to gain double weapon proficiency XP."
+
+[captions]
+warning = "Warning"
+refused = "Reward Not Collectable"
+no-access = "Warning: No Sufficient Instant Reward Access"
+last-access = "Confirmation of Using Instant Reward Access"
+access = "Confirmation of Using Instant Reward Access"
+wildcards = "Prey Wildcard Limit Reached"
+replaces = "Replace Active Bonus?"
+
+[questions]
+no-access = "Remember that the reward is always free at a reward shrine!\n\nHere it costs one Instant Reward Access, and you have none. They are sold in the Store."
+last-access = "Remember that the reward is always free at a reward shrine!\n\nDo you want to claim it now with your last Instant Reward Access? More of them are sold in the Store."
+access = "Remember that the reward is always free at a reward shrine!\n\nYou have {number}x Instant Reward Access. Do you want to claim the reward now with one of them?"
+wildcards = "You cannot have that many Prey Wildcards: {number} of this reward will be lost. Do you want to claim it anyway?"
+replaces = "This reward ends the bonus that you have now and gives you its own. Do you want to claim it?"
+
+[calendar]
+title = "Anniversary Calendar"
+about = "Claim at least {goal} rewards by {day} to be able to get the Anniversary Mount.\nEach day that you claim also gives you some more experience!"
+hint = "Claim your rewards before the server save on {day}. After it, Desmond Cheers leaves Thais and takes them along."
+progress = "Progress:"
+day = "{month} {day}"
+open-for = "Available for:"
+later-for = "Unlocks in:"
+take = "Claim"
+taken = "Claimed"
+missed = "Missed"
+not-yet = "This reward is not available yet."
+
+[months]
+1 = "January"
+2 = "February"
+3 = "March"
+4 = "April"
+5 = "May"
+6 = "June"
+7 = "July"
+8 = "August"
+9 = "September"
+10 = "October"
+11 = "November"
+12 = "December"

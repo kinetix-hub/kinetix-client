@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The calendar of the anniversary: a gift for each day, which has to be taken in time. -->
+<dialog id="reward-month" escapes="" title="{tr('rewards.calendar.title')}">
+  <row class="month-about">
+    <label class="month-lines" text="{reward-calendar.about}" />
+    <help text="{reward-calendar.hint}" if="{reward-calendar.hint}" />
+  </row>
+  <box class="month-space" />
+  <row class="month-progress">
+    <label text="{tr('rewards.calendar.progress')}" />
+    <box class="month-track">
+      <box class="month-filling" style="width: {reward-calendar.percent}%" />
+      <box class="month-marks">
+        <box class="month-mark-line" for="mark in reward-calendar.marks" style="left: {mark.at}px"><vertical-separator if="{mark.is-inside}" /><label class="month-number half-{mark.is-half}" text="{mark.number}" /></box>
+      </box>
+      <box class="month-tip full-{reward-calendar.is-full}"><label class="month-taken short-{reward-calendar.is-short}" text="{reward-calendar.taken}" /></box>
+    </box>
+    <box class="month-rest" />
+    <row class="month-experience">
+      <box class="month-percent"><label text="{reward-calendar.experience}" /></box>
+      <box class="month-experience-sign" />
+    </row>
+  </row>
+  <box class="month-sheet">
+    <box class="month-days">
+      <month-day for="day in reward-calendar.days" of="{day}" reveal="{day.is-today}" />
+    </box>
+  </box>
+  <separator />
+  <row class="month-last"><button id="close" text="{tr('common.close')}" /></row>
+</dialog>

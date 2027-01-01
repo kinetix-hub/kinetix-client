@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is asked before a reward is taken, or why it cannot be. -->
+<dialog id="reward-question" modal="" title="{tr('rewards.captions.' + reward-question.about)}">
+  <label class="reward-asked" text="{reward-question.text}" />
+  <separator />
+  <row class="reward-answers">
+    <button text="{tr('common.yes')}" set="{reward-choice.agreed}" to="{true}" if="{reward-question.answers == 'yes-no'}" />
+    <button text="{tr('common.ok')}" set="{reward-choice.agreed}" to="{true}" if="{reward-question.answers == 'ok-cancel'}" />
+    <button class="leave" text="{tr('common.no')}" if="{reward-question.answers == 'yes-no'}" />
+    <button class="leave" text="{tr('common.cancel')}" if="{reward-question.answers == 'ok-cancel'}" />
+    <button class="leave" text="{tr('common.ok')}" if="{reward-question.answers == 'ok'}" />
+  </row>
+</dialog>

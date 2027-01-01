@@ -1,0 +1,115 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official RewardMonthDialog.qml. */
+#reward-month { width: 934px; }
+#reward-month > .content { gap: var(--margin-unrelated); }
+.month-about { gap: 7px; }
+.month-space { height: 5px; flex-shrink: 0; }
+
+/* How many were taken, as ProgressBarWithSplits.qml. */
+.month-progress { height: 35px; flex-shrink: 0; gap: var(--margin-unrelated); }
+.month-track {
+  width: 537px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-left: 2px;
+  background-image: url(windows/character/reward-month/track.png);
+  background-position: 0px 1px;
+  border-width: 1px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.month-filling { position: absolute; left: 0; top: 0; bottom: 0; background-image: url(components/kill-progress/filled.png); }
+.month-marks { position: absolute; left: -1px; top: 0; height: 19px; }
+.month-mark-line { position: absolute; top: 0; width: 2px; height: 19px; align-items: center; }
+.month-mark-line > vertical-separator { position: absolute; left: 0; top: 0; height: 19px; }
+.month-number { position: absolute; left: -9px; top: 20px; width: 20px; text-align: center; }
+.month-number.half-true { left: -8px; }
+.month-tip { position: absolute; right: -44px; top: -8px; width: 43px; height: 34px; background-image: url(windows/character/reward-month/tip.png); }
+.month-tip.full-true { background-image: url(windows/character/reward-month/tip-full.png); }
+.month-taken { position: absolute; left: 17px; top: 10px; }
+.month-taken.short-true { left: 22px; }
+.month-rest { flex: 1; }
+.month-experience { gap: 2px; align-items: center; height: 32px; }
+.month-percent {
+  width: 130px;
+  height: 20px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: end;
+  padding: 0 2px;
+  border-width: 1px;
+  background-image: url(components/balance/background.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.month-percent > label { top: 1px; }
+.month-experience-sign { width: 32px; height: 32px; background-image: url(windows/character/reward-month/experience.png); }
+
+/* The days, three in each line. */
+.month-sheet {
+  width: 901px;
+  height: 400px;
+  flex-shrink: 0;
+  border-width: 1px;
+  background-image: url(foundation/backdrop.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.month-days { flex: 1; min-height: 0; margin: 1px 4px 0 1px; padding: 4px 0 2px 4px; flex-direction: row; flex-wrap: wrap; gap: 5px; overflow-y: scroll; scrollbar-images: var(--scrollbar); }
+month-day { width: 286px; height: 177px; flex-shrink: 0; }
+month-day > frame { height: 177px; }
+month-day > frame > .content { padding: 5px; gap: 0; }
+.month-edge { position: absolute; left: -1px; top: -1px; width: 288px; height: 179px; }
+.month-edge.today { background-color: var(--month-today); }
+.month-edge.taken { background-color: var(--month-taken); }
+.month-edge.missed { background-color: var(--month-missed); }
+.month-more { position: absolute; top: 3px; right: 5px; }
+.month-gifts {
+  height: 124px;
+  flex-direction: row;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-width: 1px;
+  background-image: url(foundation/backdrop.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.month-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url(windows/character/reward-month/dim.png); }
+/* The widest amount gives its column the width, as in the table of the official client. */
+.month-picture { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; background-image: url(windows/character/reward-month/gifts.png); }
+.month-rows { position: absolute; left: 48px; top: 2px; right: 1px; gap: 2px; }
+.month-row { gap: 14px; }
+.month-amount { flex-shrink: 0; }
+.month-widest { opacity: 0; white-space: nowrap; }
+.month-number-of { position: absolute; right: 0; top: 0; white-space: nowrap; }
+.month-text { flex: 1; min-width: 0; white-space: normal; }
+.month-foot { height: 20px; margin-top: 6px; gap: var(--margin-related); align-items: center; justify-content: end; }
+.month-foot > label, .month-time { top: 1px; }
+.month-time {
+  width: var(--button-wide);
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.month-left { color: var(--text-highlight); }
+.month-left.calm { color: var(--text-better); }
+.month-left.late { color: var(--text-short); }
+.month-take { width: 74px; }
+.month-over {
+  width: 74px;
+  height: 20px;
+  flex-direction: row;
+  align-items: center;
+  border-image-source: url(components/button/pressed.png);
+  border-image-slice: 1;
+}
+.month-mark { position: absolute; left: 3px; top: 6px; width: 12px; height: 9px; background-image: url(windows/character/reward-month/taken.png); }
+.month-mark.missed { background-image: url(windows/character/reward-month/missed.png); }
+.month-word { position: absolute; left: 14px; top: 6px; width: 60px; text-align: center; font-size: 8px; line-height: 10px; white-space: nowrap; color: var(--text-disabled); }
+.month-last { justify-content: end; }

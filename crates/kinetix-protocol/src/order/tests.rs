@@ -383,6 +383,15 @@ fn what_is_done_at_the_shrine_is_written() {
 }
 
 #[test]
+fn what_is_asked_about_the_daily_rewards_is_written() {
+    let bytes = |request| Order::Reward(request).write();
+    assert_eq!(bytes(RewardRequest::Open), [0xD8]);
+    assert_eq!(bytes(RewardRequest::Past), [0xD9]);
+    assert_eq!(bytes(RewardRequest::Take { at_shrine: true }), [0xDA, 1, 0]);
+    assert_eq!(bytes(RewardRequest::TakeOfCalendar(4)), [0x5E, 4]);
+}
+
+#[test]
 fn what_is_done_at_the_forge_is_written() {
     let bytes = |request| Order::Forge(request).write();
     let fusion = ForgeRequest::Fuse { first: 300, tier: 1, second: 300, for_luck: true, for_safety: false };

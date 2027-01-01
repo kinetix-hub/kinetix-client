@@ -33,6 +33,7 @@ mod proficiency;
 mod profile;
 mod pvp;
 mod quests;
+mod rewards;
 mod store;
 mod tasks;
 mod things;
@@ -87,6 +88,10 @@ pub use profile::{
 };
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Toll, Unjust, Unjustified};
 pub use quests::{Followed, Mission, Quest};
+pub use rewards::{
+    Calendar, CalendarDay, CalendarGift, CalendarState, DailyAnswer, DailyDeed, DailyGift, DailyGifts, DailyNews,
+    DailyWall, Streak,
+};
 pub use store::{
     StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage,
     StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld,
@@ -231,6 +236,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x88 => input.forge_past()?,
             0x89 => Message::Forge(Box::new(ForgeNews::Closed)),
             0x8A => self.forge_result()?,
+            0xDE | 0xE2..=0xE5 => input.daily(code)?,
+            0x5A => input.calendar()?,
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,
             0xED => input.outcome()?,

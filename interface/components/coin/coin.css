@@ -21,4 +21,6 @@ coin.exalted-cores { width: 9px; height: 9px; background-image: url(components/c
 coin.dust { width: 9px; height: 6px; background-image: url(components/coin/dust.png); }
 coin.lesser-fragments { background-image: url(components/coin/lesser-fragments.png); }
 coin.greater-fragments { background-image: url(components/coin/greater-fragments.png); }
+coin.daily-reward-jokers { width: 11px; height: 11px; background-image: url(components/coin/daily-reward-jokers.png); }
+coin.instant-access { width: 11px; height: 11px; background-image: url(components/coin/instant-access.png); }
 coin.lunar-orbs { height: 11px; background-image: url(components/coin/lunar-orbs.png); }

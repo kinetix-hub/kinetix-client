@@ -14,7 +14,7 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
         0x74 => FRIENDS,
         // These only close something.
-        0xBC | 0xC9 | 0xE3 => &[],
+        0xBC | 0xC9 => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
         0x98 => &[Bytes(5)],
@@ -34,10 +34,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             Kind(&[(&[0], &[Many(&[Bytes(2)])]), (&[1], &[Many(&[Bytes(2), Text, Figure])])]),
             Bytes(11),
         ],
-        // Daily reward.
-        0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
-        0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],
-        0xE5 => &[Few(&[Bytes(5), Text, Bytes(2)])],
         0xF4 => &[Few(&[Bytes(3), Text])],
         _ => return None,
     })
@@ -86,9 +82,6 @@ const HIGHSCORES: &[Part] = &[Kind(&[(
         Bytes(7),
     ],
 )])];
-
-/// Things, prey cards, an experience boost or something that is only counted.
-const REWARD: Part = Few(&[Kind(&[(&[1], &[Bytes(2), Text, Bytes(1)]), (&[2, 4], &[Bytes(1)]), (&[3], &[Bytes(4)])])]);
 
 #[cfg(test)]
 mod tests {

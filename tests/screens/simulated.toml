@@ -2169,3 +2169,36 @@ before = "Do you want to spend"
 coin = "dust"
 text = ""
 title = "Refine?"
+
+[rewards]
+shines = true
+days = [{ place = 0, picture = "scroll", amount = "x1", is-current = false, is-taken = true, is-open = false, is-locked = false, is-last = false, percent = 100, time = "" }, { place = 1, picture = "experience", amount = "25%", is-current = false, is-taken = true, is-open = false, is-locked = false, is-last = false, percent = 100, time = "" }, { place = 2, picture = "wildcards", amount = "x1", is-current = true, is-taken = false, is-open = true, is-locked = false, is-last = false, percent = 100, time = "" }, { place = 3, picture = "cosmetic", amount = "x2", is-current = false, is-taken = false, is-open = false, is-locked = true, is-last = false, percent = 100, time = "" }, { place = 4, picture = "scroll", amount = "x1", is-current = false, is-taken = false, is-open = false, is-locked = true, is-last = false, percent = 100, time = "" }, { place = 5, picture = "experience", amount = "25%", is-current = false, is-taken = false, is-open = false, is-locked = true, is-last = false, percent = 100, time = "" }, { place = 6, picture = "wildcards", amount = "x2", is-current = false, is-taken = false, is-open = false, is-locked = true, is-last = true, percent = 100, time = "" }]
+premium = false
+begins-again = false
+streak = 30
+metal = "bronze"
+keep = { percent = 62, time = "14h 52m", mark = "", runs = true, about = "Claim your reward in the next 14h 52min, before the regular server save, and your streak grows by one." }
+needs = "1"
+needs-more = false
+bonus = "Your streak gives you a 7% chance to gain double weapon proficiency XP."
+cosmetic = 14
+jokers = 3
+access = 5
+words = "You get:\n• 1x Prey Wildcard (with Premium: 2)"
+past = [{ at = "2026-12-29, 10:04:17", streak = "30", text = "Claimed reward no. 2. Picked items: 30 minutes XP Boost 25%.", by-support = false, hint = "" }, { at = "2026-12-28, 11:04:17", streak = "29", text = "Claimed reward no. 1. Picked items: 1x temple teleport scroll.", by-support = false, hint = "" }, { at = "2026-12-27, 12:04:17", streak = "28", text = "Reward streak was changed by the support.", by-support = true, hint = "" }, { at = "2026-12-26, 13:04:17", streak = "27", text = "Claimed reward no. 7. Picked items: 2x Prey Wildcard. It is a longer line that needs the second line of the row, as some of them do.", by-support = false, hint = "" }]
+
+[reward-calendar]
+about = "Claim at least 30 rewards by January 7 to be able to get the Anniversary Mount.\nEach day that you claim also gives you some more experience!"
+hint = "Claim your rewards in time."
+taken = 3
+is-full = false
+is-short = true
+percent = 10
+experience = "+3%"
+marks = [{ number = "0", at = 0, is-half = false, is-inside = false }, { number = "5", at = 89, is-half = true, is-inside = true }, { number = "10", at = 179, is-half = false, is-inside = true }, { number = "15", at = 268, is-half = true, is-inside = true }, { number = "20", at = 358, is-half = false, is-inside = true }, { number = "25", at = 447, is-half = true, is-inside = true }, { number = "30", at = 537, is-half = false, is-inside = false }]
+days = [{ place = 0, caption = "December 01", widest = "+3.5%", rows = [{ amount = "+3.5%", text = "Ruse" }], about = "", picture = 11, state = "taken", button = "taken", edge = "taken", is-today = false, is-open = false, is-later = false, is-over = true, time = "", haste = "none", hint = "" }, { place = 1, caption = "December 02", widest = "+1 x", rows = [{ amount = "+1 x", text = "Silver Raid Token" }, { amount = "+1 x", text = "Anniversary Backpack with a name of two lines" }], about = "", picture = 2, state = "taken", button = "taken", edge = "taken", is-today = false, is-open = false, is-later = false, is-over = true, time = "", haste = "none", hint = "" }, { place = 2, caption = "December 03", widest = "+5 x", rows = [{ amount = "+5 x", text = "Prey Wildcards" }], about = "", picture = 0, state = "missed", button = "missed", edge = "missed", is-today = false, is-open = false, is-later = false, is-over = true, time = "", haste = "none", hint = "" }, { place = 3, caption = "December 04", widest = "+10%", rows = [{ amount = "+10%", text = "Bonus Loot" }], about = "", picture = 8, state = "taken", button = "taken", edge = "taken", is-today = false, is-open = false, is-later = false, is-over = true, time = "", haste = "none", hint = "" }, { place = 4, caption = "December 05", widest = "+1 x", rows = [{ amount = "+1 x", text = "Something for the anniversary" }, { amount = "+2 x", text = "Something for the anniversary" }, { amount = "+3 x", text = "Something for the anniversary" }, { amount = "+4 x", text = "Something for the anniversary" }, { amount = "+5 x", text = "Something for the anniversary" }, { amount = "...", text = "..." }], about = "all of them", picture = 2, state = "missed", button = "missed", edge = "missed", is-today = false, is-open = false, is-later = false, is-over = true, time = "", haste = "none", hint = "" }, { place = 5, caption = "December 06", widest = "+1 x", rows = [{ amount = "+1 x", text = "Silver Raid Token" }], about = "", picture = 1, state = "open", button = "take", edge = "", is-today = false, is-open = true, is-later = false, is-over = false, time = "113h 12min", haste = "late", hint = "" }, { place = 6, caption = "December 07", widest = "+5 x", rows = [{ amount = "+5 x", text = "Prey Wildcards" }], about = "", picture = 0, state = "open", button = "take", edge = "today", is-today = true, is-open = true, is-later = false, is-over = false, time = "113h 12min", haste = "calm", hint = "" }, { place = 7, caption = "December 08", widest = "+10%", rows = [{ amount = "+10%", text = "Bonus Loot" }], about = "", picture = 8, state = "later", button = "take", edge = "", is-today = false, is-open = false, is-later = true, is-over = false, time = "17h 5min", haste = "none", hint = "" }, { place = 8, caption = "December 09", widest = "+3.5%", rows = [{ amount = "+3.5%", text = "Ruse" }], about = "", picture = 11, state = "later", button = "take", edge = "", is-today = false, is-open = false, is-later = true, is-over = false, time = "17h 5min", haste = "none", hint = "" }]
+
+[reward-question]
+about = "access"
+text = "Remember that the reward is always free at a reward shrine!\n\nYou have 5x Instant Reward Access. Do you want to claim the reward now with one of them?"
+answers = "ok-cancel"

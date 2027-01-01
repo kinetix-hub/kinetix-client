@@ -15,6 +15,7 @@ mod paper;
 mod prey;
 mod proficiency;
 mod quests;
+mod rewards;
 mod store;
 mod tasks;
 mod wardrobe;

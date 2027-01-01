@@ -1,0 +1,9 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How much is left of a time, or a mark when there is none. It `runs` in another color. -->
+<component name="reward-bar" props="percent text runs mark">
+  <box class="reward-filling" style="width: {percent}%" if="{!runs}" />
+  <box class="reward-filling runs" style="width: {percent}%" if="{runs}" />
+  <label class="reward-time" text="{text}" if="{text}" />
+  <box class="reward-mark {mark}" if="{!text}" />
+</component>

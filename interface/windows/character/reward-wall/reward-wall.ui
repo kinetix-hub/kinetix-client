@@ -1,0 +1,56 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The gifts for coming every day, and how long the streak goes on. The past of it is shown over both, which keeps the
+     height. -->
+<dialog id="reward-wall" escapes="" title="{tr('rewards.title')}">
+  <row class="reward-both">
+    <frame class="reward-daily" caption="{tr('rewards.daily')}">
+      <row class="reward-days"><reward-day for="day in rewards.days" of="{day}" premium="{rewards.premium}" /></row>
+      <box class="reward-loop active-{rewards.begins-again}" />
+      <row class="reward-told">
+        <column class="reward-premium">
+          <box class="reward-get" hint="{tr('rewards.get-premium')}" set="{store-choice.open}" to="premium" if="{!rewards.premium}"><box class="reward-get-sign" through="" /></box>
+          <box class="reward-have" hint="{tr('rewards.get-premium')}" if="{rewards.premium}"><box class="reward-have-sign" through="" /></box>
+          <label class="reward-lines" text="{tr('rewards.premium-' + rewards.premium)}" />
+        </column>
+        <vertical-separator class="reward-between" />
+        <label class="reward-words reward-lines" text="{rewards.words}" />
+      </row>
+    </frame>
+    <box class="reward-arrow" />
+    <frame class="reward-streak" caption="{tr('rewards.streak')}">
+      <row class="reward-keep">
+        <box class="reward-medal"><box class="reward-metal {rewards.metal}"><label class="reward-length" text="{rewards.streak}" /></box></box>
+        <column class="reward-needs">
+          <row class="reward-line">
+            <reward-bar percent="{rewards.keep.percent}" text="{rewards.keep.time}" runs="{rewards.keep.runs}" mark="{rewards.keep.mark}" />
+            <help text="{rewards.keep.about}" />
+          </row>
+          <row class="reward-line">
+            <balance class="reward-jokers" text="{rewards.needs}" coin="daily-reward-jokers" short="{rewards.needs-more}" />
+            <help text="{tr('rewards.about.jokers')}" />
+          </row>
+        </column>
+      </row>
+      <separator class="reward-separator" />
+      <row class="reward-bonus">
+        <label class="reward-lines" text="{rewards.bonus}" />
+        <help text="{tr('rewards.about.streak')}" />
+      </row>
+    </frame>
+    <frame class="reward-history" caption="{tr('rewards.past.title')}" if="{reward-choice.page}"><reward-past rows="{rewards.past}" /></frame>
+  </row>
+  <separator class="reward-last" />
+  <row class="reward-foot">
+    <balance class="reward-owned" amount="{rewards.cosmetic}" coin="cosmetic-token" />
+    <balance class="reward-owned" amount="{rewards.jokers}" coin="daily-reward-jokers" />
+    <row class="reward-access">
+      <balance class="reward-owned" amount="{rewards.access}" coin="instant-access" />
+      <box class="reward-store" hint="{tr('rewards.more-access')}" set="{store-choice.open}" to="instant-access"><box class="reward-store-sign" through="" /></box>
+    </row>
+    <box class="reward-rest" />
+    <button text="{tr('rewards.past.title')}" set="{reward-choice.page}" to="past" if="{!reward-choice.page}" />
+    <button id="back" text="{tr('common.back')}" if="{reward-choice.page}" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The gifts that were taken. -->
+<component name="reward-past" props="rows">
+  <table>
+    <table-head>
+      <table-title class="past-at" text="{tr('rewards.past.date')}" />
+      <table-title class="past-streak" text="{tr('rewards.past.streak')}" />
+      <table-title class="past-told" text="{tr('rewards.past.event')}" />
+    </table-head>
+    <table-rows>
+      <table-row class="past-row support-{row.by-support}" for="row in rows">
+        <table-cell class="past-at" text="{row.at}" />
+        <table-cell class="past-streak"><label text="{row.streak}" hint="{row.hint}" /></table-cell>
+        <table-cell class="past-told"><label class="past-lines" text="{row.text}" /></table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+</component>

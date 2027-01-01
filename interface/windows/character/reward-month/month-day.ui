@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A day of the calendar, `of` one of `reward-calendar.days`. -->
+<component name="month-day" props="of">
+  <box class="month-edge {of.edge}" if="{of.edge}" />
+  <frame caption="{of.caption}">
+    <box class="month-gifts">
+      <box class="month-picture" cell="{of.picture}" if="{of.rows}" />
+      <column class="month-rows">
+        <row class="month-row" for="row in of.rows"><box class="month-amount"><label class="month-widest" text="{of.widest}" /><label class="month-number-of" text="{row.amount}" /></box><label class="month-text" text="{row.text}" /></row>
+      </column>
+      <box class="month-dim" through="" if="{of.state == 'missed'}" />
+    </box>
+    <row class="month-foot">
+      <label text="{tr('rewards.calendar.' + of.state + '-for')}" if="{of.time}" />
+      <box class="month-time" if="{of.time}"><label class="month-left {of.haste}" text="{of.time}" /></box>
+      <button class="month-take {of.state}" text="{tr('rewards.calendar.' + of.button)}" set="{reward-choice.day}" to="{of.place}" if="{!of.is-over}"
+        disabled="{of.is-later}" hint="{of.hint}" />
+      <box class="month-over" if="{of.is-over}"><box class="month-mark {of.state}" /><label class="month-word" text="{tr('rewards.calendar.' + of.button)}" /></box>
+    </row>
+  </frame>
+  <help class="month-more" text="{of.about}" if="{of.about}" />
+</component>

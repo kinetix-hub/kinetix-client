@@ -10,6 +10,7 @@ proficiency-tree { flex: 1; min-width: 0; gap: var(--margin-unrelated); }
   height: 20px;
   padding: 1px;
   background-image: url(windows/character/proficiency/bar-empty.png);
+  background-position: 0px 1px;
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
   align-items: center;
@@ -25,6 +26,7 @@ proficiency-tree { flex: 1; min-width: 0; gap: var(--margin-unrelated); }
   height: 14px;
   padding: 1px;
   background-image: url(windows/character/proficiency/whole-empty.png);
+  background-position: 0px 1px;
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }

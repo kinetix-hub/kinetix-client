@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A day of the wall, `of` one of `rewards.days`. -->
+<component name="reward-day" props="of premium">
+  <box class="reward-gift reward-gift-{of.place} open-{of.is-open}" set="{reward-choice.take}" to="{of.is-open}" disabled="{!of.is-open}">
+    <box class="reward-scroll" through="" />
+    <box class="reward-picture {of.picture}" through="" />
+    <box class="reward-banner" through="" if="{premium}" />
+    <label class="reward-amount" through="" text="{of.amount}" />
+    <box class="reward-dim" through="" if="{!of.is-current}" />
+  </box>
+  <box class="reward-step active-{of.is-taken}" if="{!of.is-last}" />
+  <box class="reward-state reward-state-{of.place}">
+    <box class="reward-taken" if="{of.is-taken}"><box class="reward-done" /></box>
+    <reward-bar class="whole" percent="{of.percent}" text="{of.time}" runs="{of.time}" mark="lock" if="{of.is-locked}" />
+    <button class="whole" text="{tr('rewards.take')}" set="{reward-choice.take}" to="{true}" if="{of.is-open}" />
+  </box>
+</component>

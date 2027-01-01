@@ -9,7 +9,7 @@
       <box class="corner new" through="" if="{store.button.has-new}" /><box class="corner sale" through="" if="{store.button.has-sale}" />
     </box>
     <box class="fold" toggle="{layout.button-bar.open}" checked="{layout.button-bar.open}"
-      hint="{tr('button-bar.open-' + layout.button-bar.open)}"><box class="arrows" through="" /></box>
+      hint="{tr('button-bar.open-' + layout.button-bar.open)}"><box class="arrows" through="" /><box class="light" through="" if="{button-bar.calls-closed}" /></box>
   </row>
   <row class="tools" if="{layout.button-bar.open}">
     <row class="chosen">

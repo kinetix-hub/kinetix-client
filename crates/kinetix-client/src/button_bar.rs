@@ -16,8 +16,8 @@ const DATA: &str = "button-bar";
 const PART: &str = "button-bar";
 /// A server without guilds has no button for them, and the button calls while something waits for an answer.
 const GUILD: &str = "guild";
-/// It shines while a perk of the weapon in the hand may be picked.
-const WEAPONS: &str = "proficiency";
+/// What makes each button shine: a perk of the weapon in the hand that may be picked, and a reward to take.
+const SHINES: [(&str, &str); 2] = [("proficiency", "proficiency.held.may-pick"), ("reward-wall", "rewards.shines")];
 const IS_OPEN: &str = "layout.button-bar.open";
 /// The part of the options with both lists.
 const OPTION: &str = "button-bar";
@@ -44,10 +44,12 @@ impl ButtonBar {
     pub fn update(&mut self, battle: &Battle, stage: &mut Stage, layouts: &Layouts) {
         let mut shown = names(&stage.value(&format!("options.{OPTION}.{}", LISTS[0])));
         shown.retain(|name| name != GUILD || stage.is_true("guild.is-on"));
+        let shines = |name: &str| SHINES.iter().any(|(button, path)| *button == name && stage.is_true(path));
+        let calls_closed = shown.iter().any(|name| shines(name));
         let button = |name: String| {
             let is_open = stage.interface.is_open(&window_of(&name, battle));
             let calls = name == GUILD && stage.is_true("guild.calls");
-            let shines = name == WEAPONS && stage.is_true("proficiency.held.may-pick");
+            let shines = shines(&name);
             Value::map([
                 ("name", name.into()),
                 ("is-open", is_open.into()),
@@ -56,6 +58,7 @@ impl ButtonBar {
             ])
         };
         let buttons = shown.into_iter().map(button).collect();
+        stage.change(&format!("{DATA}.calls-closed"), (calls_closed && !stage.is_true(IS_OPEN)).into());
         stage.change(&format!("{DATA}.buttons"), Value::List(buttons));
         let is_open = stage.is_true(IS_OPEN);
         if is_open != self.is_open {

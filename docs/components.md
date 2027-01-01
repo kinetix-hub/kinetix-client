@@ -36,7 +36,7 @@ beside it.
 | `link` | a text to press | `text` |
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
-| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls`, `dust`, `slivers`, `exalted-cores`, `lesser-fragments` or `greater-fragments` |
+| `coin` | the picture of something that is paid or given, with its name under the pointer | `of`: `gold`, `bank`, `guild`, `tibia-coin`, `transferable`, `cosmetic-token`, `prey-wildcards`, `charm-points`, `charm-echoes`, `bounty-points`, `elite-bounty-points`, `hunting-task-points`, `soulseals`, `task-rerolls`, `dust`, `slivers`, `exalted-cores`, `lesser-fragments`, `greater-fragments`, `daily-reward-jokers` or `instant-access` |
 | `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
 | `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower |
 | `large-bar` | a bar with a text over it | `percent`: from 0 to 100; `text`; `full`, when it is as full as it gets, which makes it green |

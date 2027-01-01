@@ -6,11 +6,11 @@
 use kinetix_core::{Direction, Position};
 
 use super::{
-    AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, CloserWindow, Container, Effect, Followed, ForgeNews,
-    Found, GuildAnswer, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News,
-    NpcTalk, Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, ProficiencyNews, Profile, Quest, Seen,
-    Shop, Shrine, Skills, Speech, SpellChange, Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, Wardrobe,
-    WheelNews, Worn, WornImbuements,
+    AtlasNews, BeastNews, Blessed, Blessings, Calendar, Carried, Closeness, CloserWindow, Container, DailyNews, Effect,
+    Followed, ForgeNews, Found, GuildAnswer, HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice,
+    Mission, Monk, News, NpcTalk, Offer, OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, ProficiencyNews,
+    Profile, Quest, Seen, Shop, Shrine, Skills, Speech, SpellChange, Standing, StoreNews, Stored, TaskNews, Thing,
+    Toll, Unjust, Wardrobe, WheelNews, Worn, WornImbuements,
 };
 use crate::login::Greeting;
 
@@ -282,6 +282,10 @@ pub enum Message {
     Houses(Box<HouseNews>),
     Prey(Box<PreyNews>),
     Tasks(Box<TaskNews>),
+    /// The wall of the daily rewards.
+    Daily(Box<DailyNews>),
+    /// It opens the calendar of the anniversary, or shows it again.
+    Calendar(Box<Calendar>),
     Forge(Box<ForgeNews>),
     /// What the character learned about its weapons.
     Proficiency(Box<ProficiencyNews>),

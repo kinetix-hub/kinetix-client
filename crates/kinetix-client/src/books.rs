@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
-//! preys, the task board, the shrine, the forge, the wheel and the weapons.
+//! preys, the task board, the shrine, the forge, the wheel, the weapons and the daily rewards.
 
 use std::time::Instant;
 
@@ -21,6 +21,7 @@ use crate::paper::Papers;
 use crate::prey::Preys;
 use crate::proficiency::Masteries;
 use crate::quests::Quests;
+use crate::rewards::Rewards;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
 use crate::wardrobe::Dressing;
@@ -40,6 +41,7 @@ pub struct Books {
     forge: Forge,
     destiny: Destiny,
     masteries: Masteries,
+    rewards: Rewards,
 }
 
 impl Books {
@@ -56,6 +58,7 @@ impl Books {
         self.forge.hear(message);
         self.destiny.hear(message);
         self.masteries.hear(message);
+        self.rewards.hear(message, now);
     }
 
     /// Reads what this character chose.
@@ -81,6 +84,7 @@ impl Books {
         self.forge.close(stage);
         self.destiny.close(stage);
         self.masteries.close(stage);
+        self.rewards.close(stage);
         self.guilds.close(stage);
     }
 
@@ -110,6 +114,7 @@ impl Books {
         orders.extend(self.forge.update(now, game, stage));
         orders.extend(self.destiny.update(now, game, stage, layouts));
         orders.extend(self.masteries.update(now, game, stage));
+        orders.extend(self.rewards.update(now, game, stage));
         orders
     }
 
@@ -125,6 +130,7 @@ impl Books {
             self.forge.wake_at(),
             self.destiny.wake_at(),
             self.masteries.wake_at(),
+            self.rewards.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

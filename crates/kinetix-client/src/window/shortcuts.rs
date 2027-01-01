@@ -212,6 +212,8 @@ impl App {
             Deed::OpenForge => self.toggle_window(forge::WINDOW),
             Deed::OpenWheel => self.toggle_window(wheel::WINDOW),
             Deed::OpenProficiency => self.toggle_window(proficiency::WINDOW),
+            // The server opens it.
+            Deed::OpenRewards => self.stage.change("reward-choice.open", true.into()),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),

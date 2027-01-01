@@ -10,6 +10,7 @@ mod imbuing;
 mod prey;
 mod proficiency;
 mod profile;
+mod rewards;
 mod store;
 mod target;
 mod tasks;
@@ -31,6 +32,7 @@ pub use imbuing::ImbuingRequest;
 pub use prey::PreyRequest;
 pub use proficiency::{PerkWork, ProficiencyRequest};
 pub use profile::{InspectRequest, ProfilePage};
+pub use rewards::RewardRequest;
 pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
 pub use tasks::TaskRequest;
@@ -186,6 +188,7 @@ pub enum Order {
     Tasks(TaskRequest),
     Imbuing(ImbuingRequest),
     Forge(ForgeRequest),
+    Reward(RewardRequest),
     Proficiency(ProficiencyRequest),
     /// What a weapon is like, for the window of what is learned about it.
     LookCloserAtWeapon(u16),
@@ -472,6 +475,7 @@ impl Order {
             Self::Tasks(request) => request.write(),
             Self::Imbuing(request) => request.write(),
             Self::Forge(request) => request.write(),
+            Self::Reward(request) => request.write(),
             Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),

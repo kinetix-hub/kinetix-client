@@ -1,0 +1,89 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Recompensa Diária"
+daily = "Recompensas Diárias"
+streak = "Bônus da Sequência"
+take = "Pegar"
+get-premium = "Virar Premium"
+premium-true = "Com o Premium, você recebe o máximo de cada recompensa."
+premium-false = "Com uma conta Premium, cada recompensa traria mais."
+last-minute = "< 1 min"
+less-than-minute = "menos de um minuto"
+expired = "Perdeu"
+bonus = "Sua sequência dá {chance}% de chance de ganhar o dobro de experiência da arma."
+no-bonus = "Você não tem bônus de sequência agora."
+more-access = "Abrir a Loja para ter mais Instant Reward Access!"
+
+[past]
+title = "Histórico"
+date = "Data"
+streak = "Seq."
+event = "Acontecimento"
+by-support = "O suporte mudou esta sequência"
+
+[gifts]
+cosmetic = { one = "{count} Cosmetic Token", other = "{count} Cosmetic Tokens" }
+wildcards = { one = "{count}x Prey Wildcard", other = "{count}x Prey Wildcards" }
+experience = "{minutes} minutos de Bônus de XP de {percent}%"
+with-premium = " (com Premium: {amount})"
+
+[about]
+gives = "Você recebe:"
+taken = "Você já pegou esta recompensa.\nSão 7 recompensas, uma para cada dia em que você pega, e depois tudo recomeça. Esta volta quando a próxima rodada chegar aqui."
+locked = "Esta recompensa ainda está trancada.\nAntes é preciso pegar as anteriores."
+opens-in = "Você pode pegar esta recompensa em {time}, depois do próximo server save."
+open = "Você pode pegar esta recompensa agora."
+at-shrine = "Você está num santuário de recompensa, então não custa nada!"
+away = "Pegar aqui custa um Instant Reward Access. Num santuário de recompensa é de graça."
+hurry = "Pegue sua recompensa nos próximos {time}, antes do server save, e sua sequência aumenta em um."
+done = "Você pegou sua recompensa a tempo. Há outra depois do próximo server save."
+lost = { one = "Tarde demais! O server save passou antes de você pegar a recompensa. Sua sequência volta para 1, porque você não tem {count} Daily Reward Joker para mantê-la.", other = "Tarde demais! O server save passou antes de você pegar a recompensa. Sua sequência volta para 1, porque você não tem {count} Daily Reward Jokers para mantê-la." }
+uses = { one = "{count} Daily Reward Joker será usado para manter sua sequência.", other = "{count} Daily Reward Jokers serão usados para manter sua sequência." }
+paused = "Sua sequência está parada e continua quando você pegar a recompensa. Tente pegar uma todo dia."
+first = "Boas-vindas à Recompensa Diária! Depois de cada server save há uma recompensa aqui para você. A primeira já pode ser pega."
+jokers = "Um joker mantém sua sequência quando você perde um dia: um para cada dia.\nVocê ganha um no primeiro dia de cada mês e pode ter até 3.\nMesmo assim, o mais seguro é pegar a recompensa todo dia."
+streak = "Sua sequência aumenta quando você pega uma recompensa entre dois server saves. Ela dá até 7% de chance de ganhar o dobro de experiência da arma."
+
+[captions]
+warning = "Aviso"
+refused = "Recompensa Indisponível"
+no-access = "Aviso: Sem Instant Reward Access"
+last-access = "Usar o Instant Reward Access"
+access = "Usar o Instant Reward Access"
+wildcards = "Limite de Prey Wildcards"
+replaces = "Trocar o Bônus Atual?"
+
+[questions]
+no-access = "Lembre que a recompensa é sempre de graça num santuário de recompensa!\n\nAqui ela custa um Instant Reward Access, e você não tem nenhum. Eles são vendidos na Loja."
+last-access = "Lembre que a recompensa é sempre de graça num santuário de recompensa!\n\nQuer pegar agora com seu último Instant Reward Access? A Loja vende mais."
+access = "Lembre que a recompensa é sempre de graça num santuário de recompensa!\n\nVocê tem {number}x Instant Reward Access. Quer pegar a recompensa agora com um deles?"
+wildcards = "Você não pode ter tantas Prey Wildcards: {number} desta recompensa serão perdidas. Quer pegar mesmo assim?"
+replaces = "Esta recompensa acaba com o bônus que você tem agora e dá o dela. Quer pegar?"
+
+[calendar]
+title = "Calendário de Aniversário"
+about = "Pegue pelo menos {goal} recompensas até {day} para poder ter a Montaria de Aniversário.\nCada dia em que você pega também dá um pouco mais de experiência!"
+hint = "Pegue suas recompensas antes do server save de {day}. Depois dele, Desmond Cheers vai embora de Thais e as leva junto."
+progress = "Progresso:"
+day = "{day} de {month}"
+open-for = "Resta:"
+later-for = "Abre em:"
+take = "Pegar"
+taken = "Pego"
+missed = "Perdeu"
+not-yet = "Esta recompensa ainda não está disponível."
+
+[months]
+1 = "janeiro"
+2 = "fevereiro"
+3 = "março"
+4 = "abril"
+5 = "maio"
+6 = "junho"
+7 = "julho"
+8 = "agosto"
+9 = "setembro"
+10 = "outubro"
+11 = "novembro"
+12 = "dezembro"

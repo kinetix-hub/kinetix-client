@@ -20,12 +20,13 @@ pub use message::{
     Account, Achieved, Achievements, Against, AreaShare, AtlasNews, Augment, BeastClass, BeastKills, BeastLine,
     BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength, Belonging, BestBid, Blessed, BlessedLevel,
     Blessing, BlessingEvent, Blessings, Boost, BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, Bought,
-    Bounties, Bounty, BountyPlace, BountyStage, Candidate, Carried, Chances, Charm, CharmBook, CharmTarget, ChosenBoss,
-    Closeness, CloserWindow, Container, Creature, Death, Defence, Difficulty, DifficultyNews, DifficultyQuestion,
-    Donated, Dressed, Dweller, Echo, Effect, ElementParts, Followed, FollowedBeast, ForgeDeed, ForgeLuck, ForgeNews,
-    ForgePair, ForgePast, ForgePrices, ForgeResult, ForgeStock, ForgeThing, Found, Garment, General, Guild,
-    GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage, GuildRank, GuildWar,
-    HouseLimits, HouseListing, HouseNews, HouseOutcome, HousePlans, HouseState, Hunted, Hunter, Icon, Imbued,
+    Bounties, Bounty, BountyPlace, BountyStage, Calendar, CalendarDay, CalendarGift, CalendarState, Candidate, Carried,
+    Chances, Charm, CharmBook, CharmTarget, ChosenBoss, Closeness, CloserWindow, Container, Creature, DailyAnswer,
+    DailyDeed, DailyGift, DailyGifts, DailyNews, DailyWall, Death, Defence, Difficulty, DifficultyNews,
+    DifficultyQuestion, Donated, Dressed, Dweller, Echo, Effect, ElementParts, Followed, FollowedBeast, ForgeDeed,
+    ForgeLuck, ForgeNews, ForgePair, ForgePast, ForgePrices, ForgeResult, ForgeStock, ForgeThing, Found, Garment,
+    General, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage, GuildRank,
+    GuildWar, HouseLimits, HouseListing, HouseNews, HouseOutcome, HousePlans, HouseState, Hunted, Hunter, Icon, Imbued,
     Imbuement, Ingredient, Inside, Item, ItemTypes, Joined, Kind, Lasting, Look, Looks, LootPlace, LootPlaces,
     MARKET_TEXTS, MarketDay, MarketDetails, MarketPrice, Member, Message, MessageError, MessageProblem, Messages,
     Miscellany, Mission, Monk, News, NpcTalk, Occurrence, OfSkill, Offence, Offer, OfferEnd, OfferId, OfferPage,
@@ -34,7 +35,7 @@ pub use message::{
     RankGoal, RankLevel, Rates, Reader, RerollClaim, Resistance, SLICES, Seen, ShapedPerk, Shop, Shrine, Skill, Skills,
     Source, Speech, SpellChange, SpellPart, Standing, StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine,
     StoreLink, StoreLook, StoreMark, StoreNews, StorePage, StorePart, StoreProduct, StoreQuestion, StoreSection,
-    StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored, Tactics, TalismanGift, TaskNews, TaskOffer,
+    StoreSibling, StoreTarget, StoreTrouble, StoreWorld, Stored, Streak, Tactics, TalismanGift, TaskNews, TaskOffer,
     TaskOfferState, TaskWare, Tenancy, Thing, Tile, Title, Toll, Trail, Unjust, Unjustified, Unseen, VESSELS, Victory,
     VictoryKind, WarOffer, Wardrobe, Ware, WeaponSkill, WeeklyDelivery, WeeklyKill, WeeklyTasks, Wheel, WheelAccess,
     WheelGem, WheelNews, Worn, WornImbuements, WornThing,
@@ -42,7 +43,8 @@ pub use message::{
 pub use order::{
     Aim, AtlasRequest, BeastRequest, CREATURE, ForgeRequest, GemRequest, GuildRequest, HouseRequest, ImbuingRequest,
     InspectRequest, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, PerkWork, PreyRequest, ProficiencyRequest,
-    ProfilePage, Spot, StoreAnswer, StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest, WheelRequest,
+    ProfilePage, RewardRequest, Spot, StoreAnswer, StoreRequest, Stow, Target, TaskRequest, Voice, WardrobeRequest,
+    WheelRequest,
 };
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};

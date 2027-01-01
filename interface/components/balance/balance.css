@@ -14,8 +14,8 @@ balance {
   border-image-source: url(foundation/frames/sunken.png);
   border-image-slice: 1;
 }
-balance > .amount { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+balance > .amount { top: 1px; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 balance > .amount.short-true { color: var(--text-short); }
-balance > .usual { flex-shrink: 100; min-width: 0; margin-right: 5px; color: var(--text-disabled); }
+balance > .usual { top: 1px; flex-shrink: 100; min-width: 0; margin-right: 5px; color: var(--text-disabled); }
 balance > .usual > label { white-space: nowrap; text-overflow: ellipsis; }
 balance > .usual > .line { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background-color: var(--text-disabled); }
