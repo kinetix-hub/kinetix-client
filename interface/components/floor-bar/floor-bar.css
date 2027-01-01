@@ -4,7 +4,8 @@
 /* Sizes of the official TibiaMapLayersSlider.qml. */
 floor-bar { width: 20px; height: 67px; flex-shrink: 0; }
 floor-bar > .floors { width: 20px; height: 67px; }
-floor-bar .all { position: absolute; left: 0; top: 0; width: 14px; height: 67px; background-image: url(components/floor-bar/floors.png); }
+floor-bar .all { position: absolute; left: 0; top: 0; width: 14px; height: 67px; }
+floor-bar box.all { background-image: url(components/floor-bar/floors.png); }
 floor-bar vertical-separator { position: absolute; right: 2px; top: 3px; height: 61px; }
 floor-bar .floor { position: absolute; right: 0; width: 6px; height: 7px; background-image: url(components/floor-bar/floor.png); }
 floor-bar .at-0 { top: 0px; }

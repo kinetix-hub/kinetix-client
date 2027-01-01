@@ -42,7 +42,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             Bytes(11),
         ],
         // What came of a house: only a bid that was made tells whether it is the highest one.
-        0xC3 => &[Bytes(4), Kind(&[(&[1], &[Kind(&[(&[0], &[Bytes(1)])])]), (&[0, 2, 3, 4, 5, 6, 7], &[Bytes(1)])])],
         0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
         0xC5 => &[Kind(&[(&[0], &[Bytes(2)]), (&[1], &[GEM])])],
         // Daily reward.
@@ -200,17 +199,6 @@ mod tests {
     #[test]
     fn things_with_tiers_take_one_more_byte() {
         is_whole("forge", begin(0x8A).bytes(&[0, 0, 1]).u16(7).u8(1).u16(8).u8(2).u8(1));
-    }
-
-    #[test]
-    fn a_house_tells_what_goes_on_with_it() {
-        let house = |state: u8| begin(0xC7).u16(1).u32(3).u8(1).u8(state);
-        is_whole("without bids", house(0).text("").u8(0).u8(5));
-        is_whole("with a bid and a limit", house(0).text("A").u8(1).u8(0).bytes(&[1; 12]).bytes(&[1; 8]));
-        is_whole("of someone", house(2).text("A").u32(9).u8(0));
-        is_whole("being left", house(4).text("A").u32(9).u8(1).bytes(&[0; 2]).u32(7).u8(0));
-        let given = house(3).text("A").u32(9).u8(0).u32(7).text("B").u8(1).bytes(&[1; 8]).u8(1).bytes(&[9, 0]);
-        is_whole("being given", given);
     }
 
     /// Garbage gives an error or messages, and always comes to an end.

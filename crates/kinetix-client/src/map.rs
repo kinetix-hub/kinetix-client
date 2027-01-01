@@ -21,10 +21,11 @@ use kinetix_assets::{Appearance, Appearances, Catalog, Flags, Look, SpriteLoader
 use kinetix_core::{GROUND_FLOOR, Position, View, outfit_color};
 use kinetix_render::{LightMap, Paint, Point, Rect, Size, World};
 
+use figure::figures;
+pub use figure::hook;
 #[cfg(test)]
 pub use figure::tests::outfits as dressed_files;
 pub use figure::{Body, Figure, bodies, foot};
-use figure::{figures, hook};
 use frames::TileMark;
 use land::Contents;
 pub use land::Creature;
@@ -217,7 +218,7 @@ impl MapView {
         self.contents.clear();
         land.read(at, &mut self.contents);
         let files = self.appearances.clone();
-        let hook = hook(&files, &self.contents.items);
+        let hook = hook(self.contents.items.iter().filter_map(|item| files.object(item.id)));
         let items = self.contents.items.iter();
         let objects = items.filter_map(|item| Some((files.object(item.id)?, item.amount)));
         let objects = objects.map(|(object, amount)| Figure::item(object, at, hook, amount));
@@ -329,7 +330,7 @@ impl MapView {
 
     fn tile(&mut self, contents: &Contents, at: Position, place: (f32, f32), part: Part, now: u64) {
         let files = self.appearances.clone();
-        let hook = hook(&files, &contents.items);
+        let hook = hook(contents.items.iter().filter_map(|item| files.object(item.id)));
         let mut elevation = 0;
         let is_ground = |flags: Flags| flags.has(Flags::GROUND) || flags.has(Flags::CLIP);
         // From the ground up: grounds and borders, what is always below, common items, creatures and what is on top.

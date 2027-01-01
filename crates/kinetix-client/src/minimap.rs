@@ -22,6 +22,7 @@ use kinetix_state::State;
 use kinetix_ui::Value;
 use winit::keyboard::KeyCode;
 
+use crate::atlas::home::{self, Home};
 use crate::atlas::{self, Around, Atlas};
 use crate::game::Game;
 use crate::hands::Button;
@@ -72,6 +73,8 @@ pub struct Minimap {
     press: Option<Press>,
     /// The map of the whole world, with the same marks.
     atlas: Atlas,
+    /// A house on the map of the world.
+    home: Home,
     /// What the picture was made of.
     drawn: Option<(View, u64)>,
     crosshair: Option<(i32, i32, bool)>,
@@ -90,6 +93,7 @@ impl Minimap {
             notes: Notes::default(),
             press: None,
             atlas: Atlas::default(),
+            home: Home::default(),
             drawn: None,
             crosshair: None,
             time: None,
@@ -123,6 +127,7 @@ impl Minimap {
                 }
             }
             Message::Atlas(news) => self.atlas.hear(news),
+            Message::Houses(news) => self.atlas.hear_houses(news),
             // ASSUMED(15.40): who finds someone in the way stops, and does not look for another way.
             Message::StepRefused(_) => self.journey.give_up(),
             _ => {}
@@ -178,8 +183,9 @@ impl Minimap {
         if self.time.replace(time) != Some(time) {
             stage.change("minimap.time", Value::Number(-day_offset(time)));
         }
+        let has_house = self.home.update(now, game, explored, &self.wake, stage);
         let around = Around { game, explored, marks, own: Some(own), layouts };
-        self.atlas.update(now, around, &self.wake, stage) || is_new
+        self.atlas.update(now, around, &self.wake, stage) || is_new || has_house
     }
 
     /// What to ask the server for.
@@ -189,7 +195,7 @@ impl Minimap {
 
     pub fn wake_at(&self) -> Option<Instant> {
         let explored = self.seen.as_ref().and_then(|seen| seen.explored.wake_at());
-        explored.into_iter().chain(self.notes.wake_at()).chain(self.atlas.wake_at()).min()
+        explored.into_iter().chain(self.notes.wake_at()).chain(self.atlas.wake_at()).chain(self.home.wake_at()).min()
     }
 
     /// Goes to this tile, one part of the way after the other.
@@ -221,13 +227,20 @@ impl Minimap {
         if pointed == atlas::PICTURE && button == Button::Left {
             self.atlas.press(at);
         }
+        if home::is_it(&pointed) && button == Button::Left {
+            self.home.press(at);
+        }
         let is_over = pointed == PICTURE;
         self.press = (is_over && is_free).then_some(Press { from: at, last: at, button, is_drag: false });
     }
 
     pub fn moved(&mut self, at: Point, stage: &Stage) {
-        let inside = stage.interface.picture_under().filter(|pointed| pointed.name == atlas::PICTURE);
-        self.atlas.moved(at, stage.interface.letters().1.max(f32::EPSILON), inside.map(|pointed| pointed.at));
+        let under = stage.interface.picture_under();
+        let inside =
+            |is_it: &dyn Fn(&str) -> bool| under.as_ref().filter(|under| is_it(&under.name)).map(|under| under.at);
+        let scale = stage.interface.letters().1.max(f32::EPSILON);
+        self.atlas.moved(at, scale, inside(&|name| name == atlas::PICTURE));
+        self.home.moved(at, scale, inside(&home::is_it));
         let Some(press) = self.press.as_mut().filter(|press| press.button == Button::Left) else { return };
         let scale = stage.interface.letters().1.max(f32::EPSILON);
         press.is_drag |= (at.x - press.from.x).hypot(at.y - press.from.y) >= DRAGGED * scale;
@@ -242,6 +255,7 @@ impl Minimap {
         let inside = stage.interface.picture_under().filter(|pointed| pointed.name == atlas::PICTURE);
         let inside = inside.map(|pointed| pointed.at);
         if button == Button::Left {
+            self.home.release();
             if let Some(to) = self.atlas.release(inside, stage) {
                 self.go(to);
             }

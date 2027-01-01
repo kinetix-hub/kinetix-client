@@ -17,6 +17,7 @@ use crate::arguments::Arguments;
 mod bosses;
 mod character;
 mod difficulty;
+mod houses;
 mod items;
 
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");

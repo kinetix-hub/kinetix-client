@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The day on which something is done with a house. -->
+<component name="houses-date" props="form text about">
+  <label class="house-name" text="{text}" />
+  <row class="house-day">
+    <select class="house-year" value="{cyclopedia-choice.houses.year}" items="{cyclopedia.houses.years}" /><label text="-" />
+    <select class="house-part" value="{cyclopedia-choice.houses.month}" items="{cyclopedia.houses.months}" /><label text="-" />
+    <select class="house-part" value="{cyclopedia-choice.houses.day}" items="{cyclopedia.houses.days}" />
+  </row>
+  <help class="danger" text="{tr('houses.wrong.' + form.wrong-date)}" if="{form.wrong-date}" />
+  <box class="house-between" />
+  <help text="{about}" />
+</component>

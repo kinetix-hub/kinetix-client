@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- To whom a house is given, when and for how much. -->
+<component name="houses-transfer" props="of form">
+  <houses-date form="{form}" text="{tr('houses.transfer-date')}" about="{tr('houses.help.transfer')}" />
+  <row class="house-field">
+    <label class="house-name" text="{tr('houses.to')}" />
+    <input id="house-to" class="house-person" value="{cyclopedia-choice.houses.to}" most="29" prompt="{tr('houses.to-prompt')}" />
+    <help class="danger" text="{tr('houses.wrong.empty')}" if="{form.wrong-to}" />
+    <box class="house-between" />
+    <help text="{tr('houses.help.to')}" />
+  </row>
+  <row class="house-field">
+    <label class="house-name" text="{tr('houses.transfer-price')}" />
+    <input id="house-price" class="house-amount" value="{cyclopedia-choice.houses.price}" most="11" limits="0 99999999999" prompt="{tr('houses.price-prompt')}" />
+    <box class="house-coin" />
+  </row>
+  <column class="house-facts" if="{of.is-guildhall}">
+    <row class="house-field"><label text="{tr('houses.guildhall')}" /><help text="{tr('houses.help.guildhall')}" /></row>
+    <row class="house-field">
+      <checkbox value="{cyclopedia-choice.houses.read}" text="{tr('houses.guildhall-read')}" />
+      <help class="danger" text="{tr('houses.wrong.empty')}" if="{form.wrong-read}" />
+    </row>
+  </column>
+</component>

@@ -21,6 +21,7 @@ balance > .usual > .line { position: absolute; left: 0; right: 0; top: 7px; heig
 balance > .coin { width: 12px; height: 12px; flex-shrink: 0; }
 balance > .coin.gold { width: 9px; height: 9px; background-image: url(components/balance/gold.png); }
 balance > .coin.bank { background-image: url(components/balance/bank.png); }
+balance > .coin.guild { background-image: url(components/balance/guild.png); }
 balance > .coin.tibia-coin { background-image: url(components/balance/tibia-coin.png); }
 balance > .coin.transferable { background-image: url(components/balance/transferable.png); }
 balance > .coin.charm-points { background-image: url(components/balance/charm-points.png); }

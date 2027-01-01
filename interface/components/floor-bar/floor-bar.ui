@@ -1,11 +1,12 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- The sixteen floors, and the one that is seen. `pull` is where its script, `floor-bar.luau`, finds the pointer: a window
-     that uses it is named there. -->
-<component name="floor-bar" props="pull floor">
+     that uses it is named there. `picture` is the name of another picture of the floors, when not all of them can be seen. -->
+<component name="floor-bar" props="pull floor picture">
   <box class="floors" pull="{pull}">
-    <box class="all" cell="{floor}" through="" />
+    <box class="all" cell="{floor}" through="" if="{!picture}" />
+    <picture class="all" of="{picture}" through="" if="{picture}" />
     <vertical-separator through="" />
-    <box class="floor {'at-' + floor}" through="" />
+    <box class="floor {'at-' + floor}" through="" if="{!(floor == none)}" />
   </box>
 </component>

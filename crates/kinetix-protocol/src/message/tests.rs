@@ -7,6 +7,7 @@ use super::*;
 use crate::bytes::Output;
 
 mod guild;
+mod houses;
 mod market;
 mod paper;
 mod quests;

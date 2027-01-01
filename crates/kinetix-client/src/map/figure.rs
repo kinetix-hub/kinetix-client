@@ -6,7 +6,7 @@
 use kinetix_assets::{Appearance, Appearances, Flags, Look};
 use kinetix_core::{Direction, Position};
 
-use super::land::{Creature, Item};
+use super::land::Creature;
 
 /// The color of each liquid, by its number: nothing, water, mana, beer, oil, blood, slime, mud, lemonade, milk, wine,
 /// health, urine, rum, fruit juice, coconut milk, tea, mead, ink, candy and chocolate.
@@ -118,8 +118,8 @@ pub fn figures<'a>(files: &'a Appearances, creature: &Creature, at: Position) ->
 }
 
 /// The side of the wall on this tile, which things that hang turn to.
-pub fn hook(appearances: &Appearances, items: &[Item]) -> u32 {
-    items.iter().filter_map(|item| appearances.object(item.id)).fold(0, |hook, object| match object.flags {
+pub fn hook<'a>(things: impl Iterator<Item = &'a Appearance>) -> u32 {
+    things.fold(0, |hook, object| match object.flags {
         flags if flags.has(Flags::HOOK_SOUTH) => 1,
         flags if flags.has(Flags::HOOK_EAST) => 2,
         _ => hook,

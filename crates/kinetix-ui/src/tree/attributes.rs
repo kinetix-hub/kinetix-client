@@ -125,8 +125,12 @@ impl Interface {
                 field.is_main = true;
                 return Ok(());
             }
-            // A component that was not given a thing shows none.
-            "of" if self.nodes[node].tag == "item" && value == Expression::Literal(Value::Nil) => return Ok(()),
+            // A component that was not given a thing or a picture shows none.
+            "of" if matches!(self.nodes[node].tag.as_str(), "item" | "picture")
+                && value == Expression::Literal(Value::Nil) =>
+            {
+                return Ok(());
+            }
             "of" if self.nodes[node].tag == "item" => {
                 let Expression::Path(path) = &value else {
                     return Err("needs the path of an item between braces, such as {inventory.head}".into());

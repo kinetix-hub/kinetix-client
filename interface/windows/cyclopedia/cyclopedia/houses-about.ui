@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How the chosen house is, and what can be done with it. -->
+<component name="houses-about" props="of">
+  <row class="house-head"><label class="house-heading" text="{tr('houses.about.' + of.kind)}" /><houses-signs of="{of}" /></row>
+  <column class="house-facts" if="{of.kind == 'auction'}">
+    <label class="house-told" text="{tr('houses.first-bid')}" if="{!of.best}" />
+    <column class="house-facts" if="{of.best}">
+      <houses-line name="{tr('houses.bidder')}" value="{of.best.by}" />
+      <houses-line name="{tr('houses.end')}" value="{of.best.ends}" whole="{of.best.whole-ends}" />
+      <houses-line class="of-gold" name="{tr('houses.best')}" value="{number(of.best.price)}" coin="{true}" />
+    </column>
+    <houses-line class="of-gold" name="{tr('houses.limit')}" value="{number(of.limit)}" coin="{true}" if="{of.limit}" />
+  </column>
+  <label class="house-told" text="{tr('houses.unrentable')}" if="{of.kind == 'empty'}" />
+  <label class="house-told" text="{tr('houses.unknown')}" if="{of.kind == 'updating'}" />
+  <column class="house-facts" if="{of.kind == 'rented'}">
+    <houses-line name="{tr('houses.tenant')}" value="{of.tenant}" />
+    <houses-line name="{tr('houses.paid')}" value="{of.paid}" whole="{of.whole-paid}" />
+    <label class="house-heading apart" text="{tr('houses.plans.' + of.plans)}" if="{of.plans}" />
+    <houses-line name="{tr('houses.to')}" value="{of.to}" if="{of.plans == 'transfer'}" />
+    <houses-line name="{tr('houses.date')}" value="{of.date}" whole="{of.whole-date}" if="{of.plans}" />
+    <houses-line class="of-price" name="{tr('houses.price')}" value="{number(of.price)}" coin="{true}" if="{of.plans == 'transfer'}" />
+  </column>
+  <box class="house-between" />
+  <row class="house-deeds">
+    <button class="house-deed short-{deed.is-short}" for="deed in of.deeds" set="{cyclopedia-choice.houses.form}" to="{deed.name}"
+      disabled="{deed.why}" hint="{deed.why}" text="{tr('houses.deeds.' + deed.name)}" />
+  </row>
+</component>

@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is filled in before something is done with the chosen house. -->
+<component name="houses-form" props="of form">
+  <label class="house-title" text="{tr('houses.titles.' + form.deed)}" />
+  <column class="house-form">
+    <column class="house-facts">
+      <label class="house-heading" text="{tr('houses.information')}" />
+      <houses-line name="{tr('houses.name')}" value="{of.name}" />
+      <houses-line name="{tr('houses.size')}" value="{tr('houses.square', size: number(of.size))}" />
+      <houses-line name="{tr('houses.beds')}" value="{of.beds}" />
+      <houses-line class="of-rent" name="{tr('houses.rent')}" value="{of.rent}" whole="{number(of.whole-rent)}" coin="{true}" />
+    </column>
+    <houses-bid of="{of}" form="{form}" if="{form.deed == 'bid'}" />
+    <houses-move of="{of}" form="{form}" if="{!(form.deed == 'bid')}" />
+    <box class="house-between" />
+    <row class="house-answers">
+      <button class="house-deed short-{form.is-short}" set="{cyclopedia-choice.houses.acts}" to="{true}" disabled="{!form.can}"
+        hint="{tr('houses.wrong.form-' + form.can)}" text="{tr('houses.deeds.' + form.deed)}" />
+      <button id="house-cancel" text="{tr('common.cancel')}" />
+    </row>
+  </column>
+</component>

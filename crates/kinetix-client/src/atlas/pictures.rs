@@ -43,11 +43,11 @@ pub struct Pictures {
 }
 
 impl Pictures {
-    /// The zones are opened right away, and the pieces when they are wanted.
-    pub fn start(world: Arc<WorldMap>, wake: Wake) -> std::io::Result<Self> {
+    /// The zones are opened right away, if there is a use for them, and the pieces when they are wanted.
+    pub fn start(world: Arc<WorldMap>, has_zones: bool, wake: Wake) -> std::io::Result<Self> {
         let (jobs, wanted) = sync_channel(MOST_WAITING);
         let (send, ready) = sync_channel(MOST_WAITING);
-        let zones = world.masks.len();
+        let zones = if has_zones { world.masks.len() } else { 0 };
         std::thread::Builder::new().name("atlas".into()).spawn(move || {
             while let Ok(wanted) = wanted.recv() {
                 let opened = match wanted {

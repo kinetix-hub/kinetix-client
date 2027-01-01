@@ -2,3 +2,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 help { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/help/mark.png); }
+help.warning { background-image: url(components/help/warning.png); }
+help.danger { background-image: url(components/help/danger.png); }

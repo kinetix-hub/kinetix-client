@@ -314,3 +314,17 @@ fn the_map_of_the_cyclopedia_is_asked_for_points_and_given_gold() {
         assert_eq!(Order::Atlas(request).write(), message, "{request:?}");
     }
 }
+
+#[test]
+fn what_is_done_with_a_house_says_which_one() {
+    let bytes = |request: HouseRequest| Order::Houses(request).write();
+    assert_eq!(bytes(HouseRequest::Show("Ab".into())), [0xAD, 0, 2, 0, b'A', b'b']);
+    assert_eq!(bytes(HouseRequest::Bid { house: 7, limit: 300 }), [0xAD, 1, 7, 0, 0, 0, 44, 1, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(bytes(HouseRequest::MoveOut { house: 7, date: 2 }), [0xAD, 2, 7, 0, 0, 0, 2, 0, 0, 0]);
+    let given = HouseRequest::Transfer { house: 7, date: 2, to: "B".into(), price: 5 };
+    assert_eq!(bytes(given), [0xAD, 3, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, b'B', 5, 0, 0, 0, 0, 0, 0, 0]);
+    let others = [HouseRequest::Keep(7), HouseRequest::CancelTransfer(7), HouseRequest::Accept(7)];
+    for (request, kind) in others.into_iter().chain([HouseRequest::Reject(7)]).zip(4..) {
+        assert_eq!(bytes(request), [0xAD, kind, 7, 0, 0, 0]);
+    }
+}

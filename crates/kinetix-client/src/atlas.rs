@@ -4,10 +4,13 @@
 //! The map of the Cyclopedia: the whole world as it is, what the character discovered of it and what is marked there.
 
 mod camera;
+mod floors;
+pub mod home;
 mod known;
 mod paint;
 mod pictures;
 mod pins;
+mod press;
 mod shown;
 mod taste;
 #[cfg(test)]
@@ -20,7 +23,7 @@ use std::time::{Duration, Instant};
 use kinetix_assets::Ground;
 use kinetix_core::{GROUND_FLOOR, Position};
 use kinetix_explored::{Explored, Marks};
-use kinetix_protocol::{AtlasNews, AtlasRequest, Order};
+use kinetix_protocol::{AtlasNews, AtlasRequest, HouseNews, Order};
 use kinetix_render::Point;
 use kinetix_ui::Value;
 
@@ -28,11 +31,12 @@ use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::minimap::Wake;
 use crate::stage::Stage;
-use camera::{Camera, HEIGHT, WIDTH};
+pub use camera::Camera;
 use known::Known;
 use paint::{Canvas, Looks, Manner, pixels_of};
 use pictures::Pictures;
 use pins::Pin;
+use press::Press;
 use taste::{Picked, Taste};
 use zones::Zones;
 
@@ -46,8 +50,6 @@ const DATA: &str = "cyclopedia.atlas";
 pub const CHOICE: &str = "cyclopedia-choice.atlas";
 /// What is kept of each character.
 const KEPT: &str = "atlas";
-/// How far the pointer goes with the button down before the map goes with it, in interface pixels.
-const DRAGGED: f32 = 3.0;
 /// Tiles to each side of the character where a click also walks.
 const REACH: u16 = 110;
 /// What is chosen gets lighter and darker again. ASSUMED(15.40): the unit of its time was not read.
@@ -63,12 +65,6 @@ const FOLDS: [&str; 3] = ["display", "navigation", "picked"];
 enum Deed {
     Donate { area: u16, gold: u32 },
     Reset(u16),
-}
-
-struct Press {
-    last: Point,
-    from: Point,
-    is_drag: bool,
 }
 
 /// What a picture of the world was made of.
@@ -128,14 +124,21 @@ pub struct Around<'a> {
 }
 
 fn put(stage: &mut Stage, name: &str, value: Value) {
-    let path = format!("{DATA}.{name}");
-    if stage.value(&path) != value {
-        stage.change(&path, value);
+    put_at(stage, &format!("{DATA}.{name}"), value);
+}
+
+fn put_at(stage: &mut Stage, path: &str, value: Value) {
+    if stage.value(path) != value {
+        stage.change(path, value);
     }
 }
 
 fn take(stage: &mut Stage, name: &str) -> Option<Value> {
-    let path = format!("{CHOICE}.{name}");
+    take_from(stage, CHOICE, name)
+}
+
+fn take_from(stage: &mut Stage, choice: &str, name: &str) -> Option<Value> {
+    let path = format!("{choice}.{name}");
     let value = Some(stage.value(&path)).filter(|value| *value != Value::Nil)?;
     stage.change(&path, Value::Nil);
     Some(value)
@@ -148,6 +151,10 @@ fn small(value: &Value) -> Option<u16> {
 impl Atlas {
     pub fn hear(&mut self, news: &AtlasNews) {
         self.known.hear(news);
+    }
+
+    pub fn hear_houses(&mut self, news: &HouseNews) {
+        self.known.hear_houses(news);
     }
 
     /// Nothing of who played stays for the next character.
@@ -192,14 +199,17 @@ impl Atlas {
     }
 
     fn begin(&mut self, now: Instant, around: &Around<'_>, wake: &Wake, stage: &mut Stage) {
-        let pictures = Pictures::start(around.game.world.clone(), wake.clone());
+        let pictures = Pictures::start(around.game.world.clone(), true, wake.clone());
         let Ok(pictures) = pictures.inspect_err(|error| eprintln!("the map of the world is not seen: {error}")) else {
             return;
         };
         self.taste = Taste::read(around.layouts.read_own(KEPT).as_ref());
         let mut camera = Camera::default();
-        if let Some(own) = around.own {
-            camera.center_on(own);
+        // A house that its page asked for, or where the character is.
+        let house = take_from(stage, "cyclopedia-choice", "shown-house").and_then(|house| house.number());
+        let house = house.and_then(|house| around.game.houses.find(house as u32)).map(|house| house.at);
+        if let Some(at) = house.or(around.own) {
+            camera.center_on(at);
         }
         let ground = if self.taste.ground == Ground::Seen { "seen" } else { "drawn" };
         let folds = FOLDS.into_iter().zip(self.taste.open).map(|(name, open)| (name, open.into()));
@@ -214,7 +224,7 @@ impl Atlas {
             pictures,
             zones: Zones::default(),
             camera,
-            canvas: Canvas::default(),
+            canvas: Canvas::new(camera.size),
             looks: Looks::open(stage.root()),
             pins: Vec::new(),
             chosen: Vec::new(),
@@ -235,24 +245,7 @@ impl Atlas {
 
     /// Does what the player asked for in the window.
     fn follow(&mut self, now: Instant, page: &mut Page, around: &Around<'_>, stage: &mut Stage) {
-        if let Some(floor) = take(stage, "floor").and_then(|floor| small(&floor)) {
-            page.camera.show(floor.min(u8::MAX.into()) as u8);
-        }
-        if let Some(floors) = take(stage, "floors").and_then(|floors| floors.number()) {
-            page.camera.show(page.camera.floor.saturating_add_signed(floors as i8));
-        }
-        if let Some(way) = take(stage, "way") {
-            let part = |name: &str| way.get(name).and_then(Value::number).unwrap_or(0.0) as i32;
-            match (part("x"), part("y"), around.own) {
-                (0, 0, Some(own)) => page.camera.center_on(own),
-                (x, y, _) => page.camera.scroll(x.signum(), y.signum()),
-            }
-        }
-        for (name, around) in [("zoom", None), ("wheel", page.pointer)] {
-            if let Some(steps) = take(stage, name).and_then(|steps| steps.number()) {
-                page.camera.zoom(steps as i32, around, now);
-            }
-        }
+        page.camera.obey(CHOICE, around.own, page.pointer, now, stage);
         match take(stage, "flip") {
             Some(Value::Text(name)) => match name.as_str() {
                 "people" => self.taste.people ^= true,
@@ -391,7 +384,8 @@ impl Atlas {
             };
             self.show(page, &around, stage);
         }
-        let pins = pins::all(&page.camera, &self.taste, world, &self.known, around.marks, around.own);
+        let pins =
+            pins::all(&page.camera, &self.taste, (world, &around.game.houses), &self.known, around.marks, around.own);
         let has_pins = page.pins != pins;
         page.pins = pins;
         self.point(page, around.game, stage);
@@ -405,7 +399,7 @@ impl Atlas {
         let due = if turns || has_choice { Some(FRAME) } else { pulses.then_some(PULSE) };
         page.light_at = due.map(|after| now + after);
         let pixels = page.canvas.finish(&page.chosen, page.light, &page.pins, &page.looks);
-        stage.images.draw(PICTURE, WIDTH, HEIGHT, pixels);
+        stage.images.draw(PICTURE, page.camera.size.0, page.camera.size.1, pixels);
         true
     }
 
@@ -455,24 +449,19 @@ impl Atlas {
     pub fn moved(&mut self, at: Point, scale: f32, inside: Option<Point>) {
         let Some(page) = &mut self.page else { return };
         page.pointer = inside;
-        let Some(press) = &mut page.press else { return };
-        let far = DRAGGED * scale;
-        press.is_drag |= (at.x - press.from.x).abs() > far || (at.y - press.from.y).abs() > far;
-        if press.is_drag {
-            let moved = |last: f32, at: f32| f64::from((last - at) / scale);
-            page.camera.drag(moved(press.last.x, at.x), moved(press.last.y, at.y));
-            press.last = at;
+        if let Some((x, y)) = page.press.as_mut().and_then(|press| press.moved(at, scale)) {
+            page.camera.drag(x, y);
         }
     }
 
     pub fn press(&mut self, at: Point) {
         if let Some(page) = &mut self.page {
-            page.press = Some(Press { last: at, from: at, is_drag: false });
+            page.press = Some(Press::new(at));
         }
     }
 
     /// Returns where the character goes, when the click was for that too.
-    pub fn release(&mut self, inside: Option<Point>, stage: &Stage) -> Option<Position> {
+    pub fn release(&mut self, inside: Option<Point>, stage: &mut Stage) -> Option<Position> {
         let page = self.page.as_mut()?;
         let press = page.press.take()?;
         // A name was pressed.
@@ -482,6 +471,10 @@ impl Atlas {
         let passage = pins::under(at, &passages.cloned().collect::<Vec<_>>(), &page.looks).map(|pin| pin.tile);
         if let Some(passage) = passage {
             self.taste.picked = Some(Picked::Passage(passage));
+            return None;
+        }
+        if let Some(pins::Says::House(house, _)) = pins::under(at, &page.pins, &page.looks).map(|pin| &pin.says) {
+            stage.change("cyclopedia-choice.house", (*house).into());
             return None;
         }
         if page.camera.floor <= GROUND_FLOOR {

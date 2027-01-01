@@ -38,6 +38,7 @@ pub struct Catalog {
     races: Option<Box<str>>,
     world: Option<Box<str>>,
     chart: Option<Box<str>>,
+    blueprints: Option<Box<str>>,
     sheets: Vec<SheetFile>,
 }
 
@@ -51,22 +52,21 @@ impl Catalog {
 
     fn read(folder: &Path, text: &[u8]) -> Result<Self, String> {
         let entries: Vec<Entry> = serde_json::from_slice(text).map_err(|error| error.to_string())?;
-        let (mut appearances, mut races, mut world, mut chart) = (None, None, None, None);
+        let (mut appearances, mut races, mut world, mut chart, mut blueprints) = (None, None, None, None, None);
         let mut sheets = Vec::new();
         for entry in entries {
-            if !matches!(entry.kind.as_str(), "appearances" | "staticdata" | "sprite" | "map" | "fullmap") {
-                continue;
-            }
-            if !is_name(&entry.file) {
-                return Err(format!("'{}' is not the name of a file of this folder", entry.file));
-            }
             let only = match entry.kind.as_str() {
                 "appearances" => Some(&mut appearances),
                 "staticdata" => Some(&mut races),
+                "staticmapdata" => Some(&mut blueprints),
                 "map" => Some(&mut world),
                 "fullmap" => Some(&mut chart),
-                _ => None,
+                "sprite" => None,
+                _ => continue,
             };
+            if !is_name(&entry.file) {
+                return Err(format!("'{}' is not the name of a file of this folder", entry.file));
+            }
             if let Some(only) = only {
                 *only = Some(entry.file.into_boxed_str());
                 continue;
@@ -84,14 +84,14 @@ impl Catalog {
         sheets.sort_unstable_by_key(|sheet| sheet.first);
         sheets.shrink_to_fit();
         let appearances = appearances.ok_or("it has no appearances")?;
-        Ok(Self { folder: folder.to_owned(), appearances, races, world, chart, sheets })
+        Ok(Self { folder: folder.to_owned(), appearances, races, world, chart, blueprints, sheets })
     }
 
     pub(crate) fn appearances(&self) -> PathBuf {
         self.folder.join(&*self.appearances)
     }
 
-    /// The file with the names of the creatures, if there is one.
+    /// The file with the names of the creatures and the houses, if there is one.
     pub(crate) fn races(&self) -> Option<PathBuf> {
         self.races.as_ref().map(|file| self.folder.join(&**file))
     }
@@ -99,6 +99,11 @@ impl Catalog {
     /// The file that says what there is on the map of the world, if there is one.
     pub(crate) fn world(&self) -> Option<PathBuf> {
         self.world.as_ref().map(|file| self.folder.join(&**file))
+    }
+
+    /// The file with what is built in each house, if there is one.
+    pub fn blueprints(&self) -> Option<PathBuf> {
+        self.blueprints.as_ref().map(|file| self.folder.join(&**file))
     }
 
     /// The picture of the whole world, as if drawn on old paper.

@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How much the character would pay for a house. -->
+<component name="houses-bid" props="of form">
+  <label class="house-heading" text="{tr('houses.auction')}" />
+  <label text="{tr('houses.no-bid')}" if="{!of.best}" />
+  <column class="house-facts" if="{of.best}">
+    <houses-line name="{tr('houses.bidder')}" value="{of.best.by}" />
+    <houses-line name="{tr('houses.end')}" value="{of.best.whole-ends}" />
+    <houses-line class="of-bid" name="{tr('houses.best')}" value="{number(of.best.price)}" coin="{true}" />
+  </column>
+  <houses-line class="of-bid" name="{tr('houses.limit')}" value="{number(of.limit)}" coin="{true}" if="{of.limit}" />
+  <row class="house-field">
+    <label class="house-name" text="{tr('houses.set-limit')}" />
+    <input id="house-limit" class="house-amount wrong-{form.wrong-limit}" value="{cyclopedia-choice.houses.limit}" most="11" limits="0 99999999999"
+      prompt="{tr('houses.limit-prompt')}" />
+    <box class="house-coin" />
+    <help class="danger" text="{tr('houses.wrong.poor')}" if="{form.wrong-limit == 'poor'}" />
+    <help class="danger" text="{tr('houses.wrong.high')}" if="{form.wrong-limit == 'high'}" />
+    <help class="warning" text="{tr('houses.wrong.low')}" if="{form.wrong-limit == 'low'}" />
+    <box class="house-between" />
+    <help text="{tr('houses.help.bid')}" />
+  </row>
+  <label class="house-last" text="{tr('houses.notes.bid-at', end: of.best.whole-ends, rent: of.rent)}" if="{of.best}" />
+  <label class="house-last" text="{tr('houses.notes.bid', rent: of.rent)}" if="{!of.best}" />
+</component>

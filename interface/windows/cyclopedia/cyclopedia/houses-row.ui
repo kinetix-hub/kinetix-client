@@ -1,0 +1,26 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A house in the list. -->
+<component name="houses-row" props="of">
+  <column class="house-frame" through="">
+    <label class="house-title" text="{of.name}" />
+    <row class="house-words">
+      <label class="house-caption" text="{tr('houses.size')}" />
+      <label class="house-size" text="{tr('houses.square', size: number(of.size))}" />
+      <label class="house-caption" text="{tr('houses.beds')}" />
+      <label class="house-beds" text="{of.beds}" />
+      <label class="house-caption" text="{tr('houses.rent')}" />
+      <row class="house-rent"><label class="house-gold" text="{of.rent}" hint="{number(of.whole-rent)}" /><box class="house-coin" /></row>
+      <box class="house-between" />
+      <houses-signs of="{of}" />
+    </row>
+    <row class="house-words">
+      <label class="house-caption" text="{tr('houses.state')}" />
+      <label class="house-status" text="{of.status}" />
+      <row class="house-bid" if="{of.best}">
+        <label text="{tr('houses.bid')}" /><label class="house-gold" text="{of.best.bid}" /><box class="house-coin" />
+        <label class="house-ends" text="{tr('houses.ends', left: of.best.ends)}" />
+      </row>
+    </row>
+  </column>
+</component>

@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use kinetix_core::Position;
-use kinetix_protocol::{AreaShare, AtlasNews, Donated, Dweller, Occurrence};
+use kinetix_protocol::{AreaShare, AtlasNews, Donated, Dweller, HouseNews, HouseState, Occurrence};
 
 /// Much more than the world has of anything. What comes after is not kept.
 const MOST: usize = 2000;
@@ -46,6 +46,9 @@ pub struct Known {
     pub price: u64,
     /// The subarea that the character discovers now, or 0.
     pub current: u16,
+    /// The houses of the character, and the ones that anyone can bid for.
+    pub own_houses: HashSet<u32>,
+    pub auctioned: HashSet<u32>,
     /// How much faster the character walks in what it discovered.
     pub speed: u16,
     /// Goes up when something changes.
@@ -103,6 +106,29 @@ impl Known {
             }
             AtlasNews::Here(subarea) => self.current = *subarea,
             AtlasNews::Speed(speed) => self.speed = *speed,
+        }
+    }
+
+    pub fn hear_houses(&mut self, news: &HouseNews) {
+        match news {
+            HouseNews::Limits(limits) => {
+                self.own_houses = limits.own.iter().take(MOST).copied().collect();
+                self.auctioned = limits.auctioned.iter().take(MOST).copied().collect();
+            }
+            HouseNews::Listed(all) => {
+                for listing in all {
+                    let is_own = matches!(&listing.state, HouseState::Rented(tenancy, _) if tenancy.own.is_some());
+                    let is_auctioned = matches!(listing.state, HouseState::Auctioned { .. });
+                    for (known, is_one) in [(&mut self.own_houses, is_own), (&mut self.auctioned, is_auctioned)] {
+                        if !is_one {
+                            known.remove(&listing.house);
+                        } else if known.len() < MOST {
+                            known.insert(listing.house);
+                        }
+                    }
+                }
+            }
+            HouseNews::Done(_) => {}
         }
     }
 
@@ -174,6 +200,8 @@ impl Known {
 
 #[cfg(test)]
 mod tests {
+    use kinetix_protocol::{HouseLimits, HouseListing, HousePlans, Tenancy};
+
     use super::*;
 
     const AT: Position = Position { x: 9, y: 9, z: 7 };
@@ -228,5 +256,22 @@ mod tests {
             told(&[AtlasNews::Donations { price: 90, areas: vec![donated(1, 5), donated(2, 60), donated(3, 0)] }]);
         assert_eq!(known.donations().iter().map(|donated| donated.area).collect::<Vec<_>>(), [2, 1]);
         assert_eq!((known.price, known.is_improved(2), known.is_improved(1), known.donated(9)), (90, true, false, 0));
+    }
+
+    #[test]
+    fn a_house_changes_its_mark_with_what_is_told_of_it() {
+        let mut known = Known::default();
+        let limits = HouseLimits { own: vec![1], auctioned: vec![2, 3], ..HouseLimits::default() };
+        known.hear_houses(&HouseNews::Limits(limits));
+        let tenancy = Tenancy { owner: "Bob".into(), paid_until: 0, own: Some((0, 0)) };
+        let states = [
+            (1, HouseState::Empty),
+            (2, HouseState::Rented(tenancy, HousePlans::Stay)),
+            (4, HouseState::Auctioned { best: None, limit: None, refusal: 0 }),
+        ];
+        let listed = states.map(|(house, state)| HouseListing { house, is_rentable: true, state });
+        known.hear_houses(&HouseNews::Listed(listed.into()));
+        assert_eq!(known.own_houses, HashSet::from([2]));
+        assert_eq!(known.auctioned, HashSet::from([3, 4]));
     }
 }

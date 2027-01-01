@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The chosen house on the map, and the ways to go around it. -->
+<component name="houses-view">
+  <box class="house-room">
+    <box class="house-seen">
+      <picture class="house-picture land" of="house-land" through="" if="{cyclopedia.houses.seen}" />
+      <picture class="house-picture" of="house" if="{cyclopedia.houses.seen}" />
+      <label class="house-unseen" text="{tr('houses.none-chosen')}" if="{!cyclopedia.houses.seen}" />
+    </box>
+  </box>
+  <column class="house-ways">
+    <compass time="{minimap.time}" />
+    <row class="house-steps">
+      <column class="house-zoom">
+        <zoom-button way="out" hint="{tr('map.zoom-out')}" />
+        <zoom-button way="in" hint="{tr('map.zoom-in')}" />
+        <box class="house-to-map" hint="{tr('houses.show-on-map')}" />
+      </column>
+      <floor-bar pull="{cyclopedia-choice.home.pull}" floor="{cyclopedia.home.floor}" picture="house-floors" hint="{tr('map.floor')}" />
+    </row>
+  </column>
+</component>

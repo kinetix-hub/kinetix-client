@@ -385,7 +385,7 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "character" }, { name = "bosstiary" }, { name = "boss-slots" }, { name = "archive" }]
+tabs = [{ name = "items" }, { name = "bestiary" }, { name = "charms" }, { name = "map" }, { name = "houses" }, { name = "character" }, { name = "bosstiary" }, { name = "boss-slots" }, { name = "archive" }]
 has-points = true
 has-gold = true
 can-back = false
@@ -893,7 +893,23 @@ worth = 8000
 grade = 2
 has-premium = true
 
+[cyclopedia.houses]
+towns = ["", "Carlin", "Thais"]
+states = ["all", "auctioned", "rented"]
+sorts = ["name", "size", "rent", "bid", "end"]
+bank = 1234567
+seen = 2
+rows = [
+    { number = 1, name = "Harbour Lane 1", size = 30, beds = 2, rent = "50 k", whole-rent = 50000, signs = [], about = "", status = "auctioned", best = { bid = "999,999", ends = "6d 23h 59min" } },
+    { number = 2, name = "Harbour Lane 2, Upper Flat", size = 1240, beds = 12, rent = "1 kk", whole-rent = 1200000, signs = [{ name = "own", place = 5 }, { name = "leaving", place = 16 }, { name = "shop", place = 15 }, { name = "renewed", place = 18 }], about = "Near the depot.", status = "rented by Sir Long Name Of The Lions" },
+    { number = 3, name = "Harbour Lane 3", size = 18, beds = 1, rent = "8,000", whole-rent = 8000, signs = [], about = "", status = "auctioned (no bid yet)" },
+    { number = 4, name = "Harbour Lane 4", size = 18, beds = 1, rent = "8,000", whole-rent = 8000, signs = [], about = "", status = "empty" },
+    { number = 5, name = "Harbour Lane 5", size = 18, beds = 1, rent = "8,000", whole-rent = 8000, signs = [], about = "", status = "updating" },
+]
+about = { kind = "rented", name = "Harbour Lane 2, Upper Flat", size = 1240, beds = 12, rent = "1 kk", whole-rent = 1200000, signs = [{ name = "own", place = 5 }, { name = "leaving", place = 16 }], about = "Near the depot.", tenant = "Sir Long Name Of The Lions", paid = "Jan 28, 10:00 CET", whole-paid = "2027-01-28, 10:00 CET", plans = "transfer", date = "Jan 05, 10:00 CET", whole-date = "2027-01-05, 10:00 CET", to = "Ana da Silva", price = 25000000, deeds = [{ name = "cancel-transfer", is-short = false, why = "" }] }
+
 [cyclopedia-choice]
+houses = { town = "Thais", state = "all", sort = "name", kind = "houses", chosen = 2 }
 titles = { filter = "all", search = "" }
 archive = { tab = "combat", chosen = 2, search = "", filters = false, filter = { knight = true, druid = true, all-vocations = false } }
 items = { kind = "swords", search = "", class = "all", chosen = "3280:0", source = "npc", own = "", is-listed = true, deal = "buyerHaroun" }

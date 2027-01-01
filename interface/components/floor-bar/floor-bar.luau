@@ -8,20 +8,28 @@ local LAST = 15
 -- The ground: over it a click goes up, and under it down.
 local MIDDLE = 7
 
--- The windows that have one: where the pointer and the floor are, and who shows another floor.
-local WINDOWS = {
-    minimap = { pull = "minimap.pull", floor = "minimap.floor", show = game.show_floor },
-    cyclopedia = {
-        pull = "cyclopedia-choice.atlas.pull",
-        floor = "cyclopedia.atlas.floor",
+-- A bar of the Cyclopedia, which has more than one map.
+local function of_page(inside, page)
+    return {
+        window = "cyclopedia",
+        inside = inside,
+        pull = "cyclopedia-choice." .. page .. ".pull",
+        floor = "cyclopedia." .. page .. ".floor",
         show = function(floor)
-            state.set("cyclopedia-choice.atlas.floor", floor)
+            state.set("cyclopedia-choice." .. page .. ".floor", floor)
         end,
-    },
+    }
+end
+
+-- Every bar: the window and what it is in, where the pointer and the floor are, and who shows another floor.
+local BARS = {
+    { window = "minimap", inside = "floor-bar", pull = "minimap.pull", floor = "minimap.floor", show = game.show_floor },
+    of_page("map-navigation", "atlas"),
+    of_page("houses-view", "home"),
 }
 
-for name, bar in WINDOWS do
-    local window = ui.window(name)
+for _, bar in BARS do
+    local window = ui.window(bar.window)
 
     local function show(floor)
         bar.show(math.clamp(floor, 0, LAST))
@@ -31,11 +39,11 @@ for name, bar in WINDOWS do
         return state.get(bar.floor) or MIDDLE
     end
 
-    window:on("wheel-up", ".floors", function()
+    window:on("wheel-up", bar.inside .. " .floors", function()
         show(floor() - 1)
     end)
 
-    window:on("wheel-down", ".floors", function()
+    window:on("wheel-down", bar.inside .. " .floors", function()
         show(floor() + 1)
     end)
 

@@ -44,15 +44,19 @@ impl<'a> Field<'a> {
         }
     }
 
+    pub fn bytes(self) -> Result<&'a [u8]> {
+        match self {
+            Self::Bytes(bytes) => Ok(bytes),
+            _ => Err("expected a group of fields"),
+        }
+    }
+
     pub fn is_true(self) -> bool {
         matches!(self, Self::Number(number) if number != 0)
     }
 
     pub fn message(self) -> Result<Fields<'a>> {
-        match self {
-            Self::Bytes(bytes) => Ok(Fields { rest: bytes }),
-            _ => Err("expected a group of fields"),
-        }
+        Ok(Fields { rest: self.bytes()? })
     }
 
     /// A repeated number, written one by one or all together.

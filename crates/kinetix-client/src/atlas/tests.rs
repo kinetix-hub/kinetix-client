@@ -6,7 +6,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use kinetix_assets::WorldMap;
+use kinetix_assets::{Houses, WorldMap};
 use kinetix_protocol::{AreaShare, Donated, Message};
 
 use super::camera::START;
@@ -217,4 +217,20 @@ fn the_bar_of_floors_goes_below_the_surface() {
         (player.told("floor"), player.told("is-below"), player.told("names.0.name")),
         ("8".into(), "true".into(), String::new())
     );
+}
+
+#[test]
+fn the_map_goes_to_a_house_that_its_page_shows() {
+    let mut player = Explorer::new("en");
+    let before = player.name_at();
+    let at = group(6, &[&[8][..], &long(START.x + 30), &[16], &long(START.y), &[24, 7]].concat());
+    let house = group(4, &[&[8, 5][..], &group(2, b"Inn"), &at].concat());
+    player.game.houses = Houses::read(&house).unwrap();
+    player.stage.change(TAB, "houses".into());
+    player.step();
+    player.stage.change("cyclopedia-choice.shown-house", 5_u32.into());
+    player.stage.change(TAB, "map".into());
+    player.step();
+    assert!(player.name_at().0 < before.0, "what was in the middle is at the left of the house now");
+    assert_eq!(player.stage.value("cyclopedia-choice.shown-house"), Value::Nil);
 }

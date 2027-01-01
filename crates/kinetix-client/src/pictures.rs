@@ -4,6 +4,7 @@
 //! The items that are seen in the windows. Their sprites are opened in another thread, apart from the ones of the map.
 
 pub mod figures;
+pub mod home;
 mod pieces;
 pub mod preview;
 mod remote;
@@ -22,6 +23,7 @@ use crate::map::Figure;
 use crate::options::LootColor;
 use crate::prices::Prices;
 use figures::Figures;
+use home::HousePicture;
 use preview::SpellPreview;
 use remote::Remote;
 
@@ -74,6 +76,8 @@ pub struct ItemPictures {
     pub preview: SpellPreview,
     /// The previews of who is being dressed.
     pub figures: Figures,
+    /// What is built in a house.
+    pub home: HousePicture,
     /// When one of them changes.
     next: Option<Instant>,
     /// What things are worth, and how the player wants to see it.
@@ -99,6 +103,7 @@ impl ItemPictures {
             remote: Remote::default(),
             preview: SpellPreview::default(),
             figures: Figures::default(),
+            home: HousePicture::default(),
             next: None,
             prices: Rc::default(),
             loot_color: LootColor::None,
@@ -112,10 +117,10 @@ impl ItemPictures {
     /// Before everything is painted again: keeps what is ready.
     pub fn begin(&mut self, images: &mut Images) {
         while let Some(loaded) = self.loader.take() {
-            let is_for_preview = loaded
-                .sprite
-                .as_ref()
-                .is_ok_and(|sprite| self.preview.hear(loaded.id, sprite) | self.figures.hear(loaded.id, sprite));
+            let is_for_preview = loaded.sprite.as_ref().is_ok_and(|sprite| {
+                let in_scene = self.preview.hear(loaded.id, sprite) | self.figures.hear(loaded.id, sprite);
+                self.home.hear(loaded.id, sprite) | in_scene
+            });
             if is_for_preview && !self.pieces_wanted.contains(&loaded.id) {
                 continue;
             }
@@ -141,6 +146,7 @@ impl ItemPictures {
         self.wanted.extend(missing);
         let (missing, turns) = self.figures.draw(&self.files, &self.broken, images);
         self.wanted.extend(missing);
+        self.wanted.extend(self.home.draw(&self.files, &self.broken, images));
         self.next = Instant::now().checked_add(changes.min(turns));
     }
 

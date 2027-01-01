@@ -3,6 +3,7 @@
 
 gold = "Moedas de ouro"
 bank = "Ouro no banco"
+guild = "Ouro no banco da guilda"
 tibia-coin = "Tibia Coins"
 transferable = "Tibia Coins transferíveis"
 cosmetic-token = "Cosmetic Tokens"

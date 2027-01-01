@@ -3,6 +3,7 @@
 
 gold = "Gold Coins"
 bank = "Gold stored in your bank"
+guild = "Gold stored in your guild bank"
 tibia-coin = "Tibia Coins"
 transferable = "Transferable Tibia Coins"
 cosmetic-token = "Cosmetic Tokens"

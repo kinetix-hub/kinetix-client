@@ -8,6 +8,7 @@
     <bestiary-page if="{cyclopedia-choice.tab == 'bestiary'}" />
     <charms-page if="{cyclopedia-choice.tab == 'charms'}" />
     <map-page if="{cyclopedia-choice.tab == 'map'}" />
+    <houses-page if="{cyclopedia-choice.tab == 'houses'}" />
     <character-page of="{cyclopedia.character}" if="{cyclopedia-choice.tab == 'character'}" />
     <bosstiary-page if="{cyclopedia-choice.tab == 'bosstiary'}" />
     <boss-slots-page if="{cyclopedia-choice.tab == 'boss-slots'}" />
@@ -18,11 +19,14 @@
     <balance class="wide" amount="{cyclopedia.purse.gold}" coin="gold" if="{cyclopedia.has-gold}" />
     <balance class="wide" amount="{cyclopedia.purse.points}" all="{cyclopedia.purse.all-points}" coin="charm-points" if="{cyclopedia.has-points}" />
     <balance class="wide" amount="{cyclopedia.purse.echoes}" all="{cyclopedia.purse.all-echoes}" coin="charm-echoes" if="{cyclopedia.has-points}" />
+    <balance class="wide" amount="{cyclopedia.houses.bank}" coin="bank" if="{cyclopedia-choice.tab == 'houses'}" />
+    <balance class="wide" amount="{cyclopedia.houses.guild-bank}" coin="guild" if="{!(cyclopedia.houses.guild-bank == none)}" />
     <button id="manage-loot" if="{cyclopedia-choice.tab == 'items'}" text="{tr('cyclopedia.manage-containers')}" />
     <button id="tracker" if="{cyclopedia-choice.tab == 'bestiary'}" text="{tr('cyclopedia.tracker')}" />
     <button id="archive-assign" if="{cyclopedia-choice.tab == 'archive'}" set="{cyclopedia-choice.assigns}" to="{true}"
       disabled="{!cyclopedia.archive.about}" text="{tr('archive.assign')}" />
     <box class="between" />
+    <button id="refresh-houses" if="{cyclopedia-choice.tab == 'houses'}" text="{tr('houses.refresh')}" />
     <button id="back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.can-back}" text="{tr('cyclopedia.back')}" />
     <button id="close" text="{tr('common.close')}" />
   </row>

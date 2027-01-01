@@ -8,7 +8,7 @@ use kinetix_explored::ICONS;
 use kinetix_protocol::Occurrence;
 use kinetix_ui::Value;
 
-use super::camera::{Camera, HEIGHT, WIDTH};
+use super::camera::Camera;
 use super::known::{Known, Progress};
 use super::pins::Says;
 use super::taste::{Picked, Taste};
@@ -47,7 +47,7 @@ pub fn names(camera: &Camera, world: &WorldMap, known: &Known, picked: Option<Pi
         let Some(label) = region.label.filter(|_| opacity > 0.0) else { continue };
         let (x, y) = camera.place_of(label);
         let is_near = |at: i32, size: u32| (-AROUND..size as i32 + AROUND).contains(&at);
-        if !is_near(x, WIDTH) || !is_near(y, HEIGHT) {
+        if !is_near(x, camera.size.0) || !is_near(y, camera.size.1) {
             continue;
         }
         let number = region.number;
@@ -100,7 +100,7 @@ pub fn filters(taste: &Taste) -> Value {
 pub fn said(says: &Says, world: &WorldMap, words: Words<'_>) -> String {
     match says {
         Says::Text(text) => text.clone(),
-        Says::Phrase(phrase) => words(phrase, &[]),
+        Says::Phrase(phrase) | Says::House(_, phrase) => words(phrase, &[]),
         Says::Passage(subareas) => {
             let names: Vec<_> = subareas.iter().map(|subarea| named(world.region(*subarea))).collect();
             words("map.passage-to", &[("names", names.join(", ").into())])

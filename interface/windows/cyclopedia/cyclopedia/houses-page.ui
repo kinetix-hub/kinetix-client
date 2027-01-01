@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The houses of a town: which ones, the one that is chosen and all of the others. -->
+<component name="houses-page">
+  <column class="houses-page">
+    <column class="house-filter">
+      <row class="house-filters">
+        <select value="{cyclopedia-choice.houses.town}" items="{cyclopedia.houses.towns}" none="{tr('houses.own')}" />
+        <select value="{cyclopedia-choice.houses.state}" items="{cyclopedia.houses.states}" texts="houses.states" />
+        <select value="{cyclopedia-choice.houses.sort}" items="{cyclopedia.houses.sorts}" texts="houses.sorts" />
+      </row>
+      <row class="house-kinds">
+        <radio text="{tr('houses.kinds.houses')}" value="{cyclopedia-choice.houses.kind}" option="houses" />
+        <radio text="{tr('houses.kinds.guildhalls')}" value="{cyclopedia-choice.houses.kind}" option="guildhalls" />
+      </row>
+    </column>
+    <row class="house-sheet">
+      <column class="house-side">
+        <houses-view />
+        <houses-about of="{cyclopedia.houses.about}" if="{cyclopedia.houses.about}" />
+      </column>
+      <box class="house-list" if="{!cyclopedia.houses.form}">
+        <column class="house-rows">
+          <houses-row for="house in cyclopedia.houses.rows" of="{house}" set="{cyclopedia-choice.houses.chosen}" to="{house.number}"
+            checked="{house.number == cyclopedia-choice.houses.chosen}" reveal="{house.number == cyclopedia-choice.houses.chosen}" />
+        </column>
+        <column class="house-none" through="" if="{!cyclopedia.houses.seen}"><label text="{tr('houses.none')}" /></column>
+      </box>
+      <houses-form of="{cyclopedia.houses.about}" form="{cyclopedia.houses.form}" if="{cyclopedia.houses.form}" />
+    </row>
+  </column>
+</component>

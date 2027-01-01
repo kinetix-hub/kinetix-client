@@ -1,0 +1,18 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who leaves a house and when: everything that is not a bid. -->
+<component name="houses-move" props="of form">
+  <label class="house-heading" text="{tr('houses.move')}" if="{form.deed == 'move-out'}" />
+  <label class="house-heading" text="{tr('houses.move')}" if="{form.deed == 'keep'}" />
+  <label class="house-heading" text="{tr('houses.transfer')}" if="{!(form.deed == 'move-out') == !(form.deed == 'keep')}" />
+  <houses-line name="{tr('houses.paid')}" value="{of.whole-paid}" />
+  <houses-date form="{form}" text="{tr('houses.move-date')}" about="{tr('houses.help.move-out')}" if="{form.deed == 'move-out'}" />
+  <houses-line name="{tr('houses.move-date')}" value="{of.whole-date}" if="{form.deed == 'keep'}" />
+  <houses-transfer of="{of}" form="{form}" if="{form.deed == 'transfer'}" />
+  <column class="house-facts" if="{of.plans == 'transfer'}">
+    <houses-line name="{tr('houses.to')}" value="{of.to}" />
+    <houses-line name="{tr('houses.transfer-date')}" value="{of.whole-date}" />
+    <houses-line class="of-price" name="{tr('houses.price')}" value="{number(of.price)}" coin="{true}" />
+  </column>
+  <label class="house-last" text="{tr('houses.notes.' + form.deed)}" />
+</component>

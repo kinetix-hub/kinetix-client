@@ -3,12 +3,12 @@
 
 //! What is marked on the map: who is there, the marks of the player, the passages and everything else.
 
-use kinetix_assets::WorldMap;
+use kinetix_assets::{Houses, WorldMap};
 use kinetix_core::{GROUND_FLOOR, Position};
 use kinetix_explored::{ICONS, Marks};
 use kinetix_render::Point;
 
-use super::camera::{Camera, HEIGHT, WIDTH};
+use super::camera::Camera;
 use super::known::Known;
 use super::paint::Looks;
 use super::taste::{Picked, Taste};
@@ -23,6 +23,7 @@ pub enum Look {
     Person,
     Passage,
     ChosenPassage,
+    House,
     Mark,
     Point,
     Raid,
@@ -30,14 +31,15 @@ pub enum Look {
 }
 
 impl Look {
-    pub const ALL: [Self; 7] =
-        [Self::Person, Self::Passage, Self::ChosenPassage, Self::Mark, Self::Point, Self::Raid, Self::Own];
+    pub const ALL: [Self; 8] =
+        [Self::Person, Self::Passage, Self::ChosenPassage, Self::House, Self::Mark, Self::Point, Self::Raid, Self::Own];
 
     pub fn file(self) -> &'static str {
         match self {
             Self::Person => "windows/cyclopedia/cyclopedia/map-person.png",
             Self::Passage => "windows/cyclopedia/cyclopedia/map-passage.png",
             Self::ChosenPassage => "windows/cyclopedia/cyclopedia/map-passage-chosen.png",
+            Self::House => "windows/cyclopedia/cyclopedia/map-houses.png",
             Self::Mark => "components/map-mark-icon/marks.png",
             Self::Point => "windows/cyclopedia/cyclopedia/map-point.png",
             Self::Raid => "windows/cyclopedia/cyclopedia/map-raid.png",
@@ -46,7 +48,7 @@ impl Look {
     }
 
     pub fn has_many(self) -> bool {
-        self == Self::Mark
+        matches!(self, Self::Mark | Self::House)
     }
 }
 
@@ -57,6 +59,8 @@ pub enum Says {
     /// The name of a text of the languages.
     Phrase(&'static str),
     Passage(Vec<u16>),
+    /// A house, and the name of the text that says how it is.
+    House(u32, &'static str),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,7 +79,7 @@ pub struct Pin {
 pub fn all(
     camera: &Camera,
     taste: &Taste,
-    world: &WorldMap,
+    (world, houses): (&WorldMap, &Houses),
     known: &Known,
     marks: &Marks,
     own: Option<Position>,
@@ -88,7 +92,14 @@ pub fn all(
         }
         let at = camera.place_of(tile);
         let is_near = |at: i32, size: u32| (-AROUND..size as i32 + AROUND).contains(&at);
-        (is_near(at.0, WIDTH) && is_near(at.1, HEIGHT)).then_some(Pin { look, figure, at, tile, is_far, says })
+        (is_near(at.0, camera.size.0) && is_near(at.1, camera.size.1)).then_some(Pin {
+            look,
+            figure,
+            at,
+            tile,
+            is_far,
+            says,
+        })
     };
     let mut pins = Vec::new();
     if taste.people {
@@ -101,6 +112,18 @@ pub fn all(
         passages.sort_by_key(|(at, _)| (at.z, at.y, at.x));
         let look = |at| if taste.picked == Some(Picked::Passage(at)) { Look::ChosenPassage } else { Look::Passage };
         pins.extend(passages.into_iter().filter_map(|(at, to)| pin(look(*at), 0, *at, Says::Passage(to.clone()))));
+    }
+    if taste.houses {
+        // ASSUMED(15.40): their places among the other marks.
+        let houses = houses.iter().filter_map(|house| {
+            let (figure, phrase) = match house.number {
+                own if known.own_houses.contains(&own) => (0, "map.house.own"),
+                number if known.auctioned.contains(&number) => (1, "map.house.auctioned"),
+                _ => (2, "map.house.rented"),
+            };
+            pin(Look::House, figure, house.at, Says::House(house.number, phrase))
+        });
+        pins.extend(houses.take(MOST));
     }
     let floors = if camera.floor > GROUND_FLOOR { camera.floor..=camera.floor } else { 0..=GROUND_FLOOR };
     for floor in floors {

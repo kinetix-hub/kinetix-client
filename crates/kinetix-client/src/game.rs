@@ -4,11 +4,12 @@
 //! One game: what the server told until now, and the files that explain it.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
-use kinetix_assets::{Achievements, Appearances, Flags, Races, WorldMap};
+use kinetix_assets::{Achievements, Appearances, Flags, Houses, Races, WorldMap};
 use kinetix_core::{Position, Way};
 use kinetix_protocol::{Message, MessageError, Reader};
 use kinetix_state::{State, Thing};
@@ -38,6 +39,9 @@ pub struct Game {
     pub appearances: Rc<Appearances>,
     pub races: Races,
     pub achievements: Achievements,
+    pub houses: Houses,
+    /// The file with what is built in the houses, which is only read when one of them is seen.
+    pub blueprints: Option<PathBuf>,
     pub world: Arc<WorldMap>,
     pub state: State,
     pub fight: Fight,
@@ -59,6 +63,8 @@ impl Game {
             appearances,
             races: Races::default(),
             achievements: Achievements::default(),
+            houses: Houses::default(),
+            blueprints: None,
             world: Arc::default(),
             state: State::default(),
             fight: Fight::default(),

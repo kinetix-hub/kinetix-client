@@ -3,8 +3,13 @@
 
 //! Days and hours as the player reads them, in the clock of this computer.
 
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
+use jiff::{Timestamp, Zoned, civil};
+
+/// Where the official server is, whose hours the houses are told in.
+const BERLIN: &str = "Europe/Berlin";
+/// When its day begins.
+const SERVER_SAVE: i8 = 10;
 
 /// Seconds since 1970.
 pub fn moment(at: i64) -> String {
@@ -45,6 +50,43 @@ pub fn left(seconds: u32) -> String {
     }
 }
 
+fn to_berlin(at: u32) -> Zoned {
+    let at = Timestamp::from_second(at.into()).unwrap_or_default();
+    at.in_tz(BERLIN).unwrap_or_else(|_| at.to_zoned(TimeZone::UTC))
+}
+
+/// The day and the hour of Berlin, with the name of its time.
+pub fn in_berlin(at: u32) -> String {
+    to_berlin(at).strftime("%Y-%m-%d, %H:%M %Z").to_string()
+}
+
+/// The same with fewer letters, where there is no room. `month` tells the name of a month, from 1.
+pub fn in_berlin_short(at: u32, month: impl Fn(i8) -> String) -> String {
+    let at = to_berlin(at);
+    format!("{} {}", month(at.month()), at.strftime("%d, %H:%M %Z"))
+}
+
+/// The year, the month and the day there.
+pub fn berlin_day(at: u32) -> (u32, u32, u32) {
+    let at = to_berlin(at);
+    (at.year().unsigned_abs().into(), at.month().unsigned_abs().into(), at.day().unsigned_abs().into())
+}
+
+fn date(year: u32, month: u32, day: u32) -> Option<civil::Date> {
+    civil::Date::new(year.try_into().ok()?, month.try_into().ok()?, day.try_into().ok()?).ok()
+}
+
+/// How many days a month has.
+pub fn days_of(year: u32, month: u32) -> u32 {
+    date(year, month, 1).map_or(31, |first| first.days_in_month().unsigned_abs().into())
+}
+
+/// When the server saves on a day.
+pub fn berlin_morning(year: u32, month: u32, day: u32) -> Option<u32> {
+    let at = date(year, month, day)?.at(SERVER_SAVE, 0, 0, 0).in_tz(BERLIN).ok()?;
+    at.timestamp().as_second().try_into().ok()
+}
+
 fn written(at: i64, how: &str) -> String {
     Timestamp::from_second(at).unwrap_or_default().to_zoned(TimeZone::system()).strftime(how).to_string()
 }
@@ -52,6 +94,16 @@ fn written(at: i64, how: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn days_of_berlin_know_the_summer() {
+        let (winter, summer) = (berlin_morning(2027, 1, 5).unwrap(), berlin_morning(2027, 7, 5).unwrap());
+        assert_eq!([winter, summer].map(in_berlin), ["2027-01-05, 10:00 CET", "2027-07-05, 10:00 CEST"]);
+        assert_eq!(in_berlin_short(winter, |month| format!("m{month}")), "m1 05, 10:00 CET");
+        assert_eq!(berlin_day(summer), (2027, 7, 5));
+        assert_eq!([days_of(2027, 2), days_of(2028, 2), days_of(2027, 13)], [28, 29, 31]);
+        assert_eq!(berlin_morning(2027, 2, 30), None);
+    }
 
     #[test]
     fn what_is_left_is_written_with_few_letters() {

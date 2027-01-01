@@ -54,3 +54,8 @@ varying = "Variáveis:"
 title = "Informação"
 donate = "Quer mesmo doar {gold} de ouro para {name}?"
 reset = "Quer mesmo trocar os pontos de interesse de {name}? Você perde todos os pontos que já descobriu nesta subárea."
+
+[house]
+own = "Esta casa é sua."
+auctioned = "Esta casa está em leilão."
+rented = "Esta casa está alugada ou não pode ser alugada."

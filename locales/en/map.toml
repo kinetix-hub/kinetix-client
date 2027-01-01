@@ -54,3 +54,8 @@ varying = "Varying:"
 title = "Information"
 donate = "Do you really want to donate {gold} gold for {name}?"
 reset = "Do you really want to reset the points of interest for {name}? You will lose every point that you have already discovered in this subarea."
+
+[house]
+own = "You own this house."
+auctioned = "This house is currently auctioned."
+rented = "This house is currently rented or unrentable."

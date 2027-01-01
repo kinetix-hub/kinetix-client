@@ -162,6 +162,11 @@ impl State {
         self.resources.get(&kind).copied().unwrap_or_default()
     }
 
+    /// Whether the server told it, even if there is none.
+    pub fn has_resource(&self, kind: u8) -> bool {
+        self.resources.contains_key(&kind)
+    }
+
     pub fn containers(&self) -> &Containers {
         &self.containers
     }
@@ -298,6 +303,7 @@ impl State {
             | Message::PrivateOpened(_)
             | Message::MapMark { .. }
             | Message::Atlas(_)
+            | Message::Houses(_)
             | Message::Passive(_)
             | Message::Tactics(_)
             | Message::TargetLost

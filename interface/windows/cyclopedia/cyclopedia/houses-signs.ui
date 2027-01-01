@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is special about a house. -->
+<component name="houses-signs" props="of">
+  <box class="house-sign" for="sign in of.signs" cell="{sign.place}" hint="{tr('houses.signs.' + sign.name)}" />
+  <help class="warning" text="{of.about}" if="{of.about}" />
+</component>

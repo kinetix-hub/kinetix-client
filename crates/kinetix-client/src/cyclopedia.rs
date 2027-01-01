@@ -14,6 +14,7 @@ mod charm_kinds;
 mod charm_slots;
 mod charms;
 mod difficulty;
+mod houses;
 pub mod items;
 mod tracker;
 
@@ -21,6 +22,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use kinetix_protocol::{BeastNews, BeastRequest, BossNews, Message, Order};
 use kinetix_ui::Value;
+use winit::keyboard::KeyCode;
 
 use crate::game::Game;
 use crate::layouts::Layouts;
@@ -33,6 +35,7 @@ use bosses::{Bosses, Rules};
 use character::Character;
 use charms::{Around, Charms, QUESTION};
 use difficulty::BossDifficulty;
+use houses::Houses;
 use items::Items;
 use tracker::Tracker;
 
@@ -41,7 +44,7 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 8] = [ITEMS, BESTIARY, "charms", MAP, CHARACTER, BOSSTIARY, BOSS_SLOTS, ARCHIVE];
+const TABS: [&str; 9] = [ITEMS, BESTIARY, "charms", MAP, HOUSES, CHARACTER, BOSSTIARY, BOSS_SLOTS, ARCHIVE];
 const ITEMS: &str = "items";
 const BESTIARY: &str = "bestiary";
 const BOSSTIARY: &str = "bosstiary";
@@ -50,6 +53,7 @@ const ARCHIVE: &str = "archive";
 const CHARACTER: &str = "character";
 /// Its page is of the small map, which knows what was seen of the world.
 const MAP: &str = "map";
+const HOUSES: &str = "houses";
 /// How often the waits are counted while one of them is in sight.
 const TICK: Duration = Duration::from_secs(1);
 /// How the server numbers the charm points and the echoes: what is left, and then all of them.
@@ -80,6 +84,7 @@ pub struct Cyclopedia {
     difficulty: BossDifficulty,
     archive: Archive,
     character: Character,
+    houses: Houses,
     tick_at: Option<Instant>,
     is_open: bool,
     tab: String,
@@ -103,6 +108,7 @@ impl Default for Cyclopedia {
             difficulty: BossDifficulty::default(),
             archive: Archive::default(),
             character: Character::default(),
+            houses: Houses::default(),
             tick_at: None,
             is_open: false,
             tab: String::new(),
@@ -112,9 +118,26 @@ impl Default for Cyclopedia {
 }
 
 impl Cyclopedia {
+    /// The arrows go through the houses while the pointer is over their list. Returns whether the key was for it.
+    pub fn key(code: KeyCode, stage: &mut Stage) -> bool {
+        let steps = match code {
+            KeyCode::ArrowUp => -1.0,
+            KeyCode::ArrowDown => 1.0,
+            _ => return false,
+        };
+        let is_pointed = stage.interface.is_open(WINDOW) && stage.interface.is_pointed("#cyclopedia .house-list");
+        if is_pointed {
+            let path = format!("{CHOICE}.houses.steps");
+            let before = stage.number(&path).unwrap_or_default();
+            stage.change(&path, (before + steps).into());
+        }
+        is_pointed
+    }
+
     pub fn hear(&mut self, message: &Message) {
         self.archive.hear(message);
         self.character.hear(message);
+        self.houses.hear(message);
         if let Message::Closer { in_cyclopedia: true, things } = message {
             self.items.hear(things);
         }
@@ -165,6 +188,7 @@ impl Cyclopedia {
         self.boss_tracker.close(stage);
         BossWaits::close(stage);
         self.difficulty.close(stage);
+        self.houses.leave(stage);
         *self = Self::default();
     }
 
@@ -190,6 +214,11 @@ impl Cyclopedia {
         }
         if take(stage, "map").is_some() {
             stage.change(&format!("{CHOICE}.tab"), MAP.into());
+            stage.open_window(WINDOW);
+        }
+        let house = take(stage, "house").and_then(|house| house.number()).map(|house| house as u32);
+        if house.is_some() {
+            stage.change(&format!("{CHOICE}.tab"), HOUSES.into());
             stage.open_window(WINDOW);
         }
         let spell = taken(stage, "spell");
@@ -231,6 +260,12 @@ impl Cyclopedia {
         }
         let is_character = is_open && stage.text(&format!("{CHOICE}.tab")) == CHARACTER;
         let mut orders = self.character.update(is_character, game, stage);
+        if is_open && stage.text(&format!("{CHOICE}.tab")) == HOUSES {
+            let today = today().try_into().unwrap_or(u32::MAX);
+            orders.extend(self.houses.update(now, today, house, game, stage));
+        } else {
+            self.houses.leave(stage);
+        }
         self.archive.show_preview(is_open && stage.text(&format!("{CHOICE}.tab")) == ARCHIVE, stage);
         if is_open {
             if stage.text(&format!("{CHOICE}.tab")) == ARCHIVE {
@@ -262,9 +297,9 @@ impl Cyclopedia {
                 _ => false,
             };
             put(stage, &format!("{DATA}.can-back"), can_back.into());
-            let has_gold = ![ITEMS, BOSSTIARY, ARCHIVE].contains(&self.tab.as_str());
+            let has_gold = ![ITEMS, HOUSES, BOSSTIARY, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-gold"), has_gold.into());
-            let has_points = ![ITEMS, MAP, BOSSTIARY, BOSS_SLOTS, ARCHIVE].contains(&self.tab.as_str());
+            let has_points = ![ITEMS, MAP, HOUSES, BOSSTIARY, BOSS_SLOTS, ARCHIVE].contains(&self.tab.as_str());
             put(stage, &format!("{DATA}.has-points"), has_points.into());
         }
         orders.extend(requests.into_iter().map(Order::Beasts));
@@ -297,8 +332,7 @@ impl Cyclopedia {
     }
 
     fn count(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) {
-        let today = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs());
-        if self.waits.update(today, &game.races, stage, layouts) {
+        if self.waits.update(today(), &game.races, stage, layouts) {
             self.boss_tracker.refresh();
         }
         let is_seen = [boss_waits::WINDOW, "bosstiary-tracker"].iter().any(|window| stage.interface.is_open(window));
@@ -306,8 +340,16 @@ impl Cyclopedia {
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        [self.tick_at, self.difficulty.wake_at(), self.archive.wake_at()].into_iter().flatten().min()
+        [self.tick_at, self.difficulty.wake_at(), self.archive.wake_at(), self.houses.wake_at()]
+            .into_iter()
+            .flatten()
+            .min()
     }
+}
+
+/// Seconds since 1970.
+fn today() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs())
 }
 
 fn show_purse(game: &Game, stage: &mut Stage) -> Purse {
