@@ -28,9 +28,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x15 => {
                 input.text()?;
             }
-            // Bosses that still have to be waited for.
-            0xBD => input.list(12)?,
-            0xE6 => input.skip(4)?,
             0xFA => input.dialog()?,
             0xC8 => input.wardrobe()?,
             0xC6 => {

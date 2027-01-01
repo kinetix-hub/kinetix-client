@@ -1,0 +1,16 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Espera dos chefes"
+configure = "Mostrar como ordenar"
+by-name = "Ordenar por nome"
+by-cooldown = "Ordenar pela espera"
+nothing = "Só aparecem os chefes que você já matou ao menos uma vez."
+
+[left]
+none = "Sem espera"
+seconds = "{first}s"
+minutes = "{first}min"
+minutes-seconds = "{first}min {second}s"
+hours = "{first}h {second}min"
+days = "{first}d {second}h {third}min"

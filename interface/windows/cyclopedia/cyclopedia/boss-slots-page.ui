@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The two bosses that the character gets more from, and the one of the day between them. -->
+<component name="boss-slots-page">
+  <frame class="boss-points" caption="{tr('boss-slots.progress')}">
+    <row class="boss-points-line">
+      <label text="{tr('boss-slots.points')}" />
+      <box class="boss-points-bar"><box class="boss-points-fill" style="width: {cyclopedia.boss-slots.filled}%" /><label class="boss-points-text" text="{cyclopedia.boss-slots.points}/{cyclopedia.boss-slots.needed}" /></box>
+      <label text="{tr('boss-slots.bonus', now: cyclopedia.boss-slots.bonus, next: cyclopedia.boss-slots.next-bonus)}" />
+      <help text="{tr('boss-slots.bonus-hint')}" />
+    </row>
+  </frame>
+  <row class="boss-slots">
+    <boss-slot of="{cyclopedia.boss-slots.first}" search="{cyclopedia-choice.boss-search-1}" pick="{cyclopedia-choice.boss-pick-1}" />
+    <column class="boss-today">
+      <label class="boss-today-name" text="{tr('boss-slots.today', name: cyclopedia.boss-slots.today.name)}" />
+      <column class="boss-honoured" if="{cyclopedia.boss-slots.today}">
+        <box class="boss-podium">
+          <box class="boss-today-rank"><boss-rank of="{cyclopedia.boss-slots.today.rank}" /></box>
+          <item class="boss-look" of="{cyclopedia.boss-slots.today.look}" through="" />
+        </box>
+        <label text="{tr('bestiary.kills')}" />
+        <boss-progress of="{cyclopedia.boss-slots.today.progress}" />
+        <label class="boss-gives" text="{tr('boss-slots.loot-bonus', percent: cyclopedia.boss-slots.today.loot-bonus)}" />
+        <label text="{tr('boss-slots.kill-bonus', times: cyclopedia.boss-slots.today.kill-bonus)}" />
+      </column>
+    </column>
+    <boss-slot of="{cyclopedia.boss-slots.second}" search="{cyclopedia-choice.boss-search-2}" pick="{cyclopedia-choice.boss-pick-2}" />
+  </row>
+</component>

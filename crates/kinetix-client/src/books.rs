@@ -57,11 +57,11 @@ impl Books {
         self.papers.update(&game.appearances, stage);
         let mut orders = self.quests.update(now, stage, layouts);
         orders.extend(self.guilds.update(now, stage));
-        orders.extend(self.cyclopedia.update(game, stage, layouts));
+        orders.extend(self.cyclopedia.update(now, game, stage, layouts));
         orders
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        [self.quests.wake_at(), self.guilds.wake_at()].into_iter().flatten().min()
+        [self.quests.wake_at(), self.guilds.wake_at(), self.cyclopedia.wake_at()].into_iter().flatten().min()
     }
 }

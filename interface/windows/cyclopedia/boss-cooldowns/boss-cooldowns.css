@@ -1,0 +1,16 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official BossTrackingWidget.qml. */
+#boss-cooldowns { height: 94px; min-height: 64px; }
+side-panel > .content { padding: 2px 2px 2px 4px; }
+search { margin: 0 3px 2px 0; flex-shrink: 0; }
+side-panel > .header > .icon { background-image: url(windows/cyclopedia/boss-cooldowns/icon.png); }
+
+.nothing { white-space: normal; }
+.boss { height: 32px; flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+.look { width: 32px; height: 32px; flex-shrink: 0; }
+.what { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.name { white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }
+.left { color: var(--text-dialog); }
+.left.waits-true { color: var(--text-worse); }

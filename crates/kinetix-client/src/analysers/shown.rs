@@ -76,7 +76,7 @@ fn own(state: &State) -> Option<&kinetix_state::Creature> {
 }
 
 /// The buttons of the selector, in the order of the official client, with the ones of its windows that are ready.
-const WINDOWS: [(&str, &str, &str); 7] = [
+const WINDOWS: [(&str, &str, &str); 8] = [
     ("hunt", "hunt-analyser", "blue"),
     ("loot", "loot-analyser", ""),
     ("supplies", "supply-analyser", ""),
@@ -84,6 +84,7 @@ const WINDOWS: [(&str, &str, &str); 7] = [
     ("received", "input-analyser", ""),
     ("experience", "xp-analyser", ""),
     ("party", "party-hunt", ""),
+    ("bosses", "boss-cooldowns", ""),
 ];
 
 /// Which windows are open. A window can be closed without the selector.

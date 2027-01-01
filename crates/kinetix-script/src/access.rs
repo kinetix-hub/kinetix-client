@@ -66,6 +66,8 @@ impl Permission {
                 "quest-tracker",
                 "cyclopedia",
                 "bestiary-tracker",
+                "bosstiary-tracker",
+                "boss-cooldowns",
                 "analysers",
                 "bot",
             ],

@@ -9,4 +9,6 @@
 .between { flex: 1; }
 #tracker { width: var(--button-wider); }
 .picture.bestiary { background-image: url(windows/cyclopedia/cyclopedia/tab-bestiary.png); }
+.picture.bosstiary { background-image: url(windows/cyclopedia/cyclopedia/tab-bosstiary.png); }
+.picture.boss-slots { background-image: url(windows/cyclopedia/cyclopedia/tab-boss-slots.png); }
 .picture.charms { background-image: url(windows/cyclopedia/cyclopedia/tab-charms.png); }

@@ -96,7 +96,7 @@ inserts = true
 
 # In the order of the official client, which has more of them: they come with their windows.
 [options.button-bar]
-shown = ["skills", "battle", "spell-list", "quest-log", "guild", "manage", "cyclopedia", "party-list", "quest-tracker", "bestiary-tracker", "unjust-points", "analytics-selector"]
+shown = ["skills", "battle", "spell-list", "quest-log", "guild", "manage", "cyclopedia", "party-list", "quest-tracker", "unjust-points", "analytics-selector", "bosstiary", "boss-slots", "bosstiary-tracker", "bestiary-tracker"]
 hidden = []
 
 [options.expiry]

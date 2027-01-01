@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How many times a boss was killed, and the stars of what this gives. -->
+<component name="boss-progress" props="of">
+  <kill-progress of="{of.kills}" small="{true}" />
+  <row class="boss-stars">
+    <row class="boss-step"><box class="boss-star bronze-{of.prowess}" /></row>
+    <row class="boss-step"><box class="boss-star silver-{of.expertise}" /><box class="boss-star silver-{of.expertise}" /></row>
+    <row class="boss-step"><box class="boss-star gold-{of.mastery}" /><box class="boss-star gold-{of.mastery}" /><box class="boss-star gold-{of.mastery}" /></row>
+  </row>
+</component>

@@ -110,7 +110,7 @@ impl Bestiary {
                 self.creature = Some(page.clone());
             }
             BeastNews::Learned(_) => self.has_news = true,
-            BeastNews::Charms(_) | BeastNews::Followed { .. } => return,
+            BeastNews::Charms(_) | BeastNews::Bosses(_) | BeastNews::Followed { .. } => return,
         }
         self.is_stale = true;
     }

@@ -163,3 +163,6 @@ text = "How much damage do you want to do for a second?"
 [targets.impact.healing-target]
 title = "Set HPS Target"
 text = "How much do you want to heal for a second?"
+
+[bosses]
+button = "Boss Cooldowns"

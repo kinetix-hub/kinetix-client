@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+progress = "Progress"
+points = "Boss Points"
+bonus = "Equipment Loot Bonus: {now}% Next: {next}%"
+bonus-hint = "Each creature that you defeat may leave a second set of its loot, but only of equipment. The equipment loot bonus is the chance of this."
+closed = "Slot {number}: Locked"
+empty = "Slot {number}: Select Boss"
+chosen = "Slot {number}: {name}"
+opens-true = "Unlocks at {points} Boss Points"
+opens-false = "Unlocks if you reach the Prowess level for any boss"
+select = "Select"
+remove = "Remove"
+remove-hint = "It will cost you {price} gold to remove the currently selected boss from this slot."
+today = "Boosted Boss: {name}"
+loot-bonus = "Equipment loot bonus: {percent}%"
+kill-bonus = "Kill bonus: {times}x"
+inactive = "The boss in this slot is inactive because it is boosted today. You can remove it from this slot for free."

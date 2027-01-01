@@ -5,18 +5,26 @@
 
 mod beast_page;
 mod bestiary;
+mod boss_slots;
+mod boss_waits;
+mod bosses;
 mod charm_kinds;
 mod charm_slots;
 mod charms;
 mod tracker;
 
-use kinetix_protocol::{BeastNews, BeastRequest, Message, Order};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use kinetix_protocol::{BeastNews, BeastRequest, BossNews, Message, Order};
 use kinetix_ui::Value;
 
 use crate::game::Game;
 use crate::layouts::Layouts;
 use crate::stage::Stage;
 use bestiary::Bestiary;
+use boss_slots::BossSlots;
+use boss_waits::BossWaits;
+use bosses::{Bosses, Rules};
 use charms::{Around, Charms, QUESTION};
 use tracker::Tracker;
 
@@ -25,7 +33,11 @@ const DATA: &str = "cyclopedia";
 /// What the player does in the windows.
 const CHOICE: &str = "cyclopedia-choice";
 /// The pages, in the order of the official client.
-const TABS: [&str; 2] = ["bestiary", "charms"];
+const TABS: [&str; 4] = ["bestiary", "charms", BOSSTIARY, BOSS_SLOTS];
+const BOSSTIARY: &str = "bosstiary";
+const BOSS_SLOTS: &str = "boss-slots";
+/// How often the waits are counted while one of them is in sight.
+const TICK: Duration = Duration::from_secs(1);
 /// How the server numbers the charm points and the echoes: what is left, and then all of them.
 const POINTS: [(&str, u8); 4] = [("points", 0x1E), ("echoes", 0x1F), ("all-points", 0x20), ("all-echoes", 0x21)];
 /// What the character has with it and in the bank.
@@ -39,21 +51,67 @@ struct Purse {
     echoes: u64,
 }
 
-#[derive(Default)]
 pub struct Cyclopedia {
     bestiary: Bestiary,
     charms: Charms,
     tracker: Tracker,
+    rules: Rules,
+    bosses: Bosses,
+    boss_slots: BossSlots,
+    boss_tracker: Tracker,
+    waits: BossWaits,
+    tick_at: Option<Instant>,
     is_open: bool,
+    tab: String,
+    /// Something new is known of a boss, and the page in sight is no longer right.
+    learned_boss: bool,
+}
+
+impl Default for Cyclopedia {
+    fn default() -> Self {
+        Self {
+            bestiary: Bestiary::default(),
+            charms: Charms::default(),
+            tracker: Tracker::of_beasts(),
+            rules: Rules::default(),
+            bosses: Bosses::default(),
+            boss_slots: BossSlots::default(),
+            boss_tracker: Tracker::of_bosses(),
+            waits: BossWaits::default(),
+            tick_at: None,
+            is_open: false,
+            tab: String::new(),
+            learned_boss: false,
+        }
+    }
 }
 
 impl Cyclopedia {
     pub fn hear(&mut self, message: &Message) {
         if let Message::Beasts(news) = message {
             self.tracker.hear(news);
+            self.boss_tracker.hear(news);
             self.bestiary.hear(news);
-            if let BeastNews::Charms(book) = &**news {
-                self.charms.hear(book);
+            match &**news {
+                BeastNews::Charms(book) => self.charms.hear(book),
+                BeastNews::Bosses(news) => self.hear_bosses(news),
+                _ => {}
+            }
+        }
+    }
+
+    fn hear_bosses(&mut self, news: &BossNews) {
+        match news {
+            BossNews::Rules(rules) => {
+                self.rules = *rules;
+                self.bosses.refresh();
+                self.boss_slots.refresh();
+            }
+            BossNews::All(all) => self.bosses.hear(all),
+            BossNews::Places(places) => self.boss_slots.hear(places),
+            BossNews::Learned(_) => self.learned_boss = true,
+            BossNews::Waits(ends) => {
+                self.waits.hear(ends);
             }
         }
     }
@@ -61,6 +119,8 @@ impl Cyclopedia {
     /// Reads what this character chose.
     pub fn open(&mut self, layouts: &Layouts) {
         self.tracker.open(layouts);
+        self.boss_tracker.open(layouts);
+        self.waits.open(layouts);
     }
 
     /// Nothing of who played stays for the next character.
@@ -71,21 +131,29 @@ impl Cyclopedia {
             stage.change(path, Value::Nil);
         }
         self.tracker.close(stage);
+        self.boss_tracker.close(stage);
+        BossWaits::close(stage);
         *self = Self::default();
     }
 
     /// Returns what to ask the server for.
-    pub fn update(&mut self, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
+    pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
         let mut requests = Vec::new();
         let shown = taken(stage, "beast");
         if shown.is_some() {
             stage.change(&format!("{CHOICE}.tab"), "bestiary".into());
             stage.open_window(WINDOW);
         }
+        let boss = taken(stage, "boss");
+        if boss.is_some() {
+            stage.change(&format!("{CHOICE}.tab"), BOSSTIARY.into());
+            stage.open_window(WINDOW);
+        }
         let is_open = stage.interface.is_open(WINDOW);
         if is_open && !self.is_open {
             requests.push(BeastRequest::Open);
             self.bestiary.begin();
+            Bosses::begin(stage);
             put(
                 stage,
                 &format!("{DATA}.tabs"),
@@ -96,13 +164,18 @@ impl Cyclopedia {
             }
         } else if self.is_open && !is_open {
             (self.bestiary, self.charms) = (Bestiary::default(), Charms::default());
+            (self.bosses, self.boss_slots) = (Bosses::default(), BossSlots::default());
+            self.tab.clear();
             stage.close(QUESTION);
             for path in [DATA, CHOICE, QUESTION] {
                 stage.change(path, Value::Nil);
             }
         }
         self.is_open = is_open;
-        requests.extend(self.tracker.update(&game.races, stage, layouts));
+        self.count(now, game, stage, layouts);
+        for tracker in [&mut self.tracker, &mut self.boss_tracker] {
+            requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
+        }
         if is_open {
             requests.extend(shown.map(|race| self.bestiary.look_at(race)));
             let purse = show_purse(game, stage);
@@ -114,10 +187,44 @@ impl Cyclopedia {
                 creature: self.bestiary.creature(),
             };
             requests.extend(self.charms.update(around, stage));
+            if let Some(race) = boss {
+                self.bosses.look_at(race, stage);
+            }
+            requests.extend(self.turn_to(stage.text(&format!("{CHOICE}.tab"))));
+            requests.extend(self.bosses.update(&game.races, &self.rules, &self.boss_tracker, stage));
+            requests.extend(self.boss_slots.update(&game.races, &self.rules, purse.gold, stage));
             let can_back = stage.text(&format!("{CHOICE}.tab")) == "bestiary" && self.bestiary.can_go_back();
             put(stage, &format!("{DATA}.can-back"), can_back.into());
+            let has_points = ![BOSSTIARY, BOSS_SLOTS].contains(&self.tab.as_str());
+            put(stage, &format!("{DATA}.has-points"), has_points.into());
         }
         requests.into_iter().map(Order::Beasts).collect()
+    }
+
+    /// The bosses are asked for each time that their pages are seen, and when something new is known of one.
+    fn turn_to(&mut self, tab: String) -> Option<BeastRequest> {
+        let is_new = self.tab != tab;
+        let has_news = std::mem::take(&mut self.learned_boss);
+        self.tab = tab;
+        match self.tab.as_str() {
+            _ if !is_new && !has_news => None,
+            BOSSTIARY => Some(BeastRequest::OpenBosses),
+            BOSS_SLOTS => Some(BeastRequest::OpenBossPlaces),
+            _ => None,
+        }
+    }
+
+    fn count(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) {
+        let today = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs());
+        if self.waits.update(today, &game.races, stage, layouts) {
+            self.boss_tracker.refresh();
+        }
+        let is_seen = [boss_waits::WINDOW, "bosstiary-tracker"].iter().any(|window| stage.interface.is_open(window));
+        self.tick_at = (is_seen && self.waits.counts()).then(|| now + TICK);
+    }
+
+    pub fn wake_at(&self) -> Option<Instant> {
+        self.tick_at
     }
 }
 

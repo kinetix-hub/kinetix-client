@@ -6,12 +6,14 @@
   <column class="sheet">
     <bestiary-page if="{cyclopedia-choice.tab == 'bestiary'}" />
     <charms-page if="{cyclopedia-choice.tab == 'charms'}" />
+    <bosstiary-page if="{cyclopedia-choice.tab == 'bosstiary'}" />
+    <boss-slots-page if="{cyclopedia-choice.tab == 'boss-slots'}" />
   </column>
   <separator />
   <row class="bottom">
-    <balance class="wide" amount="{cyclopedia.purse.gold}" coin="gold" />
-    <balance class="wide" amount="{cyclopedia.purse.points}" all="{cyclopedia.purse.all-points}" coin="charm-points" />
-    <balance class="wide" amount="{cyclopedia.purse.echoes}" all="{cyclopedia.purse.all-echoes}" coin="charm-echoes" />
+    <balance class="wide" amount="{cyclopedia.purse.gold}" coin="gold" if="{!(cyclopedia-choice.tab == 'bosstiary')}" />
+    <balance class="wide" amount="{cyclopedia.purse.points}" all="{cyclopedia.purse.all-points}" coin="charm-points" if="{cyclopedia.has-points}" />
+    <balance class="wide" amount="{cyclopedia.purse.echoes}" all="{cyclopedia.purse.all-echoes}" coin="charm-echoes" if="{cyclopedia.has-points}" />
     <button id="tracker" if="{cyclopedia-choice.tab == 'bestiary'}" text="{tr('cyclopedia.tracker')}" />
     <box class="between" />
     <button id="back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.can-back}" text="{tr('cyclopedia.back')}" />

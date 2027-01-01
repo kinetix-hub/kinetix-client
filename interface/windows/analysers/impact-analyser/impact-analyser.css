@@ -7,4 +7,4 @@ side-panel > .header > .icon { background-image: url(windows/analysers/impact-an
 side-panel > .content { gap: var(--margin-unrelated); }
 .part { gap: var(--margin-related); flex-shrink: 0; }
 .part.drawn { gap: var(--margin-tight); }
-.caption { color: var(--text-highlight); }
+.caption { color: var(--text-menu); }

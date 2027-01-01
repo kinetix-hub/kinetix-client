@@ -383,7 +383,8 @@ rows = [
 ]
 
 [cyclopedia]
-tabs = [{ name = "bestiary" }, { name = "charms" }]
+tabs = [{ name = "bestiary" }, { name = "charms" }, { name = "bosstiary" }, { name = "boss-slots" }]
+has-points = true
 can-back = false
 follows = true
 is-full = false
@@ -513,7 +514,81 @@ name = "Enflame"
 coin = "points"
 price = 2000
 
+[cyclopedia.bosstiary]
+cards = [
+    { number = 46, is-known = true, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, rank = { name = "bane", prowess = 5, expertise = 15, mastery = 30 }, progress = { kills = { done = 52, is-done = false, parts = [{ filled = 100, goal = 25 }, { filled = 36.0, goal = 100 }, { filled = 0, goal = 300 }] }, prowess = true, expertise = false, mastery = false }, follows = true, is-full = false },
+    { number = 231, is-known = true, name = "Ferumbras", look = { outfit = 229, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 3, is-done = false, parts = [{ filled = 100, goal = 1 }, { filled = 100, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = true, expertise = true, mastery = false }, follows = false, is-full = false },
+    { number = 312, is-known = true, name = "Ghazbaran", look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 1, is-done = false, parts = [{ filled = 100, goal = 1 }, { filled = 0, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = true, expertise = false, mastery = false }, follows = false, is-full = false },
+    { number = 1901, is-known = true, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 64, is-done = true, parts = [{ filled = 100, goal = 5 }, { filled = 100, goal = 20 }, { filled = 100, goal = 60 }] }, prowess = true, expertise = true, mastery = true }, follows = true, is-full = false },
+    { number = 1804, is-known = true, name = "Scarlett Etzel", look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 12, is-done = false, parts = [{ filled = 100, goal = 5 }, { filled = 46.7, goal = 20 }, { filled = 0, goal = 60 }] }, prowess = true, expertise = false, mastery = false }, follows = false, is-full = false },
+    { number = 229, is-known = false, name = "?", look = { outfit = 12, colors = [2, 94, 78, 79], addons = 0, is-shadow = true }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 0, is-done = false, parts = [{ filled = 0, goal = 1 }, { filled = 0, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = false, expertise = false, mastery = false }, follows = false, is-full = false },
+    { number = 201, is-known = false, name = "?", look = { outfit = 201, colors = [0, 0, 0, 0], addons = 0, is-shadow = true }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 0, is-done = false, parts = [{ filled = 0, goal = 1 }, { filled = 0, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = false, expertise = false, mastery = false }, follows = false, is-full = false },
+    { number = 964, is-known = false, name = "?", look = { outfit = 563, colors = [0, 0, 0, 0], addons = 0, is-shadow = true }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, progress = { kills = { done = 0, is-done = false, parts = [{ filled = 0, goal = 1 }, { filled = 0, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = false, expertise = false, mastery = false }, follows = false, is-full = false },
+]
+page = 1
+pages = 42
+is-first = true
+is-last = false
+ranks = { bane = { name = "bane", prowess = 5, expertise = 15, mastery = 30 }, archfoe = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, nemesis = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 } }
+
+[cyclopedia.boss-slots]
+points = 1520
+needed = 1550
+filled = 98.1
+bonus = 61
+next-bonus = 62
+
+[cyclopedia.boss-slots.first]
+number = 1
+state = "chosen"
+name = "Scarlett Etzel"
+look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }
+rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }
+progress = { kills = { done = 12, is-done = false, parts = [{ filled = 100, goal = 5 }, { filled = 46.7, goal = 20 }, { filled = 0, goal = 60 }] }, prowess = true, expertise = false, mastery = false }
+loot-bonus = 61
+kill-bonus = 1
+price = 1900000
+is-short = true
+is-inactive = false
+
+[cyclopedia.boss-slots.second]
+number = 2
+state = "empty"
+can-choose = true
+bosses = [
+    { number = 46, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, rank = { name = "bane", prowess = 5, expertise = 15, mastery = 30 }, is-picked = false },
+    { number = 231, name = "Ferumbras", look = { outfit = 229, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = true },
+    { number = 312, name = "Ghazbaran", look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1804, name = "Scarlett Etzel", look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 46, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, rank = { name = "bane", prowess = 5, expertise = 15, mastery = 30 }, is-picked = false },
+    { number = 231, name = "Ferumbras", look = { outfit = 229, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 312, name = "Ghazbaran", look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1804, name = "Scarlett Etzel", look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 46, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, rank = { name = "bane", prowess = 5, expertise = 15, mastery = 30 }, is-picked = false },
+    { number = 231, name = "Ferumbras", look = { outfit = 229, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 312, name = "Ghazbaran", look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }, rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+    { number = 1804, name = "Scarlett Etzel", look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }, rank = { name = "archfoe", prowess = 10, expertise = 30, mastery = 60 }, is-picked = false },
+]
+
+[cyclopedia.boss-slots.today]
+name = "Ghazbaran"
+look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }
+rank = { name = "nemesis", prowess = 10, expertise = 30, mastery = 60 }
+progress = { kills = { done = 1, is-done = false, parts = [{ filled = 100, goal = 1 }, { filled = 0, goal = 3 }, { filled = 0, goal = 5 }] }, prowess = true, expertise = false, mastery = false }
+loot-bonus = 250
+kill-bonus = 3
+price = 1900000
+is-short = true
+is-inactive = false
+
 [cyclopedia-choice]
+bosses = { bane = true, archfoe = true, nemesis = true, no-kills = true, few-kills = true, prowess = true, expertise = true, mastery = false }
+boss-search = ""
+boss-search-1 = ""
+boss-search-2 = ""
 tab = "bestiary"
 slot-charm = "Bless"
 charm-search = ""
@@ -529,6 +604,30 @@ rows = [
 [layout.bestiary-tracker]
 order = "remaining"
 backwards = false
+
+[bosstiary-tracker]
+rows = [
+    { number = 46, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, wait = { is-over = true, text = "No Cooldown" }, kills = { done = 52, is-done = false, parts = [{ filled = 100, goal = 25 }, { filled = 36.0, goal = 100 }, { filled = 0, goal = 300 }] } },
+    { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, wait = { is-over = false, text = "19h 42min" }, kills = { done = 64, is-done = true, parts = [{ filled = 100, goal = 5 }, { filled = 100, goal = 20 }, { filled = 100, goal = 60 }] } },
+    { number = 1804, name = "Scarlett Etzel", look = { outfit = 1201, colors = [0, 0, 0, 0], addons = 1, is-shadow = false }, wait = { is-over = false, text = "3min 20s" }, kills = { done = 12, is-done = false, parts = [{ filled = 100, goal = 5 }, { filled = 46.7, goal = 20 }, { filled = 0, goal = 60 }] } },
+]
+
+[layout.bosstiary-tracker]
+order = "remaining"
+backwards = false
+
+[boss-cooldowns]
+has-any = true
+rows = [
+    { number = 46, name = "Black Knight", look = { outfit = 131, colors = [95, 95, 95, 95], addons = 3, is-shadow = false }, left = "3min 20s", waits = true },
+    { number = 231, name = "Ferumbras", look = { outfit = 229, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, left = "19h 42min", waits = true },
+    { number = 312, name = "Ghazbaran", look = { outfit = 12, colors = [0, 85, 78, 94], addons = 0, is-shadow = false }, left = "6d 23h 59min", waits = true },
+    { number = 1901, name = "Goshnar's Malice", look = { outfit = 1306, colors = [0, 0, 0, 0], addons = 3, is-shadow = false }, left = "No Cooldown", waits = false },
+]
+
+[layout.boss-cooldowns]
+order = "cooldown"
+search = ""
 
 [layout.quests]
 shows-done = true
@@ -973,6 +1072,7 @@ buttons = [
     { name = "received", window = "input-analyser", color = "", is-open = false },
     { name = "experience", window = "xp-analyser", color = "", is-open = false },
     { name = "party", window = "party-hunt", color = "", is-open = false },
+    { name = "bosses", window = "boss-cooldowns", color = "", is-open = false },
 ]
 
 [analysers.hunt]

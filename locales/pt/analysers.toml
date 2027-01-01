@@ -163,3 +163,6 @@ text = "Quanto de dano você quer causar por segundo?"
 [targets.impact.healing-target]
 title = "Meta de HPS"
 text = "Quanto você quer curar por segundo?"
+
+[bosses]
+button = "Espera dos chefes"

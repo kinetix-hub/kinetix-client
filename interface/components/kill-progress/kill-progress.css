@@ -15,6 +15,4 @@ kill-progress > .part.small-true { height: 14px; }
 kill-progress > .part > .fill { height: 100%; }
 kill-progress .fill.done-false { background-image: url(components/kill-progress/filling.png); }
 kill-progress .fill.done-true { background-image: url(components/kill-progress/filled.png); }
-kill-progress .small-true > .fill.done-false { background-image: url(components/kill-progress/filling-small.png); }
-kill-progress .small-true > .fill.done-true { background-image: url(components/kill-progress/filled-small.png); }
 kill-progress > .killed { position: absolute; }

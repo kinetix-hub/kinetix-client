@@ -274,9 +274,10 @@ impl Interface {
                     };
                     let limit = known.width.map_or(available.width, AvailableSpace::Definite);
                     let size = measure(nodes, node, limit, scale, fonts);
+                    // A part of a box that has less room than its padding is less than nothing.
                     taffy::Size {
-                        width: known.width.unwrap_or(size.width),
-                        height: known.height.unwrap_or(size.height),
+                        width: known.width.unwrap_or(size.width).max(0.0),
+                        height: known.height.unwrap_or(size.height).max(0.0),
                     }
                 },
             )
@@ -451,7 +452,7 @@ fn measure(nodes: &mut Nodes, node: usize, limit: AvailableSpace, scale: f32, fo
     }
     let width = match limit {
         AvailableSpace::MaxContent => return natural,
-        AvailableSpace::Definite(width) => width,
+        AvailableSpace::Definite(width) => width.max(0.0),
         AvailableSpace::MinContent if style.ellipsis => 0.0,
         AvailableSpace::MinContent if !style.wrap => return natural,
         AvailableSpace::MinContent => {

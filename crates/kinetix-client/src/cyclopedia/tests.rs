@@ -14,6 +14,8 @@ use kinetix_protocol::{
 use super::*;
 use crate::arguments::Arguments;
 
+mod bosses;
+
 const PROJECT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 const TRACKER: &str = "bestiary-tracker";
 
@@ -92,7 +94,7 @@ impl Client {
 
     fn step(&mut self) -> Vec<Order> {
         self.stage.update();
-        let orders = self.cyclopedia.update(&self.game, &mut self.stage, &self.layouts);
+        let orders = self.cyclopedia.update(Instant::now(), &self.game, &mut self.stage, &self.layouts);
         self.stage.update();
         self.stage.paint(|_| {});
         assert_eq!(self.stage.problem(), None);

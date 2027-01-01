@@ -6,7 +6,7 @@ side-panel > .content { padding: 0 2px; gap: var(--margin-related); overflow-y: 
 side-panel > .header > .icon { background-image: url(windows/analysers/input-analyser/icon.png); }
 side-panel > .content { gap: var(--margin-unrelated); }
 .part { gap: var(--margin-related); flex-shrink: 0; }
-.caption { color: var(--text-highlight); }
+.caption { color: var(--text-menu); }
 damage-kinds > .kind { gap: var(--margin-tight); }
 .who { gap: var(--margin-tight); flex-shrink: 0; }
 .who > .name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }

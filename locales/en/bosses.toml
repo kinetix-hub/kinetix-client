@@ -1,0 +1,26 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+filter-title = "Filter"
+kills = "Total Kills"
+follow = "Track"
+follow-false = "Check this box to track this boss in the Bosstiary Tracker."
+follow-true = "Uncheck this box to stop the tracking of this boss."
+prowess-hint = "Once you have reached the Prowess level, you can assign the boss to a boss slot."
+expertise-hint = "Once you have reached the Expertise level, you can display the boss on a Podium of Vigour."
+mastery-hint = "Once you have reached the Mastery level, you will receive an additional 25% loot bonus when the boss is assigned to a boss slot."
+
+[filter]
+bane = "Bane"
+archfoe = "Archfoe"
+nemesis = "Nemesis"
+no-kills = "No Kills"
+few-kills = "Few Kills"
+prowess = "Prowess"
+expertise = "Expertise"
+mastery = "Mastery"
+
+[rank]
+bane = "Bane\n\nFor unlocking a level, you will receive the following boss points:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"
+archfoe = "Archfoe\n\nFor unlocking a level, you will receive the following boss points:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"
+nemesis = "Nemesis\n\nFor unlocking a level, you will receive the following boss points:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"

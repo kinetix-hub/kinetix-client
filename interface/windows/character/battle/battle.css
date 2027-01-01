@@ -10,7 +10,7 @@ side-panel.party-true > .header > .icon { background-image: url(windows/characte
 /* It is only for premium accounts. */
 side-panel.premium-false .add { border-image-source: url(components/button/blue.png); }
 side-panel.premium-false .add:active { border-image-source: url(components/button/blue-pressed.png); }
-side-panel.primary-true > .header > .title { color: var(--text-caption); }
+side-panel.primary-true > .header > .title { color: var(--text-caption-bright); }
 
 .filters { height: 48px; flex-shrink: 0; padding: 2px 0 0 0; gap: 2px; }
 .party-true .filters { height: 26px; }

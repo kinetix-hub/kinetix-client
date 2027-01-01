@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! What is asked of the bestiary and of its charms.
+//! What is asked of the bestiary, of its charms and of the bosses.
 
 use crate::bytes::Output;
 
@@ -33,6 +33,15 @@ pub enum BeastRequest {
     RemoveCharm(u8),
     /// Gives all the points back, for gold.
     ResetCharms,
+    /// Every boss.
+    OpenBosses,
+    /// The bosses that the character gets more from.
+    OpenBossPlaces,
+    /// Puts a boss in a place, from 1, or takes out the one that is there, with a 0.
+    ChooseBoss {
+        place: u8,
+        race: u16,
+    },
 }
 
 impl BeastRequest {
@@ -51,6 +60,9 @@ impl BeastRequest {
             Self::AssignCharm { charm, race } => code(0xE4).u8(1).u8(*charm).u16(*race),
             Self::RemoveCharm(charm) => code(0xE4).u8(2).u8(*charm),
             Self::ResetCharms => code(0xE4).u8(3),
+            Self::OpenBosses => code(0xAE),
+            Self::OpenBossPlaces => code(0xAF),
+            Self::ChooseBoss { place, race } => code(0xB0).u8(*place).u32((*race).into()),
         }
     }
 }

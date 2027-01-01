@@ -30,7 +30,7 @@ beside it.
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
 | `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
-| `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower and without the number |
+| `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower |
 | `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |

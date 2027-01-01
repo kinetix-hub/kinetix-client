@@ -9,6 +9,10 @@ use crate::{AssetError, Catalog, sheet};
 /// Much more than there are. A file with more than this is not the one of the game.
 const MOST_RACES: usize = 20_000;
 
+/// Where they are in the file.
+const CREATURE: u32 = 1;
+const BOSS: u32 = 5;
+
 /// A kind of creature.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Race {
@@ -21,9 +25,11 @@ pub struct Race {
     pub colors: [u8; 4],
     pub addons: u8,
     pub item: u16,
+    /// Bosses are not in the bestiary.
+    pub is_boss: bool,
 }
 
-/// The creatures of the bestiary, by their numbers.
+/// The creatures of the bestiary and the bosses, by their numbers.
 #[derive(Debug, Default)]
 pub struct Races(Vec<Race>);
 
@@ -40,13 +46,13 @@ impl Races {
     pub fn read(bytes: &[u8]) -> Result<Self, &'static str> {
         let (mut fields, mut races) = (Fields::new(bytes), Vec::new());
         while let Some((name, field)) = fields.next_field()? {
-            if name != 1 {
+            if !matches!(name, CREATURE | BOSS) {
                 continue;
             }
             if races.len() >= MOST_RACES {
                 return Err("it has too many creatures");
             }
-            races.push(race(field.message()?)?);
+            races.push(race(field.message()?, name == BOSS)?);
         }
         races.sort_by_key(|race: &Race| race.number);
         races.dedup_by_key(|race| race.number);
@@ -59,18 +65,27 @@ impl Races {
         self.0.get(place)
     }
 
-    /// The numbers of the ones with this in their names, which comes in small letters.
+    /// The numbers of the creatures of the bestiary with this in their names, which comes in small letters.
     pub fn named(&self, part: &str) -> Vec<u16> {
-        self.0.iter().filter(|race| race.name.to_lowercase().contains(part)).map(|race| race.number).collect()
+        self.0
+            .iter()
+            .filter(|race| !race.is_boss && race.name.to_lowercase().contains(part))
+            .map(|race| race.number)
+            .collect()
     }
 }
 
-fn race(mut fields: Fields<'_>) -> Result<Race, &'static str> {
-    let mut race = Race::default();
+fn race(mut fields: Fields<'_>, is_boss: bool) -> Result<Race, &'static str> {
+    let mut race = Race { is_boss, ..Race::default() };
     while let Some((name, field)) = fields.next_field()? {
         match name {
             1 => race.number = field.small()?,
-            2 => race.name = capitalized(field.text()?).into(),
+            2 => {
+                let name = field.text()?;
+                // The bosses already have their large letters.
+                let is_written = is_boss && name.contains(char::is_uppercase);
+                race.name = if is_written { name.into() } else { capitalized(name).into() };
+            }
             3 => look(&mut race, field.message()?)?,
             _ => {}
         }
@@ -99,7 +114,7 @@ fn look(race: &mut Race, mut fields: Fields<'_>) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// The file has the names in small letters.
+/// The file has the names of the creatures in small letters.
 fn capitalized(name: &str) -> String {
     let mut is_inside = false;
     let letter = |letter: char| {
@@ -127,11 +142,15 @@ mod tests {
         let colors = group(2, &[8, 1, 16, 2, 24, 3, 32, 4]);
         let second = race(21, "rat", &[&[8, 21][..], &colors, &[24, 3]].concat());
         let other = group(2, b"ignored");
-        let races = Races::read(&[second, other, race(5, "mooh'tah two-headed rat", &[32, 99])].concat()).unwrap();
+        let boss = group(5, &[&[8, 46][..], &group(2, b"Ron the Rat"), &group(3, &[8, 9])].concat());
+        let races =
+            Races::read(&[second, other, boss, race(5, "mooh'tah two-headed rat", &[32, 99])].concat()).unwrap();
         let rat = races.find(21).unwrap();
         assert_eq!((&*rat.name, rat.outfit, rat.colors, rat.addons), ("Rat", 21, [1, 2, 3, 4], 3));
         let thing = races.find(5).unwrap();
         assert_eq!((&*thing.name, thing.outfit, thing.item), ("Mooh'tah Two-Headed Rat", 0, 99));
+        let boss = races.find(46).unwrap();
+        assert_eq!((&*boss.name, boss.outfit, boss.is_boss), ("Ron the Rat", 9, true));
         assert_eq!((races.named("rat"), races.named("two-h"), races.find(6)), (vec![5, 21], vec![5], None));
     }
 

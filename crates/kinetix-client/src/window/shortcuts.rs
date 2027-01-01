@@ -185,14 +185,12 @@ impl App {
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::ToggleGuild => self.toggle_window("guild"),
             Deed::ToggleCyclopedia => self.toggle_window("cyclopedia"),
-            Deed::OpenBestiary => {
-                self.stage.change("cyclopedia-choice.tab", "bestiary".into());
-                self.stage.open_window("cyclopedia");
-            }
-            Deed::OpenCharms => {
-                self.stage.change("cyclopedia-choice.tab", "charms".into());
-                self.stage.open_window("cyclopedia");
-            }
+            Deed::OpenBestiary => self.open_cyclopedia("bestiary"),
+            Deed::OpenCharms => self.open_cyclopedia("charms"),
+            Deed::OpenBosstiary => self.open_cyclopedia("bosstiary"),
+            Deed::OpenBossSlots => self.open_cyclopedia("boss-slots"),
+            Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
+            Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),
             Deed::ToggleBestiaryTracker => self.toggle_window("bestiary-tracker"),
             Deed::ToggleQuestLog => self.toggle_window("quest-log"),
             Deed::ToggleQuestTracker => self.toggle_window("quest-tracker"),
@@ -213,6 +211,11 @@ impl App {
                 }
             }
         }
+    }
+
+    fn open_cyclopedia(&mut self, tab: &str) {
+        self.stage.change("cyclopedia-choice.tab", tab.into());
+        self.stage.open_window("cyclopedia");
     }
 
     pub(super) fn stop(&mut self) {

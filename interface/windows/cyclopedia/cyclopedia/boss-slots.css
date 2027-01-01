@@ -1,0 +1,60 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official BossSlotsDialog.qml, ConfiguredBossSlot.qml, SelectBossView.qml and BossSlotNotActive.qml. */
+boss-slots-page { height: 420px; gap: var(--margin-related); }
+.boss-points { height: 48px; }
+.boss-points > .content { flex: 1; padding: 5px 10px 0 10px; }
+.boss-points-line { align-items: center; gap: var(--margin-unrelated); }
+.boss-points-bar {
+  flex: 1;
+  height: 20px;
+  border-width: 1px;
+  align-items: center;
+  justify-content: center;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.boss-points-fill { position: absolute; left: 0; top: 0; height: 18px; background-image: url(components/kill-progress/filling.png); }
+.boss-points-text { color: var(--text-bar); }
+
+.boss-slots { height: 360px; flex-shrink: 0; }
+boss-slot, .boss-today { width: 33.33%; height: 360px; }
+.boss-slot { flex: 1; min-width: 0; }
+.boss-slot > .content { flex: 1; min-height: 0; align-items: center; }
+.boss-slot.not-chosen > .content { padding: 5px; }
+.boss-opens { flex: 1; width: 100%; align-self: center; white-space: normal; text-align: center; margin-top: 140px; }
+.boss-choices {
+  width: 100%;
+  height: 281px;
+  flex-shrink: 0;
+  padding: 6px;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.boss-choice { width: 90px; height: 105px; margin: 0 2px 2px 0; padding: 2px; }
+.boss-choice.picked-true { border-width: 1px; border-color: var(--text-bar); padding: 1px; }
+.boss-slot search { width: 100%; }
+.boss-choosing { width: 100%; justify-content: end; }
+
+.boss-portrait { width: 64px; height: 77px; flex-shrink: 0; }
+.boss-portrait.picked-true > .boss-look { opacity: 0.5; }
+.boss-portrait > .boss-look { margin-top: 6px; }
+.boss-portrait-rank { position: absolute; left: -23px; top: 6px; }
+.boss-killed { margin-top: 14px; }
+.boss-slot boss-progress { margin-top: -1px; }
+.boss-honoured > boss-progress { margin-top: 4px; }
+.boss-slot boss-progress, .boss-honoured > boss-progress { width: 128px; }
+.boss-slot > .content > balance, .boss-remove { width: 128px; }
+.boss-bonus { width: 100%; margin-top: 15px; text-align: center; white-space: normal; }
+
+.boss-today { align-items: center; padding: 2px; }
+.boss-today-name { width: 100%; text-align: center; white-space: normal; }
+.boss-honoured { align-items: center; }
+.boss-podium { width: 69px; height: 72px; margin-top: 20px; margin-bottom: 10px; background-image: url(windows/cyclopedia/cyclopedia/boss-podium.png); }
+.boss-podium > .boss-look { position: absolute; right: 15px; bottom: 19px; margin-top: 0; }
+.boss-today-rank { position: absolute; left: -40px; top: 0; }
+.boss-gives { margin-top: 21px; }

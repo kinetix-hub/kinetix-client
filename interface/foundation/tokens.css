@@ -5,7 +5,8 @@
 :root {
   --text-dialog: #c0c0c0;
   --text-caption: #909090;
-  --text-caption: #dfdfdf;
+  /* Only the title of the first battle list. */
+  --text-caption-bright: #dfdfdf;
   --text-button: #c0c0c0;
   --text-highlight: #f4f4f4;
   --text-disabled: #707070;

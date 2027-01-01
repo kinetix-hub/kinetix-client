@@ -9,6 +9,7 @@ frame {
 
 frame > .caption {
   height: 17px;
+  padding: 0 4px;
   align-items: center;
   justify-content: center;
   border-image-source: url(components/frame/caption.png);

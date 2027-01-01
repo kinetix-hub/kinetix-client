@@ -1,6 +1,6 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- Opens and closes each of the analysers. The one of drops and the one of bosses are still missing. -->
+<!-- Opens and closes each of the analysers. The one of drops is still missing. -->
 <side-panel id="analytics-selector" title="{tr('analysers.selector.title')}" dock="right">
   <button class="{button.color}" for="button in analysers.buttons" text="{tr('analysers.' + button.name + '.button')}" checked="{button.is-open}" />
 </side-panel>

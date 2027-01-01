@@ -1,11 +1,11 @@
 <!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- How many creatures were killed, in a bar with a part for each stage of what is known of them. `of` has `done`, `is-done`
-     and `parts`, each with `filled`, from 0 to 100, and `goal`. With `small` it has no number. -->
+     and `parts`, each with `filled`, from 0 to 100, and `goal`. -->
 <component name="kill-progress" props="of small">
   <box class="part small-{small}" for="part in of.parts"
     hint="{tr('kill-progress.' + of.is-done, done: of.done, goal: part.goal)}">
     <box class="fill {'done-' + of.is-done}" through="" style="width: {part.filled}%" />
   </box>
-  <label class="killed" through="" text="{number(of.done)}" if="{!small}" />
+  <label class="killed" through="" text="{number(of.done)}" />
 </component>

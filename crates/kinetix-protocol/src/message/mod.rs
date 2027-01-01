@@ -5,6 +5,7 @@
 //! be known: after one that is not, there is no way to find where the next begins.
 
 mod beasts;
+mod bosses;
 mod charms;
 mod container;
 mod depot;
@@ -39,6 +40,7 @@ pub use beasts::{
     BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength,
     FollowedBeast,
 };
+pub use bosses::{BossLine, BossNews, BossPlace, BossPlaces, BossRank, BossSteps, ChosenBoss};
 pub use charms::{Charm, CharmBook, CharmTarget};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
@@ -496,7 +498,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xF9 => self.offers()?,
             0xDF => input.coins()?,
             0xEE => input.resource()?,
-            0xB9 | 0xD5..=0xD9 => input.beasts(code)?,
+            0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

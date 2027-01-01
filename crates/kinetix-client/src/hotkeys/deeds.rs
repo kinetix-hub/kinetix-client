@@ -57,7 +57,12 @@ pub enum Deed {
     ToggleCyclopedia,
     OpenBestiary,
     OpenCharms,
+    /// The official client has no keys for these two, only their buttons.
+    OpenBosstiary,
+    OpenBossSlots,
     ToggleBestiaryTracker,
+    ToggleBosstiaryTracker,
+    ToggleBossCooldowns,
     ToggleQuestLog,
     ToggleQuestTracker,
     ToggleUnjust,
@@ -87,7 +92,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 87] = [
+const ALL: [(Deed, &str, When, &[&str]); 91] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -153,6 +158,10 @@ const ALL: [(Deed, &str, When, &[&str]); 87] = [
     (Deed::ToggleCyclopedia, "cyclopedia", Always, &[]),
     (Deed::OpenBestiary, "bestiary", Always, &[]),
     (Deed::OpenCharms, "charms", Always, &[]),
+    (Deed::OpenBosstiary, "bosstiary", Always, &[]),
+    (Deed::OpenBossSlots, "boss-slots", Always, &[]),
+    (Deed::ToggleBosstiaryTracker, "bosstiary-tracker", Always, &[]),
+    (Deed::ToggleBossCooldowns, "boss-cooldowns", Always, &[]),
     (Deed::ToggleBestiaryTracker, "bestiary-tracker", Always, &[]),
     (Deed::ToggleQuestLog, "quest-log", Always, &["Ctrl+U"]),
     (Deed::ToggleQuestTracker, "quest-tracker", Always, &[]),

@@ -92,13 +92,13 @@ option-amount > .amount { flex: 1; min-width: 0; }
 option-amount > .no-help { width: 12px; }
 basic-page .no-help, ui-sounds-page .no-help, battle-sounds-page .no-help { display: none; }
 /* Less than what a keyboard waits. */
-.warned-short > .amount { color: #ff9854; }
-.warned-very-short > .amount { color: #d33c3c; }
+.warned-short > .amount { color: var(--text-worse); }
+.warned-very-short > .amount { color: var(--text-short); }
 .warned-short > help { background-image: url(components/help/warning.png); }
 .warned-very-short > help { background-image: url(components/help/danger.png); }
 .warned-none > help { opacity: 0; }
 
-.warning { flex-shrink: 0; color: #ff9854; }
+.warning { flex-shrink: 0; color: var(--text-worse); }
 
 .group {
   padding: 1px;

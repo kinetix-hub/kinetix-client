@@ -27,8 +27,6 @@ pub(super) enum Part {
     ManyAnd(&'static [Part], &'static [Part]),
     /// One byte, and the rest when it is not zero.
     If(&'static [Part]),
-    /// The same with four bytes.
-    IfNumber(&'static [Part]),
     /// One byte that says what comes next. Nothing does after those that are not here, as in the official client.
     Kind(&'static [(&'static [u8], &'static [Part])]),
     /// One byte, and so many of these as it has bits that are on.
@@ -73,10 +71,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 Part::If(parts) => {
                     let is_there = self.input.flag()?;
                     self.repeat(is_there.into(), parts)?;
-                }
-                Part::IfNumber(parts) => {
-                    let number = self.input.u32()?;
-                    self.repeat(u32::from(number != 0), parts)?;
                 }
                 Part::Kind(kinds) => {
                     let kind = self.input.u8()?;

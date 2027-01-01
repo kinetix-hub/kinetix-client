@@ -198,6 +198,9 @@ fn the_order_of_the_buttons_is_remembered() {
             "quest-tracker",
             "cyclopedia",
             "bestiary-tracker",
+            "bosstiary",
+            "boss-slots",
+            "bosstiary-tracker",
         ],
     );
     first.change("options.button-bar.shown", list(&shown));

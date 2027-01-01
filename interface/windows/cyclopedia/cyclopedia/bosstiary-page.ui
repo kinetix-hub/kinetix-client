@@ -1,0 +1,48 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Every boss, as well as the character knows it. -->
+<component name="bosstiary-page">
+  <row class="boss-above">
+    <column class="boss-steps">
+      <row class="boss-about"><row class="boss-lit"><box class="boss-star bronze-true" /></row><label text="{tr('bosses.filter.prowess')}" /><help text="{tr('bosses.prowess-hint')}" /></row>
+      <row class="boss-about"><row class="boss-lit"><box class="boss-star silver-true" /><box class="boss-star silver-true" /></row><label text="{tr('bosses.filter.expertise')}" /><help text="{tr('bosses.expertise-hint')}" /></row>
+      <row class="boss-about"><row class="boss-lit"><box class="boss-star gold-true" /><box class="boss-star gold-true" /><box class="boss-star gold-true" /></row><label text="{tr('bosses.filter.mastery')}" /><help text="{tr('bosses.mastery-hint')}" /></row>
+    </column>
+    <frame class="boss-filters" caption="{tr('bosses.filter-title')}">
+      <row class="boss-filter-line">
+        <row class="boss-filter ranked" toggle="{cyclopedia-choice.bosses.bane}" checked="{cyclopedia-choice.bosses.bane}"><box class="tick" through="" /><boss-rank of="{cyclopedia.bosstiary.ranks.bane}" /><label through="" text="{tr('bosses.filter.bane')}" /></row>
+        <row class="boss-filter ranked" toggle="{cyclopedia-choice.bosses.archfoe}" checked="{cyclopedia-choice.bosses.archfoe}"><box class="tick" through="" /><boss-rank of="{cyclopedia.bosstiary.ranks.archfoe}" /><label through="" text="{tr('bosses.filter.archfoe')}" /></row>
+        <row class="boss-filter ranked" toggle="{cyclopedia-choice.bosses.nemesis}" checked="{cyclopedia-choice.bosses.nemesis}"><box class="tick" through="" /><boss-rank of="{cyclopedia.bosstiary.ranks.nemesis}" /><label through="" text="{tr('bosses.filter.nemesis')}" /></row>
+      </row>
+      <row class="boss-filter-line">
+        <row class="boss-filter" toggle="{cyclopedia-choice.bosses.no-kills}" checked="{cyclopedia-choice.bosses.no-kills}"><box class="tick" through="" /><label through="" text="{tr('bosses.filter.no-kills')}" /></row>
+        <row class="boss-filter" toggle="{cyclopedia-choice.bosses.few-kills}" checked="{cyclopedia-choice.bosses.few-kills}"><box class="tick" through="" /><label through="" text="{tr('bosses.filter.few-kills')}" /></row>
+        <row class="boss-filter" toggle="{cyclopedia-choice.bosses.prowess}" checked="{cyclopedia-choice.bosses.prowess}"><box class="tick" through="" /><label through="" text="{tr('bosses.filter.prowess')}" /></row>
+        <row class="boss-filter" toggle="{cyclopedia-choice.bosses.expertise}" checked="{cyclopedia-choice.bosses.expertise}"><box class="tick" through="" /><label through="" text="{tr('bosses.filter.expertise')}" /></row>
+        <row class="boss-filter" toggle="{cyclopedia-choice.bosses.mastery}" checked="{cyclopedia-choice.bosses.mastery}"><box class="tick" through="" /><label through="" text="{tr('bosses.filter.mastery')}" /></row>
+      </row>
+    </frame>
+  </row>
+  <column class="boss-grid">
+    <row class="boss-lines">
+      <box class="boss-cell" for="card in cyclopedia.bosstiary.cards">
+        <frame class="boss-card" caption="{card.name}">
+          <item class="boss-look" of="{card.look}" through="" />
+          <box class="boss-corner"><boss-rank of="{card.rank}" /></box>
+          <row class="boss-kills">
+            <label text="{tr('bosses.kills')}" />
+            <row class="follow" if="{card.is-known}" set="{cyclopedia-choice.boss-follow}" to="{card.number}" checked="{card.follows}" disabled="{card.is-full}"
+              hint="{tr('bosses.follow-' + card.follows)}"><box class="tick" through="" /><label through="" text="{tr('bosses.follow')}" /></row>
+          </row>
+          <boss-progress of="{card.progress}" />
+        </frame>
+      </box>
+    </row>
+  </column>
+  <row class="boss-below">
+    <icon-button icon="less" set="{cyclopedia-choice.boss-turn}" to="{-1}" disabled="{cyclopedia.bosstiary.is-first}" />
+    <label text="{cyclopedia.bosstiary.page} / {cyclopedia.bosstiary.pages}" />
+    <icon-button icon="more" set="{cyclopedia-choice.boss-turn}" to="{1}" disabled="{cyclopedia.bosstiary.is-last}" />
+    <search class="boss-search" value="{cyclopedia-choice.boss-search}" />
+  </row>
+</component>

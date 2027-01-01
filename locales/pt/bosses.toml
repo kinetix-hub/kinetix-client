@@ -1,0 +1,26 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+filter-title = "Filtro"
+kills = "Mortes"
+follow = "Seguir"
+follow-false = "Marque para acompanhar este chefe no rastreador do Bosstiary."
+follow-true = "Desmarque para parar de acompanhar este chefe."
+prowess-hint = "Ao alcançar o nível Prowess, você pode colocar o chefe num Boss Slot."
+expertise-hint = "Ao alcançar o nível Expertise, você pode mostrar o chefe num Podium of Vigour."
+mastery-hint = "Ao alcançar o nível Mastery, você recebe mais 25% de bônus de loot quando o chefe está num Boss Slot."
+
+[filter]
+bane = "Bane"
+archfoe = "Archfoe"
+nemesis = "Nemesis"
+no-kills = "Sem mortes"
+few-kills = "Poucas"
+prowess = "Prowess"
+expertise = "Expertise"
+mastery = "Mastery"
+
+[rank]
+bane = "Bane\n\nAo alcançar um nível, você recebe estes pontos de chefe:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"
+archfoe = "Archfoe\n\nAo alcançar um nível, você recebe estes pontos de chefe:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"
+nemesis = "Nemesis\n\nAo alcançar um nível, você recebe estes pontos de chefe:\nProwess: {prowess}\nExpertise: {expertise}\nMastery: {mastery}"

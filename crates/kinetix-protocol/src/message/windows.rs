@@ -4,9 +4,7 @@
 //! What the messages of windows that do not exist yet are made of. When a window starts to read its own, it leaves
 //! this file.
 
-use super::layout::Part::{
-    self, All, Bytes, EachBit, Few, Figure, If, IfNumber, Item, Kind, Long, Many, ManyAnd, Text, Ware,
-};
+use super::layout::Part::{self, All, Bytes, EachBit, Few, Figure, If, Item, Kind, Long, Many, ManyAnd, Text, Ware};
 
 /// `None` when the message is not of a window. A page about a character, which has two numbers, is in `profile`.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
@@ -22,10 +20,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x5B => TASK_BOARD,
         0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,
-        // Bosses: how many are needed, the chosen ones and all of them.
-        0x61 => &[Bytes(36)],
-        0x62 => &[Bytes(12), BOSS_PLACE, BOSS_PLACE, BOSS_PLACE, If(&[Many(&[Bytes(5)])])],
-        0x73 => &[Many(&[Bytes(11)])],
         0x74 => FRIENDS,
         0x76 => &[Kind(&[(&[0], &[Bytes(5), Few(&[SEEN])]), (&[1], &[Bytes(5), WORN])])],
         // These only close something.
@@ -113,9 +107,6 @@ const WHEEL: &[Part] = &[
         Few(&[Bytes(2)]),
     ]),
 ];
-
-/// Closed, with what it needs, or open, with or without a boss.
-const BOSS_PLACE: Part = Kind(&[(&[0], &[Bytes(4)]), (&[1], &[IfNumber(&[Bytes(14)])])]);
 
 const FRIENDS: &[Part] = &[Kind(&[
     (&[0], &[Kind(&[(&[1], &[Text])])]),

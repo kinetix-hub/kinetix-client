@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+progress = "Progresso"
+points = "Pontos"
+bonus = "Bônus de equipamento: {now}% Próximo: {next}%"
+bonus-hint = "Cada criatura que você mata pode deixar um segundo loot, só de equipamentos. O bônus de equipamento é a chance de isso acontecer."
+closed = "Slot {number}: Fechado"
+empty = "Slot {number}: Escolher chefe"
+chosen = "Slot {number}: {name}"
+opens-true = "Abre com {points} pontos de chefe"
+opens-false = "Abre quando você alcança o nível Prowess com algum chefe"
+select = "Escolher"
+remove = "Tirar"
+remove-hint = "Tirar o chefe deste slot custa {price} de ouro."
+today = "Chefe do dia: {name}"
+loot-bonus = "Bônus de equipamento: {percent}%"
+kill-bonus = "Bônus de mortes: {times}x"
+inactive = "O chefe deste slot está inativo porque hoje ele é o chefe do dia. Você pode tirá-lo de graça."

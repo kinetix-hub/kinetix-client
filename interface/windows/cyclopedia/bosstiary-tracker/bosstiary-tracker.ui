@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The bosses that the player hunts, how many are still missing, and whether each one can be fought now. -->
+<side-panel id="bosstiary-tracker" dock="right" title="{tr('bosstiary-tracker.title')}" add="{true}" add-hint="{tr('bosstiary-tracker.add')}"
+  menu="{true}" menu-hint="{tr('bestiary-tracker.configure')}">
+  <column class="beast" for="beast in bosstiary-tracker.rows" set="{cyclopedia-choice.boss}" to="{beast.number}">
+    <row class="who">
+      <item class="look" of="{beast.look}" through="" /><label class="name" through="" text="{beast.name}" />
+      <box class="wait over-{beast.wait.is-over}" hint="{beast.wait.text}" soon="" if="{beast.wait}" />
+    </row>
+    <kill-progress of="{beast.kills}" small="{true}" />
+  </column>
+</side-panel>

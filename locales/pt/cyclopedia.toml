@@ -8,3 +8,5 @@ tracker = "Rastreador"
 [tabs]
 bestiary = "Bestiary"
 charms = "Charms"
+bosstiary = "Bosstiary"
+boss-slots = "Boss Slots"

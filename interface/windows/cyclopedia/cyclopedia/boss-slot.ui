@@ -1,0 +1,35 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A place for a boss: closed, waiting for one to be chosen, or with one. -->
+<component name="boss-slot" props="of search pick">
+  <frame class="boss-slot not-chosen" caption="{tr('boss-slots.closed', number: of.number)}" if="{of.state == 'closed'}">
+    <label class="boss-opens" text="{tr('boss-slots.opens-' + of.needs-points, points: of.needed)}" />
+  </frame>
+  <frame class="boss-slot not-chosen" caption="{tr('boss-slots.empty', number: of.number)}" if="{of.state == 'empty'}">
+    <column class="boss-choices">
+      <row class="boss-lines">
+        <box class="boss-choice picked-{boss.is-picked}" for="boss in of.bosses" set="{pick}" to="{boss.number}">
+          <frame class="boss-card" caption="{boss.name}">
+            <item class="boss-look" of="{boss.look}" through="" />
+            <box class="boss-corner"><boss-rank of="{boss.rank}" /></box>
+          </frame>
+        </box>
+      </row>
+    </column>
+    <search value="{search}" />
+    <row class="boss-choosing"><button set="{cyclopedia-choice.boss-choose}" to="{of.number}" disabled="{!of.can-choose}" text="{tr('boss-slots.select')}" /></row>
+  </frame>
+  <frame class="boss-slot" caption="{tr('boss-slots.chosen', number: of.number, name: of.name)}" if="{of.state == 'chosen'}">
+    <box class="boss-portrait picked-{of.is-inactive}">
+      <item class="boss-look" of="{of.look}" through="" />
+      <box class="boss-portrait-rank"><boss-rank of="{of.rank}" /></box>
+    </box>
+    <label class="boss-killed" text="{tr('bestiary.kills')}" />
+    <boss-progress of="{of.progress}" />
+    <label class="boss-bonus" text="{tr('boss-slots.loot-bonus', percent: of.loot-bonus)}" if="{!of.is-inactive}" />
+    <label class="boss-bonus" text="{tr('boss-slots.inactive')}" if="{of.is-inactive}" />
+    <box class="between" />
+    <button class="boss-remove" set="{cyclopedia-choice.boss-remove}" to="{of.number}" disabled="{of.is-short}" hint="{tr('boss-slots.remove-hint', price: of.price)}" text="{tr('boss-slots.remove')}" />
+    <balance amount="{of.price}" short="{of.is-short}" coin="gold" />
+  </frame>
+</component>
