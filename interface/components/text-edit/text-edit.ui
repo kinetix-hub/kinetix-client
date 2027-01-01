@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A long text that is written, which scrolls. With `fixed` it can only be read and copied. -->
+<component name="text-edit" props="value most fixed">
+  <input value="{value}" most="{most}" fixed="{fixed}" multiline="" />
+</component>

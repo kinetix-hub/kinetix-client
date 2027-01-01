@@ -144,3 +144,33 @@ fn what_is_between_marks_is_known_and_the_marks_take_no_room() {
     assert_eq!(fonts.layout("a*b", &marked, None).glyphs.iter().filter(|glyph| glyph.is_marked).count(), 1);
     assert!(fonts.layout("a*b*", &plain, None).glyphs.iter().all(|glyph| !glyph.is_marked));
 }
+
+#[test]
+fn each_letter_of_a_written_text_has_its_place() {
+    let mut fonts = Fonts::load(&[]);
+    let plain = style("Verdana", 11.0, 400);
+    let wrapped = TextStyle { wrap: true, ..plain.clone() };
+    let high = wrapped.line_height;
+    // Nothing written is still one line.
+    let (block, places) = fonts.layout_written("", &wrapped, Some(100.0));
+    assert_eq!((block.height, places), (high, vec![Point::default()]));
+
+    let (block, places) = fonts.layout_written("aé\n\nb\n", &wrapped, Some(100.0));
+    let lines: Vec<_> = places.iter().map(|place| (place.y / high) as i32).collect();
+    assert_eq!((lines, block.height), (vec![0, 0, 0, 1, 2, 2, 3], high * 4.0));
+    assert!(places[1].x > 0.0 && places[2].x > places[1].x);
+    assert_eq!([places[3].x, places[4].x, places[6].x], [0.0; 3]);
+
+    // A line that was broken begins at the left, and no letter passes the limit.
+    let text = "word word word";
+    let limit = fonts.layout("word word", &plain, None).width + 2.0;
+    let (_, places) = fonts.layout_written(text, &wrapped, Some(limit));
+    assert_eq!(places.len(), text.len() + 1);
+    assert_eq!(places[10], Point { x: 0.0, y: high });
+    assert!(places[..10].iter().all(|place| place.y == 0.0));
+    // In one line, they are where a text that ends there would end.
+    let (_, places) = fonts.layout_written(text, &plain, None);
+    for (at, place) in places.iter().enumerate() {
+        assert!((place.x - fonts.layout(&text[..at], &plain, None).width).abs() <= 1.0, "{at}");
+    }
+}

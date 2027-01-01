@@ -50,6 +50,7 @@ impl App {
             self.death.hear(message);
             self.pvp.hear(message);
             self.trades.hear(message);
+            self.papers.hear(message);
             self.analysers.hear(message, now);
             self.bot.hear(message);
         });
@@ -148,6 +149,7 @@ impl App {
         self.spell_list.close(&mut self.stage);
         self.pvp.close(&mut self.stage);
         self.trades.close(&mut self.stage, &self.layouts);
+        self.papers.close(&mut self.stage);
         self.analysers.close(&mut self.stage);
         self.bot.close(&mut self.stage, &self.layouts);
         self.loot.close(&mut self.stage);
@@ -260,6 +262,9 @@ impl App {
     }
 
     fn trade_order(&mut self, command: GameCommand) -> Option<Order> {
+        if let Some(order) = self.papers.order_of(command, &mut self.stage) {
+            return Some(order);
+        }
         let game = if let Some((_, Shown::Session(session))) = &self.map { Some(&session.game) } else { None };
         self.trades.order_of(command, game, &self.stage)
     }

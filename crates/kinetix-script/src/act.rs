@@ -108,6 +108,8 @@ pub enum GameCommand {
     AcceptOffer {
         sells: bool,
     },
+    /// Sends what was written in the window of a paper.
+    WriteText,
     /// Makes the offer that the window of the market describes.
     MakeOffer,
     /// Takes back the own offer that is chosen.

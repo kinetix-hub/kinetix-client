@@ -298,6 +298,8 @@ impl State {
             | Message::TradeClosed
             | Message::Stash(_)
             | Message::Goods(_)
+            | Message::Paper(_)
+            | Message::NameList { .. }
             | Message::Market { .. }
             | Message::MarketClosed
             | Message::MarketDetails(_)

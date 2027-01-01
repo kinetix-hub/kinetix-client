@@ -13,10 +13,46 @@ use crate::markup::{Attribute, Element};
 use crate::style::State;
 use crate::value::{Store, Value};
 
-pub(super) const ATTRIBUTES: [&str; 37] = [
-    "text", "class", "style", "if", "disabled", "checked", "toggle", "set", "to", "step", "drag", "limits", "grip",
-    "dismiss", "moves", "closes", "value", "secret", "most", "modal", "reveal", "main", "through", "of", "pull",
-    "behind", "hint", "soon", "repeats", "popup", "prompt", "shows", "panel", "carries", "sizes", "folds", "cell",
+pub(super) const ATTRIBUTES: [&str; 39] = [
+    "text",
+    "class",
+    "style",
+    "if",
+    "disabled",
+    "checked",
+    "toggle",
+    "set",
+    "to",
+    "step",
+    "drag",
+    "limits",
+    "grip",
+    "dismiss",
+    "moves",
+    "closes",
+    "value",
+    "secret",
+    "most",
+    "modal",
+    "reveal",
+    "main",
+    "through",
+    "of",
+    "pull",
+    "behind",
+    "hint",
+    "soon",
+    "repeats",
+    "popup",
+    "prompt",
+    "shows",
+    "panel",
+    "carries",
+    "sizes",
+    "folds",
+    "cell",
+    "fixed",
+    "multiline",
 ];
 
 impl Interface {
@@ -51,7 +87,7 @@ impl Interface {
             "text" if self.nodes[node].text.is_none() => return Err("only a label has text".into()),
             "text" if self.nodes[node].field.is_some() => return Err("an input has a 'value'".into()),
             "text" => Target::Text,
-            "value" | "secret" | "most" | "prompt" => {
+            "value" | "secret" | "most" | "prompt" | "fixed" | "multiline" => {
                 let Some(field) = &mut self.nodes[node].field else {
                     return Err("only an input has it".into());
                 };
@@ -63,10 +99,16 @@ impl Interface {
                     ("value", _) => return Err("needs a path between braces, such as {login.email}".into()),
                     ("secret", _) => Target::Secret,
                     ("prompt", _) => Target::Prompt,
-                    _ => {
+                    ("fixed", _) => Target::Fixed,
+                    ("multiline", _) => {
+                        field.has_lines = true;
+                        return Ok(());
+                    }
+                    (_, Expression::Literal(_)) => {
                         field.most = literal_number(&value)? as usize;
                         return Ok(());
                     }
+                    _ => Target::Most,
                 }
             }
             "main" => {

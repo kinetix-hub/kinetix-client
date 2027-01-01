@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A book, a letter, a sign or a list of names. -->
+<dialog id="paper" modal="" title="{tr('paper.title.' + paper.title)}">
+  <row class="about">
+    <item of="{paper.item}" if="{paper.item}" />
+    <box class="list" if="{!paper.item}" />
+    <column class="words">
+      <label text="{tr('paper.about.' + paper.about, writer: paper.writer, date: paper.date)}" />
+      <label text="{tr('paper.can-write')}" if="{paper.can-write-more}" />
+    </column>
+  </row>
+  <row class="about" if="{paper.is-letter}">
+    <box class="danger" />
+    <label class="words critical" text="{tr('paper.links')}" />
+  </row>
+  <row class="about" if="{paper.was-traded}">
+    <box class="traded" />
+    <label class="words warning" text="{tr('paper.traded')}" />
+  </row>
+  <text-edit value="{paper-text}" most="{paper.most}" fixed="{!paper.writable}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" text="{tr('common.ok')}" if="{paper.writable}" />
+    <button id="cancel" text="{tr('common.cancel')}" if="{paper.writable}" />
+    <button id="close" text="{tr('common.ok')}" if="{!paper.writable}" />
+  </row>
+</dialog>

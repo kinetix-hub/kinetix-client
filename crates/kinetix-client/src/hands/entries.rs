@@ -120,7 +120,8 @@ fn add_things(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &
         }
     } else if has(Flags::USED_WITH) {
         entries.add("use-with", key, Act::Use(found));
-    } else if has(Flags::USABLE) || has(Flags::FORCED_USE) {
+    } else {
+        // Also what does nothing by itself, as in the official client: only the server knows.
         entries.add("use", key, Act::Use(found));
     }
     if let Place::Found(in_inbox, place) = place {

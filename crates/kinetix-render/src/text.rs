@@ -135,6 +135,48 @@ impl Fonts {
         self.layout_marked(&plain, &marks, style, width)
     }
 
+    /// Lays out a text that can be written in, without marks. Says also the corner of each of its letters and where one
+    /// more would go: one place more than letters.
+    pub fn layout_written(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> (TextBlock, Vec<Point>) {
+        let (buffer, mut block) = self.shape(text, &[], style, width);
+        let places = self.places(&buffer, text);
+        // A line that was only begun is also seen.
+        let last = places.last().map_or(0.0, |place| place.y);
+        block.height = block.height.max(last + style.line_height.max(1.0));
+        (block, places)
+    }
+
+    fn places(&mut self, buffer: &Buffer, text: &str) -> Vec<Point> {
+        let paragraphs: Vec<_> = std::iter::once(0).chain(text.match_indices('\n').map(|(at, _)| at + 1)).collect();
+        let mut places: Vec<Option<Point>> = vec![None; text.len() + 1];
+        let mut put = |at: usize, place: Point| places.get_mut(at).into_iter().for_each(|old| *old = Some(place));
+        let mut below = 0.0;
+        for run in buffer.layout_runs() {
+            let start = paragraphs.get(run.line_i).copied().unwrap_or_default();
+            let (mut moved, mut end, mut next) = (0.0, 0.0, start + run.glyphs.first().map_or(0, |glyph| glyph.start));
+            for glyph in run.glyphs {
+                let key = glyph.physical((0.0, 0.0), 1.0).cache_key;
+                let widening = self.widening(key);
+                put(start + glyph.start, Point { x: glyph.x + moved, y: run.line_top });
+                end = glyph.x + moved + advance(key, glyph.w) + widening;
+                next = start + glyph.end;
+                moved += widening;
+            }
+            // When the line was broken here, the first letter of the next one says where it is.
+            put(next, Point { x: end, y: run.line_top });
+            below = run.line_top + run.line_height;
+        }
+        let mut last = None;
+        let ends = text.char_indices().map(|(at, _)| at).chain([text.len()]);
+        ends.map(|at| {
+            let is_line = paragraphs.contains(&at);
+            let found = places.get(at).copied().flatten();
+            last = found.or_else(|| is_line.then_some(Point { x: 0.0, y: below })).or(last);
+            last.unwrap_or_default()
+        })
+        .collect()
+    }
+
     /// The marks are in order and in bytes of the text.
     fn layout_marked(
         &mut self,
@@ -143,6 +185,16 @@ impl Fonts {
         style: &TextStyle,
         width: Option<f32>,
     ) -> TextBlock {
+        self.shape(text, marks, style, width).1
+    }
+
+    fn shape(
+        &mut self,
+        text: &str,
+        marks: &[Range<usize>],
+        style: &TextStyle,
+        width: Option<f32>,
+    ) -> (Buffer, TextBlock) {
         // Fonts are made to fit whole sizes.
         let size = if style.size >= LEAST_SHARP { style.size.round() } else { style.size.max(1.0) };
         let mut buffer = Buffer::new_empty(Metrics::new(size, style.line_height.max(1.0)));
@@ -178,10 +230,11 @@ impl Fonts {
                 (Some(width), Some(now)) if (style.wrap || style.ellipsis) && block.width > width && now > 1.0 => {
                     room = Some((now - (block.width - width)).max(1.0));
                 }
-                _ => return block,
+                _ => return (buffer, block),
             }
         }
-        self.place(&buffer, style.wrap)
+        let block = self.place(&buffer, style.wrap);
+        (buffer, block)
     }
 
     /// Lays out a text whose first line begins at the left and the others `indent` pixels further.
@@ -244,12 +297,7 @@ impl Fonts {
             for glyph in run.glyphs {
                 let placed = glyph.physical((moved, run.line_y.round()), 1.0);
                 let widening = self.widening(placed.cache_key);
-                // The line says how wide the letters are in the font, and not where they end on the pixels.
-                let own = if f32::from_bits(placed.cache_key.font_size_bits) < LEAST_SHARP {
-                    glyph.w
-                } else {
-                    glyph.w.round()
-                };
+                let own = advance(placed.cache_key, glyph.w);
                 let is_space = run.text.get(glyph.start..glyph.end).is_some_and(|text| text.trim().is_empty());
                 if !wraps || !is_space {
                     wide = wide.max(glyph.x + moved + own + widening);
@@ -350,6 +398,11 @@ impl Fonts {
         self.widenings.clear();
         self.atlas.clear();
     }
+}
+
+/// How much room a letter takes. The line says how wide it is in the font, and not where it ends on the pixels.
+fn advance(key: CacheKey, width: f32) -> f32 {
+    if f32::from_bits(key.font_size_bits) < LEAST_SHARP { width } else { width.round() }
 }
 
 fn with_fitting<T>(

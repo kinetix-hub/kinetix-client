@@ -35,6 +35,7 @@ mod npc;
 mod options;
 mod overhead;
 mod panels;
+mod paper;
 mod party;
 mod pictures;
 mod pvp;

@@ -15,6 +15,7 @@ mod map;
 mod market;
 mod news;
 mod npc;
+mod paper;
 mod player;
 mod pvp;
 mod things;
@@ -37,6 +38,7 @@ pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
 pub use market::{MARKET_TEXTS, MarketDay, MarketDetails, Offer, OfferEnd, OfferId, OfferPage};
 pub use news::{Effect, News, Speech, Trail};
 pub use npc::{NpcTalk, Shop, Ware};
+pub use paper::Paper;
 pub use player::{Boost, Monk, Player, Rates, Skill, Skills, Standing};
 pub use pvp::{Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Chances, Unjust, Unjustified};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
@@ -293,6 +295,14 @@ pub enum Message {
         sells: Vec<Offer>,
     },
     ShopClosed,
+    /// Something to read, and maybe to write on.
+    Paper(Box<Paper>),
+    /// The names of who can enter a house or a door, one in each line. The two numbers go back with it.
+    NameList {
+        kind: u8,
+        number: u32,
+        text: String,
+    },
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
     /// How much there is of something that is only a number, such as the gold in the bank.
@@ -439,6 +449,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x94 => self.stored()?,
             0x99 => self.found()?,
             0x9A => Message::SearchClosed,
+            0x96 => self.paper()?,
+            0x97 => self.name_list()?,
             0xF6 => self.market()?,
             0xF7 => Message::MarketClosed,
             0xF8 => self.market_details()?,

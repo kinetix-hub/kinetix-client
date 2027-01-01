@@ -300,6 +300,10 @@ fn a_smart_click_does_what_makes_sense_for_each_thing() {
     assert_eq!(click(5), []);
     assert_eq!(click(6), [Order::Attack { creature: RAT, count: 0 }]);
     assert_eq!(player.hands.walk_to, HOME.moved(5, 0, 0));
+    // The menu lets everything be used, even what the files do not mark for it.
+    let sword = player.tile(2);
+    player.click(Button::Right, sword);
+    assert!(player.entries().contains(&"Use".to_owned()), "{:?}", player.entries());
 }
 
 #[test]

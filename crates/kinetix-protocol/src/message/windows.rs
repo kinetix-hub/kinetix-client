@@ -35,9 +35,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x87 => FORGE,
         0x88 => &[Bytes(4), Few(&[Bytes(5), Text, Bytes(1)])],
         0x8A => &[Bytes(3), Ware, Ware, Kind(&[(&[2], &[Bytes(1)]), (&[4, 5, 6, 7, 8], &[Ware])])],
-        // A book and the list of a house.
-        0x96 => &[Bytes(4), Item, Bytes(2), Text, Text, Bytes(1), Text],
-        0x97 => &[Bytes(5), Text],
         0x98 => &[Bytes(5)],
         0x9D => &[Bytes(4)],
         0x9E => &[Few(&[Bytes(1)])],

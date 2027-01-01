@@ -56,6 +56,7 @@ impl Interface {
             self.place(fonts);
             self.settle_panels();
             self.scroll_to_revealed();
+            self.scroll_to_cursor();
             if !self.restyle {
                 break;
             }
@@ -119,12 +120,13 @@ impl Interface {
                     }
                     self.repaint = true;
                 }
-                Target::Value | Target::Secret => {
+                Target::Value | Target::Secret | Target::Most | Target::Fixed => {
                     if let Some(field) = &mut self.nodes[node].field {
-                        if binding.target == Target::Secret {
-                            field.secret = value.is_true();
-                        } else {
-                            field.value = value.to_string();
+                        match binding.target {
+                            Target::Secret => field.secret = value.is_true(),
+                            Target::Fixed => field.is_fixed = value.is_true(),
+                            Target::Most => field.most = value.number().unwrap_or_default().max(0.0) as usize,
+                            _ => field.value = value.to_string(),
                         }
                     }
                     self.show_field(node);
@@ -420,9 +422,15 @@ pub(super) fn text_style(style: &Style, scale: f32) -> TextStyle {
 fn measure(nodes: &mut Nodes, node: usize, limit: AvailableSpace, scale: f32, fonts: &mut Fonts) -> Size {
     let own = &mut nodes[node];
     let style = text_style(&own.style, scale);
-    if own.field.is_some() {
-        // What is typed never makes a field larger.
-        return Size { width: 0.0, height: own.style.text.line_height };
+    if let Some(field) = &mut own.field {
+        // What is typed never makes a field larger, unless it has lines.
+        let height = match (limit, &mut own.text) {
+            (AvailableSpace::Definite(width), Some(text)) if field.has_lines => {
+                field.height(text, &own.style, fonts, (width, scale))
+            }
+            _ => own.style.text.line_height,
+        };
+        return Size { width: 0.0, height };
     }
     let Some(text) = &mut own.text else {
         return Size::default();

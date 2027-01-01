@@ -22,6 +22,7 @@ beside it.
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `search` | a field with a button that erases it | `value`: path |
 | `text-area` | a long text that scrolls | `text` |
+| `text-edit` | a long text that is written, and scrolls | `value`: path, `most`: `most="{200}"`, `fixed`: only to read and copy |
 | `link` | a text to press | `text` |
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |

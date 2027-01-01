@@ -29,6 +29,10 @@ pub enum Target {
     /// What a field has.
     Value,
     Secret,
+    /// The most letters of a field.
+    Most,
+    /// A field that is only read.
+    Fixed,
     /// What an empty field shows.
     Prompt,
     /// What the box beside the pointer says.
@@ -58,6 +62,8 @@ impl Target {
             Self::Checked => "checked",
             Self::Value => "value",
             Self::Secret => "secret",
+            Self::Most => "most",
+            Self::Fixed => "fixed",
             Self::Prompt => "prompt",
             Self::Hint => "hint",
             Self::Reveal => "reveal",

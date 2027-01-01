@@ -34,6 +34,16 @@ enum Runs {
     Times(u16),
 }
 
+/// Whether something can be written on a thing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Writing {
+    #[default]
+    Never,
+    /// Only while it is empty.
+    Once,
+    Always,
+}
+
 /// How a thing is drawn. The lists of sprites of all things are together, in [`Appearances`].
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Appearance {
@@ -41,6 +51,7 @@ pub struct Appearance {
     /// What the server says about it, if it is an item.
     pub parts: ItemParts,
     pub first_action: FirstAction,
+    pub writing: Writing,
     /// Pixels to the left and up.
     pub shift: (u16, u16),
     /// Pixels that what comes above is raised.
@@ -411,6 +422,10 @@ fn flags(appearance: &mut Appearance, mut fields: Fields<'_>) -> Result<()> {
             1 => {
                 appearance.slowness = pair(field)?.0;
                 Flags::GROUND
+            }
+            10 | 11 => {
+                appearance.writing = if number == 10 { Writing::Always } else { Writing::Once };
+                continue;
             }
             21 => match pair(field)?.0 {
                 1 => Flags::HOOK_SOUTH,

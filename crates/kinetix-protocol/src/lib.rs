@@ -20,9 +20,9 @@ pub use message::{
     Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Boost, Carried, Chances, Container, Creature, Echo,
     Effect, Found, Hunted, Hunter, Icon, Inside, Item, ItemTypes, Kind, LootPlace, LootPlaces, MARKET_TEXTS, MarketDay,
     MarketDetails, MarketPrice, Message, MessageError, MessageProblem, Messages, Monk, News, NpcTalk, Offer, OfferEnd,
-    OfferId, OfferPage, Outfit, PartyHunt, Passive, PassiveState, Place, Player, Podium, Rates, Reader, Shop, Skill,
-    Skills, Speech, SpellChange, SpellPart, Standing, Stored, Tactics, Thing, Tile, Toll, Trail, Unjust, Unjustified,
-    Ware,
+    OfferId, OfferPage, Outfit, Paper, PartyHunt, Passive, PassiveState, Place, Player, Podium, Rates, Reader, Shop,
+    Skill, Skills, Speech, SpellChange, SpellPart, Standing, Stored, Tactics, Thing, Tile, Toll, Trail, Unjust,
+    Unjustified, Ware,
 };
 pub use order::{Aim, CREATURE, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, Spot, Stow, Target, Voice};
 pub use recording::{Recorded, Recorder, Recording};

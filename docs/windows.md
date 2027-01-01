@@ -99,6 +99,8 @@ They change the data without a script. The script is told of it with the event `
 | `prompt` | of `input`: what it shows while it is empty |
 | `secret` | of `input`: shows dots |
 | `most` | of `input`: the most letters |
+| `multiline` | of `input`: the text has many lines, and the field is as high as they need |
+| `fixed` | of `input`: what it has can be read and copied, but not changed |
 | `main` | of `input`: has the keyboard when no other field has it. Not for addons |
 | `of` | of `lines`: the list with the lines; each one has `number` (which only grows), `text` and `color`; with `links`, what is between `{` and `}` in the text can be pressed, has the color `text-mark` and comes in `event.word`. Of `item`: where the thing is, as `of="{inventory.head}"`; it has `id` and `amount`. Of `picture`: `minimap`. Of `plot`: a list of numbers from 0 (below) to 1 (above) |
 

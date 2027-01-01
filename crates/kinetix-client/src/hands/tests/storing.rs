@@ -26,7 +26,7 @@ fn storing() -> Player {
 fn the_menu_has_the_order_of_the_official_client() {
     let mut player = storing();
     let [sword, coins, bag, used] = [0, 1, 2, 3].map(|slot| player.inside(0, slot));
-    let plain = ["Look", "-", "Move up", "Trade with ...", "-", "Add to Loot List"];
+    let plain = ["Look", "Use", "-", "Move up", "Trade with ...", "-", "Add to Loot List"];
     assert_eq!(player.menu(sword), plain);
     player.stage.close("context-menu");
     player.hear(Message::AtHand { stash: true, market: false });
@@ -53,7 +53,7 @@ fn the_menu_has_the_order_of_the_official_client() {
     assert_eq!(player.menu(bag), whole);
     player.stage.close("context-menu");
     let floor = player.tile(1);
-    assert_eq!(player.menu(floor), ["Look", "-", "Trade with ...", "-", "Add to Loot List"]);
+    assert_eq!(player.menu(floor), ["Look", "Use", "-", "Trade with ...", "-", "Add to Loot List"]);
 }
 
 #[test]

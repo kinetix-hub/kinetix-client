@@ -15,7 +15,7 @@ mod spells;
 mod trade;
 pub mod wire;
 
-pub use appearances::{Appearance, Appearances, FirstAction, Look};
+pub use appearances::{Appearance, Appearances, FirstAction, Look, Writing};
 pub use catalog::Catalog;
 pub use error::AssetError;
 pub use flags::Flags;

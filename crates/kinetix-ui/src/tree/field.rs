@@ -3,11 +3,11 @@
 
 //! Typing: the element that receives the keys, its cursor, and the window in front.
 
-use kinetix_render::{Fonts, Point, Rect, TextBlock, TextStyle};
+mod drawing;
+
+use kinetix_render::{Point, Rect, TextBlock};
 
 use super::node::{Limits, TextBox};
-use super::paint::Canvas;
-use super::update::text_style;
 use super::{Event, Interface};
 use crate::style::State;
 use crate::value::Value;
@@ -48,6 +48,10 @@ pub struct Field {
     pub value: String,
     pub secret: bool,
     pub most: usize,
+    /// The text has many lines, and what it does not fit in scrolls.
+    pub has_lines: bool,
+    /// It can be read and copied, but not changed.
+    pub is_fixed: bool,
     /// Only for a number: what it can be.
     pub limits: Option<Limits>,
     /// What is shown while it is empty, and its letters at one scale.
@@ -59,8 +63,14 @@ pub struct Field {
     pub anchor: usize,
     /// How much of the text passed to the left, in screen pixels.
     pub shift: f32,
-    /// Where each letter begins, and where the last one ends, in screen pixels. Empty until it is painted.
-    pub stops: Vec<f32>,
+    /// The corner of each letter, and where the last one ends, in screen pixels. Empty until it is measured.
+    pub places: Vec<Point>,
+    /// The width they were measured for.
+    pub room: Option<f32>,
+    /// Where the cursor wants to be across while it goes up and down.
+    pub goal: Option<f32>,
+    /// The cursor went somewhere, and has to be seen.
+    pub follows: bool,
 }
 
 impl Field {
@@ -74,6 +84,7 @@ impl Field {
 
     fn go(&mut self, cursor: usize, choosing: bool) {
         self.cursor = cursor.min(self.len());
+        (self.goal, self.follows) = (None, true);
         if !choosing {
             self.anchor = self.cursor;
         }
@@ -83,31 +94,59 @@ impl Field {
     fn replaced(&self, new: &str) -> (String, usize) {
         let chosen = self.chosen();
         let room = (self.most + chosen.len()).saturating_sub(self.len());
-        let clean = |letter: char| if letter.is_whitespace() { ' ' } else { letter };
+        let clean = |letter: char| if letter.is_whitespace() && !self.is_break(letter) { ' ' } else { letter };
         // The least of a number is never below zero in the game, so there is no sign.
-        let is_wanted =
-            |letter: &char| if self.limits.is_some() { letter.is_ascii_digit() } else { !letter.is_control() };
-        let new: String = new.chars().map(clean).filter(is_wanted).take(room).collect();
+        let is_wanted = |letter: &char| {
+            if self.limits.is_some() { letter.is_ascii_digit() } else { !letter.is_control() || self.is_break(*letter) }
+        };
+        // A line copied from another program may end with two letters.
+        let new: String = new.replace("\r\n", "\n").chars().map(clean).filter(is_wanted).take(room).collect();
         let cursor = chosen.start + new.chars().count();
         let (before, after) = (self.value.chars().take(chosen.start), self.value.chars().skip(chosen.end));
         (before.chain(new.chars()).chain(after).collect(), cursor)
     }
 
-    /// Measured when it is painted, because only then the fonts are at hand.
-    fn measure(&mut self, text: &mut TextBox, style: &TextStyle, fonts: &mut Fonts) {
-        if text.block.is_some() && !self.stops.is_empty() {
-            return;
-        }
-        self.stops = vec![0.0];
-        for (place, letter) in text.text.char_indices() {
-            let until = text.text.get(..place + letter.len_utf8()).unwrap_or_default();
-            self.stops.push(fonts.layout(until, style, None).width);
-        }
-        text.block = Some(fonts.layout(&text.text, style, None));
+    fn is_break(&self, letter: char) -> bool {
+        self.has_lines && letter == '\n'
     }
 
-    fn stop(&self, letter: usize) -> f32 {
-        self.stops.get(letter).or(self.stops.last()).copied().unwrap_or_default()
+    /// Where a letter is. Past the end, where the next one would be.
+    fn place(&self, letter: usize) -> Point {
+        self.places.get(letter).or(self.places.last()).copied().unwrap_or_default()
+    }
+
+    /// The letter nearest to a point, in the nearest line.
+    fn nearest(&self, at: Point, line_height: f32) -> usize {
+        let far = |place: &Point| ((place.y + line_height / 2.0 - at.y).abs(), (place.x - at.x).abs());
+        let order = |one: &Point, other: &Point| {
+            let ((down, across), (other_down, other_across)) = (far(one), far(other));
+            down.total_cmp(&other_down).then(across.total_cmp(&other_across))
+        };
+        let nearest = self.places.iter().enumerate().min_by(|(_, one), (_, other)| order(one, other));
+        nearest.map_or(0, |(letter, _)| letter)
+    }
+
+    /// Goes to the line above or below. In the first and in the last one, it stays.
+    fn go_line(&mut self, is_up: bool, choosing: bool) {
+        let now = self.place(self.cursor);
+        let lines = self.places.iter().map(|place| place.y);
+        let line = if is_up {
+            lines.filter(|&y| y < now.y).max_by(f32::total_cmp)
+        } else {
+            lines.filter(|&y| y > now.y).min_by(f32::total_cmp)
+        };
+        let goal = self.goal.unwrap_or(now.x);
+        let Some(y) = line else { return };
+        self.go(self.nearest(Point { x: goal, y }, 0.0), choosing);
+        self.goal = Some(goal);
+    }
+
+    /// The first or the last letter of the line of the cursor.
+    fn side(&self, is_end: bool) -> usize {
+        let now = self.place(self.cursor).y;
+        let is_here = |place: &Point| place.y == now;
+        let found = if is_end { self.places.iter().rposition(is_here) } else { self.places.iter().position(is_here) };
+        found.unwrap_or(self.cursor)
     }
 }
 
@@ -121,9 +160,40 @@ impl Interface {
         let shown = if field.secret { field.value.chars().map(|_| HIDDEN).collect() } else { field.value.clone() };
         if text.text != shown {
             *text = TextBox { text: shown, ..TextBox::default() };
-            field.stops.clear();
+            field.places.clear();
+            if field.has_lines {
+                let _ = self.placer.mark_dirty(own.place);
+            }
         }
+        self.moved(node);
+    }
+
+    /// The cursor went somewhere. With lines, what it is in may have to scroll.
+    fn moved(&mut self, node: usize) {
         self.repaint = true;
+        self.restyle |= self.nodes[node].field.as_ref().is_some_and(|field| field.has_lines);
+    }
+
+    /// Scrolls only as much as needed to see the cursor of a text with lines.
+    pub(super) fn scroll_to_cursor(&mut self) {
+        let Some(node) = self.focus else { return };
+        let (inside, scale) = (self.inside(node), self.scale);
+        let own = &mut self.nodes[node];
+        let high = own.style.text.line_height;
+        let Some(field) = own.field.as_mut().filter(|field| field.has_lines && !field.places.is_empty()) else {
+            return;
+        };
+        if !std::mem::take(&mut field.follows) {
+            return;
+        }
+        let top = inside.y + field.place(field.cursor).y / scale;
+        let above = self.nodes.above(node).skip(1).find(|&node| self.nodes[node].scroll_range > 0.0);
+        let Some(around) = above else { return };
+        let view = self.inside(around);
+        let by = (top + high - view.bottom()).max(0.0) + (top - view.y).min(0.0);
+        if by.abs() > 0.5 {
+            self.scroll(around, by);
+        }
     }
 
     /// The window that has to be answered before the others, if any.
@@ -196,8 +266,10 @@ impl Interface {
         }
         self.set_state(node, State::FOCUS, true);
         if let Some(field) = &mut self.nodes[node].field {
-            field.go(usize::MAX, false);
+            // What is only read is read from the beginning.
+            field.go(if field.is_fixed { 0 } else { usize::MAX }, false);
         }
+        self.moved(node);
     }
 
     /// Fields of a window that can be typed in, in the order they were written.
@@ -250,6 +322,19 @@ impl Interface {
             return main.is_some();
         };
         let is_main = self.is_main(front);
+        let lines = self.nodes[front].field.as_mut().filter(|field| field.has_lines);
+        if let Some(field) = lines {
+            match key {
+                Key::Enter if !field.is_fixed => return self.write("\n"),
+                Key::Up | Key::Down => field.go_line(key == Key::Up, shift),
+                Key::Home | Key::End => field.go(field.side(key == Key::End), shift),
+                _ => {}
+            }
+            if matches!(key, Key::Up | Key::Down | Key::Home | Key::End) {
+                self.moved(front);
+                return true;
+            }
+        }
         match key {
             // They walk.
             Key::Left | Key::Right | Key::Up | Key::Down if is_main && !shift => return false,
@@ -276,7 +361,8 @@ impl Interface {
                     }
                     (Some(now), true) => now.checked_sub(1).unwrap_or(last),
                 };
-                if let Some(&next) = fields.get(next) {
+                // The only one keeps its cursor, and what is typed next does not erase everything.
+                if let Some(&next) = fields.get(next).filter(|&&next| Some(next) != self.focus) {
                     self.focus(Some(next));
                     self.select_all();
                 }
@@ -303,7 +389,7 @@ impl Interface {
                         _ => field.cursor + 1,
                     };
                     field.go(place, shift);
-                    self.repaint = true;
+                    self.moved(front);
                 }
             }
         }
@@ -314,6 +400,9 @@ impl Interface {
     pub fn write(&mut self, text: &str) -> bool {
         let Some(node) = self.focus else { return self.modal().is_some() };
         let Some(field) = self.nodes[node].field.as_mut() else { return false };
+        if field.is_fixed {
+            return true;
+        }
         let (mut value, cursor) = field.replaced(text);
         let mut kept = Some(Value::Text(value.clone()));
         if let Some(limits) = &field.limits {
@@ -379,13 +468,11 @@ impl Interface {
     pub(super) fn point(&mut self, node: usize, at: Point, choosing: bool) {
         let inside = self.inside(node);
         let scale = self.scale;
+        let line_height = self.nodes[node].style.text.line_height * scale;
         if let Some(field) = self.nodes[node].field.as_mut() {
-            let x = (at.x - inside.x) * scale + field.shift;
-            let far = |stop: &f32| (stop - x).abs();
-            let nearest = field.stops.iter().enumerate().min_by(|(_, one), (_, other)| far(one).total_cmp(&far(other)));
-            let nearest = nearest.map_or(0, |(letter, _)| letter);
-            field.go(nearest, choosing);
-            self.repaint = true;
+            let at = Point { x: (at.x - inside.x) * scale + field.shift, y: (at.y - inside.y) * scale };
+            field.go(field.nearest(at, line_height), choosing);
+            self.moved(node);
         }
     }
 
@@ -403,52 +490,6 @@ impl Interface {
             (rect.height - top - bottom).max(0.0),
         )
     }
-
-    pub(super) fn paint_field(&mut self, canvas: &mut Canvas<'_>, node: usize, opacity: f32) {
-        let inside = self.inside(node).to_pixels(self.scale);
-        let (is_focused, scale) = (self.focus == Some(node), self.scale);
-        let own = &mut self.nodes[node];
-        let style = TextStyle { wrap: false, ellipsis: false, marks: false, ..text_style(&own.style, scale) };
-        let (Some(field), Some(text)) = (&mut own.field, &mut own.text) else { return };
-        field.measure(text, &style, canvas.fonts);
-        let caret = Rect { width: scale.round().max(1.0), ..inside };
-        let place = field.stop(field.cursor);
-        let shift = first_seen(field.shift, place, field.stop(usize::MAX), inside.width - caret.width);
-        let free = (inside.width - field.stop(usize::MAX) - caret.width).max(0.0);
-        field.shift = if is_focused { shift } else { 0.0 } - (free * own.style.text.align).round();
-        canvas.list.push_clip(inside);
-        let left = inside.x - field.shift;
-        let chosen = field.chosen();
-        if is_focused && !chosen.is_empty() {
-            let (start, end) = (field.stop(chosen.start), field.stop(chosen.end));
-            let area = Rect { x: left + start, width: end - start, ..inside };
-            canvas.list.solid(area, own.style.selection.faded(opacity));
-        }
-        if field.value.is_empty() && !field.prompt.0.is_empty() {
-            let (prompt, block) = &mut field.prompt;
-            if block.as_ref().is_none_or(|(made_for, _)| *made_for != scale) {
-                *block = Some((scale, canvas.fonts.layout(prompt, &style, None)));
-            }
-            if let Some((_, block)) = block {
-                let color = own.style.prompt.faded(opacity);
-                canvas.list.text(canvas.fonts, block, Point { x: left, y: inside.y }, color);
-            }
-        }
-        let color = own.style.text.color.faded(opacity);
-        if let Some(block) = &text.block {
-            canvas.list.text(canvas.fonts, block, Point { x: left, y: inside.y }, color);
-        }
-        if is_focused && self.caret {
-            canvas.list.solid(Rect { x: left + place, ..caret }, color);
-        }
-        canvas.list.pop_clip();
-    }
-}
-
-/// Where a text begins to be seen: the cursor is always in sight, and there is no empty space after a long text.
-/// `before` may be below zero, as it has the space before a text that is at the right.
-fn first_seen(before: f32, cursor: f32, length: f32, room: f32) -> f32 {
-    before.min(cursor).max(cursor - room).min((length - room).max(0.0)).max(0.0)
 }
 
 #[cfg(test)]

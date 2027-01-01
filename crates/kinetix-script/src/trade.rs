@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! What scripts can do in a talk with an NPC, in a trade with a player and at the stash.
+//! What scripts can do in a talk with an NPC, in a trade with a player, at the stash and with a paper.
 
 use mlua::{Lua, Table};
 
@@ -61,7 +61,7 @@ pub fn add_functions(
     Ok(())
 }
 
-/// The stash, the search in the locker and the market, which have windows of the client.
+/// The stash, the search in the locker, the market and what is written, which have windows of the client.
 fn add_storage(
     lua: &Lua,
     game: &Table,
@@ -78,6 +78,7 @@ fn add_storage(
         ("open_search", GameCommand::OpenSearch),
         ("search_locker", GameCommand::Search),
         ("take_found", GameCommand::TakeFound),
+        ("write_text", GameCommand::WriteText),
         ("make_offer", GameCommand::MakeOffer),
         ("accept_sell_offer", GameCommand::AcceptOffer { sells: true }),
         ("accept_buy_offer", GameCommand::AcceptOffer { sells: false }),

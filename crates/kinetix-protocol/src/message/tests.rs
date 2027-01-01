@@ -7,6 +7,7 @@ use super::*;
 use crate::bytes::Output;
 
 mod market;
+mod paper;
 
 /// 100 is plain, 101 has an amount, 102 has everything else and there is no 200.
 fn types(id: u16) -> Option<ItemParts> {

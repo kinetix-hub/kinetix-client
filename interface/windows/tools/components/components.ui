@@ -17,6 +17,7 @@
       <frame caption="input"><input-example /></frame>
       <frame caption="search"><search-example /></frame>
       <frame caption="stepper"><stepper-example /></frame>
+      <frame caption="text-edit"><text-edit-example /></frame>
       <frame caption="select"><select-example /></frame>
       <frame caption="slider"><slider-example /></frame>
       <frame caption="item-slot"><item-slot-example /></frame>

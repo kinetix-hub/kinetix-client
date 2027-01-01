@@ -18,6 +18,7 @@ checked = false
 choice = "one"
 choices = ["one", "two", "three"]
 text = "Ana da Silva"
+letter = "Dear Bob,\n\nthe second line of a letter that is long enough to be broken in the middle, as the field is not so wide for all of it. And so it goes on."
 empty = ""
 password = "secret"
 search = "sword"

@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+can-write = "You can enter new text."
+links = "Beware of hacking! Do not follow any links in this letter!"
+traded = "Traded character: this character was transferred from another account within the last 30 days. Be careful, as it is probably used by another player now."
+
+[title]
+edit-text = "Edit Text"
+show-text = "Show Text"
+edit-list = "Edit List"
+
+[about]
+empty = "It is empty."
+empty-writable = "It is currently empty."
+no-writer = "You read the following."
+writer = "You read the following, written by {writer}."
+writer-and-date = "You read the following, written by {writer} on {date}."
+one-per-line = "Enter one name per line."

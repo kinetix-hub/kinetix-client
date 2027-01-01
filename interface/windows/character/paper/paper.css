@@ -1,0 +1,16 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official EditTextDialog.qml. */
+#paper { width: 313px; }
+#paper > .content { height: 428px; gap: var(--margin-unrelated); }
+.about { flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
+.about > item, .about > box { width: 32px; height: 32px; flex-shrink: 0; }
+.words { flex: 1; min-width: 0; }
+.list { background-image: url(windows/character/paper/list.png); }
+.danger { background-image: url(windows/character/paper/danger.png); }
+.about > .traded { width: 12px; height: 12px; margin: 10px 10px; background-image: url(windows/character/paper/traded.png); }
+.critical { color: var(--text-short); }
+.warning { color: var(--text-worse); }
+text-edit { flex: 1; }
+.answers { flex-shrink: 0; justify-content: end; gap: var(--margin-related); }

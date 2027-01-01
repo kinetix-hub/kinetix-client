@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+can-write = "Você pode escrever um texto novo."
+links = "Cuidado com golpes! Não abra nenhum link desta carta!"
+traded = "Personagem negociado: este personagem veio de outra conta nos últimos 30 dias. Cuidado, pois agora ele deve ser de outro jogador."
+
+[title]
+edit-text = "Editar texto"
+show-text = "Mostrar texto"
+edit-list = "Editar lista"
+
+[about]
+empty = "Está vazio."
+empty-writable = "Está vazio por enquanto."
+no-writer = "Você lê o seguinte."
+writer = "Você lê o seguinte, escrito por {writer}."
+writer-and-date = "Você lê o seguinte, escrito por {writer} em {date}."
+one-per-line = "Escreva um nome por linha."

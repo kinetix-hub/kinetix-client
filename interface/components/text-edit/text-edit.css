@@ -1,0 +1,22 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TibiaTextArea.qml. */
+text-edit {
+  min-height: 0;
+  border-width: 1px;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+  background-color: var(--field);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+text-edit > input {
+  flex-grow: 1;
+  flex-shrink: 0;
+  height: auto;
+  padding: 4px 5px;
+  border-width: 0;
+  border-image-source: none;
+  white-space: normal;
+}
