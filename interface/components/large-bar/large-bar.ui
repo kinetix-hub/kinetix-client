@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A bar with a text over it. `percent` goes from 0 to 100. -->
+<component name="large-bar" props="percent text">
+  <box class="fill" through="" style="width: {percent}%" />
+  <label class="over" through="" text="{text}" />
+</component>

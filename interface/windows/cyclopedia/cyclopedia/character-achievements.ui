@@ -1,0 +1,47 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character achieved, by grade and by kind, and the list of them. -->
+<component name="character-achievements" props="of">
+  <row class="achieved-sums">
+    <column class="achieved-points">
+      <row class="sum" hint="{tr('character.achievements.points-hint')}">
+        <label text="{tr('character.achievements.points')}" /><label class="own" text="{of.points}" />
+      </row>
+      <row class="sum" for="grade in of.grades">
+        <row><box class="achieved-star" for="star in grade.stars" /></row>
+        <label text="{tr('character.achievements.grade', grade: grade.grade)}" /><label class="own" text="{grade.own}" />
+      </row>
+    </column>
+    <column class="achieved-filter">
+      <radio value="{cyclopedia-choice.achievements.filter}" option="all" text="{tr('character.achievements.filters.all')}" />
+      <radio value="{cyclopedia-choice.achievements.filter}" option="locked" text="{tr('character.achievements.filters.locked')}" />
+      <radio value="{cyclopedia-choice.achievements.filter}" option="accomplished" text="{tr('character.achievements.filters.accomplished')}" />
+    </column>
+    <column class="achieved-kinds">
+      <row class="sum">
+        <label text="{tr('character.achievements.order')}" />
+        <select value="{cyclopedia-choice.achievements.order}" items="{of.orders}" texts="character.achievements.orders" />
+      </row>
+      <row class="sum">
+        <label text="{tr('character.achievements.regular')}" />
+        <large-bar percent="{of.regular.percent}" text="{of.regular.own + '/' + of.regular.all}" />
+      </row>
+      <row class="sum">
+        <label text="{tr('character.achievements.secret-ones')}" />
+        <large-bar percent="{of.secret.percent}" text="{of.secret.own + '/' + of.secret.all}" />
+      </row>
+    </column>
+  </row>
+  <column class="achieved-list">
+    <box class="achieved" for="one in of.lines">
+      <frame caption="">
+        <label class="achieved-about" text="{server(one.about)}" />
+      </frame>
+      <row class="achieved-name">
+        <label text="{server(one.name)}" /><label class="secret" text="{tr('character.achievements.secret')}" if="{one.is-secret}" />
+      </row>
+      <row class="achieved-stars"><box class="achieved-star" for="star in one.stars" /></row>
+      <label class="achieved-at" text="{one.at}" if="{one.at}" />
+    </box>
+  </column>
+</component>

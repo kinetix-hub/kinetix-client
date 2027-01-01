@@ -1,0 +1,71 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The pages of the achievements, of the items and of the appearances. Sizes of the official CharacterInfoDialog.qml. */
+character-achievements, character-belongings, character-looks { flex: 1; min-height: 0; gap: var(--margin-related); }
+
+.achieved-sums { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+.achieved-points { flex: 1; align-items: end; }
+.sum { gap: var(--margin-related); align-items: center; justify-content: end; }
+.sum > .own { width: 32px; height: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.achieved-star { width: 11px; height: 11px; background-image: url(windows/cyclopedia/cyclopedia/achievement.png); }
+.achieved-filter { gap: var(--margin-related); padding: 10px 4px; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.achieved-kinds { gap: var(--margin-related); align-items: end; }
+.achieved-kinds select { width: 145px; }
+.achieved-list {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: var(--margin-related);
+  padding: 6px 6px 13px 6px;
+  gap: var(--margin-related);
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.achieved { flex-shrink: 0; }
+.achieved-about { padding: 0 0 var(--margin-related) var(--margin-related); }
+.achieved-name { position: absolute; left: 0; right: 0; top: 0; height: 17px; gap: 9px; align-items: center; justify-content: center; color: var(--text-caption); }
+.achieved-name > .secret { color: var(--tab-news); }
+.achieved-stars { position: absolute; left: 2px; top: 3px; }
+.achieved-at { position: absolute; right: 4px; top: 2px; color: var(--text-caption); }
+
+.kept-in, .layouts, .look-kinds { flex-shrink: 0; border-image-source: url(foundation/frames/raised.png); border-image-slice: 2; }
+.kept-in { padding: 7px; gap: var(--margin-unrelated); }
+.kept-in > column { flex-grow: 1; gap: var(--margin-related); }
+.kept-in > .kept-search { flex-grow: 1; align-items: center; justify-content: end; }
+#belongings-search { width: 120px; }
+.layouts { height: 20px; align-items: center; justify-content: center; gap: 20px; }
+character-belongings > table { flex: 1; }
+.belonging { width: 350px; }
+.amount { width: 100px; }
+character-belongings .rest { flex: 1; min-width: 0; }
+.belonging-line { height: 36px; }
+.belonging-line > table-cell { align-items: center; }
+.belonging-line .text { flex: 1; }
+.belongings-grid, .looks {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.belongings-grid { padding: 3px; }
+.belongings-grid > row { flex-wrap: wrap; gap: 3px; flex-shrink: 0; }
+
+.look-kinds { padding: 7px; gap: 20px; align-items: center; }
+.look-kinds > select { flex: 1; }
+.looks { padding: 6px; }
+.looks > row { flex-wrap: wrap; gap: var(--margin-related); flex-shrink: 0; }
+.look {
+  width: 152px;
+  height: 110px;
+  padding: var(--margin-related);
+  align-items: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+}
+.look > item { width: 64px; height: 64px; flex-shrink: 0; }
+.look > label { margin-top: var(--margin-unrelated); max-width: 137px; max-height: 26px; overflow: hidden; text-align: center; }
+.look > .of-store { position: absolute; top: 5px; right: 5px; width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }

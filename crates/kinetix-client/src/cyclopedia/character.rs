@@ -3,7 +3,10 @@
 
 //! What the Cyclopedia tells of the character: a menu, and the page that was chosen in it.
 
+mod achievements;
+mod belongings;
 mod history;
+mod looks;
 mod strength;
 
 use kinetix_protocol::{Account, Message, Order, Profile, ProfileBase, ProfilePage, Unseen};
@@ -11,16 +14,24 @@ use kinetix_ui::Value;
 
 use super::{CHOICE, DATA, number, put, take};
 use crate::account;
+use crate::game::Game;
 use crate::stage::Stage;
+use achievements::AchievementPage;
+use belongings::BelongingPage;
 use history::History;
+use looks::LookPage;
 
 /// The character itself, whatever its number is.
 const OWN: u32 = 0;
 const GENERAL: &str = "general";
 const DEATHS: &str = "deaths";
 const KILLS: &str = "kills";
+const ACHIEVEMENTS: &str = "achievements";
+const BELONGINGS: &str = "belongings";
+const LOOKS: &str = "looks";
 /// The parts of the menu, each with its pages. One without more pages is a page itself.
-const MENU: [(&str, &[&str]); 2] = [("stats", &[GENERAL]), ("battles", &[DEATHS, KILLS])];
+const MENU: [(&str, &[&str]); 5] =
+    [("stats", &[GENERAL]), ("battles", &[DEATHS, KILLS]), (ACHIEVEMENTS, &[]), (BELONGINGS, &[]), (LOOKS, &[])];
 
 #[derive(Default)]
 pub struct Character {
@@ -33,6 +44,9 @@ pub struct Character {
     general: Value,
     deaths: History,
     kills: History,
+    achievements: AchievementPage,
+    belongings: BelongingPage,
+    looks: LookPage,
     /// What a page could not be shown for, to be said once.
     problem: Option<Unseen>,
     is_stale: bool,
@@ -62,6 +76,18 @@ impl Character {
                 self.kills.hear(part.page, part.pages, history::kills(&part.lines));
                 Some(ProfilePage::Kills(1).number())
             }
+            Profile::Achievements(all) => {
+                self.achievements.hear(all);
+                Some(ProfilePage::Achievements.number())
+            }
+            Profile::Belongings(all) => {
+                self.belongings.hear(all);
+                Some(ProfilePage::Belongings.number())
+            }
+            Profile::Looks(all) => {
+                self.looks.hear(all);
+                Some(ProfilePage::Looks.number())
+            }
             Profile::Unseen { page, why } => {
                 if self.awaited == Some(*page) {
                     self.problem = Some(*why);
@@ -77,7 +103,7 @@ impl Character {
     }
 
     /// Returns what to ask the server for. The pages are asked for each time that they are seen.
-    pub fn update(&mut self, is_seen: bool, stage: &mut Stage) -> Vec<Order> {
+    pub fn update(&mut self, is_seen: bool, game: &Game, stage: &mut Stage) -> Vec<Order> {
         let mut pages = Vec::new();
         let is_new = is_seen && !self.is_seen;
         self.is_seen = is_seen;
@@ -97,6 +123,12 @@ impl Character {
             let page = history.turned(step);
             pages.extend(page.filter(|_| self.awaited.is_none()).map(|page| self.turn(page)));
         }
+        match self.page {
+            ACHIEVEMENTS => self.achievements.update(&game.achievements, stage),
+            BELONGINGS => self.belongings.update(&game.appearances, stage),
+            LOOKS => self.looks.update(stage),
+            _ => {}
+        }
         if std::mem::take(&mut self.is_stale) {
             self.show(stage);
         }
@@ -110,6 +142,9 @@ impl Character {
         let page = match self.page {
             DEATHS => ProfilePage::Deaths(part),
             KILLS => ProfilePage::Kills(part),
+            ACHIEVEMENTS => ProfilePage::Achievements,
+            BELONGINGS => ProfilePage::Belongings,
+            LOOKS => ProfilePage::Looks,
             _ => ProfilePage::General,
         };
         self.awaited = Some(page.number());
@@ -211,4 +246,14 @@ fn problem(why: Unseen) -> &'static str {
         Unseen::NotAllowed => "hidden-character",
         Unseen::MayNotInspect => "no-inspection",
     }
+}
+
+/// What was chosen, or the first when nothing of these was.
+fn chosen(stage: &mut Stage, path: &str, names: &[&'static str]) -> &'static str {
+    let text = stage.text(path);
+    names.iter().copied().find(|name| *name == text).unwrap_or_else(|| {
+        let first = names.first().copied().unwrap_or_default();
+        stage.change(path, first.into());
+        first
+    })
 }

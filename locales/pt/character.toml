@@ -22,6 +22,7 @@ kind = "Situação"
 previous = "Anterior"
 next = "Próxima"
 page = "Página {page} / {pages}"
+unknown = "(desconhecido)"
 
 [kinds]
 justified = "Justa"
@@ -36,3 +37,61 @@ general = "Personagem"
 battles = "Batalhas"
 deaths = "Mortes Recentes"
 kills = "Mortes em PvP"
+achievements = "Conquistas"
+belongings = "Resumo dos Itens"
+looks = "Aparências"
+
+[achievements]
+points = "Pontos de Conquista:"
+points-hint = "Cada conquista dá pontos pelo grau dela:\n- Grau 1: de 1 a 3\n- Grau 2: de 4 a 6\n- Grau 3: de 7 a 9\n- Grau 4: 10 ou mais"
+grade = "Grau {grade}:"
+order = "Ordem"
+regular = "Comuns"
+secret = "Secreta"
+secret-ones = "Secretas"
+
+[achievements.filters]
+all = "Todas"
+locked = "Bloqueadas"
+accomplished = "Conquistadas"
+
+[achievements.orders]
+name = "Por Nome"
+grade = "Por Grau"
+date = "Por Data"
+
+[belongings]
+inventory = "Inventário"
+depot = "Depósito"
+stash = "Stash"
+inbox = "Inbox"
+store-inbox = "Store Inbox"
+list = "ver em lista"
+grid = "ver em grade"
+name = "Nome"
+amount = "Quantidade"
+places = "Inventário: {inventory}, Stash: {stash}, Depósito: {depot}, Inbox: {inbox}, Store Inbox: {store}"
+named-places = "{name}\n\nInventário: {inventory}, Stash: {stash}, Depósito: {depot}, Inbox: {inbox}, Store Inbox: {store}"
+
+[looks]
+outfits = "Roupas"
+mounts = "Montarias"
+familiars = "Familiares"
+store-outfits = "Esta roupa pode ser comprada na Store."
+store-mounts = "Esta montaria pode ser comprada na Store."
+
+[looks.of-outfits]
+all = "Mostrar Todas"
+standard = "Roupas Padrão"
+quest = "Roupas de Quest"
+store = "Roupas da Store"
+
+[looks.of-mounts]
+all = "Mostrar Todas"
+quest = "Montarias de Quest"
+store = "Montarias da Store"
+
+[looks.of-familiars]
+all = "Mostrar Todos"
+standard = "Familiares Padrão"
+quest = "Familiares de Quest"

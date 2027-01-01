@@ -22,6 +22,7 @@ kind = "Status"
 previous = "Previous"
 next = "Next"
 page = "Page {page} / {pages}"
+unknown = "(unknown)"
 
 [kinds]
 justified = "Justified"
@@ -36,3 +37,61 @@ general = "Character Stats"
 battles = "Battle Results"
 deaths = "Recent Deaths"
 kills = "Recent PvP Kills"
+achievements = "Achievements"
+belongings = "Item Summary"
+looks = "Appearances"
+
+[achievements]
+points = "Achievement Points:"
+points-hint = "Each achievement gives points by its grade:\n- Grade 1: 1 to 3\n- Grade 2: 4 to 6\n- Grade 3: 7 to 9\n- Grade 4: 10 or more"
+grade = "Grade {grade}:"
+order = "Sort"
+regular = "Regular"
+secret = "Secret"
+secret-ones = "Secret"
+
+[achievements.filters]
+all = "All"
+locked = "Locked"
+accomplished = "Accomplished"
+
+[achievements.orders]
+name = "Alphabetically"
+grade = "By Grade"
+date = "By Unlock Date"
+
+[belongings]
+inventory = "Inventory"
+depot = "Depot"
+stash = "Stash"
+inbox = "Inbox"
+store-inbox = "Store Inbox"
+list = "show as list"
+grid = "show as grid"
+name = "Name"
+amount = "Amount"
+places = "Inventory: {inventory}, Stash: {stash}, Depot: {depot}, Inbox: {inbox}, Store Inbox: {store}"
+named-places = "{name}\n\nInventory: {inventory}, Stash: {stash}, Depot: {depot}, Inbox: {inbox}, Store Inbox: {store}"
+
+[looks]
+outfits = "Outfits"
+mounts = "Mounts"
+familiars = "Familiars"
+store-outfits = "This outfit can be purchased in the Store."
+store-mounts = "This mount can be purchased in the Store."
+
+[looks.of-outfits]
+all = "Show All"
+standard = "Show Standard Outfits"
+quest = "Show Quest Outfits"
+store = "Show Store Outfits"
+
+[looks.of-mounts]
+all = "Show All"
+quest = "Show Quest Mounts"
+store = "Show Store Mounts"
+
+[looks.of-familiars]
+all = "Show All"
+standard = "Show Standard Familiars"
+quest = "Show Quest Familiars"

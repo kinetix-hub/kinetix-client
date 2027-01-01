@@ -23,6 +23,9 @@
       <character-general of="{of}" if="{of.page == 'general'}" />
       <character-history of="{of.deaths}" cause="{true}" if="{of.page == 'deaths'}" />
       <character-history of="{of.kills}" if="{of.page == 'kills'}" />
+      <character-achievements of="{cyclopedia.achievements}" if="{of.page == 'achievements'}" />
+      <character-belongings of="{cyclopedia.belongings}" if="{of.page == 'belongings'}" />
+      <character-looks of="{cyclopedia.looks}" if="{of.page == 'looks'}" />
     </column>
   </column>
 </component>

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Instant;
 
-use kinetix_assets::{Appearances, Flags, Races};
+use kinetix_assets::{Achievements, Appearances, Flags, Races};
 use kinetix_core::{Position, Way};
 use kinetix_protocol::{Message, MessageError, Reader};
 use kinetix_state::{State, Thing};
@@ -36,6 +36,7 @@ pub enum Own {
 pub struct Game {
     pub appearances: Rc<Appearances>,
     pub races: Races,
+    pub achievements: Achievements,
     pub state: State,
     pub fight: Fight,
     pub effects: Effects,
@@ -55,6 +56,7 @@ impl Game {
         Self {
             appearances,
             races: Races::default(),
+            achievements: Achievements::default(),
             state: State::default(),
             fight: Fight::default(),
             effects: Effects::default(),

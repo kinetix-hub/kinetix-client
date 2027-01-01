@@ -1,0 +1,48 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- All that the character has, in the places that were chosen. -->
+<component name="character-belongings" props="of">
+  <row class="kept-in">
+    <column>
+      <checkbox text="{tr('character.belongings.inventory')}" value="{cyclopedia-choice.belongings.inventory}" />
+    </column>
+    <column>
+      <checkbox text="{tr('character.belongings.depot')}" value="{cyclopedia-choice.belongings.depot}" />
+      <checkbox text="{tr('character.belongings.stash')}" value="{cyclopedia-choice.belongings.stash}" />
+    </column>
+    <column>
+      <checkbox text="{tr('character.belongings.inbox')}" value="{cyclopedia-choice.belongings.inbox}" />
+      <checkbox text="{tr('character.belongings.store-inbox')}" value="{cyclopedia-choice.belongings.store-inbox}" />
+    </column>
+    <row class="kept-search"><input id="belongings-search" value="{cyclopedia-choice.belongings.search}" prompt="{tr('common.search')}" most="50" /></row>
+  </row>
+  <row class="layouts">
+    <radio value="{cyclopedia-choice.belongings.layout}" option="list" text="{tr('character.belongings.list')}" />
+    <radio value="{cyclopedia-choice.belongings.layout}" option="grid" text="{tr('character.belongings.grid')}" />
+  </row>
+  <table if="{cyclopedia-choice.belongings.layout == 'list'}">
+    <table-head>
+      <table-title class="belonging" text="{tr('character.belongings.name')}" />
+      <table-title class="amount" text="{tr('character.belongings.amount')}" />
+      <table-title class="rest" text="" />
+    </table-head>
+    <table-rows>
+      <table-row class="belonging-line" for="one in of.lines">
+        <table-cell class="belonging">
+          <item-slot of="{one.alone}" valued="{true}" set="{cyclopedia-choice.item}" to="{one.item}" />
+          <label class="text" text="{one.name}" if="{one.name}" /><label class="text" text="{tr('character.unknown')}" if="{!one.name}" />
+        </table-cell>
+        <table-cell class="amount" text="{number(one.total)}"
+          hint="{tr('character.belongings.places', inventory: one.places.inventory, stash: one.places.stash, depot: one.places.depot, inbox: one.places.inbox, store: one.places.store-inbox)}" />
+        <table-cell class="rest" text="" />
+      </table-row>
+      <table-row if="{of.hidden}"><table-cell text="{tr('catalogue.hidden', count: of.hidden)}" /></table-row>
+    </table-rows>
+  </table>
+  <column class="belongings-grid" if="{cyclopedia-choice.belongings.layout == 'grid'}">
+    <row>
+      <item-slot for="one in of.lines" of="{one.thing}" valued="{true}" set="{cyclopedia-choice.item}" to="{one.item}"
+        hint="{tr('character.belongings.named-places', name: one.name, inventory: one.places.inventory, stash: one.places.stash, depot: one.places.depot, inbox: one.places.inbox, store: one.places.store-inbox)}" />
+    </row>
+  </column>
+</component>

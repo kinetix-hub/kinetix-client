@@ -25,6 +25,7 @@ pub struct Gpu {
     group_layout: wgpu::BindGroupLayout,
     group: wgpu::BindGroup,
     viewport: wgpu::Buffer,
+    /// Grows with what the interface has shown.
     images: wgpu::Texture,
     letters: wgpu::Texture,
     quads: wgpu::Buffer,
@@ -107,19 +108,9 @@ impl Gpu {
             contents: &[0; 16],
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
-        let images = texture(&device, images::SIZE, wgpu::TextureFormat::Rgba8Unorm, "images");
+        let images = images_texture(&device, images::STEP);
         let letters = texture(&device, (text::SIDE, text::SIDE), wgpu::TextureFormat::R8Unorm, "letters");
-        let images_view = images.create_view(&wgpu::TextureViewDescriptor::default());
-        let letters_view = letters.create_view(&wgpu::TextureViewDescriptor::default());
-        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("interface"),
-            layout: &group_layout,
-            entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: viewport.as_entire_binding() },
-                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&images_view) },
-                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&letters_view) },
-            ],
-        });
+        let group = group(&device, &group_layout, &viewport, &images, &letters);
         let quads = quad_buffer(&device, 1024);
         let gpu =
             Self { instance, adapter, device, queue, shader, group_layout, group, viewport, images, letters, quads };
@@ -237,6 +228,7 @@ impl Gpu {
         content: Frame<'_>,
     ) -> wgpu::CommandEncoder {
         let Frame { mut world, list, images, fonts } = content;
+        self.make_room(images.atlas.used());
         self.upload(&self.images, &mut images.atlas, 4);
         self.upload(&self.letters, &mut fonts.atlas, 1);
         let mut screen = [0; 16];
@@ -281,8 +273,26 @@ impl Gpu {
         encoder
     }
 
+    /// More height for the images, with the ones that are already there.
+    fn make_room(&mut self, used: u32) {
+        let highest = images::SIZE.1.min(self.device.limits().max_texture_dimension_2d);
+        let height = used.next_multiple_of(images::STEP).min(highest);
+        if height <= self.images.height() {
+            return;
+        }
+        let larger = images_texture(&self.device, height);
+        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        encoder.copy_texture_to_texture(self.images.as_image_copy(), larger.as_image_copy(), self.images.size());
+        self.queue.submit([encoder.finish()]);
+        self.images = larger;
+        self.group = group(&self.device, &self.group_layout, &self.viewport, &self.images, &self.letters);
+    }
+
     fn upload(&self, texture: &wgpu::Texture, atlas: &mut Atlas, bytes_per_pixel: u32) {
         for part in atlas.pending.drain(..) {
+            if part.y + part.height > texture.height() {
+                continue; // Too low for this card: it stays empty.
+            }
             self.queue.write_texture(
                 wgpu::TexelCopyTextureInfo {
                     origin: wgpu::Origin3d { x: part.x, y: part.y, z: 0 },
@@ -382,6 +392,30 @@ fn group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
+fn group(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    viewport: &wgpu::Buffer,
+    images: &wgpu::Texture,
+    letters: &wgpu::Texture,
+) -> wgpu::BindGroup {
+    let images = images.create_view(&wgpu::TextureViewDescriptor::default());
+    let letters = letters.create_view(&wgpu::TextureViewDescriptor::default());
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("interface"),
+        layout,
+        entries: &[
+            wgpu::BindGroupEntry { binding: 0, resource: viewport.as_entire_binding() },
+            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&images) },
+            wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&letters) },
+        ],
+    })
+}
+
+fn images_texture(device: &wgpu::Device, height: u32) -> wgpu::Texture {
+    texture(device, (images::SIZE.0, height), wgpu::TextureFormat::Rgba8Unorm, "images")
+}
+
 fn texture(
     device: &wgpu::Device,
     (width, height): (u32, u32),
@@ -395,7 +429,7 @@ fn texture(
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format,
-        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
         texture_binding_view_dimension: None,
     })

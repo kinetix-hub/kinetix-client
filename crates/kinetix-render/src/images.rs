@@ -10,8 +10,10 @@ use crate::RenderError;
 use crate::atlas::Atlas;
 use crate::pictures::{BLOCK, LARGE, LARGE_BLOCKS, MOST_BLOCKS, PICTURE, Pictures, halved};
 
-/// Size of the texture of interface images: 12 MB on the graphics card.
-pub(crate) const SIZE: (u32, u32) = (1024, 3072);
+/// How large the texture of interface images can become: 32 MB on the graphics card. It only has the height that is used.
+pub(crate) const SIZE: (u32, u32) = (1024, 8192);
+/// It grows by this much: 4 MB.
+pub(crate) const STEP: u32 = 1024;
 const LARGEST_IMAGE: u32 = 512;
 /// Of what does not come with the client.
 const LARGEST_PICTURE: u32 = 1024;
@@ -284,6 +286,8 @@ mod tests {
         images.atlas.reserve(BLOCK * LARGE, BLOCK * LARGE).unwrap();
         // The large one of the first page of the store.
         images.atlas.reserve(576, 200).unwrap();
+        // The rest is for the addons.
+        assert!(images.atlas.used() <= SIZE.1 / 2, "{}", images.atlas.used());
     }
 
     #[test]

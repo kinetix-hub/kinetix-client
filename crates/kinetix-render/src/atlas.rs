@@ -34,6 +34,11 @@ impl Atlas {
         Self { width, height, edge: vec![Step { left: 0, width, bottom: 0 }], pending: Vec::new() }
     }
 
+    /// How far down it is used.
+    pub fn used(&self) -> u32 {
+        self.edge.iter().map(|step| step.bottom).max().unwrap_or(0)
+    }
+
     pub fn clear(&mut self) {
         self.edge = vec![Step { left: 0, width: self.width, bottom: 0 }];
         self.pending.clear();

@@ -1,0 +1,17 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TibiaProgressBar.qml, in its large height. */
+large-bar {
+  width: 145px;
+  height: 20px;
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+large-bar > .fill { position: absolute; left: 0; top: 0; bottom: 0; background-image: url(components/kill-progress/filling.png); }

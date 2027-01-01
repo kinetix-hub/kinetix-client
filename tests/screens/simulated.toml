@@ -391,6 +391,41 @@ follows = true
 is-full = false
 purse = { gold = 1254300, points = 120, all-points = 485, echoes = 35, all-echoes = 60 }
 
+[cyclopedia.achievements]
+points = 214
+grades = [{ grade = 1, stars = [1], own = 31 }, { grade = 2, stars = [1, 2], own = 12 }, { grade = 3, stars = [1, 2, 3], own = 4 }, { grade = 4, stars = [1, 2, 3, 4], own = 0 }]
+orders = ["name", "grade", "date"]
+regular = { own = 38, all = 380, percent = 10 }
+secret = { own = 9, all = 194, percent = 4.6 }
+lines = [
+    { name = "Collector of Example Hats", about = "You own every hat of the example.", stars = [1], is-secret = false, at = "2026-12-30" },
+    { name = "Night of the Lantern", about = "You crossed the dark tunnels of the example with a single lantern, without a map, without help, and came back with a very long story that does not fit in one line.", stars = [1, 2], is-secret = true, at = "2026-12-12" },
+    { name = "Example Slayer", about = "No example is safe near you.", stars = [1, 2, 3], is-secret = false },
+    { name = "Keeper of Samples", about = "You kept a sample of everything.", stars = [1, 2, 3, 4], is-secret = false },
+    { name = "Patient Fisher", about = "You waited a whole day for one fish.", stars = [1], is-secret = false },
+]
+
+[cyclopedia.belongings]
+lines = [
+    { item = 3031, name = "gold coin", total = 87, thing = { id = 3031, amount = 87, count = "87" }, alone = { id = 3031, amount = 87 }, places = { inventory = 87, stash = 0, depot = 0, inbox = 0, store-inbox = 0 } },
+    { item = 3043, name = "crystal coin", total = 12054, thing = { id = 3043, amount = 100, count = "12k" }, alone = { id = 3043, amount = 100 }, places = { inventory = 54, stash = 12000, depot = 0, inbox = 0, store-inbox = 0 } },
+    { item = 3366, name = "magic plate armor", total = 1, thing = { id = 3366, amount = 1, tier = 2, count = "1" }, alone = { id = 3366, amount = 1, tier = 2 }, places = { inventory = 1, stash = 0, depot = 0, inbox = 0, store-inbox = 0 } },
+    { item = 3392, name = "royal helmet", total = 1, thing = { id = 3392, amount = 1, count = "1" }, alone = { id = 3392, amount = 1 }, places = { inventory = 1, stash = 0, depot = 0, inbox = 0, store-inbox = 0 } },
+    { item = 3280, name = "fire sword", total = 3, thing = { id = 3280, amount = 3, count = "3" }, alone = { id = 3280, amount = 3 }, places = { inventory = 1, stash = 0, depot = 2, inbox = 0, store-inbox = 0 } },
+    { item = 3160, name = "ultimate healing rune", total = 1000, thing = { id = 3160, amount = 100, count = "1000" }, alone = { id = 3160, amount = 100 }, places = { inventory = 100, stash = 900, depot = 0, inbox = 0, store-inbox = 0 } },
+]
+
+[cyclopedia.looks]
+kind = "outfits"
+origins = ["all", "standard", "quest", "store"]
+lines = [
+    { name = "Citizen", look = { outfit = 128, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = false },
+    { name = "Hunter", look = { outfit = 129, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = false },
+    { name = "Knight", look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = false },
+    { name = "Example of a Very Long Name", look = { outfit = 134, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = true },
+    { name = "Warrior", look = { outfit = 134, colors = [95, 116, 121, 115], addons = 3 }, is-of-store = false },
+]
+
 [cyclopedia.character]
 page = "general"
 is-known = true
@@ -404,6 +439,9 @@ account = { is-online = true, has-premium = true, loyalty = "Scout of Tibia", ba
 menu = [
     { name = "stats", to = "general", is-chosen = false, is-closed = false, inside = [{ name = "general", is-chosen = true }] },
     { name = "battles", to = "deaths", is-chosen = false, is-closed = true, inside = [] },
+    { name = "achievements", to = "achievements", is-chosen = false, is-closed = false, inside = [] },
+    { name = "belongings", to = "belongings", is-chosen = false, is-closed = false, inside = [] },
+    { name = "looks", to = "looks", is-chosen = false, is-closed = false, inside = [] },
 ]
 deaths = { page = 1, pages = 3, is-first = true, is-last = false, lines = [{ at = "2026-12-30, 21:14:05", text = "Died at Level 119 by a dragon lord." }, { at = "2026-12-12, 08:02:41", text = "Killed at Level 118 by an elder beholder and a giant spider." }] }
 kills = { page = 1, pages = 1, is-first = true, is-last = true, lines = [{ at = "2026-12-29, 20:10:00", text = "Killed Example Mage.", kind = "justified" }, { at = "2026-12-28, 19:10:00", text = "Killed Example Druid.", kind = "unjustified" }, { at = "2026-12-27, 18:10:00", text = "Killed Example Paladin.", kind = "guild-war" }] }
@@ -748,6 +786,9 @@ boss-search-1 = ""
 boss-search-2 = ""
 tab = "bestiary"
 character-page = "general"
+achievements = { filter = "accomplished", order = "name" }
+belongings = { inventory = true, stash = false, depot = false, inbox = false, store-inbox = false, layout = "list", search = "" }
+looks = { kind = "outfits", origin = "all" }
 slot-charm = "Bless"
 charm-search = ""
 search = ""

@@ -224,7 +224,7 @@ impl Cyclopedia {
             requests.extend(tracker.update(&game.races, &self.waits, stage, layouts));
         }
         let is_character = is_open && stage.text(&format!("{CHOICE}.tab")) == CHARACTER;
-        let mut orders = self.character.update(is_character, stage);
+        let mut orders = self.character.update(is_character, game, stage);
         self.archive.show_preview(is_open && stage.text(&format!("{CHOICE}.tab")) == ARCHIVE, stage);
         if is_open {
             if stage.text(&format!("{CHOICE}.tab")) == ARCHIVE {

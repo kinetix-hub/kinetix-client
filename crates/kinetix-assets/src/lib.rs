@@ -4,6 +4,7 @@
 //! Reads the files of the game: which files exist, what each thing looks like, its sprites and what is heard. Knows
 //! nothing about the screen.
 
+mod achievements;
 mod appearances;
 mod catalog;
 mod error;
@@ -17,6 +18,7 @@ mod spells;
 mod trade;
 pub mod wire;
 
+pub use achievements::{Achievement, Achievements};
 pub use appearances::{Appearance, Appearances, FirstAction, Look, Writing};
 pub use catalog::Catalog;
 pub use error::AssetError;

@@ -40,6 +40,7 @@
       <frame caption="balance"><balance-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
       <frame caption="kill-progress"><kill-progress-example /></frame>
+      <frame caption="large-bar"><large-bar-example /></frame>
       <frame caption="value-row"><value-row-example /></frame>
       <frame caption="gauge"><gauge-example /></frame>
       <frame caption="graph"><graph-example /></frame>

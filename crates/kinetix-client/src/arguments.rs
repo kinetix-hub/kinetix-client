@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 
-use kinetix_assets::{Appearances, Catalog, Races};
+use kinetix_assets::{Achievements, Appearances, Catalog, Races};
 use kinetix_core::Way;
 
 use crate::configuration::Configuration;
@@ -217,10 +217,14 @@ impl Arguments {
             eprintln!("the creatures have no names: {error}");
             Races::default()
         });
+        let achievements = Achievements::open(&catalog).unwrap_or_else(|error| {
+            eprintln!("the achievements have no names: {error}");
+            Achievements::default()
+        });
         let mut view = MapView::open(catalog, appearances.clone())?;
         view.open_mark(&self.root.join("assets/images"));
         let mut game = Game::new(appearances);
-        game.races = races;
+        (game.races, game.achievements) = (races, achievements);
         Ok((view, game))
     }
 

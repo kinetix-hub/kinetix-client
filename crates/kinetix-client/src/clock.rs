@@ -7,9 +7,12 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
 /// Seconds since 1970.
-// ASSUMED(15.40): the official client writes it as the computer is set to.
 pub fn moment(at: i64) -> String {
     written(at, "%Y-%m-%d, %H:%M:%S")
+}
+
+pub fn day(at: i64) -> String {
+    written(at, "%Y-%m-%d")
 }
 
 fn written(at: i64, how: &str) -> String {

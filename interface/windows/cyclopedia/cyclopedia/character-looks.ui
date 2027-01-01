@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The outfits, the mounts or the familiars of the character. -->
+<component name="character-looks" props="of">
+  <row class="look-kinds">
+    <radio value="{cyclopedia-choice.looks.kind}" option="outfits" text="{tr('character.looks.outfits')}" />
+    <radio value="{cyclopedia-choice.looks.kind}" option="mounts" text="{tr('character.looks.mounts')}" />
+    <radio value="{cyclopedia-choice.looks.kind}" option="familiars" text="{tr('character.looks.familiars')}" />
+    <select value="{cyclopedia-choice.looks.origin}" items="{of.origins}" texts="{'character.looks.of-' + of.kind}" />
+  </row>
+  <column class="looks">
+    <row>
+      <column class="look" for="one in of.lines">
+        <item of="{one.look}" through="" />
+        <label text="{server(one.name)}" through="" if="{one.name}" /><label text="{tr('character.unknown')}" through="" if="{!one.name}" />
+        <box class="of-store" hint="{tr('character.looks.store-' + of.kind)}" if="{one.is-of-store}" />
+      </column>
+    </row>
+  </column>
+</component>
