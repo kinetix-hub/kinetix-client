@@ -125,7 +125,7 @@ fn the_page_changes_the_list_of_the_quick_loot() {
     };
     follow(&mut client);
     client.step();
-    client.click(".item-listed > checkbox");
+    client.click(".item-skipped");
     assert_eq!(follow(&mut client), [Order::LootList { accepts: false, things: vec![SWORD] }]);
     // Another thing does not change what was chosen for this one.
     client.choose("chosen", "8:0");
@@ -133,6 +133,6 @@ fn the_page_changes_the_list_of_the_quick_loot() {
     client.choose("chosen", "7:0");
     assert!(follow(&mut client).is_empty() && client.stage.is_true("cyclopedia-choice.items.is-listed"));
     client.step();
-    client.click(".item-listed > checkbox");
+    client.click(".item-skipped");
     assert_eq!(follow(&mut client), [Order::LootList { accepts: false, things: vec![] }]);
 }

@@ -137,7 +137,11 @@ impl Notices {
                         false => text.text.clone(),
                     };
                     let (words, is_colored) = if text.is_of_game { stage.loot_text(&words) } else { (words, false) };
-                    let tint = if is_colored { "colored" } else { text.tint.name() };
+                    let tint = match (is_colored, text.tint) {
+                        (true, Tint::Highlight) => "colored-highlight",
+                        (true, _) => "colored",
+                        _ => text.tint.name(),
+                    };
                     Value::map([("text", Value::Text(words)), ("tint", tint.into())])
                 });
                 stage.change(path, shown.unwrap_or_default());

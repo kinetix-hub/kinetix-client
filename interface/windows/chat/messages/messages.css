@@ -24,4 +24,6 @@
 .light-blue { color: var(--speech-light-blue); }
 
 /* What was found: each thing says its own color. */
+.highlight { color: var(--speech-highlight); }
 .colored { color: var(--speech-white); text-mark: own; }
+.colored-highlight { color: var(--speech-highlight); text-mark: own; }

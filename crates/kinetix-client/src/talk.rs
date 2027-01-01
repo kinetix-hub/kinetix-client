@@ -459,7 +459,13 @@ fn written(line: &Line, log: &Log, stage: &Stage) -> Value {
     Value::map([
         ("number", Value::Number(line.number as f64)),
         ("text", Value::Text(text)),
-        ("color", Value::Text(format!("var(--speech-{})", if is_colored { "white" } else { line.tint.name() }))),
+        (
+            "color",
+            Value::Text(format!(
+                "var(--speech-{})",
+                if is_colored && line.tint != Tint::Highlight { "white" } else { line.tint.name() }
+            )),
+        ),
         ("colored", is_colored.into()),
     ])
 }

@@ -16,4 +16,6 @@ needs-premium = "With a Premium account you can say yourself what this item is w
 result = "Resulting Value:"
 accepted = "Loot when Quick Looting"
 skipped = "Skip when Quick Looting"
+follow = "Track drops of this item"
+follows-too-many = "You track as many items as you can. Stop tracking another one to track this one."
 list-is-full = "The Loot List is full. Remove another item before you add this one."

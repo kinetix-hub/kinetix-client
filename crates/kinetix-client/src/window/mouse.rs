@@ -9,6 +9,7 @@ use std::time::Instant;
 use kinetix_protocol::{Message, Order};
 use kinetix_render::{Point, Rect};
 use kinetix_script::{Answer, ChatCommand, HotkeyStep};
+use kinetix_state::texts::VALUABLE;
 use kinetix_ui::Cursor;
 use winit::event::ElementState;
 use winit::event_loop::ActiveEventLoop;
@@ -199,6 +200,15 @@ impl App {
     }
 
     /// Says why something is not done, as when the server says it.
+    /// What creatures left that the player waited for.
+    pub(super) fn tell_found(&mut self, found: Vec<String>) {
+        let Some(talk) = &mut self.talk else { return };
+        for text in found {
+            let found = Message::Text { mode: VALUABLE, channel: None, text };
+            talk.hear(&found, Instant::now(), &self.stage.interface);
+        }
+    }
+
     pub(super) fn refuse(&mut self, reason: Option<&str>) {
         if let (Some(reason), Some(talk)) = (reason, &mut self.talk) {
             let refusal = Message::Text { mode: REFUSAL, channel: None, text: reason.into() };

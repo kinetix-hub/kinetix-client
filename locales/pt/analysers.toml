@@ -164,5 +164,23 @@ text = "Quanto de dano você quer causar por segundo?"
 title = "Meta de HPS"
 text = "Quanto você quer curar por segundo?"
 
+[targets.drops.least]
+title = "Configurar o rastreador"
+text = "O que valer mais ouro do que isto passa a ser seguido sozinho quando uma criatura deixar cair. Precisa de conta Premium.\n\nEscreva 0 para seguir só o que você escolher na página de cada item, na Cyclopedia."
+
+[drops]
+title = "Drops Seguidos"
+button = "Drops Seguidos"
+menu = "Clique aqui para configurar o rastreador de drops."
+found = "Loot valioso: {items}, de {creature}!"
+worth = "Valor do item: {worth}gp"
+count = "Drops: {count}"
+since = "Seguido desde: {at}"
+at = "Hora do drop: {at}"
+creature = "{who} ({count})"
+add = "Seguir um item"
+leave = "Remover"
+leave-all = "Remover todos"
+
 [bosses]
 button = "Espera dos chefes"

@@ -38,7 +38,9 @@ const TURNED: [(&str, bool); 18] = [
     ("experience.gauge", true),
     ("experience.graph", true),
 ];
-const TARGETS: [(&str, f64); 5] = [
+const TARGETS: [(&str, f64); 6] = [
+    // What is worth more is followed by itself. Zero for nothing.
+    ("drops.least", 0.0),
     ("experience.target", 0.0),
     ("loot.target", 0.0),
     ("supplies.target", 0.0),

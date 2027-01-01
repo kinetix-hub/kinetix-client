@@ -6,6 +6,7 @@
 //! The server only tells each thing that happens. All the sums are made here, as in the official client.
 
 mod choices;
+mod drops;
 mod figures;
 mod gains;
 mod growth;
@@ -25,6 +26,7 @@ use kinetix_state::State;
 use kinetix_ui::Value;
 
 use self::choices::Choices;
+use self::drops::Drops;
 use self::gains::Gains;
 use self::growth::Gained;
 use self::hits::Hits;
@@ -61,6 +63,7 @@ pub struct Analysers {
     damage: Hits,
     healing: Hits,
     received: Received,
+    drops: Drops,
     raw: Gained,
     gained: Gained,
     party: Option<PartyHunt>,
@@ -88,6 +91,7 @@ impl Default for Analysers {
             damage: Hits::default(),
             healing: Hits::default(),
             received: Received::default(),
+            drops: Drops::default(),
             raw: Gained::default(),
             gained: Gained::default(),
             party: None,
@@ -115,6 +119,7 @@ impl Analysers {
         self.kept_records = Records { damage: record("damage"), healing: record("healing") };
         self.records.damage = self.records.damage.max(self.kept_records.damage);
         self.records.healing = self.records.healing.max(self.kept_records.healing);
+        self.drops = Drops::open(layouts);
         self.timetable.everything();
     }
 
@@ -133,7 +138,9 @@ impl Analysers {
         let now = self.milliseconds(now);
         let second = now / 1000;
         match message {
-            Message::Hunted(what @ Hunted::Looted { .. }) if self.found.len() < MOST_FOUND => {
+            Message::Hunted(what @ (Hunted::Looted { .. } | Hunted::Killed { .. }))
+                if self.found.len() < MOST_FOUND =>
+            {
                 self.found.push((now, what.clone()));
             }
             Message::Hunted(what) => self.add(now, what),
@@ -187,7 +194,16 @@ impl Analysers {
         self.party = Some(party);
     }
 
-    pub fn update(&mut self, now: Instant, state: &State, files: &Appearances, stage: &mut Stage, layouts: &Layouts) {
+    /// What the player has to read about what creatures left.
+    pub fn update(
+        &mut self,
+        now: Instant,
+        state: &State,
+        files: &Appearances,
+        stage: &mut Stage,
+        layouts: &Layouts,
+    ) -> Vec<String> {
+        let mut told = Vec::new();
         let prices_seen = std::mem::replace(&mut self.prices_seen, stage.prices.changes);
         if self.choices.follow(stage, layouts) || prices_seen != self.prices_seen {
             self.timetable.everything();
@@ -199,6 +215,15 @@ impl Analysers {
             {
                 item.amount = 1;
             }
+            if let Hunted::Killed { name, look, left } = &what {
+                told.extend(self.drops.hear(
+                    (name, look, left),
+                    seconds(),
+                    state.standing().has_premium,
+                    stage,
+                    layouts,
+                ));
+            }
             self.add(then, &what);
         }
         let now = self.milliseconds(now);
@@ -208,8 +233,10 @@ impl Analysers {
             layouts.keep_own(RECORDS, Some(toml::Value::Table(kept)));
             self.kept_records = self.records;
         }
+        self.drops.update(seconds(), stage, layouts);
         self::shown::show_buttons(stage);
         self.show(now, state, files, stage);
+        told
     }
 
     /// When the numbers have to be made again. Nothing changes before the first one comes.
@@ -298,6 +325,11 @@ impl Analysers {
             }
         }
     }
+}
+
+/// Since 1970.
+fn seconds() -> i64 {
+    jiff::Timestamp::now().as_second()
 }
 
 #[cfg(test)]

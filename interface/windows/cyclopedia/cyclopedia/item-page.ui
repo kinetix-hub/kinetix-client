@@ -28,8 +28,11 @@
       </row>
     </column>
     <row class="item-listed">
+      <checkbox value="{cyclopedia-choice.items.is-followed}" text="{tr('items.follow')}" disabled="{cyclopedia.items.is-followed-full}" />
+      <help class="item-full" text="{tr('items.follows-too-many')}" if="{cyclopedia.items.is-followed-full}" />
+      <box class="item-between" />
       <help class="item-full" text="{tr('items.list-is-full')}" if="{cyclopedia.items.is-list-full}" />
-      <checkbox value="{cyclopedia-choice.items.is-listed}" text="{tr('items.' + loot.filter)}" disabled="{cyclopedia.items.is-list-full}" />
+      <checkbox class="item-skipped" value="{cyclopedia-choice.items.is-listed}" text="{tr('items.' + loot.filter)}" disabled="{cyclopedia.items.is-list-full}" />
     </row>
   </column>
 </component>

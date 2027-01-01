@@ -164,5 +164,23 @@ text = "How much damage do you want to do for a second?"
 title = "Set HPS Target"
 text = "How much do you want to heal for a second?"
 
+[targets.drops.least]
+title = "Drop Tracker Configuration"
+text = "What is worth more gold than this is tracked by itself when a creature drops it. This needs a Premium account.\n\nWrite 0 to track only what you choose in the page of each item in the Cyclopedia."
+
+[drops]
+title = "Drop Tracker"
+button = "Drop Tracker"
+menu = "Click here to configure the Drop Tracker."
+found = "Valuable loot: {items} dropped by {creature}!"
+worth = "Item value: {worth}gp"
+count = "Loot Drops: {count}"
+since = "Tracked since: {at}"
+at = "Drop time: {at}"
+creature = "{who} ({count})"
+add = "Add Tracked Drop"
+leave = "Remove"
+leave-all = "Remove All"
+
 [bosses]
 button = "Boss Cooldowns"

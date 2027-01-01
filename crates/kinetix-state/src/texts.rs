@@ -64,6 +64,7 @@ pub fn game_text(mode: u8) -> Look {
         // Of the party.
         34 => (Tint::Green, Some(Spot::Notice), true),
         44 => (Tint::White, Some(Spot::Center), true),
+        VALUABLE => (Tint::Highlight, Some(Spot::Status), true),
         22 | 31 | 32 | 39 => (Tint::Green, Some(Spot::Center), true),
         // Of the guild and the party, the log and the amounts, which float over the map by themselves.
         _ => (Tint::White, None, true),
@@ -140,6 +141,8 @@ pub fn as_heard(mode: u8, text: &str) -> String {
 
 /// What is told when a creature leaves something, which says the number of each item.
 pub const LOOT: u8 = 31;
+/// What the client itself tells about something that the player waited for. No message has this number.
+pub const VALUABLE: u8 = 200;
 
 /// The text without the numbers that name its items: `{3031|gold coin}` is `gold coin`.
 pub fn without_codes(text: &str) -> String {

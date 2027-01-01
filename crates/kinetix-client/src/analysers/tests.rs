@@ -248,3 +248,5 @@ fn the_hunt_of_a_party_keeps_the_names() {
     hunting.analysers.close(&mut hunting.stage);
     assert_eq!(hunting.stage.value(DATA), Value::Nil);
 }
+
+mod drops;

@@ -16,4 +16,6 @@ needs-premium = "Com uma conta Premium você mesmo diz quanto este item vale, no
 result = "Valor final:"
 accepted = "Pegar no saque rápido"
 skipped = "Ignorar no saque rápido"
+follow = "Seguir os drops deste item"
+follows-too-many = "Você já segue o máximo de itens. Deixe de seguir outro para seguir este."
 list-is-full = "A lista de loot está cheia. Tire outro item antes de colocar este."

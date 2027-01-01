@@ -93,7 +93,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 92] = [
+const ALL: [(Deed, &str, When, &[&str]); 93] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -175,6 +175,7 @@ const ALL: [(Deed, &str, When, &[&str]); 92] = [
     (Deed::ToggleAnalyser("impact-analyser"), "impact-analyser", Always, &[]),
     (Deed::ToggleAnalyser("input-analyser"), "input-analyser", Always, &[]),
     (Deed::ToggleAnalyser("xp-analyser"), "xp-analyser", Always, &[]),
+    (Deed::ToggleAnalyser("drop-tracker"), "drop-tracker", Always, &[]),
     (Deed::ToggleAnalyser("party-hunt"), "party-hunt", Always, &[]),
     (Deed::ToggleBot, "bot-on", Always, &["Pause"]),
     (Deed::OpenBot, "bot", Always, &["Ctrl+Shift+B"]),

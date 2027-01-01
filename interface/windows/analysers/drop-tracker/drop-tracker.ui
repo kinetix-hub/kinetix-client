@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The things that the player waits for, and the creatures that just left them. -->
+<side-panel id="drop-tracker" dock="right" title="{tr('analysers.drops.title')}" menu="{true}" menu-hint="{tr('analysers.drops.menu')}">
+  <column class="followed" for="thing in analysers.drops">
+    <row class="thing">
+      <item class="sprite" of="{thing.thing}" hint="{tr('analysers.drops.worth', worth: number(thing.worth))}" />
+      <column class="what">
+        <label class="name" text="{thing.name}" />
+        <label class="count" text="{tr('analysers.drops.count', count: number(thing.count))}" hint="{tr('analysers.drops.since', at: thing.since)}" />
+      </column>
+    </row>
+    <row class="drop" for="drop in thing.drops" hint="{tr('analysers.drops.at', at: drop.at)}">
+      <box class="branch" />
+      <item class="look" of="{drop.look}" through="" />
+      <label class="who" text="{tr('analysers.drops.creature', who: drop.who, count: number(drop.count))}" />
+    </row>
+  </column>
+  <button id="follow-drop" text="{tr('analysers.drops.add')}" />
+</side-panel>

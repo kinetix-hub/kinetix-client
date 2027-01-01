@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official LootTrackingWidget.qml. */
+#drop-tracker { height: 94px; min-height: 59px; }
+side-panel > .content { padding: 2px; gap: var(--margin-tight); overflow-y: scroll; }
+side-panel > .header > .icon { background-image: url(windows/analysers/drop-tracker/icon.png); }
+
+.followed { flex-shrink: 0; gap: var(--margin-tight); margin-bottom: 2px; }
+.thing { gap: var(--margin-related); }
+.sprite { width: 32px; height: 32px; flex-shrink: 0; }
+.what { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.name, .count, .who { white-space: nowrap; text-overflow: ellipsis; }
+.name { color: var(--text-highlight); }
+.drop { height: 18px; align-items: center; }
+.branch { width: 7px; height: 7px; margin-left: 5px; flex-shrink: 0; background-image: url(windows/analysers/drop-tracker/branch.png); }
+.look { width: 18px; height: 18px; flex-shrink: 0; }
+.who { flex: 1; min-width: 0; margin-left: 5px; }
+#follow-drop { width: var(--button-wider); margin: 18px 0 8px 0; align-self: center; }

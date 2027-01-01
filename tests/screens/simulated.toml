@@ -1129,8 +1129,16 @@ buttons = [
     { name = "impact", window = "impact-analyser", color = "", is-open = false },
     { name = "received", window = "input-analyser", color = "", is-open = false },
     { name = "experience", window = "xp-analyser", color = "", is-open = false },
+    { name = "drops", window = "drop-tracker", color = "", is-open = false },
     { name = "party", window = "party-hunt", color = "", is-open = false },
     { name = "bosses", window = "boss-cooldowns", color = "", is-open = false },
+]
+drops = [
+    { number = 3043, thing = { id = 3043 }, name = "crystal coin", worth = 10000, count = 12, since = "2027-01-01, 10:00:00", drops = [
+        { who = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0 }, count = 2, at = "2027-01-01, 12:30:10" },
+        { who = "Frost Dragon", look = { outfit = 248, colors = [0, 0, 0, 0], addons = 0 }, count = 1, at = "2027-01-01, 12:30:25" },
+    ] },
+    { number = 3386, thing = { id = 3386 }, name = "dragon scale mail of a very long name", worth = 40000, count = 0, since = "2027-01-01, 11:15:00", drops = [] },
 ]
 
 [analysers.hunt]

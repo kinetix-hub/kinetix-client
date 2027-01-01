@@ -211,7 +211,7 @@ impl Chat {
                 }
                 let tab = channel.map_or(Tab::Log, Tab::Channel);
                 let words = match *mode {
-                    texts::LOOT => Words::Loot(text.clone()),
+                    texts::LOOT | texts::VALUABLE => Words::Loot(text.clone()),
                     _ => Words::Text(texts::without_codes(text)),
                 };
                 self.write(&tab, &Tab::Log, time, look.tint, words);

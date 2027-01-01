@@ -76,13 +76,14 @@ fn own(state: &State) -> Option<&kinetix_state::Creature> {
 }
 
 /// The buttons of the selector, in the order of the official client, with the ones of its windows that are ready.
-const WINDOWS: [(&str, &str, &str); 8] = [
+const WINDOWS: [(&str, &str, &str); 9] = [
     ("hunt", "hunt-analyser", "blue"),
     ("loot", "loot-analyser", ""),
     ("supplies", "supply-analyser", ""),
     ("impact", "impact-analyser", ""),
     ("received", "input-analyser", ""),
     ("experience", "xp-analyser", ""),
+    ("drops", "drop-tracker", ""),
     ("party", "party-hunt", ""),
     ("bosses", "boss-cooldowns", ""),
 ];

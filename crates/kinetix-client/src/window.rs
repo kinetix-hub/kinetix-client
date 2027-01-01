@@ -523,11 +523,13 @@ impl ApplicationHandler<Signal> for App {
             self.pvp.update(&game.state, &mut self.stage);
             orders.extend(self.books.update(Instant::now(), game, &mut self.stage, &self.layouts));
             orders.extend(self.trades.update(game, &mut self.stage, &self.layouts));
-            self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
+            let found =
+                self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);
             self.ask(orders.into_iter().chain(looting).collect());
             self.refuse(refusal.or(full));
+            self.tell_found(found);
             self.run_bot();
         }
         self.split.update(Instant::now(), &mut self.stage, &self.layouts);
