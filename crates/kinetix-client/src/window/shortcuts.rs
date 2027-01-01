@@ -26,6 +26,7 @@ use crate::prey::{self, Preys};
 use crate::pvp;
 use crate::session::Session;
 use crate::talk::Channel;
+use crate::tasks::{self, Tasks};
 use crate::typing::edit;
 
 const MODE: &str = "chat-input.mode";
@@ -85,7 +86,8 @@ impl App {
             return self.does_outside(events, code, keys, event.repeat);
         }
         let is_free = self.stage.interface.keyboard() != Keyboard::Interface && !self.stage.interface.has_popup();
-        let in_lists = |stage: &mut _| Cyclopedia::key(code, stage) || Preys::key(code, stage);
+        let in_lists =
+            |stage: &mut _| Cyclopedia::key(code, stage) || Preys::key(code, stage) || Tasks::key(code, stage);
         if is_free && (self.minimap.key(code, keys.ctrl, &mut self.stage) || in_lists(&mut self.stage)) {
             return true;
         }
@@ -203,6 +205,7 @@ impl App {
             Deed::OpenBosstiary => self.open_cyclopedia("bosstiary"),
             Deed::OpenBossSlots => self.open_cyclopedia("boss-slots"),
             Deed::OpenPrey => self.toggle_window(prey::WINDOW),
+            Deed::OpenTaskBoard => self.toggle_window(tasks::WINDOW),
             Deed::ToggleKillTracker => self.toggle_window("kill-tracker"),
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),

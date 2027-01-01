@@ -1,0 +1,28 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official BountyTaskPanel.qml. */
+bounty-card {
+  width: 296px;
+  height: 251px;
+  flex-shrink: 0;
+  padding: 40px 10px 10px 10px;
+  gap: var(--margin-tight);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.bounty-banner { position: absolute; left: 8px; top: -6px; width: 279px; height: 38px; background-image: url(windows/hunting/task-board/banner.png); }
+.bounty-tier { position: absolute; left: 32px; top: -5px; width: 33px; height: 43px; }
+.bounty-tier.silver { background-image: url(windows/hunting/task-board/tier-silver.png); }
+.bounty-tier.gold { background-image: url(windows/hunting/task-board/tier-gold.png); }
+.bounty-tier.platinum { background-image: url(windows/hunting/task-board/tier-platinum.png); }
+.bounty-escalated { width: 33px; height: 43px; background-image: url(windows/hunting/task-board/escalated.png); }
+.bounty-hard { position: absolute; left: 238px; top: -1px; width: 28px; height: 30px; background-image: url(windows/hunting/task-board/elite.png); }
+.bounty-name { position: absolute; left: 0; right: 0; top: 15px; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+bounty-card > .task-place { align-self: center; }
+.bounty-kills { text-align: center; }
+bounty-card > separator { margin: 10px 0; }
+.bounty-prizes { gap: var(--margin-tight); }
+.bounty-prize { gap: var(--margin-tight); align-items: center; }
+.bounty-no-room { margin-left: 2px; }
+.bounty-select { width: 100%; }

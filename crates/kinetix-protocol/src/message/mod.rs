@@ -31,6 +31,7 @@ mod profile;
 mod pvp;
 mod quests;
 mod store;
+mod tasks;
 mod things;
 mod wardrobe;
 mod windows;
@@ -80,6 +81,10 @@ pub use quests::{Followed, Mission, Quest};
 pub use store::{
     StoreAmount, StoreBanner, StoreDeal, StoreEnd, StoreLine, StoreLink, StoreLook, StoreMark, StoreNews, StorePage,
     StorePart, StoreProduct, StoreQuestion, StoreSection, StoreSibling, StoreTarget, StoreTrouble, StoreWorld,
+};
+pub use tasks::{
+    Bounties, Bounty, BountyPlace, BountyStage, RerollClaim, TalismanGift, TaskNews, TaskOffer, TaskOfferState,
+    TaskWare, WeeklyDelivery, WeeklyKill, WeeklyTasks,
 };
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 pub use wardrobe::{Dressed, Garment, Source, Wardrobe};
@@ -204,6 +209,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xC3 | 0xC6 | 0xC7 => input.houses(code)?,
             0xC8 => input.wardrobe()?,
             0xE7..=0xE9 => input.preys(code)?,
+            0x5B => input.tasks()?,
             0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before the points of the tasks are spent. -->
+<dialog id="task-purchase" modal="" title="{tr('task-board.captions.buy')}">
+  <box class="purchase-prize"><task-prize of="{task-purchase.picture}" /></box>
+  <row class="purchase-asked"><label class="purchase-word" for="word in task-purchase.words" text="{word}" /><row class="purchase-price"><label text="{task-purchase.price}" /><coin of="{task-purchase.coin}" /><label text="?" /></row></row>
+  <separator />
+  <row class="purchase-answers">
+    <button id="buy" set="{task-choice.agreed}" to="{true}" text="{tr('task-board.shop.buy')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

@@ -133,9 +133,9 @@ store-past table-row { min-height: 15px; height: 15px; color: var(--text-field);
 .sum.gain { color: var(--text-better); }
 .sum.loss { color: var(--text-short); }
 .sum.given { color: var(--text-store); }
-.coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/balance/tibia-coin.png); }
-.coin.transferable { background-image: url(components/balance/transferable.png); }
-.coin.cosmetic-token { background-image: url(components/balance/cosmetic-token.png); }
+.coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/coin/tibia-coin.png); }
+.coin.transferable { background-image: url(components/coin/transferable.png); }
+.coin.cosmetic-token { background-image: url(components/coin/cosmetic-token.png); }
 .coin.tournament { background-image: url(windows/economy/store/tournament.png); }
 .pages { height: 20px; align-items: center; }
 .pages > label { flex: 1; text-align: center; }

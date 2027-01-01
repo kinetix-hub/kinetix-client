@@ -71,6 +71,7 @@ impl Permission {
                 "boss-difficulty",
                 "prey",
                 "kill-tracker",
+                "task-board",
                 "analysers",
                 "bot",
             ],

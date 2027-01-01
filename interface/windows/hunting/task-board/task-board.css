@@ -1,0 +1,44 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TaskboardDialog.qml. */
+#task-board { width: 1000px; }
+#task-board > .content { gap: 0; }
+tabs > .tab > .icon { left: 11px; width: 32px; height: 32px; }
+tabs > .tab:active > .icon, tabs > .tab:checked > .icon { left: 12px; }
+tabs .icon.bounties { background-image: url(windows/hunting/task-board/bounties.png); }
+tabs .icon.week { background-image: url(windows/hunting/task-board/week.png); }
+tabs .icon.shop { background-image: url(windows/hunting/task-board/shop.png); }
+.task-page {
+  height: 504px;
+  margin: 5px 0 10px 0;
+  flex-shrink: 0;
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.task-bottom { margin-top: 10px; gap: var(--margin-related); align-items: center; flex-shrink: 0; }
+.task-bottom > balance { width: 130px; }
+.task-between { flex: 1; }
+
+/* What both pages of tasks have. */
+.task-place {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.task-place > item { width: 64px; height: 64px; }
+.task-complete { position: absolute; left: 67px; top: -1px; width: 20px; height: 16px; background-image: url(windows/hunting/task-board/complete.png); }
+.task-done { width: 12px; height: 9px; background-image: url(windows/hunting/task-board/done.png); }
+.task-over {
+  position: absolute;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  background-image: url(windows/hunting/task-board/dim.png);
+}

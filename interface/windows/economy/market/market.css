@@ -20,7 +20,7 @@ row.line { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-
 .total { margin-left: var(--margin-unrelated); }
 .beside { margin-left: -3px; }
 amount-slider { width: 150px; }
-.gold { width: 9px; height: 9px; flex-shrink: 0; background-image: url(components/balance/gold.png); }
+.gold { width: 9px; height: 9px; flex-shrink: 0; background-image: url(components/coin/gold.png); }
 
 table.list { flex: 1; }
 .by { width: 244px; }

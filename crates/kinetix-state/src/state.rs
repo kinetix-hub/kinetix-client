@@ -305,6 +305,7 @@ impl State {
             | Message::Atlas(_)
             | Message::Houses(_)
             | Message::Prey(_)
+            | Message::Tasks(_)
             | Message::Passive(_)
             | Message::Tactics(_)
             | Message::TargetLost

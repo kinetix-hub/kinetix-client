@@ -1,7 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia and the preys.
+//! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the preys and
+//! the task board.
 
 use std::time::Instant;
 
@@ -17,6 +18,7 @@ use crate::paper::Papers;
 use crate::prey::Preys;
 use crate::quests::Quests;
 use crate::stage::Stage;
+use crate::tasks::Tasks;
 use crate::wardrobe::Dressing;
 
 #[derive(Default)]
@@ -28,6 +30,7 @@ pub struct Books {
     inspections: Inspections,
     dressing: Dressing,
     preys: Preys,
+    tasks: Tasks,
 }
 
 impl Books {
@@ -39,6 +42,7 @@ impl Books {
         self.inspections.hear(message);
         self.dressing.hear(message);
         self.preys.hear(message, now);
+        self.tasks.hear(message);
     }
 
     /// Reads what this character chose.
@@ -57,6 +61,7 @@ impl Books {
         self.inspections.close(stage);
         self.dressing.close(stage);
         self.preys.close(stage);
+        self.tasks.close(stage);
         self.guilds.close(stage);
     }
 
@@ -74,6 +79,7 @@ impl Books {
         orders.extend(self.cyclopedia.update(now, game, stage, layouts));
         orders.extend(self.dressing.update(now, game, stage, layouts));
         orders.extend(self.preys.update(now, game, stage));
+        orders.extend(self.tasks.update(now, game, stage));
         orders
     }
 
@@ -84,6 +90,7 @@ impl Books {
             self.cyclopedia.wake_at(),
             self.dressing.wake_at(),
             self.preys.wake_at(),
+            self.tasks.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

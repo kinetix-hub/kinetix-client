@@ -41,6 +41,8 @@
       <frame caption="table"><table-example /></frame>
       <frame caption="text-area"><text-area-example /></frame>
       <frame caption="balance"><balance-example /></frame>
+      <frame caption="coin"><coin-example /></frame>
+      <frame caption="task-prize"><task-prize-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
       <frame caption="kill-progress"><kill-progress-example /></frame>
       <frame caption="large-bar"><large-bar-example /></frame>

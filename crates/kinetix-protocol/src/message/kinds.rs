@@ -9,7 +9,7 @@ use super::{
     AtlasNews, BeastNews, Blessed, Blessings, Carried, Closeness, Container, Effect, Followed, Found, GuildAnswer,
     HouseNews, Hunted, Inside, Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk, Offer,
     OfferPage, Paper, PartyHunt, Passive, Player, PreyNews, Profile, Quest, Seen, Shop, Skills, Speech, SpellChange,
-    Standing, StoreNews, Stored, Thing, Toll, Unjust, Wardrobe, Worn,
+    Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, Wardrobe, Worn,
 };
 use crate::login::Greeting;
 
@@ -280,6 +280,7 @@ pub enum Message {
     Atlas(AtlasNews),
     Houses(Box<HouseNews>),
     Prey(Box<PreyNews>),
+    Tasks(Box<TaskNews>),
     /// The missions of one of them, as far as the character got.
     Missions {
         quest: u16,

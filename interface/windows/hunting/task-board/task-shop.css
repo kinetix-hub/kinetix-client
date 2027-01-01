@@ -1,0 +1,35 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TaskboardRewardShopDialogTab.qml. */
+task-shop { flex: 1; min-height: 0; padding: 12px; }
+.shop-sunken {
+  flex: 1;
+  min-height: 0;
+  padding: 1px;
+  background-image: url(foundation/backdrop.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.shop-all { flex: 1; min-height: 0; overflow-y: auto; scrollbar-images: var(--scrollbar); }
+.shop-offers { flex-wrap: wrap; flex-shrink: 0; gap: 10px; padding: 10px 0 12px 5px; }
+.shop-offer { width: 296px; height: 146px; }
+.shop-offer > .content { flex: 1; padding: 10px 10px 10px 10px; gap: var(--margin-unrelated); }
+.shop-what { height: 64px; gap: var(--margin-related); flex-shrink: 0; }
+.shop-words { flex: 1; min-width: 0; margin-right: 20px; white-space: normal; }
+.shop-deed { height: 20px; gap: var(--margin-related); align-items: center; }
+.shop-deed > button, .shop-owned { width: 64px; }
+.shop-owned {
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--margin-related);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.shop-owned > label { font-size: 8px; line-height: 10px; color: var(--tab-idle); }
+.shop-art { position: absolute; right: -13px; top: -5px; width: 44px; height: 29px; }
+.shop-art.outfit { background-image: url(windows/hunting/task-board/shop-outfit.png); }
+.shop-art.mount { background-image: url(windows/hunting/task-board/shop-mount.png); }
+.shop-art.boost { background-image: url(windows/hunting/task-board/shop-boost.png); }
+.shop-art.decoration { background-image: url(windows/hunting/task-board/shop-decoration.png); }

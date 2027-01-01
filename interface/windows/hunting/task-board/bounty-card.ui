@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the creatures that can be hunted. `is-full` when no more tokens fit. -->
+<component name="bounty-card" props="of is-full">
+  <box class="bounty-banner" through="" />
+  <box class="bounty-tier {of.tier}" if="{!(of.tier == 'common')}"><box class="bounty-escalated" hint="{tr('task-board.help.escalated')}" if="{of.is-escalated}" /></box>
+  <box class="bounty-hard" if="{of.is-elite}" />
+  <label class="bounty-name" text="{of.name}" through="" />
+  <box class="task-place" hint="{of.name}">
+    <item of="{of.look}" zoom="2" through="" if="{of.look}" />
+    <box class="task-complete" hint="{tr('task-board.complete')}" if="{of.is-complete}" />
+  </box>
+  <label class="bounty-kills" text="{tr('task-board.kills', current: number(of.current), required: number(of.required))}" />
+  <separator />
+  <column class="bounty-prizes">
+    <label text="{tr('task-board.reward')}" />
+    <label text="{tr('task-board.xp', amount: number(of.experience))}" />
+    <row class="bounty-prize">
+      <label text="{'• ' + number(of.points)}" /><coin of="bounty-points" />
+      <label text="{', ' + number(of.elite-points)}" if="{of.has-both}" />
+      <label text="{tr('task-board.and', amount: number(of.elite-points))}" if="{of.has-one}" />
+      <coin of="elite-bounty-points" if="{of.elite-points}" />
+      <label text="{tr('task-board.and', amount: number(of.dust))}" if="{of.dust}" /><coin of="dust" if="{of.dust}" />
+    </row>
+    <row class="bounty-prize">
+      <label text="• 1" /><coin of="task-rerolls" /><label class="bounty-no-room" text="{tr('task-board.no-room')}" if="{is-full}" />
+    </row>
+  </column>
+  <box class="bounty-between" />
+  <button class="bounty-select" set="{task-choice.select}" to="{of.number}" text="{tr('task-board.select')}" if="{of.deed == 'select'}" />
+  <button class="bounty-select" set="{task-choice.claim}" to="{true}" text="{tr('task-board.claim-reward')}" if="{of.deed == 'claim'}" />
+  <button class="bounty-select" disabled="{true}" hint="{tr('task-board.finish-first')}" text="{tr('task-board.claim-reward')}" if="{of.deed == 'hunted'}" />
+</component>

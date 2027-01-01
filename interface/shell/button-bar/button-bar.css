@@ -24,7 +24,7 @@
 .store > .corner.sale { right: 0; background-image: url(shell/button-bar/store-sale.png); }
 .chest { width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }
 
-.fold, .party-list, .quest-tracker, .prey, .bestiary-tracker, .bosstiary-tracker, .guild, .manage {
+.fold, .party-list, .quest-tracker, .prey, .bestiary-tracker, .bosstiary-tracker, .guild, .task-board, .manage {
   align-items: center;
   justify-content: center;
   border-image-source: url(components/button/normal.png);
@@ -32,7 +32,7 @@
   click-sounds: var(--button-sounds);
 }
 .fold:active, .fold:checked, .party-list:active, .party-list:checked, .quest-tracker:active, .quest-tracker:checked,
-.prey:active, .guild:active, .guild:checked, .bestiary-tracker:active, .bestiary-tracker:checked, .bosstiary-tracker:active,
+.prey:active, .task-board:active, .guild:active, .guild:checked, .bestiary-tracker:active, .bestiary-tracker:checked, .bosstiary-tracker:active,
 .bosstiary-tracker:checked, .manage:active {
   border-image-source: url(components/button/pressed.png);
 }
@@ -49,6 +49,7 @@
 .bestiary-tracker > .icon { width: 15px; height: 12px; background-image: url(shell/button-bar/bestiary-tracker.png); }
 .bosstiary-tracker > .icon { width: 15px; height: 14px; background-image: url(shell/button-bar/bosstiary-tracker.png); }
 .prey > .icon { width: 14px; height: 13px; background-image: url(shell/button-bar/prey.png); }
+.task-board > .icon { width: 13px; height: 18px; background-image: url(shell/button-bar/task-board.png); }
 .guild > .icon { width: 20px; height: 20px; background-image: url(shell/button-bar/guild.png); }
 .notice { position: absolute; top: 2px; right: 2px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
 .manage > .icon { width: 12px; height: 12px; background-image: url(components/button/add.png); }

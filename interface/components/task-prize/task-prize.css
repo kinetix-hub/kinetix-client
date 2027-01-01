@@ -1,0 +1,23 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TaskboardShopOffer.qml. */
+task-prize {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+task-prize > .thing { width: 32px; height: 32px; flex-shrink: 0; }
+/* Over the frame too, as there. */
+task-prize > .somebody { position: absolute; left: -1px; top: -1px; width: 64px; height: 64px; }
+task-prize > .picture { width: 32px; height: 32px; }
+task-prize > .picture.promotion-point, task-prize > .picture.elite-promotion-point { background-image: url(components/task-prize/promotion-point.png); }
+task-prize > .picture.weekly-talisman { background-image: url(components/task-prize/weekly-talisman.png); }
+task-prize > .picture.more-rerolls { background-image: url(components/task-prize/more-rerolls.png); }
+task-prize .hard { position: absolute; right: 0; top: 0; width: 28px; height: 30px; background-image: url(windows/hunting/task-board/elite.png); }

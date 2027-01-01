@@ -9,6 +9,7 @@ mod prey;
 mod profile;
 mod store;
 mod target;
+mod tasks;
 mod wardrobe;
 
 use kinetix_core::{Direction, Way};
@@ -25,6 +26,7 @@ pub use prey::PreyRequest;
 pub use profile::{InspectRequest, ProfilePage};
 pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
+pub use tasks::TaskRequest;
 pub use wardrobe::WardrobeRequest;
 
 /// How far something said in the open is heard.
@@ -173,6 +175,7 @@ pub enum Order {
         slot: u8,
         request: PreyRequest,
     },
+    Tasks(TaskRequest),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
     /// Everything about a thing that is somewhere.
@@ -452,6 +455,7 @@ impl Order {
             Self::Atlas(request) => request.write(),
             Self::Houses(request) => request.write(),
             Self::Prey { slot, request } => request.write(*slot),
+            Self::Tasks(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
             Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
             Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),

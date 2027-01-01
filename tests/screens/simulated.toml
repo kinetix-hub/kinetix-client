@@ -866,9 +866,136 @@ preys = [
     { name = "Inactive", bonus = "none", percent = 0, renewal = "none", hint = "Inactive prey." },
     { name = "Quara Hydromancer Scout", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, bonus = "damage-reduction", percent = 25.0, renewal = "lock-failing", hint = "Creature" },
 ]
+bounty = { name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, percent = 70, state = "running", hint = "Creature: Dragon Lord" }
+week = [
+    { name = "Any Creature", is-any = true, percent = 40, state = "running", hint = "Any" },
+    { name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, percent = 100, state = "done", hint = "Dragon" },
+    { name = "Expired", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, percent = 25, state = "expired", hint = "Expired" },
+]
 
 [layout.kill-tracker]
 is-open = false
+
+[task-choice]
+page = "bounties"
+places = false
+filter = ""
+
+[task-board]
+pages = ["bounties", "week", "shop"]
+purse = { bounty = 1240, hunting = 18350, soulseals = 27, elite = 86 }
+
+offers = [
+    { number = 0, title = "Example Statue", words = "A statue for your house.", picture = { item = { id = 3031 } }, sort = "decoration", price = 15000, coin = "hunting-task-points", is-owned = false, can-buy = true, hint = "" },
+    { number = 1, title = "Example Outfit", words = "The outfit of a falconer with everything that belongs to it.", picture = { look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 } }, sort = "outfit", price = 90000, coin = "hunting-task-points", is-owned = false, can-buy = false, hint = "You don't have enough Hunting Task Points." },
+    { number = 2, title = "Example Mount", words = "A mount for long ways.", picture = { look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false } }, sort = "mount", price = 80000, coin = "hunting-task-points", is-owned = true, can-buy = false, hint = "You have already purchased this offer." },
+    { number = 3, title = "Example Bed", words = "A bed of two parts.", picture = { item = { id = 3031 }, second = { id = 3043 } }, sort = "decoration", price = 25000, coin = "hunting-task-points", is-owned = false, can-buy = false, hint = "" },
+    { number = 4, title = "Bonus Promotion Point", words = "Earn up to 50 Promotion Points to spend in your Wheel of Destiny.\nAlready purchased 3 / 50.", picture = { own = "promotion-point" }, sort = "boost", price = 2000, coin = "hunting-task-points", is-owned = false, can-buy = true, hint = "" },
+    { number = 5, title = "Bonus Promotion Point (Elite Tasks)", words = "Earn up to 50 Promotion Points to spend in your Wheel of Destiny.\nAlready purchased 3 / 50.", picture = { own = "elite-promotion-point" }, sort = "boost", price = 45, coin = "elite-bounty-points", is-owned = false, can-buy = true, hint = "" },
+    { number = 6, title = "Bounty Talisman Weekly Upgrade", words = "The bonuses of your Bounty Talisman also work against the creatures of your Weekly Tasks, but not for \"Any Creature\".", picture = { own = "weekly-talisman" }, sort = "boost", price = 300, coin = "elite-bounty-points", is-owned = false, can-buy = false, hint = "" },
+    { number = 7, title = "Increased Reroll Token Limit", words = "You can keep up to 20 Reroll Tokens instead of 10.", picture = { own = "more-rerolls" }, sort = "boost", price = 120, coin = "elite-bounty-points", is-owned = true, can-buy = false, hint = "" },
+    { number = 8, title = "Example Carpet", words = "A carpet.", picture = { item = { id = 3035 } }, sort = "decoration", price = 9000, coin = "hunting-task-points", is-owned = false, can-buy = true, hint = "" },
+    { number = 9, title = "Example Lamp", words = "A lamp.", picture = { item = { id = 3043 } }, sort = "decoration", price = 12000, coin = "hunting-task-points", is-owned = false, can-buy = true, hint = "" },
+]
+
+[task-board.bounties]
+difficulty = "expert"
+is-elite = true
+rerolls = 10
+can-reroll = true
+is-full = true
+can-claim = false
+claim-hint = "Limit reached."
+difficulties = [
+    { name = "beginner", number = 0, hint = "beginner (Requires level 0)", is-locked = false },
+    { name = "adept", number = 1, hint = "adept (Requires level 30)", is-locked = false },
+    { name = "expert", number = 2, hint = "expert (Requires level 150)", is-locked = false },
+    { name = "master", number = 3, hint = "master (Requires level 400)", is-locked = true },
+]
+tasks = [
+    { number = 0, name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, current = 0, required = 400, experience = 280000, points = 12, has-both = false, has-one = false, tier = "common", is-elite = false, is-escalated = false, is-complete = true, deed = "select" },
+    { number = 1, name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, current = 212, required = 300, experience = 1260000, points = 38, elite-points = 9, dust = 14, has-both = true, has-one = false, tier = "gold", is-elite = true, is-escalated = true, is-complete = false, deed = "hunted" },
+    { number = 2, name = "Quara Hydromancer Scout", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, current = 300, required = 300, experience = 640000, points = 24, elite-points = 6, has-both = false, has-one = true, tier = "silver", is-elite = true, is-escalated = false, is-complete = false, deed = "claim" },
+]
+talisman = [
+    { number = 0, kind = "damage", now = 3, next = 3.5, price = 5, is-full = false, can-rise = true, hint = "" },
+    { number = 1, kind = "life-leech", now = 10.25, next = 10.5, price = 40, is-full = false, can-rise = true, hint = "" },
+    { number = 2, kind = "loot", now = 2.5, next = 3, price = 5000, is-full = false, can-rise = false, hint = "You do not have enough Bounty Points." },
+    { number = 3, kind = "bestiary", now = 100, next = 100, price = 0, is-full = true, can-rise = false, hint = "Full" },
+]
+
+[task-board.places]
+clear-price = 10
+names = [
+    { number = 1, name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 2, name = "Dragon Lord Hatchling", look = { outfit = 272, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = true },
+    { number = 3, name = "Dragon Hatchling", look = { outfit = 271, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 4, name = "Giant Spider", look = { outfit = 38, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 5, name = "Hydra", look = { outfit = 121, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 6, name = "Quara Hydromancer Scout", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 7, name = "Example of a Very Long Name of a Creature", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 8, name = "Behemoth", look = { outfit = 55, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 9, name = "Demon", look = { outfit = 35, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 10, name = "Warlock", look = { outfit = 130, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 11, name = "Lich", look = { outfit = 99, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+    { number = 12, name = "Hero", look = { outfit = 73, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-picked = false },
+]
+all = [
+    { number = 0, is-open = true, wanted = { name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-empty = false, can-press = true }, unwanted = { is-empty = true, can-press = true }, price = 0, can-open = false, hint = "" },
+    { number = 1, is-open = true, wanted = { is-empty = true, can-press = true }, unwanted = { name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-empty = false, can-press = true }, price = 300, can-open = false, hint = "" },
+    { number = 2, is-open = false, wanted = { is-empty = true, can-press = true }, unwanted = { is-empty = true, can-press = true }, price = 600, can-open = true, hint = "" },
+    { number = 3, is-open = false, wanted = { is-empty = true, can-press = true }, unwanted = { is-empty = true, can-press = true }, price = 900, can-open = false, hint = "You must unlock the previous slots first." },
+    { number = 4, is-open = false, wanted = { is-empty = true, can-press = true }, unwanted = { is-empty = true, can-press = true }, price = 1200, can-open = false, hint = "You must unlock the previous slots first." },
+]
+
+[task-board.week]
+can-expand = true
+experience = "Each task rewards you with 1,250,000 XP."
+percent = 44.4
+points = 1425
+soulseals = 8
+sum = "Hunting Task Points"
+left = "3 day(s) remaining"
+is-ending = false
+is-choosing = false
+has-results = true
+kills-done = 5
+kills-all = 6
+deliveries-done = 3
+deliveries-all = 6
+difficulties = [
+    { name = "beginner", number = 0, hint = "beginner (Requires level 0)", is-locked = false },
+    { name = "adept", number = 1, hint = "adept (Requires level 30)", is-locked = false },
+    { name = "expert", number = 2, hint = "expert (Requires level 150)", is-locked = false },
+    { name = "master", number = 3, hint = "master (Requires level 400)", is-locked = true },
+]
+kills = [
+    { name = "Any Creature", is-any = true, current = 812, required = 2000, is-done = false, is-complete = false },
+    { name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, current = 150, required = 150, is-done = true, is-complete = true },
+    { name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, current = 20, required = 120, is-done = false, is-complete = false },
+    { name = "Quara Hydromancer Scout", look = { outfit = 47, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, current = 0, required = 100, is-done = false, is-complete = false },
+    { name = "Hydra", look = { outfit = 121, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, current = 90, required = 90, is-done = true, is-complete = false },
+    { name = "Giant Spider", look = { outfit = 38, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, is-any = false, current = 7, required = 140, is-done = false, is-complete = true },
+]
+deliveries = [
+    { number = 0, item = { id = 3031 }, name = "Gold coin", owned = 120, required = 100, has-enough = true, is-done = false },
+    { number = 1, item = { id = 3035 }, name = "Platinum coin", owned = 2, required = 40, has-enough = false, is-done = false },
+    { number = 2, item = { id = 3043 }, name = "Crystal coin", owned = 12, required = 12, has-enough = true, is-done = true },
+    { number = 3, item = { id = 3031 }, name = "Example of a Long Name", owned = 1000, required = 1000, has-enough = true, is-done = false },
+    { number = 4, item = { id = 3385 }, name = "Crown helmet", owned = 0, required = 3, has-enough = false, is-done = false },
+    { number = 5, item = { id = 3366 }, name = "Example", owned = 1, required = 1, has-enough = true, is-done = true },
+]
+
+[task-question]
+about = "deliver"
+text = "Do you really want to deliver 100x Gold coin?"
+can-be-done = true
+
+[task-purchase]
+words = ["Would", "you", "like", "to", "buy", "\"Bonus", "Promotion", "Point", "(Elite", "Tasks)\"", "for"]
+price = "45"
+coin = "elite-bounty-points"
+picture = { own = "elite-promotion-point" }
 
 [prey-question]
 about = "last-cards"
@@ -1353,6 +1480,11 @@ slots = { head = { id = 3385, amount = 0 }, neck = { id = 3572, amount = 0 }, ba
 shows-outfit = false
 chosen = ""
 imbuements = []
+
+[examples.prizes]
+thing = { item = { id = 3031 } }
+talisman = { own = "weekly-talisman" }
+points = { own = "elite-promotion-point" }
 
 [examples.actions]
 locked = false

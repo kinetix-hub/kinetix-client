@@ -55,3 +55,7 @@ select > .list:hover > .item { background-color: #00000000; }
 select > .list:hover > .item .text { color: var(--text-dialog); }
 select > .list > .item:hover { background-color: var(--selection); }
 select > .list > .item:hover .text { color: var(--text-highlight); }
+select > .list > .item.locked-true, select > .list > .item.locked-true:hover { background-color: #00000000; }
+select > .list > .item.locked-true .text, select > .list:hover > .item.locked-true .text, select > .list > .item.locked-true:hover .text {
+  color: var(--text-disabled);
+}

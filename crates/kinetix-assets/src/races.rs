@@ -25,6 +25,10 @@ pub struct Race {
     pub colors: [u8; 4],
     pub addons: u8,
     pub item: u16,
+    /// From 0, harmless, to 5, challenging.
+    pub difficulty: u8,
+    /// It may come in the tasks of the task board.
+    pub is_hunted: bool,
     /// Bosses are not in the bestiary.
     pub is_boss: bool,
 }
@@ -65,6 +69,10 @@ impl Races {
         self.0.get(place)
     }
 
+    pub fn all(&self) -> impl Iterator<Item = &Race> {
+        self.0.iter()
+    }
+
     /// The numbers of the creatures of the bestiary with this in their names, which comes in small letters.
     pub fn named(&self, part: &str) -> Vec<u16> {
         self.0
@@ -87,6 +95,8 @@ fn race(mut fields: Fields<'_>, is_boss: bool) -> Result<Race, &'static str> {
                 race.name = if is_written { name.into() } else { capitalized(name).into() };
             }
             3 => look(&mut race, field.message()?)?,
+            4 => race.difficulty = field.small()?,
+            7 => race.is_hunted = field.small::<u8>()? != 0,
             _ => {}
         }
     }
@@ -134,7 +144,7 @@ mod tests {
     }
 
     fn race(number: u8, name: &str, look: &[u8]) -> Vec<u8> {
-        group(1, &[&[8, number][..], &group(2, name.as_bytes()), &group(3, look), &[32, 3]].concat())
+        group(1, &[&[8, number][..], &group(2, name.as_bytes()), &group(3, look), &[32, 3, 56, 1]].concat())
     }
 
     #[test]
@@ -147,6 +157,7 @@ mod tests {
             Races::read(&[second, other, boss, race(5, "mooh'tah two-headed rat", &[32, 99])].concat()).unwrap();
         let rat = races.find(21).unwrap();
         assert_eq!((&*rat.name, rat.outfit, rat.colors, rat.addons), ("Rat", 21, [1, 2, 3, 4], 3));
+        assert_eq!((rat.difficulty, rat.is_hunted), (3, true));
         let thing = races.find(5).unwrap();
         assert_eq!((&*thing.name, thing.outfit, thing.item), ("Mooh'tah Two-Headed Rat", 0, 99));
         let boss = races.find(46).unwrap();

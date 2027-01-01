@@ -21,7 +21,7 @@
 .usual { color: var(--text-disabled); }
 .struck { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background-color: var(--text-disabled); }
 .coin { width: 12px; height: 12px; }
-.coin.tibia-coin { background-image: url(components/balance/tibia-coin.png); }
-.coin.transferable { background-image: url(components/balance/transferable.png); }
-.coin.cosmetic-token { background-image: url(components/balance/cosmetic-token.png); }
+.coin.tibia-coin { background-image: url(components/coin/tibia-coin.png); }
+.coin.transferable { background-image: url(components/coin/transferable.png); }
+.coin.cosmetic-token { background-image: url(components/coin/cosmetic-token.png); }
 .answers { justify-content: end; gap: var(--margin-related); }

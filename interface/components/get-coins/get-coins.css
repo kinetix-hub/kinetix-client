@@ -15,6 +15,6 @@ get-coins {
 }
 
 get-coins > .text { font-size: 8px; line-height: 10px; color: var(--text-button); }
-get-coins > .coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/balance/tibia-coin.png); }
+get-coins > .coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/coin/tibia-coin.png); }
 get-coins:active { border-image-source: url(components/button/green-pressed.png); }
 get-coins:disabled { opacity: 0.6; }

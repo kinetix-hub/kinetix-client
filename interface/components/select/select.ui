@@ -2,8 +2,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- `items` is a list of names; the text of each one is in the language file, at `texts` and the name.
      Without `texts`, the names themselves are shown, or the text `each` with the name in the place of {name}, and
-     `none` in the place of an empty one. -->
-<component name="select" props="value items texts none each" local="open=false" dismiss="{open}">
+     `none` in the place of an empty one. Instead of `items`, `choices` is a list where each one has its `name`, a
+     `hint` and whether it `is-locked`. -->
+<component name="select" props="value items choices texts none each" local="open=false" dismiss="{open}">
   <row class="head open-{open}" toggle="{open}">
     <label class="text" if="{texts}" text="{tr(texts + '.' + value)}" />
     <box class="own" if="{!texts == !(!value)}"><label class="text" if="{!each}" text="{value}" /><label class="text" if="{each}" text="{tr(each, name: value)}" /></box>
@@ -15,6 +16,9 @@
       <label class="text" if="{texts}" text="{tr(texts + '.' + item)}" />
       <box class="own" if="{!texts == !(!item)}"><label class="text" if="{!each}" text="{item}" /><label class="text" if="{each}" text="{tr(each, name: item)}" /></box>
       <label class="text" if="{!(item + texts)}" text="{none}" />
+    </row>
+    <row class="item locked-{one.is-locked}" for="one in choices" set="{value}" to="{one.name}" checked="{one.name == value}" disabled="{one.is-locked}" hint="{one.hint}">
+      <label class="text" text="{tr(texts + '.' + one.name)}" />
     </row>
   </column>
 </component>

@@ -296,7 +296,7 @@ fn show(shown: &Shown, files: &Appearances, is_manual: bool, left: Left, stage: 
 }
 
 /// The name of a thing is not written as a title.
-fn title(name: &str) -> String {
+pub fn title(name: &str) -> String {
     let mut letters = name.chars();
     letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()
 }

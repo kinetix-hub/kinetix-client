@@ -1,0 +1,15 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One creature, or any of them, to hunt in the week. -->
+<component name="week-kill" props="of">
+  <frame class="week-card" caption="{of.name}">
+    <box class="task-place" hint="{of.name}">
+      <item of="{of.look}" zoom="2" through="" if="{of.look}" /><box class="week-any" through="" if="{of.is-any}" />
+      <box class="task-complete" hint="{tr('task-board.complete')}" if="{of.is-complete}" />
+    </box>
+    <column class="week-count">
+      <label class="week-short" text="{of.current}" if="{!of.is-done}" /><label text="{tr('task-board.of')}" if="{!of.is-done}" /><label text="{of.required}" if="{!of.is-done}" />
+      <box class="task-done" if="{of.is-done}" />
+    </column>
+  </frame>
+</component>

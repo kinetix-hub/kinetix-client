@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who is in a place, or the button that puts somebody there. `deed` is the path that gets the number of the place. -->
+<component name="place-creature" props="of number deed price">
+  <box class="places-who" hint="{of.name}"><item of="{of.look}" zoom="2" through="" if="{of.look}" /></box>
+  <column class="places-deed">
+    <button set="{deed}" to="{number}" disabled="{!of.can-press}" text="{tr('task-board.places.assign')}" if="{of.is-empty}" />
+    <button set="{deed}" to="{number}" disabled="{!of.can-press}" text="{tr('task-board.places.clear')}" if="{!of.is-empty}" />
+    <balance amount="{price}" coin="bounty-points" if="{!of.is-empty}" />
+  </column>
+</component>

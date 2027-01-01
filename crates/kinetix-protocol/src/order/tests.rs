@@ -339,3 +339,32 @@ fn what_is_done_with_a_prey_says_which_one() {
     assert_eq!(bytes(PreyRequest::ChooseAny(300)), [0xEB, 2, 4, 44, 1]);
     assert_eq!(bytes(PreyRequest::Renew(PreyRenewal::Lock)), [0xEB, 2, 5, 2]);
 }
+
+#[test]
+fn what_is_done_in_the_task_board_is_written() {
+    let bytes = |request| Order::Tasks(request).write();
+    let plain = [
+        (TaskRequest::ShowBounties, 0),
+        (TaskRequest::ShowWeek, 1),
+        (TaskRequest::Reroll, 3),
+        (TaskRequest::ClaimReroll, 4),
+        (TaskRequest::ClaimReward, 6),
+        (TaskRequest::ShowShop, 10),
+        (TaskRequest::OpenPlace, 12),
+    ];
+    for (request, action) in plain {
+        assert_eq!(bytes(request), [0x5F, action]);
+    }
+    assert_eq!(bytes(TaskRequest::ChooseBounties { difficulty: 2, is_elite: true }), [0x5F, 2, 2, 1]);
+    assert_eq!(bytes(TaskRequest::Select(2)), [0x5F, 5, 2]);
+    assert_eq!(bytes(TaskRequest::Upgrade(3)), [0x5F, 7, 3]);
+    assert_eq!(bytes(TaskRequest::Deliver(4)), [0x5F, 8, 4]);
+    assert_eq!(bytes(TaskRequest::ChooseWeek(1)), [0x5F, 9, 1]);
+    assert_eq!(bytes(TaskRequest::Buy(300)), [0x5F, 11, 44, 1]);
+    let place = |race, is_wanted| bytes(TaskRequest::SetPlace { place: 1, race, is_wanted });
+    assert_eq!((place(None, true), place(None, false)), (vec![0x5F, 13, 1, 0], vec![0x5F, 14, 1, 0]));
+    assert_eq!(
+        (place(Some(21), true), place(Some(21), false)),
+        (vec![0x5F, 15, 1, 0, 21, 0], vec![0x5F, 16, 1, 0, 21, 0])
+    );
+}

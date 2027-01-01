@@ -363,8 +363,11 @@ impl Interface {
         let Some((name, list)) = &element.repeat else {
             return Ok(());
         };
-        let Expression::Path(list) = self.meaning(parent, "", list, builder.scope)? else {
-            return Err("'for' needs the path of a list".into());
+        let list = match self.meaning(parent, "", list, builder.scope)? {
+            Expression::Path(list) => list,
+            // A component that was not given a list shows none.
+            Expression::Literal(Value::Nil) => return Ok(()),
+            _ => return Err("'for' needs the path of a list".into()),
         };
         let anchor = self.insert("box", Some(parent), None);
         self.nodes[anchor].hidden = true;

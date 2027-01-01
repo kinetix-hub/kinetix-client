@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The creatures to hunt for a prize, the tasks of the week, and the shop of their points. -->
+<dialog id="task-board" escapes="" title="{tr('task-board.title')}">
+  <tabs value="{task-choice.page}" items="{task-board.pages}" texts="task-board.pages" />
+  <box class="task-page">
+    <task-bounties of="{task-board.bounties}" if="{task-choice.page == 'bounties'}" />
+    <task-week of="{task-board.week}" if="{task-choice.page == 'week'}" />
+    <task-shop if="{task-choice.page == 'shop'}" />
+  </box>
+  <separator />
+  <row class="task-bottom">
+    <balance amount="{task-board.purse.bounty}" coin="bounty-points" />
+    <balance amount="{task-board.purse.hunting}" coin="hunting-task-points" />
+    <balance amount="{task-board.purse.soulseals}" coin="soulseals" />
+    <balance amount="{task-board.purse.elite}" coin="elite-bounty-points" />
+    <box class="task-between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

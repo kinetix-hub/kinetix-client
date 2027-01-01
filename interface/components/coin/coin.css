@@ -1,0 +1,19 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+coin { width: 12px; height: 12px; flex-shrink: 0; }
+coin.gold { width: 9px; height: 9px; background-image: url(components/coin/gold.png); }
+coin.bank { background-image: url(components/coin/bank.png); }
+coin.guild { background-image: url(components/coin/guild.png); }
+coin.tibia-coin { background-image: url(components/coin/tibia-coin.png); }
+coin.transferable { background-image: url(components/coin/transferable.png); }
+coin.cosmetic-token { background-image: url(components/coin/cosmetic-token.png); }
+coin.charm-points { background-image: url(components/coin/charm-points.png); }
+coin.charm-echoes { background-image: url(components/coin/charm-echoes.png); }
+coin.prey-wildcards { background-image: url(components/coin/prey-wildcards.png); }
+coin.bounty-points { width: 9px; height: 9px; background-image: url(components/coin/bounty-points.png); }
+coin.elite-bounty-points { background-image: url(components/coin/elite-bounty-points.png); }
+coin.hunting-task-points { width: 11px; height: 11px; background-image: url(components/coin/hunting-task-points.png); }
+coin.soulseals { width: 9px; height: 9px; background-image: url(components/coin/soulseals.png); }
+coin.task-rerolls { background-image: url(components/coin/task-rerolls.png); }
+coin.dust { width: 9px; height: 6px; background-image: url(components/coin/dust.png); }

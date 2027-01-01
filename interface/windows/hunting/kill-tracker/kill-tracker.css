@@ -7,7 +7,7 @@ side-panel > .content { padding: 2px 5px 0 2px; gap: var(--margin-tight); }
 side-panel > .content > label, side-panel > .content > separator { flex-shrink: 0; }
 side-panel > .header > .icon { background-image: url(windows/hunting/kill-tracker/icon.png); }
 
-.hunted-prey { height: 22px; margin-right: 2px; flex-shrink: 0; align-items: center; gap: var(--margin-tight); }
+.hunted-prey, hunted-task { flex-direction: row; height: 22px; margin-right: 2px; flex-shrink: 0; align-items: center; gap: var(--margin-tight); }
 .hunted-look { width: 22px; height: 22px; flex-shrink: 0; align-items: center; justify-content: center; }
 .hunted-look > item { width: 18px; height: 18px; }
 .hunted-nobody { width: 18px; height: 18px; background-image: url(windows/hunting/kill-tracker/nobody.png); }
@@ -26,3 +26,14 @@ side-panel > .header > .icon { background-image: url(windows/hunting/kill-tracke
 .hunted-renewal.bonus-failing { background-image: url(windows/hunting/kill-tracker/renewal-bonus-failing.png); }
 .hunted-renewal.lock { background-image: url(windows/hunting/kill-tracker/renewal-lock.png); }
 .hunted-renewal.lock-failing { background-image: url(windows/hunting/kill-tracker/renewal-lock-failing.png); }
+
+.hunted-list { flex-shrink: 0; }
+/* 10 between two parts, and the 2 of everything in the panel on both sides. */
+.hunted-next { margin-top: 12px; }
+.hunted-nobody.any-true { width: 18px; height: 14px; background-image: url(windows/hunting/kill-tracker/any.png); }
+.hunted-points { width: 15px; height: 15px; flex-shrink: 0; align-items: center; justify-content: center; }
+.hunted-coin { width: 11px; height: 11px; background-image: url(components/coin/hunting-task-points.png); }
+.of-bounty .hunted-coin { width: 9px; height: 9px; background-image: url(components/coin/bounty-points.png); }
+.hunted-no-renewal { width: 6px; height: 5px; flex-shrink: 0; }
+.hunted-time > progress-bar.is-done > .fill { background-color: var(--text-better); }
+.hunted-time > progress-bar.is-expired > .fill { background-color: var(--text-short); }

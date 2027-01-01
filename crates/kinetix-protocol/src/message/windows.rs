@@ -12,7 +12,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
-        0x5B => TASK_BOARD,
         0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,
         0x74 => FRIENDS,
@@ -65,24 +64,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
 /// Levels, vocations, places and when it starts, and then what it is for.
 const TEAM: Part = Bytes(13);
 const TEAM_GOAL: Part = Kind(&[(&[1, 3], &[Bytes(2)]), (&[2], &[Bytes(4)])]);
-
-/// Bounties, the tasks of the week and the shop.
-const TASK_BOARD: &[Part] = &[Kind(&[
-    (&[0], &[Few(&[Bytes(26)]), Bytes(24), Few(&[Bytes(5)]), Bytes(1)]),
-    (&[1], &[Bytes(4), Few(&[Bytes(7)]), Few(&[Bytes(14)]), Bytes(26)]),
-    (
-        &[2],
-        &[Few(&[
-            Kind(&[
-                (&[0, 1], &[Text, Text, Bytes(4)]),
-                (&[2], &[Text, Text, Bytes(5)]),
-                (&[3], &[Text, Text, Bytes(8)]),
-                (&[4, 5], &[Bytes(2)]),
-            ]),
-            Bytes(5),
-        ])],
-    ),
-])];
 
 /// How good it is, and one more of its gifts for each step.
 const GEM: Part = Kind(&[(&[0], &[Bytes(1)]), (&[1], &[Bytes(2)]), (&[2], &[Bytes(3)])]);
@@ -174,17 +155,6 @@ mod tests {
 
     fn begin(code: u8) -> Output {
         Output::default().u8(code)
-    }
-
-    #[test]
-    fn the_task_board_is_read_to_the_end() {
-        let bounties = begin(0x5B).u8(0).u8(1).bytes(&[1; 26]).bytes(&[1; 24]).u8(2).bytes(&[1; 10]).u8(3);
-        is_whole("bounties", bounties);
-        let week = begin(0x5B).u8(1).u32(5).u8(1).bytes(&[1; 7]).u8(1).bytes(&[1; 14]).bytes(&[1; 26]);
-        is_whole("week", week);
-        let outfit = begin(0x5B).u8(2).u8(4).u8(2).text("a").text("").u32(9).u8(3).u32(50).u8(0);
-        let house = outfit.u8(3).text("b").text("c").u32(1).u32(2).u32(50).u8(1);
-        is_whole("shop", house.u8(5).u16(3).u32(100).u8(0).u8(7).u32(8).u8(0));
     }
 
     #[test]

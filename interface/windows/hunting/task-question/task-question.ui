@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before tasks are drawn again or things are given away, or why there is no task board yet. -->
+<dialog id="task-question" modal="" title="{tr('task-board.captions.' + task-question.about)}">
+  <label class="task-asked" text="{task-question.text}" />
+  <separator />
+  <row class="task-answers">
+    <button id="yes" set="{task-choice.agreed}" to="{true}" text="{tr('common.yes')}" if="{task-question.can-be-done}" />
+    <button id="no" text="{tr('common.no')}" if="{task-question.can-be-done}" />
+    <button id="ok" text="{tr('common.ok')}" if="{!task-question.can-be-done}" />
+  </row>
+</dialog>

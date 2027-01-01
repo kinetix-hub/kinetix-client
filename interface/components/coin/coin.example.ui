@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="coin-example">
+  <row class="states">
+    <coin of="gold" />
+    <coin of="bank" />
+    <coin of="guild" />
+    <coin of="tibia-coin" />
+    <coin of="transferable" />
+    <coin of="cosmetic-token" />
+    <coin of="charm-points" />
+    <coin of="charm-echoes" />
+    <coin of="prey-wildcards" />
+    <coin of="bounty-points" />
+    <coin of="elite-bounty-points" />
+    <coin of="hunting-task-points" />
+    <coin of="soulseals" />
+    <coin of="task-rerolls" />
+    <coin of="dust" />
+  </row>
+</component>

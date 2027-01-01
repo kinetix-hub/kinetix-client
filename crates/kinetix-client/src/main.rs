@@ -59,6 +59,7 @@ mod stage;
 mod stash;
 mod store;
 mod talk;
+mod tasks;
 mod trades;
 mod typing;
 mod walks;

@@ -48,6 +48,7 @@ const PREY_SLOT: u8 = 0;
 const PREY_WILDCARDS: u8 = 1;
 const CHARM_EXPANSION: u8 = 3;
 const DEATH_REDEMPTION: u8 = 11;
+const WEEKLY_EXPANSION: u8 = 13;
 /// A banner that says nothing about its time.
 const LEAST_TURN: u64 = 2;
 
@@ -249,6 +250,7 @@ impl Store {
             "prey-wildcards" => Some(StoreTarget::KnownOffer(PREY_WILDCARDS)),
             "charm-expansion" => Some(StoreTarget::KnownOffer(CHARM_EXPANSION)),
             "death-redemption" => Some(StoreTarget::KnownOffer(DEATH_REDEMPTION)),
+            "weekly-expansion" => Some(StoreTarget::KnownOffer(WEEKLY_EXPANSION)),
             offer if offer.starts_with(OFFER) => {
                 offer.strip_prefix(OFFER).and_then(|number| number.parse().ok()).map(StoreTarget::Offer)
             }

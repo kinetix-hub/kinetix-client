@@ -13,6 +13,7 @@ mod paper;
 mod prey;
 mod quests;
 mod store;
+mod tasks;
 mod wardrobe;
 
 /// 100 is plain, 101 has an amount, 102 has everything else and there is no 200.

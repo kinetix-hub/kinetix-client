@@ -13,7 +13,7 @@ table-row { min-height: 15px; }
 .when { width: 150px; }
 .what { flex: 1; min-width: 0; }
 .sum { width: 90px; justify-content: end; }
-.coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/balance/transferable.png); }
-.coin.gold { width: 9px; height: 9px; background-image: url(components/balance/gold.png); }
+.coin { width: 12px; height: 12px; flex-shrink: 0; background-image: url(components/coin/transferable.png); }
+.coin.gold { width: 9px; height: 9px; background-image: url(components/coin/gold.png); }
 #store-deal > .content > separator { margin: var(--margin-related) 0; }
 .answers { justify-content: end; }

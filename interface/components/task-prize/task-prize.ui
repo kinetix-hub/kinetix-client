@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is given for the points of the tasks, in its frame. `of` is the path of something with `item`, and `second`
+     for the other half of a bed, or `look`, or `own`, the name of a picture of the client. -->
+<component name="task-prize" props="of">
+  <item class="thing" of="{of.item}" if="{of.item}" />
+  <item class="thing" of="{of.second}" if="{of.second}" />
+  <item class="somebody" of="{of.look}" zoom="2" if="{of.look}" />
+  <box class="picture {of.own}" if="{of.own}"><box class="hard" if="{of.own == 'elite-promotion-point'}" /></box>
+</component>

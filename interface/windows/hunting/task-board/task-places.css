@@ -1,0 +1,60 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official PreferredList.qml, MonsterSelectionPanel.qml and PreferredMonsterSlot.qml. */
+task-places {
+  width: 600px;
+  height: 505px;
+  flex-shrink: 0;
+  padding: 10px;
+  gap: var(--margin-related);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.places-title { text-align: center; }
+.places-sides { flex: 1; min-height: 0; gap: 15px; padding: 5px; }
+.places-names, .places-all {
+  flex: 1;
+  min-width: 0;
+  flex-basis: 0;
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.places-names { padding: 10px; gap: var(--margin-unrelated); }
+.places-names > search { height: 24px; flex-shrink: 0; align-items: center; }
+.task-names { flex: 1; min-height: 0; }
+.task-names table-row { height: 36px; align-items: center; gap: var(--margin-related); }
+.places-look { width: 32px; height: 32px; margin-left: 2px; flex-shrink: 0; }
+.places-look > item { width: 32px; height: 32px; }
+.places-name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.places-all { padding: 5px; gap: var(--margin-related); }
+.places-titles { align-items: center; height: 13px; flex-shrink: 0; }
+.places-titles > help { margin-left: 5px; }
+.places-place { flex: 1; min-height: 0; flex-basis: 0; }
+.places-open { flex: 1; gap: var(--margin-related); }
+place-creature { flex: 1; flex-basis: 0; flex-direction: row; gap: var(--margin-related); }
+.places-who {
+  width: 64px;
+  height: 64px;
+  margin-top: 10px;
+  flex-shrink: 0;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.places-who > item { width: 64px; height: 64px; }
+.places-deed { flex: 1; align-items: start; justify-content: center; gap: 20px; }
+.unwanted > .places-deed { gap: 17px; }
+.places-deed > balance { width: 43px; }
+.places-locked {
+  flex: 1;
+  margin: 5px;
+  padding: 10px 0;
+  gap: var(--margin-unrelated);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.places-more, .places-unlock { justify-content: center; align-items: center; gap: var(--margin-related); }
+.places-more > label { width: 120px; text-align: center; }
+.places-lock { width: 8px; height: 12px; background-image: url(components/action-lock/locked.png); }
+.places-unlock > button, .places-unlock > balance { width: var(--button-wide); }
+.places-bottom { justify-content: end; flex-shrink: 0; }

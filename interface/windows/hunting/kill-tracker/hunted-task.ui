@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A creature of the task board and how much of it was done. -->
+<component name="hunted-task" props="of" hint="{of.hint}">
+  <box class="hunted-look" through=""><item of="{of.look}" if="{of.look}" /><box class="hunted-nobody any-{of.is-any}" if="{!of.look}" /></box>
+  <box class="hunted-points" through=""><box class="hunted-coin" /></box>
+  <column class="hunted-what" through="">
+    <label class="hunted-name" text="{of.name}" />
+    <row class="hunted-time"><progress-bar class="is-{of.state}" percent="{of.percent}" /><box class="hunted-no-renewal" /></row>
+  </column>
+</component>

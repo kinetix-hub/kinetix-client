@@ -1,0 +1,34 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is hunted and brought in a week, and what it gives in the end. -->
+<component name="task-week" props="of">
+  <row class="week-tasks">
+    <frame class="week-part" caption="{tr('task-board.kill-tasks')}">
+      <week-kill of="{one}" for="one in of.kills" />
+      <box class="week-expand" set="{store-choice.open}" to="weekly-expansion" if="{of.can-expand}"><box class="week-expand-sign" through="" /></box>
+    </frame>
+    <frame class="week-part" caption="{tr('task-board.delivery-tasks')}">
+      <week-delivery of="{one}" for="one in of.deliveries" />
+      <box class="week-expand" set="{store-choice.open}" to="weekly-expansion" if="{of.can-expand}"><box class="week-expand-sign" through="" /></box>
+    </frame>
+  </row>
+  <label class="week-experience" text="{of.experience}" />
+  <row class="week-results">
+    <frame class="week-progress" caption="{tr('task-board.progress')}">
+      <column class="week-labels"><label text="{tr('task-board.multiplier')}" /><label text="{tr('task-board.completed')}" /></column>
+      <box class="week-chart">
+        <row class="week-times"><label class="part" text="x1" /><label class="part" text="x2" /><label class="part" text="x3" /><label class="part" text="x5" /><label class="last" text="x8" /></row>
+        <box class="week-bar"><box class="week-filling" style="width: {of.percent}%" /></box>
+        <row class="week-counts"><label class="part" text="4" /><label class="part" text="8" /><label class="part" text="12" /><label class="part" text="16" /><label class="last" text="18" /></row>
+        <label class="week-none" text="0" />
+        <row class="week-lines"><box class="part"><vertical-separator /></box><box class="part"><vertical-separator /></box><box class="part"><vertical-separator /></box><box class="part"><vertical-separator /></box><box class="last" /></row>
+      </box>
+    </frame>
+    <frame class="week-rewards" caption="{tr('task-board.rewards')}">
+      <row class="week-reward"><balance amount="{of.points}" coin="hunting-task-points" /><help text="{of.sum}" /></row>
+      <row class="week-reward"><balance amount="{of.soulseals}" coin="soulseals" /><help text="{tr('task-board.help.soulseals')}" /></row>
+      <label class="week-left is-ending-{of.is-ending}" text="{of.left}" />
+    </frame>
+  </row>
+  <box class="task-over week-over" if="{of.is-choosing}"><week-choice of="{of}" /></box>
+</component>

@@ -1,0 +1,48 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Three creatures, of which one is hunted, how they are drawn, and the talisman. -->
+<component name="task-bounties" props="of">
+  <frame class="bounty-setup" caption="{tr('task-board.setup')}">
+    <help text="{tr('task-board.help.bounties')}" />
+    <vertical-separator />
+    <box class="bounty-elite is-{of.is-elite}" hint="{tr('task-board.help.elite')}" />
+    <checkbox class="bounty-is-elite" value="{task-board.bounties.is-elite}" text="{tr('task-board.elite')}" hint="{tr('task-board.help.elite')}" />
+    <vertical-separator />
+    <box class="bounty-between" />
+    <label class="bounty-difficulty" text="{tr('task-board.difficulty')}" hint="{tr('task-board.help.difficulty')}" />
+    <select value="{task-board.bounties.difficulty}" choices="{of.difficulties}" texts="task-board.difficulties" />
+    <button id="show-places" set="{task-choice.places}" to="{true}" text="{tr('task-board.places.button')}" />
+    <box class="bounty-between" />
+    <vertical-separator />
+    <box class="bounty-button" hint="{tr('task-board.no-rerolls')}" if="{!of.can-reroll}"><button id="reroll" disabled="{true}" text="{tr('task-board.reroll')}" /></box>
+    <button id="reroll" set="{task-choice.reroll}" to="{true}" text="{tr('task-board.reroll')}" if="{of.can-reroll}" />
+    <balance class="bounty-rerolls" amount="{of.rerolls}" coin="task-rerolls" />
+    <box class="bounty-full" hint="{tr('task-board.limit-reached')}" if="{of.is-full}" />
+    <row class="bounty-claim" set="{task-choice.token}" to="{true}" disabled="{!of.can-claim}" hint="{of.claim-hint}">
+      <label text="{tr('task-board.claim')}" /><coin of="task-rerolls" through="" />
+    </row>
+    <box class="bounty-between" />
+  </frame>
+  <row class="bounty-cards"><bounty-card of="{one}" is-full="{of.is-full}" for="one in of.tasks" /></row>
+  <frame class="bounty-talisman" caption="{tr('task-board.talisman')}">
+    <help text="{tr('task-board.help.talisman')}" />
+    <box class="bounty-gift-part of-{gift.kind}" for="gift in of.talisman">
+      <vertical-separator />
+      <column class="bounty-gift">
+        <row class="bounty-gift-what">
+          <box class="bounty-gift-icon {gift.kind}" />
+          <column class="bounty-gift-words">
+            <label text="{tr('task-board.gifts.' + gift.kind)}" />
+            <label text="{tr('task-board.gives', percent: number(gift.now))}" />
+          </column>
+        </row>
+        <row class="bounty-gift-rise">
+          <button set="{task-choice.rise}" to="{gift.number}" disabled="{!gift.can-rise}" hint="{gift.hint}" text="{tr('task-board.rise', percent: number(gift.next))}" if="{!gift.is-full}" />
+          <button disabled="{true}" hint="{gift.hint}" text="{tr('task-board.most')}" if="{gift.is-full}" />
+          <balance amount="{gift.price}" coin="bounty-points" if="{!gift.is-full}" />
+        </row>
+      </column>
+    </box>
+  </frame>
+  <box class="task-over task-places" if="{task-choice.places}"><task-places of="{task-board.places}" /></box>
+</component>

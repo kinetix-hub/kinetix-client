@@ -1,0 +1,62 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official BountyTaskDialogTab.qml, BountyTaskSetupPanel.qml and TaskRingPanel.qml. */
+task-bounties { flex: 1; min-height: 0; padding: 12px 10px 10px 10px; gap: 14px; }
+.bounty-setup { height: 58px; }
+.bounty-setup > .content { flex-direction: row; height: 40px; padding: 0 10px; gap: var(--margin-related); align-items: center; }
+.bounty-setup > .content > help { margin: 0 10px 0 15px; }
+.bounty-setup vertical-separator { height: 20px; margin: 0 10px; align-self: center; }
+.bounty-elite { width: 28px; height: 30px; margin-left: 10px; flex-shrink: 0; opacity: 0.4; background-image: url(windows/hunting/task-board/elite.png); }
+.bounty-elite.is-true { opacity: 1; }
+.bounty-is-elite { margin-right: 10px; flex-shrink: 0; }
+.bounty-between { flex: 1; }
+.bounty-difficulty { margin: 0 5px 0 10px; white-space: nowrap; }
+.bounty-setup select { width: var(--button-wider); margin-right: 10px; flex-shrink: 0; }
+.bounty-setup button, .bounty-claim { width: var(--button-wider); margin: 0 10px; }
+.bounty-rerolls { width: 40px; }
+.bounty-full { width: 10px; height: 10px; flex-shrink: 0; background-image: url(windows/hunting/task-board/warning.png); }
+.bounty-claim {
+  height: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.bounty-claim:active { border-image-source: url(components/button/pressed.png); }
+.bounty-claim > label { font-size: 8px; line-height: 10px; white-space: nowrap; color: var(--text-button); }
+.bounty-claim:disabled > label { color: var(--text-disabled); }
+
+.bounty-cards {
+  height: 271px;
+  flex-shrink: 0;
+  padding: 10px 0;
+  gap: var(--margin-unrelated);
+  justify-content: center;
+  background-image: url(foundation/backdrop.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+
+.bounty-talisman { height: 122px; }
+.bounty-talisman > .content { flex-direction: row; height: 105px; padding: 5px 10px; gap: 0; align-items: center; }
+.bounty-gift-part { flex: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-self: stretch; }
+.bounty-gift-part > vertical-separator { margin: 10px 15px; }
+.bounty-gift-part.of-damage > vertical-separator { margin: 10px 15px 10px 7px; }
+.bounty-gift { flex: 1; flex-basis: 0; min-width: 0; justify-content: center; gap: var(--margin-unrelated); }
+.bounty-gift-what { gap: var(--margin-related); }
+.bounty-gift-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.bounty-gift-icon.damage { background-image: url(windows/hunting/task-board/gift-damage.png); }
+.bounty-gift-icon.life-leech { background-image: url(windows/hunting/task-board/gift-life-leech.png); }
+.bounty-gift-icon.loot { background-image: url(windows/hunting/task-board/gift-loot.png); }
+.bounty-gift-icon.bestiary { background-image: url(windows/hunting/task-board/gift-bestiary.png); }
+.bounty-gift-words { flex: 1; min-width: 0; gap: var(--margin-related); }
+.bounty-gift-words > label { white-space: normal; }
+.of-life-leech .bounty-gift, .of-loot .bounty-gift { gap: 22px; }
+.bounty-gift-rise { gap: var(--margin-related); }
+.bounty-gift-rise > button { width: var(--button-wider); }
+.bounty-gift-rise > balance { flex: 1; width: auto; min-width: 0; }
+.task-places { left: 1px; top: 1px; right: 1px; bottom: 1px; }

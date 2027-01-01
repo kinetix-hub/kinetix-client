@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the points buy. -->
+<component name="task-shop">
+  <box class="shop-sunken">
+    <column class="shop-all">
+      <row class="shop-offers">
+        <frame class="shop-offer" caption="{one.title}" for="one in task-board.offers">
+          <row class="shop-what"><task-prize of="{one.picture}" /><label class="shop-words" text="{one.words}" /></row>
+          <separator />
+          <row class="shop-deed">
+            <button set="{task-choice.buy}" to="{one.number}" disabled="{!one.can-buy}" hint="{one.hint}" text="{tr('task-board.shop.buy')}" if="{!one.is-owned}" />
+            <row class="shop-owned" if="{one.is-owned}"><box class="task-done" /><label text="{tr('task-board.shop.bought')}" /></row>
+            <balance amount="{one.price}" coin="{one.coin}" />
+            <box class="shop-art {one.sort}" />
+          </row>
+        </frame>
+      </row>
+    </column>
+  </box>
+</component>

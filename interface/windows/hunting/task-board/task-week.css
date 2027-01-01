@@ -1,0 +1,70 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official WeeklyTaskDialogTab.qml and its parts. */
+task-week { flex: 1; min-height: 0; padding: 10px; gap: var(--margin-related); }
+.week-tasks { justify-content: space-between; flex-shrink: 0; }
+.week-part { width: 465px; height: 347px; }
+.week-part > .content { flex-direction: row; flex-wrap: wrap; padding: 10px; gap: 4px; }
+week-kill, week-delivery { margin-right: 1px; }
+.week-card { width: 144px; height: 100px; }
+.week-card > .content { flex: 1; flex-direction: row; padding: 9px 10px 8px 8px; gap: var(--margin-unrelated); align-items: center; }
+.week-any { width: 64px; height: 64px; background-image: url(windows/hunting/task-board/any.png); }
+.week-card item.week-thing { width: 32px; height: 32px; }
+.week-count { flex: 1; min-width: 0; align-items: center; gap: var(--margin-tight); }
+.week-short, .week-enough-false { color: var(--text-short); }
+.week-enough-true { color: var(--text-better); }
+.week-deliver { margin-top: 1px; }
+.week-expand {
+  width: 442px;
+  height: 100px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/blue.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.week-expand:active { border-image-source: url(components/button/blue-pressed.png); }
+.week-expand:active > .week-expand-sign { left: 1px; top: 1px; }
+.week-expand-sign { width: 154px; height: 16px; background-image: url(windows/hunting/prey/unlock-by-store.png); }
+.week-experience { text-align: center; }
+
+.week-results { justify-content: space-between; flex-shrink: 0; }
+.week-progress { width: 771px; height: 109px; }
+.week-progress > .content { flex-direction: row; height: 92px; padding: 0 32px 0 10px; gap: 37px; }
+.week-labels { height: 92px; padding: 20px 0 0 0; gap: 25px; flex-shrink: 0; }
+.week-chart { flex: 1; min-width: 0; height: 92px; }
+.week-times, .week-counts, .week-lines { position: absolute; left: 0; right: 0; }
+.week-times { top: 12px; text-align: center; }
+.week-counts { top: 66px; text-align: right; }
+.week-times > .part, .week-counts > .part, .week-lines > .part { flex: 4; flex-basis: 0; }
+.week-times > .last, .week-counts > .last, .week-lines > .last { flex: 2; flex-basis: 0; }
+.week-lines { top: 14px; height: 50px; }
+.week-lines > .part { flex-direction: row; justify-content: end; }
+.week-bar {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 36px;
+  height: 20px;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.week-filling { height: 18px; background-image: url(components/kill-progress/filled.png); }
+.week-none { position: absolute; left: 0; top: 66px; }
+.week-rewards { width: 162px; height: 109px; }
+.week-rewards > .content { flex: 1; padding: 0 10px 8px 10px; gap: 0; justify-content: space-between; }
+.week-reward { height: 32px; align-items: center; gap: 15px; padding: 0 10px 0 0; }
+.week-reward > balance { flex: 1; min-width: 0; }
+.week-left { color: var(--text-highlight); }
+.week-left.is-ending-true { color: var(--text-short); }
+
+.week-over { left: 10px; top: 10px; right: 10px; bottom: 10px; }
+.week-choosing { width: 320px; height: 345px; }
+.week-choosing > .content { flex: 1; align-items: center; padding: 0 10px 11px 10px; }
+.week-choosing button { width: var(--button-wider); }
+.week-picture { width: 175px; height: 66px; flex-shrink: 0; background-image: url(windows/hunting/task-board/results.png); }
+.week-earned { gap: var(--margin-tight); align-items: center; }

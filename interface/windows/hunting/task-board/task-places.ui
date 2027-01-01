@@ -1,0 +1,43 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The creatures that come more often and the ones that never come. -->
+<component name="task-places" props="of">
+  <label class="places-title" text="{tr('task-board.places.button')}" />
+  <row class="places-sides">
+    <column class="places-names">
+      <search value="{task-choice.filter}" />
+      <table class="task-names">
+        <table-rows class="untitled">
+          <table-row for="one in of.names" set="{task-choice.race}" to="{one.number}" checked="{one.is-picked}" reveal="{one.is-picked}">
+            <box class="places-look"><item of="{one.look}" /></box><label class="places-name" text="{one.name}" />
+          </table-row>
+        </table-rows>
+      </table>
+    </column>
+    <column class="places-all">
+      <row class="places-titles">
+        <box class="bounty-between" />
+        <label text="{tr('task-board.places.wanted')}" /><help text="{tr('task-board.places.wanted-help')}" />
+        <box class="bounty-between" />
+        <label text="{tr('task-board.places.unwanted')}" /><help text="{tr('task-board.places.unwanted-help')}" />
+        <box class="bounty-between" />
+      </row>
+      <separator />
+      <box class="places-place" for="place in of.all">
+        <row class="places-open" if="{place.is-open}">
+          <place-creature of="{place.wanted}" number="{place.number}" deed="{task-choice.wanted}" price="{task-board.places.clear-price}" />
+          <place-creature class="unwanted" of="{place.unwanted}" number="{place.number}" deed="{task-choice.unwanted}" price="{task-board.places.clear-price}" />
+        </row>
+        <column class="places-locked" if="{!place.is-open}">
+          <row class="places-more"><label text="{tr('task-board.places.more')}" /><box class="places-lock" /></row>
+          <row class="places-unlock">
+            <button set="{task-choice.open-place}" to="{true}" disabled="{!place.can-open}" hint="{place.hint}" text="{tr('task-board.places.unlock')}" />
+            <balance amount="{place.price}" coin="bounty-points" />
+          </row>
+        </column>
+      </box>
+    </column>
+  </row>
+  <separator />
+  <row class="places-bottom"><button id="close-places" text="{tr('common.close')}" /></row>
+</component>

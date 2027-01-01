@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the last week gave, and how hard the next one is. -->
+<component name="week-choice" props="of">
+  <frame class="week-choosing" caption="{tr('task-board.progress')}">
+    <box class="bounty-between" />
+    <box class="week-picture" />
+    <box class="bounty-between" />
+    <label text="{tr('task-board.kills-done', done: of.kills-done, all: of.kills-all)}" if="{of.has-results}" />
+    <label text="{tr('task-board.deliveries-done', done: of.deliveries-done, all: of.deliveries-all)}" if="{of.has-results}" />
+    <row class="week-earned" if="{of.has-results}">
+      <label text="{tr('task-board.earned', points: number(of.points))}" /><coin of="hunting-task-points" />
+      <label text="{tr('task-board.and', amount: number(of.soulseals))}" /><coin of="soulseals" />
+    </row>
+    <box class="bounty-between" />
+    <label text="{tr('task-board.choose')}" />
+    <button for="one in of.difficulties" set="{task-choice.week}" to="{one.number}" disabled="{one.is-locked}" hint="{one.hint}" text="{tr('task-board.difficulties.' + one.name)}" />
+  </frame>
+</component>

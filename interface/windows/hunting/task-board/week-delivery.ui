@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One thing to bring in the week. -->
+<component name="week-delivery" props="of">
+  <frame class="week-card" caption="{of.name}">
+    <box class="task-place" hint="{of.name}"><item class="week-thing" of="{of.item}" through="" /></box>
+    <column class="week-count">
+      <label class="week-enough-{of.has-enough}" text="{of.owned}" if="{!of.is-done}" /><label text="{tr('task-board.of')}" if="{!of.is-done}" /><label text="{of.required}" if="{!of.is-done}" />
+      <button class="week-deliver" set="{task-choice.deliver}" to="{of.number}" disabled="{!of.has-enough}" text="{tr('task-board.deliver')}" if="{!of.is-done}" />
+      <box class="task-done" if="{of.is-done}" />
+    </column>
+  </frame>
+</component>

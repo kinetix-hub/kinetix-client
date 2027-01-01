@@ -1,0 +1,4 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The small picture of something that is paid or given, by its name, with what it is called under the pointer. -->
+<component name="coin" props="of" class="{of}" hint="{tr('balance.' + of)}" />
