@@ -1,0 +1,26 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the compact style of the official TibiaDialogTabBar.qml. */
+icon-tabs {
+  flex-direction: row;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+icon-tabs > .tab {
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+icon-tabs > .tab:active, icon-tabs > .tab:checked { border-image-source: url(components/button/pressed.png); }
+icon-tabs > .tab:checked { width: 200px; padding: 0 1px 0 5px; justify-content: start; }
+icon-tabs > .tab > .name { flex: 1; min-width: 0; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+icon-tabs > .tab > .notice { position: absolute; top: 3px; right: 3px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
+icon-tabs > .tab > .picture { width: 32px; height: 32px; flex-shrink: 0; background-repeat: no-repeat; }

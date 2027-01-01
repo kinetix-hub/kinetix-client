@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a creature leaves, by how rare it is. -->
+<component name="bestiary-loot" props="groups">
+  <column class="loot">
+    <row class="of-rarity" for="group in groups">
+      <label class="rarity" text="{tr('bestiary.loot.' + group.rarity)}" hint="{tr('bestiary.loot-hint.' + group.rarity)}" />
+      <row class="slots">
+        <box class="slot used-{slot.is-used}" for="slot in group.slots">
+          <box class="secret" hint="{tr('bestiary.loot-secret-' + slot.is-event)}" if="{slot.is-used}"><box class="question" through="" if="{!slot.thing}" /></box>
+          <item class="thing" of="{slot.thing}" hint="{slot.name}" if="{slot.thing}">
+            <label class="how-many" through="" text="1+" if="{slot.many}" /><label class="how-many" through="" text="1" if="{!slot.many}" />
+          </item>
+          <box class="only-event" hint="{tr('bestiary.loot-event', name: slot.name)}" if="{slot.is-event}" through="" />
+        </box>
+      </row>
+    </row>
+  </column>
+</component>

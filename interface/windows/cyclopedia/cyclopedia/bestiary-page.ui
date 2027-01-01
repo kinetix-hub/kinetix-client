@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The classes of the bestiary, the creatures of one, or the page of a creature. -->
+<component name="bestiary-page">
+  <column class="grid" if="{cyclopedia.bestiary.place == 'classes'}">
+    <row class="lines">
+      <box class="cell" for="class in cyclopedia.bestiary.classes">
+        <frame class="card" caption="{class.name}">
+          <box class="face" set="{cyclopedia-choice.class}" to="{class.name}"><box class="class {class.picture}" through="" /></box>
+          <label class="count" text="{tr('bestiary.count', creatures: class.creatures, known: class.known)}" />
+        </frame>
+      </box>
+    </row>
+  </column>
+  <column class="grid" if="{cyclopedia.bestiary.place == 'creatures'}">
+    <row class="lines">
+      <box class="cell" for="creature in cyclopedia.bestiary.creatures">
+        <bestiary-card of="{creature}" />
+      </box>
+    </row>
+  </column>
+  <bestiary-creature of="{cyclopedia.bestiary.creature}" if="{cyclopedia.bestiary.place == 'creature'}" />
+  <row class="turning">
+    <box class="go-back" set="{cyclopedia-choice.back}" to="{true}" disabled="{!cyclopedia.bestiary.can-back}" />
+    <icon-button icon="less" set="{cyclopedia-choice.turn}" to="{-1}" disabled="{cyclopedia.bestiary.is-first}" />
+    <label text="{cyclopedia.bestiary.page} / {cyclopedia.bestiary.pages}" />
+    <icon-button icon="more" set="{cyclopedia-choice.turn}" to="{1}" disabled="{cyclopedia.bestiary.is-last}" />
+  </row>
+  <row class="finding">
+    <input id="bestiary-search" value="{cyclopedia-choice.search}" most="29" prompt="{tr('common.search')}" />
+    <button set="{cyclopedia-choice.find}" to="{true}" disabled="{!cyclopedia-choice.search}" text="{tr('bestiary.search')}" />
+  </row>
+</component>

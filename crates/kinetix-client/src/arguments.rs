@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 
-use kinetix_assets::{Appearances, Catalog};
+use kinetix_assets::{Appearances, Catalog, Races};
 use kinetix_core::Way;
 
 use crate::configuration::Configuration;
@@ -213,9 +213,15 @@ impl Arguments {
     pub fn open_game(&self) -> Result<(MapView, Game)> {
         let catalog = Catalog::open(&self.things())?;
         let appearances = Rc::new(Appearances::open(&catalog)?);
+        let races = Races::open(&catalog).unwrap_or_else(|error| {
+            eprintln!("the creatures have no names: {error}");
+            Races::default()
+        });
         let mut view = MapView::open(catalog, appearances.clone())?;
         view.open_mark(&self.root.join("assets/images"));
-        Ok((view, Game::new(appearances)))
+        let mut game = Game::new(appearances);
+        game.races = races;
+        Ok((view, game))
     }
 
     /// The piece of the map that was asked for, if any.

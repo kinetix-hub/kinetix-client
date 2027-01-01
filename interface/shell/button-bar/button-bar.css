@@ -24,7 +24,7 @@
 .store > .corner.sale { right: 0; background-image: url(shell/button-bar/store-sale.png); }
 .chest { width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }
 
-.fold, .party-list, .quest-tracker, .guild, .manage {
+.fold, .party-list, .quest-tracker, .bestiary-tracker, .guild, .manage {
   align-items: center;
   justify-content: center;
   border-image-source: url(components/button/normal.png);
@@ -32,7 +32,7 @@
   click-sounds: var(--button-sounds);
 }
 .fold:active, .fold:checked, .party-list:active, .party-list:checked, .quest-tracker:active, .quest-tracker:checked,
-.guild:active, .guild:checked, .manage:active {
+.guild:active, .guild:checked, .bestiary-tracker:active, .bestiary-tracker:checked, .manage:active {
   border-image-source: url(components/button/pressed.png);
 }
 .fold { width: 42px; height: 20px; }
@@ -45,6 +45,7 @@
 .tool { width: 20px; height: 20px; click-sounds: var(--button-sounds); }
 .party-list > .icon { width: 16px; height: 14px; background-image: url(shell/button-bar/party-list.png); }
 .quest-tracker > .icon { width: 13px; height: 14px; background-image: url(shell/button-bar/quest-tracker.png); }
+.bestiary-tracker > .icon { width: 15px; height: 12px; background-image: url(shell/button-bar/bestiary-tracker.png); }
 .guild > .icon { width: 20px; height: 20px; background-image: url(shell/button-bar/guild.png); }
 .notice { position: absolute; top: 2px; right: 2px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
 .manage > .icon { width: 12px; height: 12px; background-image: url(components/button/add.png); }
@@ -56,6 +57,8 @@
 .spell-list:active, .spell-list:checked { background-image: url(shell/button-bar/spell-list-pressed.png); }
 .quest-log { background-image: url(shell/button-bar/quest-log.png); }
 .quest-log:active { background-image: url(shell/button-bar/quest-log-pressed.png); }
+.cyclopedia { background-image: url(shell/button-bar/cyclopedia.png); }
+.cyclopedia:active { background-image: url(shell/button-bar/cyclopedia-pressed.png); }
 .unjust-points { background-image: url(shell/button-bar/unjust-points.png); }
 .unjust-points:active, .unjust-points:checked { background-image: url(shell/button-bar/unjust-points-pressed.png); }
 .analytics-selector { background-image: url(shell/button-bar/analytics-selector.png); }

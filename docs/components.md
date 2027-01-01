@@ -16,6 +16,7 @@ beside it.
 | `radio` | one choice among others | `text`, `value`: path, `option`: what it chooses |
 | `select` | a list that opens | `value`: path, `items`: list of names, `texts`: where their texts are, `none`: the text of an empty name, `each`: a text of the language that goes around each name, as `{name}` |
 | `tabs` | one button for each page | `value`: path, `items`: list of names, `texts`: where their texts are |
+| `icon-tabs` | tabs with a picture, of which only the one that is seen has its name | `value`: path, `items`: path of a list, each with `name` and, when something waits in it, `calls`; `texts` and `hints`: where their texts are. The window gives the pictures, as `icon-tabs .picture.<name>` |
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
 | `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends, or up to `1000` with Shift and Ctrl held |
@@ -29,11 +30,12 @@ beside it.
 | `help` | the small "i" that explains something | `text` |
 | `progress-bar` | a bar that fills | `percent`: from 0 to 100 |
 | `value-row` | what something is, and how much | `text`, `value`; `coin` when it is money; `sign`: `gain` or `loss` |
+| `kill-progress` | how many creatures were killed, in a bar with a part for each stage | `of`: path of something with `done`, `is-done` and `parts`, each with `filled`, from 0 to 100, and `goal`; `small`: lower and without the number |
 | `gauge` | how far a number is from what the player wants | `of`: path of something with `at`, from 0 to 100, `current` and `target`; `less` when it is good to be below it |
 | `graph` | a line of what there was in the last minutes | `title`; `of`: path of something with `points`, from 0 to 1, `rows`, each with `text` and `place`: `lowest` for the last one, and `columns`, the texts below it |
 | `damage-kinds` | how much of each kind there was in a damage | `of`: path of a list, each with `element`, `amount` and `percent` |
 | `catalogue` | where a thing of the game is chosen, by its kind or its name. Only for windows of the client, which fills it | `data` and `choice`: paths; `traders`: whether it can also be by who buys it |
-| `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable` or `cosmetic-token`; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
+| `balance` | an amount of money | `amount`; `coin`: `gold`, `bank`, `tibia-coin`, `transferable`, `cosmetic-token`, `charm-points` or `charm-echoes`; `all`, how much there was before some was used; `short`, when it is not enough; `usual`, the price without the sale; `free`, when it costs nothing |
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |

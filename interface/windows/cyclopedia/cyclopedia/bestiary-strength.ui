@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How hard and how rare a creature is, how it fights and how strong it is. -->
+<component name="bestiary-strength" props="of">
+  <row class="strength">
+    <column class="ranks">
+      <row class="rank" hint="{tr('bestiary.difficulty', difficulty: tr('bestiary.difficulties.' + of.difficulty))}"><box class="star is-{star}" for="star in of.stars" through="" /></row>
+      <row class="rank" hint="{tr('bestiary.rarity', rarity: tr('bestiary.rarities.' + of.rarity))}"><box class="diamond is-{diamond}" for="diamond in of.diamonds" through="" /></row>
+      <row class="rank">
+        <box class="sign {of.strength.attacks}" hint="{tr('bestiary.attacks.' + of.strength.attacks)}" if="{of.strength}" />
+        <box class="sign casts" hint="{tr('bestiary.casts')}" if="{of.strength.casts}" />
+        <label text="?" hint="{tr('bestiary.attacks.unknown')}" if="{!of.strength}" />
+      </row>
+      <row class="rank points"><box class="sign charm-points" hint="{tr('bestiary.charm-points')}" /><label text="{number(of.strength.charm-points)}" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+    </column>
+    <vertical-separator />
+    <column class="facts">
+        <row class="fact"><box class="sign health" hint="{tr('bestiary.health')}" /><label text="{number(of.strength.health)}" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+        <row class="fact"><box class="sign experience" hint="{tr('bestiary.experience')}" /><label text="{number(of.strength.experience)}" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+        <row class="fact"><box class="sign speed" hint="{tr('bestiary.speed')}" /><label text="{number(of.strength.speed)}" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+        <row class="fact"><box class="sign armor" hint="{tr('bestiary.armor')}" /><label text="{number(of.strength.armor)}" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+        <row class="fact"><box class="sign mitigation" hint="{tr('bestiary.mitigation')}" /><label text="{number(of.strength.mitigation.whole)}{tr('common.number.decimal')}{of.strength.mitigation.cents}%" if="{of.strength}" /><label text="?" if="{!of.strength}" /></row>
+    </column>
+  </row>
+</component>

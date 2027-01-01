@@ -35,6 +35,7 @@ pub(crate) struct SheetFile {
 pub struct Catalog {
     pub(crate) folder: PathBuf,
     appearances: Box<str>,
+    races: Option<Box<str>>,
     sheets: Vec<SheetFile>,
 }
 
@@ -48,10 +49,10 @@ impl Catalog {
 
     fn read(folder: &Path, text: &[u8]) -> Result<Self, String> {
         let entries: Vec<Entry> = serde_json::from_slice(text).map_err(|error| error.to_string())?;
-        let mut appearances = None;
+        let (mut appearances, mut races) = (None, None);
         let mut sheets = Vec::new();
         for entry in entries {
-            if !matches!(entry.kind.as_str(), "appearances" | "sprite") {
+            if !matches!(entry.kind.as_str(), "appearances" | "staticdata" | "sprite") {
                 continue;
             }
             if entry.file.contains(['/', '\\', ':']) || entry.file.contains("..") {
@@ -59,6 +60,10 @@ impl Catalog {
             }
             if entry.kind == "appearances" {
                 appearances = Some(entry.file.into_boxed_str());
+                continue;
+            }
+            if entry.kind == "staticdata" {
+                races = Some(entry.file.into_boxed_str());
                 continue;
             }
             // ASSUMED(15.40): the client knows larger shapes, but no file of this version uses them.
@@ -73,11 +78,16 @@ impl Catalog {
         }
         sheets.sort_unstable_by_key(|sheet| sheet.first);
         sheets.shrink_to_fit();
-        Ok(Self { folder: folder.to_owned(), appearances: appearances.ok_or("it has no appearances")?, sheets })
+        Ok(Self { folder: folder.to_owned(), appearances: appearances.ok_or("it has no appearances")?, races, sheets })
     }
 
     pub(crate) fn appearances(&self) -> PathBuf {
         self.folder.join(&*self.appearances)
+    }
+
+    /// The file with the names of the creatures, if there is one.
+    pub(crate) fn races(&self) -> Option<PathBuf> {
+        self.races.as_ref().map(|file| self.folder.join(&**file))
     }
 
     /// Position of the sheet that has the sprite.

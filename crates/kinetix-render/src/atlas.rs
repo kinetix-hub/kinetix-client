@@ -1,14 +1,17 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Packs small pictures into one texture. Shelves are enough for interface images and letters.
+//! Packs small pictures into one texture. Only its edge is kept: how far down it is used, from side to side. Each picture goes
+//! where it ends highest.
 
 use crate::images::Region;
 
-struct Shelf {
-    top: u32,
-    height: u32,
-    used: u32,
+/// A piece of the edge, from `left` to where the next one begins.
+#[derive(Clone, Copy)]
+struct Step {
+    left: u32,
+    width: u32,
+    bottom: u32,
 }
 
 pub struct Upload {
@@ -22,17 +25,17 @@ pub struct Upload {
 pub struct Atlas {
     width: u32,
     height: u32,
-    shelves: Vec<Shelf>,
+    edge: Vec<Step>,
     pub pending: Vec<Upload>,
 }
 
 impl Atlas {
     pub fn new((width, height): (u32, u32)) -> Self {
-        Self { width, height, shelves: Vec::new(), pending: Vec::new() }
+        Self { width, height, edge: vec![Step { left: 0, width, bottom: 0 }], pending: Vec::new() }
     }
 
     pub fn clear(&mut self) {
-        self.shelves.clear();
+        self.edge = vec![Step { left: 0, width: self.width, bottom: 0 }];
         self.pending.clear();
     }
 
@@ -52,24 +55,46 @@ impl Atlas {
     }
 
     pub fn reserve(&mut self, width: u32, height: u32) -> Option<(u32, u32)> {
-        let fitting = self
-            .shelves
-            .iter_mut()
-            .filter(|shelf| shelf.height >= height && self.width - shelf.used >= width)
-            .min_by_key(|shelf| shelf.height);
-        if let Some(shelf) = fitting
-            && shelf.height <= height + height / 2 + 2
-        {
-            let place = (shelf.used, shelf.top);
-            shelf.used += width;
-            return Some(place);
+        let (left, top) = (0..self.edge.len())
+            .filter_map(|first| self.top_at(first, width))
+            .filter(|(_, top)| top + height <= self.height)
+            .min_by_key(|(left, top)| (*top, *left))?;
+        self.cover(Step { left, width, bottom: top + height });
+        Some((left, top))
+    }
+
+    /// Where something this wide would be with its left side at the beginning of a step.
+    fn top_at(&self, first: usize, width: u32) -> Option<(u32, u32)> {
+        let steps = self.edge.get(first..)?;
+        let left = steps.first()?.left;
+        let end = left.checked_add(width).filter(|end| *end <= self.width)?;
+        let top = steps.iter().take_while(|step| step.left < end).map(|step| step.bottom).max()?;
+        Some((left, top))
+    }
+
+    /// What is below the picture is no longer on the edge.
+    fn cover(&mut self, picture: Step) {
+        let end = picture.left + picture.width;
+        let mut edge = Vec::with_capacity(self.edge.len() + 1);
+        for step in &self.edge {
+            let step_end = step.left + step.width;
+            if step.left == picture.left {
+                edge.push(picture);
+            }
+            if step.left < picture.left || step.left >= end {
+                edge.push(*step);
+            } else if step_end > end {
+                edge.push(Step { left: end, width: step_end - end, ..*step });
+            }
         }
-        let top = self.shelves.last().map_or(0, |shelf| shelf.top + shelf.height);
-        if width > self.width || top + height > self.height {
-            return None;
-        }
-        self.shelves.push(Shelf { top, height, used: width });
-        Some((0, top))
+        edge.dedup_by(|step, before| {
+            let is_level = step.bottom == before.bottom;
+            if is_level {
+                before.width += step.width;
+            }
+            is_level
+        });
+        self.edge = edge;
     }
 }
 
@@ -93,5 +118,18 @@ mod tests {
                 assert!(apart);
             }
         }
+    }
+
+    #[test]
+    fn low_pictures_fill_the_place_beside_a_high_one() {
+        let mut atlas = Atlas::new((30, 40));
+        assert_eq!(atlas.reserve(10, 40), Some((0, 0)));
+        for row in 0..8 {
+            assert_eq!(atlas.reserve(10, 5), Some((10, row * 5)));
+            assert_eq!(atlas.reserve(10, 5), Some((20, row * 5)));
+        }
+        assert_eq!((atlas.reserve(1, 1), atlas.reserve(31, 1)), (None, None));
+        atlas.clear();
+        assert_eq!(atlas.reserve(30, 40), Some((0, 0)));
     }
 }

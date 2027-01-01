@@ -3,14 +3,7 @@
 <!-- The guild of the character, or the ones that it can join. Only our server has it: the official game runs its guilds on
      the website. Each tab is a component of this folder, and what the buttons do is asked for in `guild-choice.do`. -->
 <dialog id="guild" title="{tr('guild.title')}">
-  <row class="tabs">
-    <row class="tab" for="tab in guild.tabs" set="{guild-choice.tab}" to="{tab.name}" checked="{tab.name == guild-choice.tab}"
-      hint="{tr('guild.tab-hints.' + tab.name)}">
-      <box class="picture {tab.name}" through="" />
-      <box class="notice" through="" if="{tab.calls}" />
-      <label class="name" through="" text="{tr('guild.tabs.' + tab.name)}" if="{tab.name == guild-choice.tab}" />
-    </row>
-  </row>
+  <icon-tabs value="{guild-choice.tab}" items="{guild.tabs}" texts="guild.tabs" hints="guild.tab-hints" />
   <column class="sheet">
     <guild-home if="{guild-choice.tab == 'home'}" />
     <guild-found if="{guild-choice.tab == 'found'}" />

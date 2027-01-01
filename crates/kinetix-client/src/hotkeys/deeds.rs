@@ -53,6 +53,10 @@ pub enum Deed {
     ToggleSpellList,
     /// The official client has no key for it, only its button.
     ToggleGuild,
+    /// The same for the whole Cyclopedia. Each of its pages has a key.
+    ToggleCyclopedia,
+    OpenBestiary,
+    ToggleBestiaryTracker,
     ToggleQuestLog,
     ToggleQuestTracker,
     ToggleUnjust,
@@ -82,7 +86,7 @@ enum When {
 use When::{Always, Off, On};
 
 /// The name in the files and in the languages, and the keys that it has at first, as in the official client.
-const ALL: [(Deed, &str, When, &[&str]); 83] = [
+const ALL: [(Deed, &str, When, &[&str]); 86] = [
     (Deed::AttackFirst, "attack-first", Always, &[]),
     (Deed::AttackNext, "attack-next", Off, &["Space"]),
     (Deed::AttackPrevious, "attack-previous", Off, &["Ctrl+Space"]),
@@ -145,6 +149,9 @@ const ALL: [(Deed, &str, When, &[&str]); 83] = [
     (Deed::ToggleSkills, "skills", Always, &["Alt+S"]),
     (Deed::ToggleSpellList, "spell-list", Always, &["Alt+L"]),
     (Deed::ToggleGuild, "guild", Always, &[]),
+    (Deed::ToggleCyclopedia, "cyclopedia", Always, &[]),
+    (Deed::OpenBestiary, "bestiary", Always, &[]),
+    (Deed::ToggleBestiaryTracker, "bestiary-tracker", Always, &[]),
     (Deed::ToggleQuestLog, "quest-log", Always, &["Ctrl+U"]),
     (Deed::ToggleQuestTracker, "quest-tracker", Always, &[]),
     (Deed::ToggleUnjust, "unjust-points", Always, &[]),

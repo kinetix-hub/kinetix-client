@@ -4,6 +4,7 @@
 //! What the server tells during the game. Messages come one after the other without their sizes, so every one has to
 //! be known: after one that is not, there is no way to find where the next begins.
 
+mod beasts;
 mod container;
 mod depot;
 mod guild;
@@ -33,6 +34,10 @@ use thiserror::Error;
 use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
+pub use beasts::{
+    BeastClass, BeastKills, BeastLine, BeastLoot, BeastNews, BeastPage, BeastRank, BeastReach, BeastStrength,
+    FollowedBeast,
+};
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
 pub use guild::{
@@ -320,6 +325,7 @@ pub enum Message {
     /// What only our server tells, about guilds.
     Guild(Box<GuildAnswer>),
     Store(Box<StoreNews>),
+    Beasts(Box<BeastNews>),
     /// Every quest that the character began.
     Quests(Vec<Quest>),
     /// The missions of one of them, as far as the character got.
@@ -488,6 +494,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xF9 => self.offers()?,
             0xDF => input.coins()?,
             0xEE => input.resource()?,
+            0xB9 | 0xD5..=0xD7 | 0xD9 => input.beasts(code)?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),
             0x85 => match input.u8()? {

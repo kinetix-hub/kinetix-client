@@ -4,7 +4,6 @@
 //! Messages that no part of the client uses yet. They are read to the end because the next one comes right after. When
 //! one starts to be used it leaves this file.
 
-use super::layout::Part;
 use super::{ItemTypes, MessageProblem, Messages, Result, windows};
 use crate::bytes::Input;
 
@@ -31,16 +30,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             }
             // Bosses that still have to be waited for.
             0xBD => input.list(12)?,
-            // A creature, or a boss, of which something new is known.
-            0xD9 => input.skip(2)?,
             0xE6 => input.skip(4)?,
             0xFA => input.dialog()?,
-            // Followed creatures or bosses.
-            0xB9 => {
-                input.skip(1)?;
-                let count = input.u8()?;
-                input.skip(usize::from(count) * 13)?;
-            }
             0xC8 => input.wardrobe()?,
             0xC6 => {
                 input.skip(10)?;
@@ -79,7 +70,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xE7 => input.skip(3)?,
             0xE8 => input.prey()?,
             0xE9 => input.skip(6)?,
-            0xD7 => self.beast()?,
             0xDA => {
                 // The page, and why there is nothing to see in it.
                 let page = input.u8()?;
@@ -107,32 +97,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.skip(size as usize)?;
             }
             _ => self.pass(windows::layout(code).ok_or(MessageProblem::Unknown)?)?,
-        }
-        Ok(())
-    }
-
-    /// A creature of the bestiary: the more of them fell, the more is told.
-    fn beast(&mut self) -> Result<()> {
-        self.input.skip(2)?;
-        self.input.text()?;
-        let stage = self.input.u8()?;
-        self.input.skip(15)?;
-        if stage == 0 {
-            return Ok(());
-        }
-        self.input.skip(2)?;
-        for _loot in 0..self.input.u8()? {
-            let is_known = self.input.u16()? != 0;
-            self.input.skip(2)?;
-            if is_known {
-                self.pass(&[Part::Text, Part::Bytes(1)])?;
-            }
-        }
-        if stage > 1 {
-            self.input.skip(21)?;
-        }
-        if stage > 2 {
-            self.pass(&[Part::Few(&[Part::Bytes(3)]), Part::Many(&[Part::Text])])?;
         }
         Ok(())
     }

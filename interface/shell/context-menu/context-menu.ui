@@ -7,7 +7,7 @@
     <row class="face" if="{!entry.separator}">
       <checkbox if="{entry.checkable}" checked="{entry.checked}" />
       <label class="text" text="{entry.text}" if="{!entry.key}" />
-      <label class="text" text="{tr(entry.key)}" if="{entry.key}" />
+      <label class="text" text="{tr(entry.key, name: entry.name)}" if="{entry.key}" />
       <label class="shortcut" text="{entry.shortcut}" />
     </row>
   </column>

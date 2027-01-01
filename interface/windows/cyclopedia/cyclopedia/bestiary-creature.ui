@@ -1,0 +1,38 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The page of a creature. What is not known yet is a question mark. -->
+<component name="bestiary-creature" props="of">
+  <frame class="creature-page" caption="{of.name}">
+    <row class="above">
+      <box class="portrait">
+        <item class="large" of="{of.look}" through="" />
+        <box class="mark mastery" hint="{tr('bestiary.mastery', bonus: of.mastery.bonus, count: of.mastery.count)}" if="{of.mastery}" />
+        <box class="mark warden" hint="{tr('bestiary.warden', count: of.warden-points)}" if="{of.has-warden}" />
+        <row class="following">
+          <row class="follow" set="{cyclopedia-choice.follow}" to="{of.number}" checked="{cyclopedia.follows}" disabled="{cyclopedia.is-full}"
+            hint="{tr('bestiary.follow-' + cyclopedia.follows)}"><box class="tick" through="" /><label through="" text="{tr('bestiary.follow')}" /></row>
+          <help class="full" text="{tr('bestiary.follow-full')}" if="{cyclopedia.is-full}" />
+        </row>
+      </box>
+      <column class="middle">
+        <label class="title" text="{tr('bestiary.kills')}" />
+        <kill-progress of="{of.kills}" />
+        <bestiary-strength of="{of}" />
+      </column>
+      <column class="beside">
+        <row class="elements">
+          <row class="element" for="element in of.elements">
+            <element-icon element="{element.name}" hint="{tr('elements.' + element.name)}" />
+            <box class="gets" hint="{tr('bestiary.gets', element: tr('elements.' + element.name), percent: element.percent, kind: tr('bestiary.gets-kind.' + element.kind))}" if="{element.kind}">
+              <box class="much {element.kind}" through="" style="width: {element.filled}%" /><box class="third" through="" /><box class="third second" through="" />
+            </box>
+            <box class="gets" hint="?" if="{!element.kind}"><box class="third" through="" /><box class="third second" through="" /></box>
+          </row>
+        </row>
+        <label class="where" text="{tr('bestiary.places')}" />
+        <text-area class="places" text="{of.places}" />
+      </column>
+    </row>
+    <bestiary-loot groups="{of.loot}" />
+  </frame>
+</component>

@@ -57,9 +57,7 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xC3 => &[Bytes(4), Kind(&[(&[1], &[Kind(&[(&[0], &[Bytes(1)])])]), (&[0, 2, 3, 4, 5, 6, 7], &[Bytes(1)])])],
         0xC4 => &[Bytes(6), Few(&[Bytes(2)]), Few(&[Bytes(5)])],
         0xC5 => &[Kind(&[(&[0], &[Bytes(2)]), (&[1], &[GEM])])],
-        // The bestiary: classes, creatures of one and charms. A creature alone is in `beast`.
-        0xD5 => &[Many(&[Text, Bytes(4)])],
-        0xD6 => &[Text, Many(&[Bytes(3), If(&[Bytes(2)]), Bytes(2)]), Bytes(2)],
+        // The charms.
         0xD8 => &[Bytes(8), Few(&[Bytes(2), If(&[Bytes(6)])]), Bytes(1), Many(&[Bytes(3), If(&[Bytes(1)])])],
         // Daily reward.
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
@@ -288,17 +286,6 @@ mod tests {
         let outfits = begin(0xDA).u8(7).u8(0).u16(1).u16(128).text("Citizen").bytes(&[1; 6]).u32(0);
         is_whole("looks, with colors only for those there are", outfits.u16(0).u16(0));
         is_whole("badges of someone who hides them", begin(0xDA).u8(10).u8(0).u8(0));
-    }
-
-    #[test]
-    fn a_creature_is_told_as_it_is_known() {
-        let first = |stage| begin(0xD7).u16(21).text("Bird").u8(stage).bytes(&[1; 15]);
-        is_whole("nothing", first(0));
-        let loot =
-            |stage| first(stage).bytes(&[1, 2]).u8(2).u16(0).bytes(&[1; 2]).u16(9).bytes(&[1; 2]).text("a").u8(0);
-        is_whole("loot", loot(1));
-        is_whole("strength", loot(2).bytes(&[1; 21]));
-        is_whole("everything", loot(4).bytes(&[1; 21]).u8(1).bytes(&[1; 3]).u16(1).text("here"));
     }
 
     #[test]

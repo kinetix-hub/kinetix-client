@@ -55,6 +55,7 @@ fn read(entry: &mlua::Value) -> mlua::Result<Value> {
     let mut entry = entry_of(&id, &shown.unwrap_or_default(), &text("shortcut")?.unwrap_or_default(), checked, is_off);
     if let (Value::Map(parts), Some(key)) = (&mut entry, key) {
         parts.insert("key".into(), Value::Text(key));
+        parts.extend(text("name")?.map(|name| ("name".into(), Value::Text(name))));
     }
     Ok(entry)
 }

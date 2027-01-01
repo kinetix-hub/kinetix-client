@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CyclopediaDialog.qml. */
+#cyclopedia { width: 700px; }
+.sheet { height: 420px; margin-top: var(--margin-related); flex-shrink: 1; min-height: 0; }
+.bottom { align-items: center; gap: var(--margin-related); margin-top: var(--margin-unrelated); flex-shrink: 0; }
+.between { flex: 1; }
+#tracker { width: var(--button-wider); }
+.picture.bestiary { background-image: url(windows/cyclopedia/cyclopedia/tab-bestiary.png); }

@@ -1,0 +1,19 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A creature in a list: only its shape is seen until one of its kind is killed. -->
+<component name="bestiary-card" props="of">
+  <frame class="card" caption="{of.name}" if="{of.is-known}">
+    <box class="face" set="{cyclopedia-choice.show}" to="{of.number}">
+      <item class="creature" through="" of="{of.look}" />
+      <box class="mark mastery" hint="{tr('bestiary.mastery', bonus: of.mastery.bonus, count: of.mastery.count)}" if="{of.mastery}" />
+      <box class="mark warden" hint="{tr('bestiary.warden', count: of.warden-points)}" if="{of.has-warden}" />
+    </box>
+    <label class="count" text="{of.step} / 3" if="{!of.is-done}" />
+    <box class="learned" hint="{tr('bestiary.done')}" if="{of.is-done}" />
+    <box class="rare" hint="{tr('bestiary.rarity', rarity: tr('bestiary.rarities.very-rare'))}" if="{of.is-very-rare}" />
+  </frame>
+  <frame class="card" caption="{tr('bestiary.unknown')}" if="{!of.is-known}">
+    <box class="face" disabled="{true}"><item class="creature" through="" of="{of.look}" /></box>
+    <label class="count" text="?" />
+  </frame>
+</component>

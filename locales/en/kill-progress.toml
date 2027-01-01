@@ -1,0 +1,5 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+false = "{done} / {goal}"
+true = "{done} / {goal} (fully unlocked)"

@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Bestiary Tracker"
+add = "Open the entry of a creature in the Bestiary to add it to this list"
+configure = "Show sort options"
+leave = "Stop tracking \"{name}\""
+by-name = "Sort by name"
+by-percent = "Sort by completion percentage"
+by-remaining = "Sort by remaining kills"
+ascending = "Sort ascending"
+descending = "Sort descending"

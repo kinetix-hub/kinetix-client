@@ -20,6 +20,9 @@ conditions = ["poisoned", "hasted", "fighting", "hex-3", "goshnar-5", "bakragore
 checked = false
 choice = "one"
 choices = ["one", "two", "three"]
+icon-tab = "one"
+icon-tabs = [{ name = "one", calls = false }, { name = "two", calls = true }, { name = "three", calls = false }]
+kills = { going = { done = 620, is-done = false, parts = [{ filled = 100, goal = 25 }, { filled = 100, goal = 250 }, { filled = 49.3, goal = 1000 }] }, done = { done = 2540, is-done = true, parts = [{ filled = 100, goal = 50 }, { filled = 100, goal = 500 }, { filled = 100, goal = 1000 }] } }
 text = "Ana da Silva"
 letter = "Dear Bob,\n\nthe second line of a letter that is long enough to be broken in the middle, as the field is not so wide for all of it. And so it goes on."
 empty = ""
@@ -378,6 +381,92 @@ rows = [
     { number = 12, quest = "In Service of Yalahar", name = "Mission 02: Watching the Watchmen", text = "Go to all seven guards and ask each of them for a report.", is-done = false, is-pinned = true, is-new = true, is-first = true },
     { number = 21, quest = "The Ape City", name = "Chapter 1", text = "You found a whisper moss.", is-done = true, is-pinned = false, is-new = false, is-first = false },
 ]
+
+[cyclopedia]
+tabs = [{ name = "bestiary" }]
+follows = true
+is-full = false
+purse = { gold = 1254300, points = 120, all-points = 485, echoes = 35, all-echoes = 60 }
+
+[cyclopedia.bestiary]
+place = "classes"
+page = 1
+pages = 2
+is-first = true
+is-last = false
+can-back = false
+classes = [
+    { name = "Amphibic", picture = "amphibic", creatures = 18, known = 11 },
+    { name = "Aquatic", picture = "aquatic", creatures = 28, known = 4 },
+    { name = "Bird", picture = "bird", creatures = 17, known = 9 },
+    { name = "Construct", picture = "construct", creatures = 22, known = 6 },
+    { name = "Demon", picture = "demon", creatures = 61, known = 30 },
+    { name = "Dragon", picture = "dragon", creatures = 31, known = 18 },
+    { name = "Elemental", picture = "elemental", creatures = 45, known = 12 },
+    { name = "Extra Dimensional", picture = "extra-dimensional", creatures = 33, known = 0 },
+    { name = "Fey", picture = "fey", creatures = 16, known = 2 },
+    { name = "Giant", picture = "giant", creatures = 22, known = 15 },
+    { name = "Human", picture = "human", creatures = 88, known = 41 },
+    { name = "Humanoid", picture = "humanoid", creatures = 64, known = 38 },
+    { name = "Inkborn", picture = "inkborn", creatures = 4, known = 0 },
+    { name = "Lycanthrope", picture = "lycanthrope", creatures = 21, known = 7 },
+    { name = "Magical", picture = "magical", creatures = 69, known = 19 },
+]
+creatures = [
+    { number = 1, name = "Dragon", is-known = true, look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 3, is-done = true, is-very-rare = false, has-warden = true, warden-points = 10 },
+    { number = 2, name = "Dragon Hatchling", is-known = true, look = { outfit = 271, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 2, is-done = false, is-very-rare = false, has-warden = false },
+    { number = 3, name = "Dragon Lord", is-known = true, look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 3, is-done = true, is-very-rare = false, has-warden = false, mastery = { bonus = 2.1, count = 12 } },
+    { number = 4, name = "Dragon Lord Hatchling", is-known = true, look = { outfit = 272, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 1, is-done = false, is-very-rare = false, has-warden = false },
+    { number = 5, name = "Frost Dragon", is-known = true, look = { outfit = 248, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 0, is-done = false, is-very-rare = false, has-warden = false, mastery = { bonus = 2.1, count = 12 } },
+    { number = 6, name = "Ghastly Dragon", is-known = false, look = { outfit = 351, colors = [0, 0, 0, 0], addons = 0, is-shadow = true }, step = 0, is-done = false, is-very-rare = false, has-warden = false },
+    { number = 7, name = "Undead Dragon", is-known = true, look = { outfit = 231, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, step = 0, is-done = false, is-very-rare = true, has-warden = true, warden-points = 10, mastery = { bonus = 2.1, count = 12 } },
+]
+
+[cyclopedia.bestiary.creature]
+number = 1
+name = "Dragon"
+look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }
+kills = { done = 620, is-done = false, parts = [{ filled = 100, goal = 50 }, { filled = 100, goal = 500 }, { filled = 24.0, goal = 1000 }] }
+difficulty = "medium"
+stars = [true, true, true, false, false]
+rarity = "common"
+diamonds = [true, false, false, false]
+has-warden = true
+warden-points = 10
+mastery = { bonus = 2.1, count = 12 }
+strength = { charm-points = 25, attacks = "near", casts = true, health = 1000, experience = 700, speed = 86, armor = 25, mitigation = { whole = 1, cents = "10" } }
+elements = [
+    { name = "physical", kind = "neutral", percent = 100, filled = 66.7 },
+    { name = "fire", kind = "immune", percent = 0, filled = 33.3 },
+    { name = "earth", kind = "strong", percent = 20, filled = 40.0 },
+    { name = "energy", kind = "strong", percent = 80, filled = 60.0 },
+    { name = "ice", kind = "weak", percent = 110, filled = 70.0 },
+    { name = "holy", kind = "neutral", percent = 100, filled = 66.7 },
+    { name = "death", kind = "neutral", percent = 100, filled = 66.7 },
+    { name = "healing", kind = "heals", percent = -1, filled = 33.0 },
+]
+places = "Dragon Lair near Thais\nDarashia Dragon Lair\nEdron Dragon Lair\nVenore Dragon Lair\nAnkrahmun Dragon Lair\nFibula Dungeon"
+loot = [
+    { rarity = "common", slots = [{ is-used = true, is-event = false, many = true, name = "gold coin", thing = { id = 3031 } }, { is-used = true, is-event = false, many = true, name = "dragon ham", thing = { id = 3583 } }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }] },
+    { rarity = "uncommon", slots = [{ is-used = true, is-event = false, many = true, name = "burst arrow", thing = { id = 3449 } }, { is-used = true, is-event = false, many = false, name = "steel helmet", thing = { id = 3351 } }, { is-used = true, is-event = false, many = false, name = "steel shield", thing = { id = 3409 } }, { is-used = true, is-event = false, many = false, name = "longsword", thing = { id = 3285 } }, { is-used = true, is-event = false, many = false, name = "small diamond", thing = { id = 3029 } }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }] },
+    { rarity = "rare", slots = [{ is-used = true, is-event = false, many = false, name = "dragon shield", thing = { id = 3416 } }, { is-used = true, is-event = false, many = false, name = "dragon hammer", thing = { id = 3322 } }, { is-used = true, is-event = false, many = false }, { is-used = true, is-event = true, many = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }] },
+    { rarity = "very-rare", slots = [{ is-used = true, is-event = true, many = false, name = "royal helmet", thing = { id = 3392 } }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }, { is-used = false }] },
+]
+
+[cyclopedia-choice]
+tab = "bestiary"
+search = ""
+
+[bestiary-tracker]
+rows = [
+    { number = 1, name = "Dragon", look = { outfit = 34, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, kills = { done = 620, is-done = false, parts = [{ filled = 100, goal = 50 }, { filled = 100, goal = 500 }, { filled = 24.0, goal = 1000 }] } },
+    { number = 3, name = "Dragon Lord", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, kills = { done = 120, is-done = false, parts = [{ filled = 100, goal = 50 }, { filled = 15.6, goal = 500 }, { filled = 0, goal = 1000 }] } },
+    { number = 8, name = "Frost Dragon", look = { outfit = 248, colors = [0, 0, 0, 0], addons = 0, is-shadow = false }, kills = { done = 1000, is-done = true, parts = [{ filled = 100, goal = 50 }, { filled = 100, goal = 500 }, { filled = 100, goal = 1000 }] } },
+]
+
+[layout.bestiary-tracker]
+order = "remaining"
+backwards = false
 
 [layout.quests]
 shows-done = true

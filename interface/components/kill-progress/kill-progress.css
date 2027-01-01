@@ -1,0 +1,20 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CreatureUnlockProgress.qml. */
+kill-progress { flex-direction: row; gap: 1px; flex-shrink: 0; align-items: center; justify-content: center; }
+kill-progress > .part {
+  flex: 1;
+  height: 20px;
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+kill-progress > .part.small-true { height: 14px; }
+kill-progress > .part > .fill { height: 100%; }
+kill-progress .fill.done-false { background-image: url(components/kill-progress/filling.png); }
+kill-progress .fill.done-true { background-image: url(components/kill-progress/filled.png); }
+kill-progress .small-true > .fill.done-false { background-image: url(components/kill-progress/filling-small.png); }
+kill-progress .small-true > .fill.done-true { background-image: url(components/kill-progress/filled-small.png); }
+kill-progress > .killed { position: absolute; }

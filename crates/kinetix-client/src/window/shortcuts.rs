@@ -184,6 +184,12 @@ impl App {
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
             Deed::ToggleGuild => self.toggle_window("guild"),
+            Deed::ToggleCyclopedia => self.toggle_window("cyclopedia"),
+            Deed::OpenBestiary => {
+                self.stage.change("cyclopedia-choice.tab", "bestiary".into());
+                self.stage.open_window("cyclopedia");
+            }
+            Deed::ToggleBestiaryTracker => self.toggle_window("bestiary-tracker"),
             Deed::ToggleQuestLog => self.toggle_window("quest-log"),
             Deed::ToggleQuestTracker => self.toggle_window("quest-tracker"),
             Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),

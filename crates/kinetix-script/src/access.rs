@@ -64,6 +64,8 @@ impl Permission {
                 "guild",
                 "quests",
                 "quest-tracker",
+                "cyclopedia",
+                "bestiary-tracker",
                 "analysers",
                 "bot",
             ],

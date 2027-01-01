@@ -3,7 +3,7 @@
 
 #components { width: 640px; }
 #components > .content { gap: var(--margin-related); }
-.page {
+.chapter {
   height: 420px;
   min-height: 0;
   padding: 5px;
@@ -24,6 +24,7 @@
 
 table { height: 92px; }
 text-area { height: 60px; }
+kill-progress { width: 190px; }
 .first { flex: 1; min-width: 0; }
 .second { width: 120px; }
 

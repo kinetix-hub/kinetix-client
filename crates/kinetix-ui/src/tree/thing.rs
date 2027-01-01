@@ -88,7 +88,7 @@ impl Interface {
         };
         if let Some(name) = name {
             if let Some(image) = canvas.things.remote(canvas.images, &name) {
-                self.paint_zoomed(canvas, place, image, opacity, most.min(2.0));
+                self.paint_zoomed(canvas, place, image, Color::WHITE.faded(opacity), most.min(2.0));
             }
             return;
         }
@@ -97,6 +97,9 @@ impl Interface {
             let number = store.get(&format!("{path}.{name}")).and_then(Value::number)?;
             (0.0..=f64::from(u16::MAX)).contains(&number).then_some(number as u16)
         };
+        // Only the shape of someone who is not known.
+        let is_shadow = matches!(self.store.borrow().get(&format!("{path}.is-shadow")), Some(Value::Bool(true)));
+        let tint = if is_shadow { Color::BLACK } else { Color::WHITE }.faded(opacity);
         let small = |name: &str| number(name).and_then(|number| u8::try_from(number).ok()).unwrap_or(0);
         let image = if let Some(outfit) = number("outfit").filter(|&outfit| outfit > 0) {
             let colors = ["colors.0", "colors.1", "colors.2", "colors.3"].map(small);
@@ -108,7 +111,7 @@ impl Interface {
                         let (width, height) = (place.width / 2.0, place.height / 2.0);
                         let (x, y) = (f32::from(quarter % 2) * width, f32::from(quarter / 2) * height);
                         let quarter = Rect::new(place.x + x, place.y + y, width, height);
-                        self.paint_zoomed(canvas, quarter, image, opacity, most);
+                        self.paint_zoomed(canvas, quarter, image, tint, most);
                     }
                 }
                 return;
@@ -119,15 +122,15 @@ impl Interface {
             canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1))
         };
         if let Some(image) = image {
-            self.paint_zoomed(canvas, place, image, opacity, most);
+            self.paint_zoomed(canvas, place, image, tint, most);
         }
     }
 
     fn paint_image(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, opacity: f32) {
-        self.paint_zoomed(canvas, own, image, opacity, 1.0);
+        self.paint_zoomed(canvas, own, image, Color::WHITE.faded(opacity), 1.0);
     }
 
-    fn paint_zoomed(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, opacity: f32, most: f32) {
+    fn paint_zoomed(&self, canvas: &mut Canvas<'_>, own: Rect, image: ImageId, tint: Color, most: f32) {
         let (width, height) = canvas.images.size(image);
         let (width, height) = (width as f32, height as f32);
         let zoom = (own.width / width.max(1.0)).min(own.height / height.max(1.0)).min(most);
@@ -140,7 +143,7 @@ impl Interface {
             scale: self.scale * zoom,
             shift: Point::default(),
             is_stretched: false,
-            tint: Color::WHITE.faded(opacity),
+            tint,
         };
         canvas.list.image(canvas.images, quad);
     }

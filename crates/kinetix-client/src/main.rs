@@ -16,6 +16,7 @@ mod button_bar;
 mod character;
 mod configuration;
 mod containers;
+mod cyclopedia;
 mod death;
 mod effects;
 mod fight;

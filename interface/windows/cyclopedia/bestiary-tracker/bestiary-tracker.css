@@ -1,0 +1,12 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CreatureTrackerWidget.qml. */
+#bestiary-tracker { height: 94px; min-height: 57px; }
+side-panel > .content { padding: 2px; }
+side-panel > .header > .icon { background-image: url(windows/cyclopedia/bestiary-tracker/icon.png); }
+
+.beast { flex-shrink: 0; gap: var(--margin-tight); margin-bottom: var(--margin-related); }
+.who { align-items: center; gap: var(--margin-related); }
+.look { width: 16px; height: 16px; flex-shrink: 0; }
+.name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }

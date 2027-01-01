@@ -1,0 +1,71 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+count = "Total: {creatures}\nConhecidas: {known}"
+unknown = "Desconhecida"
+done = "Você já descobriu tudo sobre esta criatura."
+search = "Buscar"
+mastery = "O Animus Mastery desta criatura está liberado.\nEle dá 2% a mais de experiência, e mais 0,1% para cada 10 Animus Masteries liberados, até 4%.\nVocê ganha agora {bonus}% a mais de experiência, por ter liberado {count} Animus Masteries."
+warden = { one = "Você recebeu {count} Charm Point por derrotar pela primeira vez um Echo Warden desta criatura.", other = "Você recebeu {count} Charm Points por derrotar pela primeira vez um Echo Warden desta criatura." }
+follow = "Acompanhar"
+follow-false = "Marque para acompanhar esta criatura no Rastreador do Bestiary."
+follow-true = "Desmarque para parar de acompanhar esta criatura."
+follow-full = "Você já acompanha o máximo de criaturas. Tire uma delas antes de colocar outra."
+kills = "Total de mortes"
+difficulty = "Dificuldade: {difficulty}"
+rarity = "Ocorrência: {rarity}"
+casts = "A criatura usa magias ou habilidades"
+charm-points = "Charm Points (ao descobrir tudo)"
+health = "Vida"
+experience = "Experiência"
+speed = "Velocidade"
+armor = "Armadura"
+mitigation = "Mitigação"
+gets = "Sensível a {element}: {percent}% ({kind})"
+places = "Onde vive:"
+loot-secret-false = "Você ainda não descobriu este loot."
+loot-secret-true = "Você ainda não descobriu este loot de evento especial."
+loot-event = "{name} (loot de evento especial)"
+
+[difficulties]
+unknown = "?"
+harmless = "Inofensiva"
+trivial = "Trivial"
+easy = "Fácil"
+medium = "Média"
+hard = "Difícil"
+challenging = "Desafiadora"
+
+[rarities]
+unknown = "?"
+common = "Comum"
+uncommon = "Incomum"
+rare = "Rara"
+very-rare = "Muito rara"
+
+[attacks]
+unknown = "Alcance do ataque: desconhecido"
+near = "A criatura ataca de perto"
+afar = "A criatura ataca de longe"
+never = "A criatura não ataca"
+
+[gets-kind]
+heals = "é curada"
+immune = "imune"
+strong = "resistente"
+neutral = "neutra"
+weak = "fraca"
+
+[loot]
+common = "Comum:"
+uncommon = "Incomum:"
+semi-rare = "Semirraro:"
+rare = "Raro:"
+very-rare = "Muito raro:"
+
+[loot-hint]
+common = "Chance de cair: mais de 25%"
+uncommon = "Chance de cair: entre 5% e 25%"
+semi-rare = "Chance de cair: entre 1% e 5%"
+rare = "Chance de cair: entre 0,5% e 1%"
+very-rare = "Chance de cair: menos de 0,5%"

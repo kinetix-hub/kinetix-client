@@ -7,27 +7,7 @@
 .told { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-worse); }
 .told.good-true { color: var(--text-better); }
 
-/* Only the tab that is seen has its name. */
-.tabs {
-  height: 36px;
-  flex-shrink: 0;
-  padding: 1px;
-  border-image-source: url(foundation/frames/sunken.png);
-  border-image-slice: 1;
-}
-.tab {
-  width: 34px;
-  align-items: center;
-  justify-content: center;
-  border-image-source: url(components/button/normal.png);
-  border-image-slice: 1;
-  click-sounds: var(--button-sounds);
-}
-.tab:active, .tab:checked { border-image-source: url(components/button/pressed.png); }
-.tab:checked { width: 180px; padding: 0 1px; justify-content: start; }
-.tab > .name { flex: 1; min-width: 0; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-.tab > .notice { position: absolute; top: 3px; right: 3px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
-.tab > .picture { width: 32px; height: 32px; background-repeat: no-repeat; }
+icon-tabs > .tab:checked { width: 180px; padding: 0 1px; }
 .picture.home { background-image: url(windows/social/guild/tab-home.png); }
 .picture.overview { background-image: url(windows/social/guild/tab-overview.png); }
 .picture.members { background-image: url(windows/social/guild/tab-members.png); }

@@ -1,13 +1,14 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Everything with a text to read: what is written on things, the log of the quests and the guilds.
+//! Everything with a text to read: what is written on things, the log of the quests, the guilds and the Cyclopedia.
 
 use std::time::Instant;
 
 use kinetix_protocol::{Message, Order};
 use kinetix_script::GameCommand;
 
+use crate::cyclopedia::Cyclopedia;
 use crate::game::Game;
 use crate::guild::Guilds;
 use crate::layouts::Layouts;
@@ -20,6 +21,7 @@ pub struct Books {
     papers: Papers,
     quests: Quests,
     guilds: Guilds,
+    cyclopedia: Cyclopedia,
 }
 
 impl Books {
@@ -27,11 +29,13 @@ impl Books {
         self.papers.hear(message);
         self.quests.hear(message, now);
         self.guilds.hear(message, now);
+        self.cyclopedia.hear(message);
     }
 
     /// Reads what this character chose.
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
         self.quests.open(stage, layouts);
+        self.cyclopedia.open(layouts);
         self.guilds.close(stage);
     }
 
@@ -39,6 +43,7 @@ impl Books {
     pub fn close(&mut self, stage: &mut Stage) {
         self.papers.close(stage);
         self.quests.close(stage);
+        self.cyclopedia.close(stage);
         self.guilds.close(stage);
     }
 
@@ -52,6 +57,7 @@ impl Books {
         self.papers.update(&game.appearances, stage);
         let mut orders = self.quests.update(now, stage, layouts);
         orders.extend(self.guilds.update(now, stage));
+        orders.extend(self.cyclopedia.update(game, stage, layouts));
         orders
     }
 

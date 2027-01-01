@@ -16,4 +16,5 @@ frame > .caption {
   color: var(--text-caption);
 }
 
+frame > .caption > label { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 frame > .content { padding: var(--margin-related) 7px 7px 7px; gap: var(--margin-related); }

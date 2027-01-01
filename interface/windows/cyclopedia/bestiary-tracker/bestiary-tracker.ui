@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The creatures that the player hunts for the bestiary, and how many are still missing. -->
+<side-panel id="bestiary-tracker" dock="right" title="{tr('bestiary-tracker.title')}" add="{true}" add-hint="{tr('bestiary-tracker.add')}"
+  menu="{true}" menu-hint="{tr('bestiary-tracker.configure')}">
+  <column class="beast" for="beast in bestiary-tracker.rows" set="{cyclopedia-choice.beast}" to="{beast.number}">
+    <row class="who" through=""><item class="look" of="{beast.look}" through="" /><label class="name" text="{beast.name}" /></row>
+    <kill-progress of="{beast.kills}" small="{true}" />
+  </column>
+</side-panel>

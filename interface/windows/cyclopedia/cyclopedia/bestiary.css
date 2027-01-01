@@ -1,0 +1,63 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official MonstersDialog.qml: five creatures in each of three lines. */
+bestiary-page { flex: 1; min-height: 0; }
+.grid {
+  height: 390px;
+  padding: 3px 1px 3px 6px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.lines { flex-wrap: wrap; flex-shrink: 0; }
+.cell { width: 132px; height: 125px; padding: 2px 4px 4px 2px; }
+bestiary-card { flex: 1; }
+.card { flex: 1; min-width: 0; }
+.card > .content { flex: 1; padding: 2px 0; gap: var(--margin-related); align-items: center; }
+.face {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.face:active { border-image-source: url(components/button/pressed.png); }
+.face > .class, .face > .creature { width: 64px; height: 64px; background-repeat: no-repeat; }
+.face:active > .class, .face:active > .creature { top: 1px; left: 1px; }
+.class { background-image: url(windows/cyclopedia/cyclopedia/class-unknown.png); }
+.class.amphibic { background-image: url(windows/cyclopedia/cyclopedia/class-amphibic.png); }
+.class.aquatic { background-image: url(windows/cyclopedia/cyclopedia/class-aquatic.png); }
+.class.bird { background-image: url(windows/cyclopedia/cyclopedia/class-bird.png); }
+.class.construct { background-image: url(windows/cyclopedia/cyclopedia/class-construct.png); }
+.class.demon { background-image: url(windows/cyclopedia/cyclopedia/class-demon.png); }
+.class.dragon { background-image: url(windows/cyclopedia/cyclopedia/class-dragon.png); }
+.class.elemental { background-image: url(windows/cyclopedia/cyclopedia/class-elemental.png); }
+.class.fey { background-image: url(windows/cyclopedia/cyclopedia/class-fey.png); }
+.class.giant { background-image: url(windows/cyclopedia/cyclopedia/class-giant.png); }
+.class.human { background-image: url(windows/cyclopedia/cyclopedia/class-human.png); }
+.class.humanoid { background-image: url(windows/cyclopedia/cyclopedia/class-humanoid.png); }
+.class.lycanthrope { background-image: url(windows/cyclopedia/cyclopedia/class-lycanthrope.png); }
+.class.magical { background-image: url(windows/cyclopedia/cyclopedia/class-magical.png); }
+.class.mammal { background-image: url(windows/cyclopedia/cyclopedia/class-mammal.png); }
+.class.plant { background-image: url(windows/cyclopedia/cyclopedia/class-plant.png); }
+.class.reptile { background-image: url(windows/cyclopedia/cyclopedia/class-reptile.png); }
+.class.slime { background-image: url(windows/cyclopedia/cyclopedia/class-slime.png); }
+.class.undead { background-image: url(windows/cyclopedia/cyclopedia/class-undead.png); }
+.class.vermin { background-image: url(windows/cyclopedia/cyclopedia/class-vermin.png); }
+.class.extra-dimensional { background-image: url(windows/cyclopedia/cyclopedia/class-extra-dimensional.png); }
+.class.inkborn { background-image: url(windows/cyclopedia/cyclopedia/class-inkborn.png); }
+.count { text-align: center; }
+.mark { position: absolute; top: 1px; width: 20px; height: 20px; }
+.mark.mastery { left: 1px; background-image: url(windows/cyclopedia/cyclopedia/mastery.png); }
+.mark.warden { right: 1px; background-image: url(windows/cyclopedia/cyclopedia/warden.png); }
+.learned { width: 12px; height: 9px; background-image: url(windows/character/quest-log/done.png); }
+.rare { position: absolute; left: 56px; bottom: 2px; width: 9px; height: 10px; background-image: url(windows/cyclopedia/cyclopedia/diamond.png); }
+
+.turning { height: 20px; margin-top: var(--margin-related); align-items: center; justify-content: center; gap: var(--margin-unrelated); }
+.go-back { width: 20px; height: 20px; click-sounds: var(--button-sounds); background-image: url(windows/cyclopedia/cyclopedia/back.png); }
+.go-back:active { background-image: url(windows/cyclopedia/cyclopedia/back-pressed.png); }
+.go-back:disabled { background-image: url(windows/cyclopedia/cyclopedia/back-disabled.png); }
+.finding { position: absolute; right: 0; bottom: 5px; gap: var(--margin-related); align-items: center; }
+.finding > input { width: 150px; }

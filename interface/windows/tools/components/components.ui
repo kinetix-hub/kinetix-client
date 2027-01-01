@@ -3,7 +3,7 @@
 <!-- Every component with its states, to see at once what a change does. The names are the ones of the folders. -->
 <dialog id="components" title="{tr('components.window')}">
   <tabs value="{examples.page}" items="{examples.pages}" texts="components.page" />
-  <column class="page">
+  <column class="chapter">
     <column class="group" if="{examples.page == 'action'}">
       <frame caption="button"><button-example /></frame>
       <frame caption="checkbox"><checkbox-example /></frame>
@@ -26,6 +26,7 @@
     </column>
     <column class="group" if="{examples.page == 'organize'}">
       <frame caption="tabs"><tabs-example /></frame>
+      <frame caption="icon-tabs"><icon-tabs-example /></frame>
       <frame caption="pager"><pager-example /></frame>
       <frame caption="folding-frame"><folding-frame-example /></frame>
       <frame caption="frame"><frame-example /></frame>
@@ -38,6 +39,7 @@
       <frame caption="text-area"><text-area-example /></frame>
       <frame caption="balance"><balance-example /></frame>
       <frame caption="progress-bar"><progress-bar-example /></frame>
+      <frame caption="kill-progress"><kill-progress-example /></frame>
       <frame caption="value-row"><value-row-example /></frame>
       <frame caption="gauge"><gauge-example /></frame>
       <frame caption="graph"><graph-example /></frame>

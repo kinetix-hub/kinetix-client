@@ -82,6 +82,26 @@ fn plain(line: &str) -> String {
         rest = after_mark;
     }
     told.push_str(rest);
+    with_letters(&told)
+}
+
+/// With the letters that came as their numbers, as `&#8226;`.
+fn with_letters(line: &str) -> String {
+    let mut told = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some((before, after)) = rest.split_once("&#") {
+        told.push_str(before);
+        let letter = after.split_once(';').and_then(|(number, rest)| Some((number.parse().ok()?, rest)));
+        let letter = letter.and_then(|(number, rest)| Some((char::from_u32(number)?, rest)));
+        let Some((letter, after_letter)) = letter.filter(|(letter, _)| !letter.is_control()) else {
+            told.push_str("&#");
+            rest = after;
+            continue;
+        };
+        told.push(letter);
+        rest = after_letter;
+    }
+    told.push_str(rest);
     told
 }
 
@@ -99,5 +119,6 @@ mod tests {
         assert_eq!(plain("<i>Refills <b>all</b></i>"), "Refills all");
         assert_eq!(plain("a < b and c > d"), "a < b and c > d");
         assert_eq!(plain("one<br/>two <font color='red'>three</font> <"), "one two three <");
+        assert_eq!(plain("&#8226; more &#7; &#x; &# &#99999999;"), "\u{2022} more &#7; &#x; &# &#99999999;");
     }
 }

@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="kill-progress-example">
+  <column class="states">
+    <kill-progress of="{examples.kills.going}" />
+    <kill-progress of="{examples.kills.done}" />
+    <kill-progress of="{examples.kills.going}" small="{true}" />
+    <kill-progress of="{examples.kills.done}" small="{true}" />
+  </column>
+</component>

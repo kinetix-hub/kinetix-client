@@ -23,4 +23,6 @@ balance > .coin.gold { width: 9px; height: 9px; background-image: url(components
 balance > .coin.bank { background-image: url(components/balance/bank.png); }
 balance > .coin.tibia-coin { background-image: url(components/balance/tibia-coin.png); }
 balance > .coin.transferable { background-image: url(components/balance/transferable.png); }
+balance > .coin.charm-points { background-image: url(components/balance/charm-points.png); }
+balance > .coin.charm-echoes { background-image: url(components/balance/charm-echoes.png); }
 balance > .coin.cosmetic-token { background-image: url(components/balance/cosmetic-token.png); }

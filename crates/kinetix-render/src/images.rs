@@ -10,7 +10,7 @@ use crate::RenderError;
 use crate::atlas::Atlas;
 use crate::pictures::{BLOCK, LARGE, LARGE_BLOCKS, MOST_BLOCKS, PICTURE, Pictures, halved};
 
-/// Size of the texture of interface images: 10 MB on the graphics card.
+/// Size of the texture of interface images: 12 MB on the graphics card.
 pub(crate) const SIZE: (u32, u32) = (1024, 3072);
 const LARGEST_IMAGE: u32 = 512;
 /// Of what does not come with the client.

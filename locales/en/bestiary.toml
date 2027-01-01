@@ -1,0 +1,71 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+count = "Total: {creatures}\nKnown: {known}"
+unknown = "Unknown"
+done = "You have unlocked all information about this creature."
+search = "Search"
+mastery = "The Animus Mastery for this creature is unlocked.\nIt yields 2% bonus experience points, plus an additional 0.1% for every 10 Animus Masteries unlocked, up to a maximum of 4%.\nYou currently benefit from {bonus}% bonus experience points due to having unlocked {count} Animus Masteries."
+warden = { one = "You received {count} Charm Point for defeating an Echo Warden of this creature type for the first time.", other = "You received {count} Charm Points for defeating an Echo Warden of this creature type for the first time." }
+follow = "Track Kills"
+follow-false = "Check this box to track this creature in the Bestiary Tracker."
+follow-true = "Uncheck this box to stop the tracking of this creature."
+follow-full = "You have reached the maximum number of trackable creatures. You have to remove one of your currently tracked creatures before you can add another one."
+kills = "Total Kills"
+difficulty = "Difficulty: {difficulty}"
+rarity = "Occurrence: {rarity}"
+casts = "Creature casts spells or uses skills"
+charm-points = "Charm Points (if fully unlocked)"
+health = "Hit Points"
+experience = "Experience"
+speed = "Speed"
+armor = "Armor"
+mitigation = "Mitigation"
+gets = "Sensitive to {element}: {percent}% ({kind})"
+places = "Location(s):"
+loot-secret-false = "You have not yet unlocked information about the loot."
+loot-secret-true = "You have not yet unlocked information about the special event loot."
+loot-event = "{name} (special event loot)"
+
+[difficulties]
+unknown = "?"
+harmless = "Harmless"
+trivial = "Trivial"
+easy = "Easy"
+medium = "Medium"
+hard = "Hard"
+challenging = "Challenging"
+
+[rarities]
+unknown = "?"
+common = "Common"
+uncommon = "Uncommon"
+rare = "Rare"
+very-rare = "Very Rare"
+
+[attacks]
+unknown = "Attack Range: Unknown"
+near = "Creature attacks in melee range"
+afar = "Creature attacks from a distance"
+never = "Creature does not attack"
+
+[gets-kind]
+heals = "gets healed"
+immune = "immune"
+strong = "strong"
+neutral = "neutral"
+weak = "weak"
+
+[loot]
+common = "Common:"
+uncommon = "Uncommon:"
+semi-rare = "Semi-Rare:"
+rare = "Rare:"
+very-rare = "Very Rare:"
+
+[loot-hint]
+common = "Drop Chance: More than 25%"
+uncommon = "Drop Chance: Between 5% and 25%"
+semi-rare = "Drop Chance: Between 1% and 5%"
+rare = "Drop Chance: Between 0.5% and 1%"
+very-rare = "Drop Chance: Less than 0.5%"

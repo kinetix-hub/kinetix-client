@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Rastreador do Bestiary"
+add = "Abra a página de uma criatura no Bestiary para colocá-la nesta lista"
+configure = "Mostrar como ordenar"
+leave = "Parar de acompanhar \"{name}\""
+by-name = "Ordenar por nome"
+by-percent = "Ordenar por quanto já foi feito"
+by-remaining = "Ordenar pelo que falta matar"
+ascending = "Ordem crescente"
+descending = "Ordem decrescente"
