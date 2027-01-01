@@ -1,0 +1,106 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#guild { width: 776px; }
+.sheet { height: 446px; margin: var(--margin-unrelated) 0; flex-shrink: 1; min-height: 0; }
+.bottom { align-items: center; gap: var(--margin-related); margin: var(--margin-unrelated) 0 0 0; }
+.told { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-worse); }
+.told.good-true { color: var(--text-better); }
+
+/* Only the tab that is seen has its name. */
+.tabs {
+  height: 36px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.tab {
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.tab:active, .tab:checked { border-image-source: url(components/button/pressed.png); }
+.tab:checked { width: 180px; padding: 0 1px; justify-content: start; }
+.tab > .name { flex: 1; min-width: 0; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.tab > .notice { position: absolute; top: 3px; right: 3px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
+.tab > .picture { width: 32px; height: 32px; background-repeat: no-repeat; }
+.picture.home { background-image: url(windows/social/guild/tab-home.png); }
+.picture.overview { background-image: url(windows/social/guild/tab-overview.png); }
+.picture.members { background-image: url(windows/social/guild/tab-members.png); }
+.picture.candidates { background-image: url(windows/social/guild/tab-candidates.png); }
+.picture.ranks { background-image: url(windows/social/guild/tab-ranks.png); }
+.picture.bank { background-image: url(windows/social/guild/tab-bank.png); }
+.picture.wars { background-image: url(windows/social/guild/tab-wars.png); }
+.picture.events { background-image: url(windows/social/guild/tab-events.png); }
+.picture.search { background-image: url(windows/social/guild/tab-search.png); }
+.picture.found { background-image: url(windows/social/guild/tab-found.png); }
+.picture.settings { background-image: url(windows/social/guild/tab-settings.png); }
+
+guild-home, guild-found, guild-overview, guild-members, guild-candidates, guild-ranks, guild-bank, guild-wars, guild-events,
+guild-search, guild-settings { flex: 1; min-height: 0; gap: var(--margin-unrelated); }
+.sides { flex: 1; min-height: 0; gap: var(--margin-unrelated); }
+.left, .right { gap: var(--margin-unrelated); min-width: 0; min-height: 0; }
+.left { flex: 1; }
+.right { width: 290px; flex-shrink: 0; }
+.half, .third, .full, .left.full { flex: 1; min-height: 0; }
+.half > .content, .right > .content, .third > .content, .full > .content, .left > .content { flex: 1; min-height: 0; }
+.between { flex: 1; }
+.info { white-space: normal; }
+.top { height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
+.top > search { width: 260px; }
+.line { min-height: 20px; flex-shrink: 0; align-items: center; gap: var(--margin-unrelated); }
+.line > .what { width: 140px; }
+.field { flex: 1; }
+.motto { height: 80px; flex-shrink: 0; }
+.long { flex: 1; min-height: 0; }
+.message { height: 50px; flex-shrink: 0; }
+.need { align-items: center; gap: var(--margin-related); }
+.money, .sum { width: 150px; }
+.event-name { color: var(--text-highlight); white-space: nowrap; text-overflow: ellipsis; }
+.pair { gap: var(--margin-related); flex-shrink: 0; align-items: center; }
+.pair > .what { width: 110px; flex-shrink: 0; text-align: right; white-space: nowrap; }
+.pair > .value { min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }
+
+.acts { flex-shrink: 0; align-items: center; gap: var(--margin-related); }
+.acts.end { justify-content: end; }
+.acts > input { width: 200px; }
+.comment { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+
+table { flex: 1; }
+guild-faces { flex: 1; min-height: 0; }
+.tall { min-height: 28px; }
+.tall > table-cell { align-items: center; }
+.empty { padding: 2px; color: var(--text-disabled); }
+.face { width: 32px; }
+.wide { flex: 1; min-width: 0; }
+.mark { width: 20px; align-items: center; justify-content: center; }
+.name { width: 150px; }
+.vocation { width: 110px; }
+.level, .few { width: 50px; }
+.honour { width: 114px; }
+.day { width: 86px; }
+.presence { width: 66px; }
+.moment { width: 125px; }
+.place { width: 30px; }
+.kind { width: 110px; }
+.goal { width: 200px; }
+.count { width: 75px; }
+.score { width: 80px; }
+.fees { width: 185px; }
+.answer { width: 200px; }
+.reason { width: 118px; }
+.prize { width: 100px; }
+.period { width: 178px; }
+.whom { width: 110px; }
+.online-true { color: var(--text-better); }
+.leaving-true { color: var(--text-worse); }
+.begun-true { color: var(--text-disabled); }
+
+.taking { align-items: center; gap: var(--margin-related); }
+.taking > .mark { width: 12px; height: 12px; background-image: url(components/checkbox/unchecked.png); }
+.taking:checked > .mark { background-image: url(components/checkbox/checked.png); }
+.taking:disabled { color: var(--text-disabled); }

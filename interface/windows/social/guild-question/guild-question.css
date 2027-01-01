@@ -1,0 +1,20 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#guild-question { width: 350px; }
+#guild-question > .content { gap: var(--margin-unrelated); }
+.asked { white-space: normal; }
+text-edit { height: 110px; }
+.rows {
+  height: 130px;
+  padding: 1px;
+  overflow-y: auto;
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.row { min-height: 16px; padding: 0 3px; align-items: center; flex-shrink: 0; }
+.row:checked { background-color: var(--table-selection); color: var(--text-highlight); }
+.goal { gap: var(--margin-unrelated); align-items: center; }
+.goal > select { width: 190px; }
+.answers { justify-content: end; gap: var(--margin-related); }

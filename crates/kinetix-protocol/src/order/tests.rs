@@ -138,6 +138,11 @@ fn a_fight_is_told_by_the_number_of_the_creature() {
         (Order::WriteNames { kind: 1, number: 7, text: "A".into() }, &[0x8A, 1, 7, 0, 0, 0, 1, 0, b'A']),
         (Order::AskGuildMessage, &[0x9B]),
         (Order::WriteGuildMessage("A".into()), &[0x9C, 1, 0, b'A']),
+        (Order::KnowsExtras, b"\x32\0\x07\0Kinetix"),
+        (
+            Order::AskGuild(GuildRequest::new("a").number(7_u32).flag(true).text("\\\n\r\t")),
+            b"\x32\xE9\x0C\0a\t7\t1\t\\\\\\n\\t",
+        ),
         (Order::AskQuests, &[0xF0]),
         (Order::AskMissions(258), &[0xF1, 2, 1]),
         (Order::FollowMissions { missions: vec![1058, 3], new: true, lets_go: false }, &[0xD0, 2, 34, 4, 3, 0, 1, 0]),

@@ -1,0 +1,47 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The members. A title of the table sorts them, and the other button of the mouse opens what can be done with one. -->
+<component name="guild-members">
+  <row class="top">
+    <search value="{guild-choice.member-search}" />
+    <box class="between" />
+    <label if="{guild.rules.maximum-members == 0}" text="{tr('guild.members.total', members: guild.own.page.members)}" />
+    <label if="{!(guild.rules.maximum-members == 0)}" text="{tr('guild.members.total-of', members: guild.own.page.members, most: guild.rules.maximum-members)}" />
+  </row>
+  <table class="members">
+    <table-head>
+      <table-title class="mark" set="{guild-choice.order}" to="rank" />
+      <table-title class="name" set="{guild-choice.order}" to="name" order="{guild.order.name}" text="{tr('guild.columns.name')}" />
+      <table-title class="vocation" set="{guild-choice.order}" to="vocation" order="{guild.order.vocation}" text="{tr('guild.columns.vocation')}" />
+      <table-title class="level" set="{guild-choice.order}" to="level" order="{guild.order.level}" text="{tr('guild.columns.level')}" />
+      <table-title class="wide" set="{guild-choice.order}" to="rank" order="{guild.order.rank}" text="{tr('guild.columns.rank')}" />
+      <table-title class="honour" text="{tr('guild.columns.title')}" />
+      <table-title class="day" text="{tr('guild.columns.joined')}" />
+      <table-title class="presence" set="{guild-choice.order}" to="presence" order="{guild.order.presence}" text="{tr('guild.columns.status')}" />
+    </table-head>
+    <table-rows>
+      <label class="empty" if="{guild.members.is-empty}" text="{tr('guild.members.none')}" />
+      <table-row for="one in guild.members.rows" set="{guild-choice.chosen.member}" to="{one.number}"
+        checked="{one.number == guild-choice.chosen.member}"
+        hint="{tr('guild.notes.since', at: one.at) + tr(one.held) + tr(one.leaving, at: one.leaves) + tr(one.lacking)}">
+        <table-cell class="mark"><guild-mark of="{one.mark}" /></table-cell>
+        <table-cell class="name leaving-{one.is-leaving}" text="{one.name}" />
+        <table-cell class="vocation" text="{tr('guild.vocations.' + one.vocation)}" />
+        <table-cell class="level" text="{one.level}" />
+        <table-cell class="wide" text="{one.rank}" />
+        <table-cell class="honour" text="{one.title}" />
+        <table-cell class="day" text="{one.at}" />
+        <table-cell class="presence online-{one.is-online}" text="{tr('guild.online-' + one.is-online)}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="acts">
+    <guild-act does="give-rank" why="{guild.why.give-rank}" icon="up" />
+    <guild-act does="give-title" why="{guild.why.give-title}" icon="pencil" />
+    <guild-act does="hold" why="{guild.why.hold}" icon="hourglass" />
+    <guild-act does="exclude" why="{guild.why.exclude}" icon="no" />
+    <guild-act does="pass-leadership" why="{guild.why.pass-leadership}" icon="leader" />
+    <box class="between" />
+    <guild-turn list="{guild.members}" value="{guild-choice.page.members}" />
+  </row>
+</component>

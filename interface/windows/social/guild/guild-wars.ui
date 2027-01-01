@@ -1,0 +1,56 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The wars that go on, the ones that wait for an answer and the ones that are over. -->
+<component name="guild-wars">
+  <frame class="third" caption="{tr('guild.wars.now')}">
+    <table class="wars">
+      <table-head><table-title class="face" /><table-title class="wide" text="{tr('guild.columns.enemy')}" /><table-title class="score" text="{tr('guild.columns.score')}" /><table-title class="score" text="{tr('guild.columns.limit')}" /><table-title class="moment" text="{tr('guild.columns.ends')}" /><table-title class="fees" text="{tr('guild.columns.fees')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.wars.is-empty}" text="{tr('guild.wars.none')}" />
+        <table-row class="tall" for="one in guild.wars.rows" set="{guild-choice.chosen.war}" to="{one.number}" checked="{one.number == guild-choice.chosen.war}">
+          <table-cell class="face"><emblem class="small" of="{one.emblem}" /></table-cell><table-cell class="wide" text="{one.name}" />
+          <table-cell class="score" text="{one.score}" /><table-cell class="score" text="{one.limit}" /><table-cell class="moment" text="{one.ends}" />
+          <table-cell class="fees" text="{number(one.fee)} / {number(one.enemy-fee)}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts">
+      <guild-act does="declare-war" why="{guild.why.declare-war}" icon="sword" />
+      <guild-act does="view-enemy" why="{guild.why.view-enemy}" icon="search" />
+      <guild-act does="surrender" why="{guild.why.surrender}" icon="minus" />
+    </row>
+  </frame>
+  <frame class="third" caption="{tr('guild.wars.offers')}">
+    <table class="offers">
+      <table-head><table-title class="face" /><table-title class="wide" text="{tr('guild.columns.enemy')}" /><table-title class="few" text="{tr('guild.columns.days')}" /><table-title class="score" text="{tr('guild.columns.limit')}" /><table-title class="fees" text="{tr('guild.columns.fees')}" /><table-title class="answer" text="{tr('guild.columns.status')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.offers.is-empty}" text="{tr('guild.wars.no-offers')}" />
+        <table-row class="tall" for="one in guild.offers.rows" set="{guild-choice.chosen.war}" to="{one.number}" checked="{one.number == guild-choice.chosen.war}" hint="{one.comment}">
+          <table-cell class="face"><emblem class="small" of="{one.emblem}" /></table-cell><table-cell class="wide" text="{one.name}" />
+          <table-cell class="few" text="{one.days}" /><table-cell class="score" text="{one.limit}" />
+          <table-cell class="fees" text="{number(one.fee)} / {number(one.enemy-fee)}" /><table-cell class="answer" text="{tr('guild.wars.' + one.status)}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts">
+      <guild-act does="accept-war" why="{guild.why.accept-war}" icon="yes" />
+      <guild-act does="change-terms" why="{guild.why.change-terms}" icon="peace" />
+      <guild-act does="refuse-war" why="{guild.why.refuse-war}" icon="no" />
+      <guild-act does="cancel-war" why="{guild.why.cancel-war}" icon="minus" />
+      <label class="comment" text="{guild.own.offer-comment}" hint="{guild.own.offer-comment}" />
+    </row>
+  </frame>
+  <frame class="third" caption="{tr('guild.wars.past')}">
+    <table class="past">
+      <table-head><table-title class="wide" text="{tr('guild.columns.enemy')}" /><table-title class="score" text="{tr('guild.columns.score')}" /><table-title class="score" text="{tr('guild.columns.result')}" /><table-title class="reason" text="{tr('guild.columns.reason')}" /><table-title class="prize" text="{tr('guild.columns.prize')}" /><table-title class="period" text="{tr('guild.columns.period')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.past-wars.is-empty}" text="{tr('guild.wars.never')}" />
+        <table-row for="one in guild.past-wars.rows">
+          <table-cell class="wide" text="{one.name}" /><table-cell class="score" text="{one.score}" /><table-cell class="score" text="{tr('guild.results.' + one.result)}" />
+          <table-cell class="reason" text="{tr('guild.ends.' + one.how)}" /><table-cell class="prize" text="{number(one.prize)}" /><table-cell class="period" text="{one.from} - {one.until}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts" if="{guild.past-wars.has-pages}"><box class="between" /><guild-turn list="{guild.past-wars}" value="{guild-choice.page.past-wars}" /></row>
+  </frame>
+</component>

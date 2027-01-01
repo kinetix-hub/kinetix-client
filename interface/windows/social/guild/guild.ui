@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The guild of the character, or the ones that it can join. Only our server has it: the official game runs its guilds on
+     the website. Each tab is a component of this folder, and what the buttons do is asked for in `guild-choice.do`. -->
+<dialog id="guild" title="{tr('guild.title')}">
+  <row class="tabs">
+    <row class="tab" for="tab in guild.tabs" set="{guild-choice.tab}" to="{tab.name}" checked="{tab.name == guild-choice.tab}"
+      hint="{tr('guild.tab-hints.' + tab.name)}">
+      <box class="picture {tab.name}" through="" />
+      <box class="notice" through="" if="{tab.calls}" />
+      <label class="name" through="" text="{tr('guild.tabs.' + tab.name)}" if="{tab.name == guild-choice.tab}" />
+    </row>
+  </row>
+  <column class="sheet">
+    <guild-home if="{guild-choice.tab == 'home'}" />
+    <guild-found if="{guild-choice.tab == 'found'}" />
+    <guild-overview if="{guild-choice.tab == 'overview'}" />
+    <guild-members if="{guild-choice.tab == 'members'}" />
+    <guild-candidates if="{guild-choice.tab == 'candidates'}" />
+    <guild-ranks if="{guild-choice.tab == 'ranks'}" />
+    <guild-bank if="{guild-choice.tab == 'bank'}" />
+    <guild-wars if="{guild-choice.tab == 'wars'}" />
+    <guild-events if="{guild-choice.tab == 'events'}" />
+    <guild-search if="{guild-choice.tab == 'search'}" />
+    <guild-settings if="{guild-choice.tab == 'settings'}" />
+  </column>
+  <separator />
+  <row class="bottom">
+    <label class="told good-{guild.told.is-good}" text="{tr(guild.told.text)}" hint="{tr(guild.told.text)}" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

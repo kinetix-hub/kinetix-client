@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Turns the pages of a list. `value` is the page, from 0 to `last`; `page` and `pages` are what the player reads. -->
+<component name="pager" props="value last page pages">
+  <icon-button icon="least" set="{value}" to="{0}" disabled="{value == 0}" />
+  <icon-button icon="less" step="{value}" to="-1" limits="0 {last}" disabled="{value == 0}" />
+  <label class="page" text="{page} / {pages}" />
+  <icon-button icon="more" step="{value}" to="1" limits="0 {last}" disabled="{value == last}" />
+  <icon-button icon="most" set="{value}" to="{last}" disabled="{value == last}" />
+</component>

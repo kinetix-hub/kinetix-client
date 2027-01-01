@@ -1,0 +1,37 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The texts of the guild, its emblem and how it ends. What is being written stays when something else changes. -->
+<component name="guild-settings">
+  <row class="sides">
+    <column class="left">
+      <frame class="full" caption="{tr('guild.overview.motto')}">
+        <text-edit class="long" value="{guild-choice.settings.motto}" most="{255}" fixed="{guild.why.take-applications == 'guild.why.only-officers'}" />
+        <row class="acts"><label text="{guild.counts.motto} / 255" /><box class="between" /><guild-act does="save-motto" why="{guild.why.save-motto}" icon="yes" /></row>
+      </frame>
+      <frame class="full" caption="{tr('guild.overview.description')}">
+        <text-edit class="long" value="{guild-choice.settings.description}" most="{500}" fixed="{guild.why.change-emblem}" />
+        <row class="acts"><label text="{guild.counts.description} / 500" /><box class="between" /><guild-act does="save-description" why="{guild.why.save-description}" icon="yes" /></row>
+      </frame>
+    </column>
+    <column class="right">
+      <frame caption="{tr('guild.settings.emblem')}">
+        <row class="line"><emblem of="{guild.own.page.emblem}" /><guild-act does="change-emblem" why="{guild.why.change-emblem}" icon="flag" /></row>
+      </frame>
+      <frame caption="{tr('guild.settings.applications')}">
+        <row class="taking" set="{guild-choice.do}" to="take-applications" checked="{guild.own.page.takes-applications}"
+          disabled="{guild.why.take-applications}" hint="{tr(guild.why.take-applications)}">
+          <box class="mark" /><label text="{tr('guild.settings.take')}" />
+        </row>
+        <label class="info" text="{tr('guild.settings.take-info', days: guild.rules.application-days)}" />
+      </frame>
+      <frame class="full" caption="{tr('guild.settings.leadership')}">
+        <label class="info" text="{tr('guild.settings.end-info')}" />
+        <box class="between" />
+        <row class="acts">
+          <button set="{guild-choice.tab}" to="members" disabled="{guild.why.disband}" hint="{tr(guild.why.disband)}" text="{tr('guild.do.pass-leadership')}" />
+          <box class="between" /><guild-act does="disband" why="{guild.why.disband}" icon="skull" />
+        </row>
+      </frame>
+    </column>
+  </row>
+</component>

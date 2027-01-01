@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The emblem of a guild, with its frame, and an empty place for a guild without one. With the class `small`, half as large. -->
+<component name="emblem" props="of">
+  <box class="ground" if="{of}" style="background-color: {of.ground}" through="">
+    <box class="layer pattern" cell="{of.pattern}" style="background-tint: {of.tint}" through="" />
+    <box class="layer cloth" through="" />
+    <box class="layer symbol" cell="{of.symbol}" through="" />
+  </box>
+</component>

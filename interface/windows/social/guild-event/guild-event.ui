@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A new event of the guild, or another time and text for one. The time is the one of this computer. -->
+<dialog id="guild-event" modal="" title="{tr('guild.event-form.title-' + guild.event.is-change)}">
+  <row class="line"><label class="what" text="{tr('guild.event-form.name')}" /><input class="wide" value="{guild-choice.event.title}" most="50" /></row>
+  <row class="line"><label class="what" text="{tr('guild.event-form.date')}" />
+    <input class="year" value="{guild-choice.event.year}" limits="1970 9999" /><label text="-" />
+    <input class="part" value="{guild-choice.event.month}" limits="1 12" /><label text="-" />
+    <input class="part" value="{guild-choice.event.day}" limits="1 31" />
+    <label class="what" text="{tr('guild.event-form.time')}" />
+    <input class="part" value="{guild-choice.event.hour}" limits="0 23" /><label text=":" />
+    <input class="part" value="{guild-choice.event.minute}" limits="0 59" />
+  </row>
+  <label class="until" if="{guild.event.until}" text="{tr(guild.event.until, count: guild.event.count, minutes: guild.event.minutes)}" />
+  <label class="until wrong" if="{guild.event.why}" text="{tr(guild.event.why)}" />
+  <label text="{tr('guild.event-form.text')}" />
+  <text-edit value="{guild-choice.event.text}" most="{500}" />
+  <checkbox text="{tr('guild.event-form.is-public')}" value="{guild-choice.event.is-public}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{guild-choice.do}" to="save-event" disabled="{guild.event.why}" hint="{tr(guild.event.why)}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

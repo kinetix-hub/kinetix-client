@@ -1,0 +1,45 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Without a guild: who invited the character, and where it applied. -->
+<component name="guild-home">
+  <label class="info" text="{tr('guild.home.info')}" />
+  <frame class="half" caption="{tr('guild.home.invitations')}">
+    <table class="invitations">
+      <table-head><table-title class="face" /><table-title class="wide" text="{tr('guild.columns.guild')}" /><table-title class="day" text="{tr('guild.columns.invited')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.invitations.is-empty}" text="{tr('guild.home.not-invited')}" />
+        <table-row class="tall" for="one in guild.invitations.rows" set="{guild-choice.chosen.invitation}" to="{one.number}"
+          checked="{one.number == guild-choice.chosen.invitation}">
+          <table-cell class="face"><emblem class="small" of="{one.emblem}" /></table-cell>
+          <table-cell class="wide" text="{one.name}" /><table-cell class="day" text="{one.at}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts">
+      <guild-act does="join" why="{guild.why.join}" icon="yes" />
+      <guild-act does="decline" why="{guild.why.decline}" icon="no" />
+      <guild-act does="view-invitation" why="{guild.why.view-invitation}" icon="search" />
+    </row>
+  </frame>
+  <frame class="half" caption="{tr('guild.home.applications')}">
+    <table class="applications">
+      <table-head><table-title class="face" /><table-title class="wide" text="{tr('guild.columns.guild')}" /><table-title class="day" text="{tr('guild.columns.sent')}" /><table-title class="answer" text="{tr('guild.columns.status')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.applications.is-empty}" text="{tr('guild.home.not-applied')}" />
+        <table-row class="tall" for="one in guild.applications.rows" set="{guild-choice.chosen.application}" to="{one.number}"
+          checked="{one.number == guild-choice.chosen.application}" hint="{one.message}">
+          <table-cell class="face"><emblem class="small" of="{one.emblem}" /></table-cell>
+          <table-cell class="wide" text="{one.name}" /><table-cell class="day" text="{one.at}" />
+          <table-cell class="answer">
+            <label class="text" if="{one.refused}" text="{tr('guild.home.refused', at: one.refused)}" />
+            <label class="text" if="{!one.refused}" text="{tr('guild.home.waiting')}" />
+          </table-cell>
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts">
+      <guild-act does="unapply" why="{guild.why.unapply}" icon="no" />
+      <guild-act does="view-application" why="{guild.why.view-application}" icon="search" />
+    </row>
+  </frame>
+</component>

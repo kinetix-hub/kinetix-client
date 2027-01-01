@@ -6,6 +6,7 @@
 
 mod container;
 mod depot;
+mod guild;
 mod hunt;
 mod later;
 mod layout;
@@ -33,6 +34,10 @@ use crate::login::Greeting;
 
 pub use container::{Container, Inside};
 pub use depot::{Found, Stored};
+pub use guild::{
+    Candidate, Guild, GuildAnswer, GuildEmblem, GuildEvent, GuildInvitation, GuildList, GuildNews, GuildPage,
+    GuildRank, GuildWar, Joined, Member, OwnGuild, PastWar, RankGoal, RankLevel, WarOffer,
+};
 pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
@@ -307,6 +312,8 @@ pub enum Message {
     },
     /// What the guild says to its members, to be written again.
     GuildMessage(String),
+    /// What only our server tells, about guilds.
+    Guild(Box<GuildAnswer>),
     /// Every quest that the character began.
     Quests(Vec<Quest>),
     /// The missions of one of them, as far as the character got.
@@ -516,6 +523,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             }
             0xAE => Message::GuildMessage(input.text()?),
             0xD0 => input.followed()?,
+            0x32 => input.extra(code)?,
             0xF0 => input.quests()?,
             0xF1 => input.missions()?,
             0xAD => Message::PrivateOpened(input.text()?),

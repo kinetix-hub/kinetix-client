@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who was invited and who would like to join. -->
+<component name="guild-candidates">
+  <frame class="half" caption="{tr('guild.candidates.invited')}">
+    <guild-faces list="{guild.invited}" chosen="{guild-choice.chosen.invited}" none="{tr('guild.candidates.nobody-invited')}" />
+    <row class="acts">
+      <input id="guild-invite" value="{guild-choice.name}" most="29" prompt="{tr('guild.candidates.name')}" />
+      <guild-act does="invite" why="{guild.why.invite}" icon="letter" />
+      <guild-act does="uninvite" why="{guild.why.uninvite}" icon="no" />
+      <box class="between" />
+      <guild-turn list="{guild.invited}" value="{guild-choice.page.invited}" />
+    </row>
+  </frame>
+  <frame class="half" caption="{tr('guild.candidates.applied')}">
+    <guild-faces list="{guild.applied}" chosen="{guild-choice.chosen.applied}" none="{tr('guild.candidates.nobody-applied')}" />
+    <text-area class="message" text="{guild.application}" />
+    <row class="acts">
+      <guild-act does="accept" why="{guild.why.accept}" icon="yes" />
+      <guild-act does="reject" why="{guild.why.reject}" icon="no" />
+      <box class="between" />
+      <guild-turn list="{guild.applied}" value="{guild-choice.page.applied}" />
+    </row>
+  </frame>
+</component>

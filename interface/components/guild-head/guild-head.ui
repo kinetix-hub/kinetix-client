@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What everybody can know of a guild, in two columns. -->
+<component name="guild-head" props="of">
+  <emblem of="{of.emblem}" />
+  <column class="first">
+    <label class="title" text="{of.name}" />
+    <row class="pair"><label class="what" text="{tr('guild.head.leader')}" /><label class="value" text="{of.leader}" /></row>
+    <row class="pair" if="{of.hall}"><label class="what" text="{tr('guild.head.hall')}" /><label class="value" text="{of.hall}" /></row>
+  </column>
+  <column class="second">
+    <row class="pair"><label class="what" text="{tr('guild.head.founded')}" /><label class="value" text="{of.founded}" /></row>
+    <row class="pair"><label class="what" text="{tr('guild.head.members')}" /><label class="value" text="{tr('guild.head.size', members: of.members, online: of.online)}" /></row>
+    <row class="pair"><label class="what" text="{tr('guild.head.status')}" /><label class="value" text="{tr('guild.status.' + of.status)}" /></row>
+  </column>
+</component>

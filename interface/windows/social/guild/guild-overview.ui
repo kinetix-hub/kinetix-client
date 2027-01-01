@@ -1,0 +1,32 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The own guild: what its leaders say, the place of the character in it, and what its leadership lacks. -->
+<component name="guild-overview">
+  <guild-head of="{guild.own.page}" />
+  <row class="sides">
+    <column class="left">
+      <frame class="full" caption="{tr('guild.overview.motto')}"><text-area class="long" text="{guild.own.motto}" /></frame>
+      <frame class="full" caption="{tr('guild.overview.description')}"><text-area class="long" text="{guild.own.page.description}" /></frame>
+    </column>
+    <column class="right">
+      <frame caption="{tr('guild.overview.seat')}">
+        <row class="pair"><label class="what" text="{tr('guild.overview.rank')}" /><label class="value" text="{guild.own.rank}" /><guild-mark of="{guild.own.mark}" /></row>
+        <row class="pair"><label class="what" text="{tr('guild.overview.title')}" /><label class="value" text="{guild.own.title}" /></row>
+        <row class="pair"><label class="what" text="{tr('guild.overview.joined')}" /><label class="value" text="{guild.own.joined}" /></row>
+        <row class="pair"><label class="what" text="{tr('guild.overview.bank')}" /><label class="value" text="{number(guild.own.gold)}" /><guild-mark of="coins" /></row>
+        <row class="pair"><label class="what" text="{tr('guild.overview.wars')}" /><label class="value" text="{guild.own.wars}" /></row>
+        <row class="pair"><label class="what" text="{tr('guild.overview.applicants')}" /><label class="value" text="{guild.own.applicants}" /></row>
+        <row class="pair" if="{guild.rules.events == 1}" hint="{guild.own.next-event.title}">
+          <label class="what" text="{tr('guild.overview.next')}" />
+          <label class="value" if="{guild.own.next-event}" text="{guild.own.next-event.at} {guild.own.next-event.title}" />
+          <label class="value" if="{!guild.own.next-event}" text="{tr('guild.overview.no-event')}" />
+        </row>
+        <row class="acts end"><guild-act does="leave" why="{guild.why.leave}" icon="minus" /></row>
+      </frame>
+      <frame class="full" caption="{tr('guild.overview.standing')}">
+        <label class="info" for="line in guild.own.standing" text="{tr(line.key, has: line.has, all: line.all, needed: line.needed, at: line.at)}" />
+        <row class="acts end" if="{guild.own.may-vote}"><guild-act does="vote" icon="yes" /></row>
+      </frame>
+    </column>
+  </row>
+</component>

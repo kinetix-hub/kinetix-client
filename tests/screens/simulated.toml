@@ -10,6 +10,9 @@ version = "0.1.0"
 [examples]
 pile = 40
 items = { sword = { id = 3264, amount = 0, tier = 3 }, coins = { id = 3031, amount = 87, count = "87" } }
+turn = 1
+guild = { name = "Lions of Thais", emblem = { ground = "#00a0d4", tint = "#7f0000", pattern = 1, symbol = 0 }, leader = "Ana da Silva", hall = "Warriors Guildhall", founded = "2026-11-11", members = 48, online = 12, status = "active", description = "We hunt together and help who begins. Everybody is welcome at the guildhall on Fridays.", takes-applications = true }
+emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }
 page = "action"
 pages = ["action", "entry", "organize", "show"]
 held = true
@@ -83,6 +86,270 @@ mission = 12
 order = "name"
 search = ""
 follows = true
+
+[guild]
+is-on = true
+calls = true
+is-member = true
+gold = 1254300
+application = "Hello, I would like to join you. I play in the evenings."
+tabs = [
+    { name = "overview", calls = false }, { name = "members", calls = false }, { name = "candidates", calls = true }, { name = "ranks", calls = false },
+    { name = "bank", calls = false }, { name = "wars", calls = false }, { name = "events", calls = false }, { name = "search", calls = false },
+    { name = "settings", calls = false },
+]
+counts = { motto = 35, description = 87 }
+order = { rank = "down" }
+why = { give-rank = "guild.why.choose-member", hold = "guild.why.choose-member" }
+ranks = [
+    { number = 1, place = 1, mark = "leader", name = "Leader", goal = "never", amount = 0, members = 1 },
+    { number = 2, place = 2, mark = "vice", name = "Vice Leader", goal = "never", amount = 0, members = 2 },
+    { number = 3, place = 3, mark = "member", name = "Veteran", goal = "days", amount = 90, members = 1 },
+    { number = 4, place = 4, mark = "member", name = "Member", goal = "never", amount = 0, members = 2 },
+]
+chosen-event = { number = 2, title = "Hunt in the deep", guild = "Lions of Thais", at = "2027-01-02 20:00", is-public = true, by = "Ana da Silva", text = "We meet at the depot of Thais. Bring ropes, shovels and enough food for two hours." }
+
+[guild.rules]
+level = 8
+premium = 1
+cost = 0
+wars = 1
+events = 1
+applications = 1
+one-office = 1
+vice-leaders = 4
+days-to-form = 14
+maximum-members = 300
+application-days = 30
+minimum-days = 7
+maximum-days = 180
+minimum-kills = 10
+maximum-kills = 1000
+maximum-fee = 1000000000
+war-cost = 10000
+
+[guild.told]
+text = "guild.done.deposit"
+is-good = true
+
+[guild.own]
+motto = "Friday at eight: hunt in the deep."
+gold = 3250000
+rank = "Leader"
+mark = "leader"
+title = "The Founder"
+joined = "2026-11-11"
+wars = 1
+applicants = 2
+may-vote = false
+offer-comment = "The tower is ours."
+next-event = { at = "2027-01-02 20:00", title = "Hunt in the deep" }
+page = { name = "Lions of Thais", emblem = { ground = "#00a0d4", tint = "#7f0000", pattern = 1, symbol = 0 }, leader = "Ana da Silva", hall = "Warriors Guildhall", founded = "2026-11-11", members = 48, online = 12, status = "active", description = "We hunt together and help who begins. Everybody is welcome at the guildhall on Fridays.", takes-applications = true }
+standing = [{ key = "guild.standing.officers", has = 3, all = 5, needed = 4, at = "" }]
+
+[guild.found]
+emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }
+needs = [
+    { name = "level", needed = 8, is-met = true }, { name = "premium", needed = 1, is-met = false }, { name = "cost", needed = 100000, is-met = true },
+]
+
+[guild.invitations]
+is-empty = false
+rows = [{ number = 1, name = "Lions of Thais", emblem = { ground = "#00a0d4", tint = "#7f0000", pattern = 1, symbol = 0 }, at = "2026-12-28" }]
+
+[guild.applications]
+is-empty = false
+rows = [
+    { number = 2, name = "Night Watch", emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }, at = "2026-12-29", message = "Hello!" },
+    { number = 3, name = "Order of the Moon", emblem = { ground = "#204080", tint = "#f0f0f0", pattern = 9, symbol = 38 }, at = "2026-12-20", refused = "2026-12-22", message = "Hello!" },
+]
+
+[guild.wars]
+is-empty = false
+rows = [
+    { number = 1, name = "Night Watch", emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }, score = "34 : 21", limit = 100, ends = "2027-01-20 10:00", fee = 500000, enemy-fee = 750000 },
+]
+
+[guild.offers]
+is-empty = false
+rows = [
+    { number = 2, name = "Order of the Moon", emblem = { ground = "#204080", tint = "#f0f0f0", pattern = 9, symbol = 38 }, days = 30, limit = 100, fee = 100000, enemy-fee = 100000, status = "waits-for-us", comment = "The tower is ours." },
+]
+
+[guild.page]
+name = "Night Watch"
+emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }
+leader = "Joana Prado"
+founded = "2026-12-02"
+members = 17
+online = 3
+status = "lacking"
+description = "We watch over the north of the city."
+
+[guild.page-wars]
+is-empty = true
+rows = []
+
+[guild.members]
+page = 1
+pages = 3
+last = 2
+has-pages = true
+total = 48
+is-empty = false
+rows = [
+    { number = 1, mark = "leader", name = "Ana da Silva", vocation = "elite-knight", level = 412, rank = "Leader", title = "The Founder", at = "2026-11-11", is-online = true, is-leaving = false, may = {} },
+    { number = 2, mark = "vice", name = "Bob", vocation = "master-sorcerer", level = 355, rank = "Vice Leader", title = "", at = "2026-11-12", is-online = true, is-leaving = false, may = {} },
+    { number = 3, mark = "vice", name = "Carla Dourada", vocation = "elder-druid", level = 301, rank = "Vice Leader", title = "Healer", at = "2026-11-13", is-online = false, is-leaving = false, may = {} },
+    { number = 4, mark = "member", name = "Dom Casmurro", vocation = "royal-paladin", level = 250, rank = "Veteran", title = "", at = "2026-11-14", is-online = false, is-leaving = false, may = {} },
+    { number = 5, mark = "member", name = "Eva", vocation = "exalted-monk", level = 98, rank = "Member", title = "", at = "2026-11-15", is-online = true, is-leaving = false, may = {} },
+    { number = 6, mark = "member", name = "Fulano de Tal", vocation = "none", level = 8, rank = "Member", title = "", at = "2026-11-16", is-online = false, is-leaving = true, may = {} },
+]
+
+[guild.page-members]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 6
+is-empty = false
+rows = [
+    { number = 1, mark = "leader", name = "Ana da Silva", vocation = "elite-knight", level = 412, rank = "Leader", title = "The Founder", at = "2026-11-11", is-online = true, is-leaving = false, may = {} },
+    { number = 2, mark = "vice", name = "Bob", vocation = "master-sorcerer", level = 355, rank = "Vice Leader", title = "", at = "2026-11-12", is-online = true, is-leaving = false, may = {} },
+    { number = 3, mark = "vice", name = "Carla Dourada", vocation = "elder-druid", level = 301, rank = "Vice Leader", title = "Healer", at = "2026-11-13", is-online = false, is-leaving = false, may = {} },
+    { number = 4, mark = "member", name = "Dom Casmurro", vocation = "royal-paladin", level = 250, rank = "Veteran", title = "", at = "2026-11-14", is-online = false, is-leaving = false, may = {} },
+    { number = 5, mark = "member", name = "Eva", vocation = "exalted-monk", level = 98, rank = "Member", title = "", at = "2026-11-15", is-online = true, is-leaving = false, may = {} },
+    { number = 6, mark = "member", name = "Fulano de Tal", vocation = "none", level = 8, rank = "Member", title = "", at = "2026-11-16", is-online = false, is-leaving = true, may = {} },
+]
+
+[guild.guilds]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { number = 1, name = "Lions of Thais", emblem = { ground = "#00a0d4", tint = "#7f0000", pattern = 1, symbol = 0 }, status = "active", members = 48, online = 12, takes-applications = true },
+    { number = 2, name = "Night Watch", emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }, status = "lacking", members = 17, online = 3, takes-applications = false },
+    { number = 3, name = "Order of the Moon", emblem = { ground = "#204080", tint = "#f0f0f0", pattern = 9, symbol = 38 }, status = "forming", members = 4, online = 1, takes-applications = true },
+]
+
+[guild.invited]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { number = 1, name = "Gil Vicente", vocation = "knight", level = 45, is-online = true, at = "2026-12-21" },
+]
+
+[guild.applied]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { number = 1, name = "Helena", vocation = "druid", level = 77, is-online = true, at = "2026-12-21" },
+    { number = 2, name = "Iago Torres", vocation = "monk", level = 23, is-online = false, at = "2026-12-22" },
+]
+
+[guild.news]
+page = 1
+pages = 3
+last = 2
+has-pages = true
+total = 3
+is-empty = false
+rows = [
+    { kind = 20, mark = "sword", at = "2026-12-28 20:15", who = "Ana da Silva", whom = "Night Watch", gold = 0, detail = "" },
+    { kind = 14, mark = "deposit", at = "2026-12-28 21:15", who = "Bob", whom = "", gold = 250000, detail = "" },
+    { kind = 11, mark = "up", at = "2026-12-28 22:15", who = "Ana da Silva", whom = "Dom Casmurro", gold = 0, detail = "Veteran" },
+    { kind = 2, mark = "plus", at = "2026-12-28 23:15", who = "Eva", whom = "", gold = 0, detail = "" },
+    { kind = 1, mark = "flag", at = "2026-12-28 24:15", who = "Ana da Silva", whom = "", gold = 0, detail = "" },
+]
+
+[guild.events]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { number = 1, has-begun = true, at = "2027-01-01 20:00", title = "Meeting at the guildhall", guild = "Lions of Thais", is-public = false, by = "Ana da Silva", text = "" },
+    { number = 2, has-begun = false, at = "2027-01-02 20:00", title = "Hunt in the deep", guild = "Lions of Thais", is-public = true, by = "Ana da Silva", text = "" },
+]
+
+[guild.public-events]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { number = 1, has-begun = true, at = "2027-01-01 20:00", title = "Meeting at the guildhall", guild = "Lions of Thais", is-public = false, by = "Ana da Silva", text = "" },
+    { number = 2, has-begun = false, at = "2027-01-02 20:00", title = "Hunt in the deep", guild = "Lions of Thais", is-public = true, by = "Ana da Silva", text = "" },
+    { number = 3, has-begun = false, at = "2027-01-03 20:00", title = "Race to Ankrahmun", guild = "Night Watch", is-public = true, by = "Ana da Silva", text = "" },
+]
+
+[guild.past-wars]
+page = 1
+pages = 1
+last = 0
+has-pages = false
+total = 3
+is-empty = false
+rows = [
+    { name = "Red Roses", score = "100 : 64", result = "won", how = "kills", prize = 2000000, from = "2026-10-01", until = "2026-10-29" },
+]
+
+[guild.question]
+kind = "pick"
+about = "give-rank"
+name = "Dom Casmurro"
+guild = "Lions of Thais"
+gold = 0
+most = 30
+goals = ["never", "days", "level", "points"]
+rows = [{ number = 3, name = "Veteran" }, { number = 4, name = "Member" }]
+
+[guild.event]
+is-change = false
+until = "guild.until.in-days"
+count = 3
+minutes = 0
+
+[guild.war]
+is-answer = false
+
+[guild.emblem]
+chosen = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }
+patterns = [{ number = 1, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 0 } }, { number = 2, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 1 } }, { number = 3, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 2 } }, { number = 4, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 3 } }, { number = 5, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 4 } }, { number = 6, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5 } }, { number = 7, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 6 } }, { number = 8, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 7 } }, { number = 9, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 8 } }, { number = 10, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 9 } }, { number = 11, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 10 } }, { number = 12, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 11 } }, { number = 13, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 12 } }, { number = 14, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 13 } }, { number = 15, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 14 } }, { number = 16, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 15 } }, { number = 17, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 16 } }, { number = 18, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 17 } }, { number = 19, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 18 } }, { number = 20, emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 19 } }]
+symbols = [{ number = 0, name = "guild.figures.none" }, { number = 1, cell = 0 }, { number = 2, cell = 1 }, { number = 3, cell = 2 }, { number = 4, cell = 3 }, { number = 5, cell = 4 }, { number = 6, cell = 5 }, { number = 7, cell = 6 }, { number = 8, cell = 7 }, { number = 9, cell = 8 }, { number = 10, cell = 9 }, { number = 11, cell = 10 }, { number = 12, cell = 11 }, { number = 13, cell = 12 }, { number = 14, cell = 13 }, { number = 15, cell = 14 }, { number = 16, cell = 15 }, { number = 17, cell = 16 }, { number = 18, cell = 17 }, { number = 19, cell = 18 }, { number = 20, cell = 19 }, { number = 21, cell = 20 }, { number = 22, cell = 21 }, { number = 23, cell = 22 }, { number = 24, cell = 23 }, { number = 25, cell = 24 }, { number = 26, cell = 25 }, { number = 27, cell = 26 }, { number = 28, cell = 27 }, { number = 29, cell = 28 }, { number = 30, cell = 29 }, { number = 31, cell = 30 }, { number = 32, cell = 31 }, { number = 33, cell = 32 }, { number = 34, cell = 33 }, { number = 35, cell = 34 }, { number = 36, cell = 35 }, { number = 37, cell = 36 }, { number = 38, cell = 37 }, { number = 39, cell = 38 }, { number = 40, cell = 39 }, { number = 41, cell = 40 }, { number = 42, cell = 41 }, { number = 43, cell = 42 }, { number = 44, cell = 43 }, { number = 45, cell = 44 }, { number = 46, cell = 45 }]
+colors = [{ number = 0, color = "#7ff21e" }, { number = 1, color = "#8deb16" }, { number = 2, color = "#9ae30e" }, { number = 3, color = "#a8da09" }, { number = 4, color = "#b5d004" }, { number = 5, color = "#c1c501" }, { number = 6, color = "#cdb900" }, { number = 7, color = "#d8ac00" }, { number = 8, color = "#e19e01" }, { number = 9, color = "#e99005" }, { number = 10, color = "#f08209" }, { number = 11, color = "#f67410" }, { number = 12, color = "#fa6617" }, { number = 13, color = "#fc5920" }, { number = 14, color = "#fd4b2a" }, { number = 15, color = "#fd3f35" }, { number = 16, color = "#fb3341" }, { number = 17, color = "#f7284e" }, { number = 18, color = "#f21e5b" }, { number = 19, color = "#eb1669" }, { number = 20, color = "#e30e77" }, { number = 21, color = "#da0985" }, { number = 22, color = "#d00493" }, { number = 23, color = "#c501a1" }, { number = 24, color = "#b900ae" }, { number = 25, color = "#ac00bb" }, { number = 26, color = "#9e01c7" }, { number = 27, color = "#9005d2" }, { number = 28, color = "#8209dc" }, { number = 29, color = "#7410e5" }, { number = 30, color = "#6617ed" }, { number = 31, color = "#5920f3" }, { number = 32, color = "#4b2af8" }, { number = 33, color = "#3f35fb" }, { number = 34, color = "#3341fd" }, { number = 35, color = "#284efd" }, { number = 36, color = "#1e5bfc" }, { number = 37, color = "#1669f9" }, { number = 38, color = "#0e77f5" }, { number = 39, color = "#0985ef" }, { number = 40, color = "#0493e8" }, { number = 41, color = "#01a1e0" }, { number = 42, color = "#00aed6" }, { number = 43, color = "#00bbcb" }, { number = 44, color = "#01c7bf" }, { number = 45, color = "#05d2b3" }, { number = 46, color = "#09dca6" }, { number = 47, color = "#10e598" }, { number = 48, color = "#17ed8a" }, { number = 49, color = "#20f37c" }, { number = 50, color = "#2af86e" }, { number = 51, color = "#35fb60" }, { number = 52, color = "#41fd53" }, { number = 53, color = "#4efd46" }, { number = 54, color = "#5bfc39" }, { number = 55, color = "#69f92e" }, { number = 56, color = "#77f524" }, { number = 57, color = "#85ef1a" }, { number = 58, color = "#93e812" }, { number = 59, color = "#a1e00c" }, { number = 60, color = "#aed606" }, { number = 61, color = "#bbcb03" }, { number = 62, color = "#c7bf00" }, { number = 63, color = "#d2b300" }, { number = 64, color = "#dca600" }, { number = 65, color = "#e59803" }, { number = 66, color = "#ed8a07" }, { number = 67, color = "#f37c0c" }, { number = 68, color = "#f86e13" }, { number = 69, color = "#fb601b" }, { number = 70, color = "#fd5324" }, { number = 71, color = "#fd462f" }, { number = 72, color = "#fc393a" }, { number = 73, color = "#f92e47" }, { number = 74, color = "#f52454" }, { number = 75, color = "#ef1a61" }, { number = 76, color = "#e8126f" }, { number = 77, color = "#e00c7d" }, { number = 78, color = "#d6068b" }, { number = 79, color = "#cb0399" }, { number = 80, color = "#bf00a7" }, { number = 81, color = "#b300b4" }, { number = 82, color = "#a600c0" }, { number = 83, color = "#9803cc" }, { number = 84, color = "#8a07d7" }, { number = 85, color = "#7c0ce0" }, { number = 86, color = "#6e13e9" }, { number = 87, color = "#601bf0" }, { number = 88, color = "#5324f5" }, { number = 89, color = "#462ffa" }, { number = 90, color = "#393afc" }, { number = 91, color = "#2e47fd" }, { number = 92, color = "#2454fd" }, { number = 93, color = "#1a61fb" }, { number = 94, color = "#126ff8" }, { number = 95, color = "#0c7df3" }, { number = 96, color = "#068bec" }, { number = 97, color = "#0399e4" }, { number = 98, color = "#00a7db" }, { number = 99, color = "#00b4d1" }, { number = 100, color = "#00c0c6" }, { number = 101, color = "#03ccba" }, { number = 102, color = "#07d7ad" }, { number = 103, color = "#0ce0a0" }, { number = 104, color = "#13e992" }, { number = 105, color = "#1bf084" }, { number = 106, color = "#24f576" }, { number = 107, color = "#2ffa68" }, { number = 108, color = "#3afc5a" }, { number = 109, color = "#47fd4d" }, { number = 110, color = "#54fd40" }, { number = 111, color = "#61fb34" }, { number = 112, color = "#6ff829" }, { number = 113, color = "#7df31f" }, { number = 114, color = "#8bec17" }, { number = 115, color = "#99e40f" }, { number = 116, color = "#a7db09" }, { number = 117, color = "#b4d104" }, { number = 118, color = "#c0c601" }, { number = 119, color = "#ccba00" }, { number = 120, color = "#d7ad00" }, { number = 121, color = "#e0a001" }, { number = 122, color = "#e99204" }, { number = 123, color = "#f08409" }, { number = 124, color = "#f5760f" }, { number = 125, color = "#fa6816" }, { number = 126, color = "#fc5a1f" }, { number = 127, color = "#fd4d29" }, { number = 128, color = "#fd4034" }, { number = 129, color = "#fb3440" }, { number = 130, color = "#f8294c" }, { number = 131, color = "#f31f5a" }, { number = 132, color = "#ec1767" }]
+
+[guild-choice]
+tab = "overview"
+search = ""
+member-search = ""
+order = "rank"
+only-open = false
+name = ""
+gold = 0
+chosen = { member = 4, guild = 1, war = 2, event = 2, applied = 1, invited = 1, rank = 3, invitation = 1, application = 2 }
+page = { guilds = 0, members = 0, invited = 0, applied = 0, news = 0, events = 0, public-events = 0, past-wars = 0, page-members = 0 }
+found = { name = "", motto = "", description = "", emblem = 0 }
+settings = { motto = "Friday at eight: hunt in the deep.", description = "We hunt together and help who begins. Everybody is welcome at the guildhall on Fridays." }
+answer = { text = "", pick = 3, goal = "days", amount = 30 }
+emblem = { pattern = 6, first = 20, second = 79, symbol = 35 }
+event = { title = "", text = "", is-public = false, year = 2027, month = 1, day = 4, hour = 20, minute = 0 }
+war = { enemy = "", days = 30, kills = 100, fee = 0, enemy-fee = 0, comment = "" }
 
 [quests]
 orders = ["name", "name-backwards", "done-first", "done-last"]

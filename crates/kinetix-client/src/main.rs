@@ -19,6 +19,7 @@ mod death;
 mod effects;
 mod fight;
 mod game;
+mod guild;
 mod hands;
 mod headless;
 mod hotkeys;

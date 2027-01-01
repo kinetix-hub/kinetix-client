@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The terms of a war: a new one, or others for one that was offered. -->
+<dialog id="guild-war" modal="" title="{tr('guild.war-form.title-' + guild.war.is-answer)}">
+  <row class="line"><label class="what" text="{tr('guild.war-form.enemy')}" />
+    <input class="wide" value="{guild-choice.war.enemy}" most="29" if="{!guild.war.is-answer}" />
+    <label class="wide" text="{guild-choice.war.enemy}" if="{guild.war.is-answer}" />
+  </row>
+  <row class="line"><label class="what" text="{tr('guild.war-form.days')}" />
+    <stepper value="{guild-choice.war.days}" least="{guild.rules.minimum-days}" most="{guild.rules.maximum-days}" />
+    <label text="{tr('guild.war-form.days-range', least: guild.rules.minimum-days, most: guild.rules.maximum-days)}" />
+  </row>
+  <row class="line"><label class="what" text="{tr('guild.war-form.kills')}" />
+    <stepper value="{guild-choice.war.kills}" least="{guild.rules.minimum-kills}" most="{guild.rules.maximum-kills}" />
+    <label text="{tr('guild.war-form.kills-range', least: guild.rules.minimum-kills, most: guild.rules.maximum-kills)}" />
+  </row>
+  <row class="line"><label class="what" text="{tr('guild.war-form.fee')}" />
+    <input class="money" value="{guild-choice.war.fee}" limits="0 {guild.rules.maximum-fee}" />
+    <label text="{tr('guild.war-form.fee-range', gold: number(guild.rules.maximum-fee))}" />
+  </row>
+  <row class="line"><label class="what" text="{tr('guild.war-form.enemy-fee')}" />
+    <input class="money" value="{guild-choice.war.enemy-fee}" limits="0 {guild.rules.maximum-fee}" />
+    <label text="{tr('guild.war-form.fee-range', gold: number(guild.rules.maximum-fee))}" />
+  </row>
+  <label text="{tr('guild.war-form.comment')}" />
+  <text-edit value="{guild-choice.war.comment}" most="{255}" />
+  <label class="info" text="{tr('guild.war-form.info', gold: number(guild.rules.war-cost))}" />
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{guild-choice.do}" to="save-war" disabled="{guild.war.why}" hint="{tr(guild.war.why)}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

@@ -190,6 +190,7 @@ impl Talk {
     pub fn greet(&mut self, session: &mut Session) {
         if !self.has_greeted && session.game.state.map().center().is_some() {
             self.has_greeted = true;
+            session.ask(Order::KnowsExtras);
             let own = session.game.own().and_then(|own| session.game.state.creatures().get(own));
             self.own = own.map(|own| own.name.clone()).unwrap_or_default();
             FIRST_CHANNELS.iter().for_each(|channel| {

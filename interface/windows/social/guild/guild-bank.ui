@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The gold of the guild and what happened in it. -->
+<component name="guild-bank">
+  <frame caption="{tr('guild.bank.account')}">
+    <row class="line"><label class="what" text="{tr('guild.bank.of-guild')}" /><balance class="sum" amount="{guild.own.gold}" coin="gold" /></row>
+    <row class="line"><label class="what" text="{tr('guild.bank.of-you')}" /><balance class="sum" amount="{guild.gold}" coin="bank" /></row>
+    <row class="line">
+      <label class="what" text="{tr('guild.bank.amount')}" /><input class="money" value="{guild-choice.gold}" limits="0 9007199254740991" />
+      <guild-act does="deposit" why="{guild.why.deposit}" icon="deposit" />
+      <guild-act does="withdraw" why="{guild.why.withdraw}" icon="coins" />
+    </row>
+  </frame>
+  <frame class="full" caption="{tr('guild.bank.log')}">
+    <table class="news">
+      <table-head><table-title class="mark" /><table-title class="moment" text="{tr('guild.columns.date')}" /><table-title class="wide" text="{tr('guild.columns.event')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.news.is-empty}" text="{tr('guild.bank.nothing')}" />
+        <table-row for="one in guild.news.rows" hint="{tr('guild.news.' + one.kind, who: one.who, whom: one.whom, gold: number(one.gold), detail: one.detail)}">
+          <table-cell class="mark"><guild-mark of="{one.mark}" /></table-cell><table-cell class="moment" text="{one.at}" />
+          <table-cell class="wide" text="{tr('guild.news.' + one.kind, who: one.who, whom: one.whom, gold: number(one.gold), detail: one.detail)}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="acts"><label text="{tr('guild.bank.kept')}" /><box class="between" /><guild-turn list="{guild.news}" value="{guild-choice.page.news}" /></row>
+  </frame>
+</component>

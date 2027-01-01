@@ -1,0 +1,5 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="guild-mark-example">
+  <row><guild-mark of="leader" /><guild-mark of="vice" /><guild-mark of="member" /><guild-mark of="sword" /></row>
+</component>

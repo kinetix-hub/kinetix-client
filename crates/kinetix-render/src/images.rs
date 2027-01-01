@@ -10,8 +10,8 @@ use crate::RenderError;
 use crate::atlas::Atlas;
 use crate::pictures::{BLOCK, PICTURE, Pictures, halved};
 
-/// Size of the texture of interface images: 8 MB on the graphics card.
-pub(crate) const SIZE: (u32, u32) = (1024, 2048);
+/// Size of the texture of interface images: 10 MB on the graphics card.
+pub(crate) const SIZE: (u32, u32) = (1024, 2560);
 const LARGEST_IMAGE: u32 = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

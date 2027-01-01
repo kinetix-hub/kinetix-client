@@ -1,0 +1,18 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+guild-head {
+  flex-direction: row;
+  flex-shrink: 0;
+  padding: 7px;
+  gap: var(--margin-unrelated);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+guild-head > column { gap: var(--margin-related); min-width: 0; }
+guild-head > .first { flex: 1; }
+guild-head > .second { width: 300px; }
+guild-head .title { color: var(--text-highlight); white-space: nowrap; text-overflow: ellipsis; }
+guild-head .pair { gap: var(--margin-related); }
+guild-head .second > .pair > .what { width: 110px; text-align: right; }
+guild-head .value { min-width: 0; white-space: nowrap; text-overflow: ellipsis; color: var(--text-highlight); }

@@ -1,0 +1,50 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the own guild announced, and what all of them announced for everyone. -->
+<component name="guild-events">
+  <row class="sides">
+    <column class="left">
+      <frame class="full" caption="{tr('guild.events.own')}" if="{guild.is-member}">
+        <table class="own-events">
+          <table-head><table-title class="mark" /><table-title class="moment" text="{tr('guild.columns.begins')}" /><table-title class="wide" text="{tr('guild.columns.event')}" /><table-title class="whom" text="{tr('guild.columns.whom')}" /></table-head>
+          <table-rows>
+            <label class="empty" if="{guild.events.is-empty}" text="{tr('guild.events.none')}" />
+            <table-row class="begun-{one.has-begun}" for="one in guild.events.rows" set="{guild-choice.chosen.event}" to="{one.number}" checked="{one.number == guild-choice.chosen.event}">
+              <table-cell class="mark"><guild-mark of="{'begun-' + one.has-begun}" /></table-cell><table-cell class="moment" text="{one.at}" />
+              <table-cell class="wide" text="{one.title}" /><table-cell class="whom" text="{tr('guild.events.public-' + one.is-public)}" />
+            </table-row>
+          </table-rows>
+        </table>
+        <row class="acts">
+          <guild-act does="announce" why="{guild.why.announce}" icon="plus" />
+          <guild-act does="change-event" why="{guild.why.change-event}" icon="pencil" />
+          <guild-act does="cancel-event" why="{guild.why.cancel-event}" icon="no" />
+          <box class="between" /><guild-turn list="{guild.events}" value="{guild-choice.page.events}" />
+        </row>
+      </frame>
+      <frame class="full" caption="{tr('guild.events.public')}">
+        <table class="public-events">
+          <table-head><table-title class="mark" /><table-title class="moment" text="{tr('guild.columns.begins')}" /><table-title class="wide" text="{tr('guild.columns.event')}" /><table-title class="whom" text="{tr('guild.columns.guild')}" /></table-head>
+          <table-rows>
+            <label class="empty" if="{guild.public-events.is-empty}" text="{tr('guild.events.none')}" />
+            <table-row class="begun-{one.has-begun}" for="one in guild.public-events.rows" set="{guild-choice.chosen.event}" to="{one.number}" checked="{one.number == guild-choice.chosen.event}">
+              <table-cell class="mark"><guild-mark of="{'begun-' + one.has-begun}" /></table-cell><table-cell class="moment" text="{one.at}" />
+              <table-cell class="wide" text="{one.title}" /><table-cell class="whom" text="{one.guild}" />
+            </table-row>
+          </table-rows>
+        </table>
+        <row class="acts" if="{guild.public-events.has-pages}"><box class="between" /><guild-turn list="{guild.public-events}" value="{guild-choice.page.public-events}" /></row>
+      </frame>
+    </column>
+    <frame class="right" caption="{tr('guild.events.one')}">
+      <label class="info" if="{!guild.chosen-event}" text="{tr('guild.events.choose')}" />
+      <label class="event-name" if="{guild.chosen-event}" text="{guild.chosen-event.title}" hint="{guild.chosen-event.title}" />
+      <row class="pair" if="{guild.chosen-event}"><label class="what" text="{tr('guild.events.guild')}" /><label class="value" text="{guild.chosen-event.guild}" /></row>
+      <row class="pair" if="{guild.chosen-event}"><label class="what" text="{tr('guild.events.begins')}" /><label class="value" text="{guild.chosen-event.at}" /></row>
+      <row class="pair" if="{guild.chosen-event}"><label class="what" text="{tr('guild.events.whom')}" /><label class="value" text="{tr('guild.events.public-' + guild.chosen-event.is-public)}" /></row>
+      <row class="pair" if="{guild.chosen-event}"><label class="what" text="{tr('guild.events.by')}" /><label class="value" text="{guild.chosen-event.by}" /></row>
+      <text-area class="long" text="{guild.chosen-event.text}" />
+      <row class="acts"><guild-act does="view-event-guild" why="{guild.why.view-event-guild}" icon="search" /></row>
+    </frame>
+  </row>
+</component>

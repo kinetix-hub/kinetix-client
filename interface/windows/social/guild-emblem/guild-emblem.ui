@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The pattern, both colors and the symbol of a guild, and how they look together. -->
+<dialog id="guild-emblem" modal="" title="{tr('guild.emblem.title')}">
+  <row class="parts">
+    <column class="side">
+      <frame caption="{tr('guild.emblem.pattern')}">
+        <box class="choices">
+          <box class="choice" for="one in guild.emblem.patterns" set="{guild-choice.emblem.pattern}" to="{one.number}" checked="{one.number == guild-choice.emblem.pattern}"><emblem class="small" of="{one.emblem}" through="" /></box>
+        </box>
+      </frame>
+      <frame caption="{tr('guild.emblem.first')}">
+        <box class="colors"><box class="color" for="one in guild.emblem.colors" set="{guild-choice.emblem.first}" to="{one.number}" checked="{one.number == guild-choice.emblem.first}"><box class="paint" style="background-color: {one.color}" through="" /></box></box>
+      </frame>
+      <frame caption="{tr('guild.emblem.second')}">
+        <box class="colors"><box class="color" for="one in guild.emblem.colors" set="{guild-choice.emblem.second}" to="{one.number}" checked="{one.number == guild-choice.emblem.second}"><box class="paint" style="background-color: {one.color}" through="" /></box></box>
+      </frame>
+    </column>
+    <column class="side">
+      <frame class="symbols" caption="{tr('guild.emblem.symbol')}">
+        <box class="choices">
+          <box class="choice" for="one in guild.emblem.symbols" hint="{tr(one.name)}" set="{guild-choice.emblem.symbol}" to="{one.number}" checked="{one.number == guild-choice.emblem.symbol}"><box class="place" through=""><box class="figure" cell="{one.cell}" through="" /></box></box>
+        </box>
+      </frame>
+      <frame caption="{tr('guild.emblem.chosen')}"><row class="result"><emblem of="{guild.emblem.chosen}" /><emblem class="small" of="{guild.emblem.chosen}" /></row></frame>
+    </column>
+  </row>
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{guild-choice.do}" to="save-emblem" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

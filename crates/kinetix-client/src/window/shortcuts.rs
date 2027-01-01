@@ -183,6 +183,7 @@ impl App {
             Deed::ToggleParty => self.battle.toggle_party(&mut self.stage),
             Deed::ToggleSkills => self.toggle_window("skills"),
             Deed::ToggleSpellList => self.toggle_window("spell-list"),
+            Deed::ToggleGuild => self.toggle_window("guild"),
             Deed::ToggleQuestLog => self.toggle_window("quest-log"),
             Deed::ToggleQuestTracker => self.toggle_window("quest-tracker"),
             Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),

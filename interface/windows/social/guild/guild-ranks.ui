@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The ranks, from the highest to the lowest. -->
+<component name="guild-ranks">
+  <label class="info" text="{tr('guild.ranks.info')}" />
+  <table class="ranks">
+    <table-head><table-title class="mark" /><table-title class="place" text="#" /><table-title class="wide" text="{tr('guild.columns.rank')}" /><table-title class="kind" text="{tr('guild.columns.kind')}" /><table-title class="goal" text="{tr('guild.columns.promotion')}" /><table-title class="count" text="{tr('guild.columns.members')}" /></table-head>
+    <table-rows>
+      <table-row for="one in guild.ranks" set="{guild-choice.chosen.rank}" to="{one.number}" checked="{one.number == guild-choice.chosen.rank}">
+        <table-cell class="mark"><guild-mark of="{one.mark}" /></table-cell><table-cell class="place" text="{one.place}" />
+        <table-cell class="wide" text="{one.name}" /><table-cell class="kind" text="{tr('guild.kinds.' + one.mark)}" />
+        <table-cell class="goal" text="{tr('guild.goals-of.' + one.goal, amount: one.amount)}" /><table-cell class="count" text="{one.members}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="acts">
+    <guild-act does="add-rank" why="{guild.why.add-rank}" icon="plus" />
+    <guild-act does="rename-rank" why="{guild.why.rename-rank}" icon="pencil" />
+    <guild-act does="goal" why="{guild.why.goal}" icon="hourglass" />
+    <guild-act does="rank-up" why="{guild.why.rank-up}" icon="up" />
+    <guild-act does="rank-down" why="{guild.why.rank-down}" icon="down" />
+    <guild-act does="remove-rank" why="{guild.why.remove-rank}" icon="no" />
+  </row>
+</component>

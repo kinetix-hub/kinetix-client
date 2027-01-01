@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A button of the window of the guilds. While it cannot be used, `why` is the text that says the reason. -->
+<component name="guild-act" props="does why icon" set="{guild-choice.do}" to="{does}" disabled="{why}" hint="{tr(why)}">
+  <guild-mark of="{icon}" />
+  <label class="text" text="{tr('guild.do.' + does)}" />
+</component>

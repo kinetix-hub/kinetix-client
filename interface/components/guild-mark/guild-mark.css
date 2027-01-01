@@ -1,0 +1,29 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+guild-mark { flex-shrink: 0; }
+guild-mark > .picture { width: 14px; height: 14px; }
+guild-mark > .calendar { background-image: url(components/guild-mark/calendar.png); }
+guild-mark > .coins { background-image: url(components/guild-mark/coins.png); }
+guild-mark > .deposit { background-image: url(components/guild-mark/deposit.png); }
+guild-mark > .down { background-image: url(components/guild-mark/down.png); }
+guild-mark > .flag { background-image: url(components/guild-mark/flag.png); }
+guild-mark > .hourglass { background-image: url(components/guild-mark/hourglass.png); }
+guild-mark > .letter { background-image: url(components/guild-mark/letter.png); }
+guild-mark > .leader { background-image: url(components/guild-mark/leader.png); }
+guild-mark > .member { background-image: url(components/guild-mark/member.png); }
+guild-mark > .minus { background-image: url(components/guild-mark/minus.png); }
+guild-mark > .no { background-image: url(components/guild-mark/no.png); }
+guild-mark > .peace { background-image: url(components/guild-mark/peace.png); }
+guild-mark > .pencil { background-image: url(components/guild-mark/pencil.png); }
+guild-mark > .plus { background-image: url(components/guild-mark/plus.png); }
+guild-mark > .search { background-image: url(components/guild-mark/search.png); }
+guild-mark > .skull { background-image: url(components/guild-mark/skull.png); }
+guild-mark > .sword { background-image: url(components/guild-mark/sword.png); }
+guild-mark > .up { background-image: url(components/guild-mark/up.png); }
+guild-mark > .vice { background-image: url(components/guild-mark/vice.png); }
+guild-mark > .yes { background-image: url(components/guild-mark/yes.png); }
+guild-mark > .met-true { background-image: url(components/guild-mark/yes.png); }
+guild-mark > .met-false { background-image: url(components/guild-mark/no.png); }
+guild-mark > .begun-true { background-image: url(components/guild-mark/hourglass.png); }
+guild-mark > .begun-false { background-image: url(components/guild-mark/calendar.png); }

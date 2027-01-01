@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who was invited or who applied. -->
+<component name="guild-faces" props="list chosen none">
+  <table>
+    <table-head><table-title class="wide" text="{tr('guild.columns.name')}" /><table-title class="vocation" text="{tr('guild.columns.vocation')}" /><table-title class="level" text="{tr('guild.columns.level')}" /><table-title class="presence" text="{tr('guild.columns.status')}" /><table-title class="day" text="{tr('guild.columns.date')}" /></table-head>
+    <table-rows>
+      <label class="empty" if="{list.is-empty}" text="{none}" />
+      <table-row for="one in list.rows" set="{chosen}" to="{one.number}" checked="{one.number == chosen}">
+        <table-cell class="wide" text="{one.name}" /><table-cell class="vocation" text="{tr('guild.vocations.' + one.vocation)}" />
+        <table-cell class="level" text="{one.level}" />
+        <table-cell class="presence online-{one.is-online}" text="{tr('guild.online-' + one.is-online)}" /><table-cell class="day" text="{one.at}" />
+      </table-row>
+    </table-rows>
+  </table>
+</component>

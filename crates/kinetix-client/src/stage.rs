@@ -59,6 +59,7 @@ const WRITABLE: &[&str] = &[
     "market-choice",
     "paper-text",
     "quest-choice",
+    "guild-choice",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
 const MOST_REQUESTS: usize = 64;

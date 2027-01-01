@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Everything with a text to read: what is written on things, and the log of the quests.
+//! Everything with a text to read: what is written on things, the log of the quests and the guilds.
 
 use std::time::Instant;
 
@@ -9,6 +9,7 @@ use kinetix_protocol::{Message, Order};
 use kinetix_script::GameCommand;
 
 use crate::game::Game;
+use crate::guild::Guilds;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
 use crate::quests::Quests;
@@ -18,23 +19,27 @@ use crate::stage::Stage;
 pub struct Books {
     papers: Papers,
     quests: Quests,
+    guilds: Guilds,
 }
 
 impl Books {
     pub fn hear(&mut self, message: &Message, now: Instant) {
         self.papers.hear(message);
         self.quests.hear(message, now);
+        self.guilds.hear(message, now);
     }
 
     /// Reads what this character chose.
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
         self.quests.open(stage, layouts);
+        self.guilds.close(stage);
     }
 
     /// Nothing of who played stays for the next character.
     pub fn close(&mut self, stage: &mut Stage) {
         self.papers.close(stage);
         self.quests.close(stage);
+        self.guilds.close(stage);
     }
 
     /// Does what the windows asked for. `None` when it is not about this.
@@ -45,10 +50,12 @@ impl Books {
     /// Returns what to ask the server for.
     pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
         self.papers.update(&game.appearances, stage);
-        self.quests.update(now, stage, layouts)
+        let mut orders = self.quests.update(now, stage, layouts);
+        orders.extend(self.guilds.update(now, stage));
+        orders
     }
 
     pub fn wake_at(&self) -> Option<Instant> {
-        self.quests.wake_at()
+        [self.quests.wake_at(), self.guilds.wake_at()].into_iter().flatten().min()
     }
 }

@@ -19,14 +19,15 @@
 .store:disabled > .name { color: var(--text-disabled); }
 .chest { width: 19px; height: 16px; background-image: url(shell/button-bar/store.png); }
 
-.fold, .party-list, .quest-tracker, .manage {
+.fold, .party-list, .quest-tracker, .guild, .manage {
   align-items: center;
   justify-content: center;
   border-image-source: url(components/button/normal.png);
   border-image-slice: 1;
   click-sounds: var(--button-sounds);
 }
-.fold:active, .fold:checked, .party-list:active, .party-list:checked, .quest-tracker:active, .quest-tracker:checked, .manage:active {
+.fold:active, .fold:checked, .party-list:active, .party-list:checked, .quest-tracker:active, .quest-tracker:checked,
+.guild:active, .guild:checked, .manage:active {
   border-image-source: url(components/button/pressed.png);
 }
 .fold { width: 42px; height: 20px; }
@@ -39,6 +40,8 @@
 .tool { width: 20px; height: 20px; click-sounds: var(--button-sounds); }
 .party-list > .icon { width: 16px; height: 14px; background-image: url(shell/button-bar/party-list.png); }
 .quest-tracker > .icon { width: 13px; height: 14px; background-image: url(shell/button-bar/quest-tracker.png); }
+.guild > .icon { width: 20px; height: 20px; background-image: url(shell/button-bar/guild.png); }
+.notice { position: absolute; top: 2px; right: 2px; width: 4px; height: 9px; background-image: url(windows/social/guild/notice.png); }
 .manage > .icon { width: 12px; height: 12px; background-image: url(components/button/add.png); }
 .skills { background-image: url(shell/button-bar/skills.png); }
 .skills:active, .skills:checked { background-image: url(shell/button-bar/skills-pressed.png); }

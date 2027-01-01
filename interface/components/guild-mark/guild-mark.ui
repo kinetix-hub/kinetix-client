@@ -1,0 +1,4 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A small picture, by its name: of a rank, of what happened or of a button. -->
+<component name="guild-mark" props="of"><box class="picture {of}" through="" /></component>

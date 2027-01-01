@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The pages of a list, when there is more than one. -->
+<component name="guild-turn" props="list value">
+  <pager if="{list.has-pages}" value="{value}" last="{list.last}" page="{list.page}" pages="{list.pages}" />
+</component>

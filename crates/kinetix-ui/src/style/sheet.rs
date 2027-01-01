@@ -298,6 +298,9 @@ mod tests {
         assert!(errors("a {\n  gap: }").first().unwrap().starts_with("a.css:2: gap: the value is missing"));
         assert!(errors("a { color: #fff;").first().unwrap().contains("without its '}'"));
         assert!(errors("@media print { }").first().unwrap().contains("not supported"));
+        assert!(
+            errors("a { background-tint: #ff0000; }").is_empty() && errors("a { background-tint: 5px; }").len() == 1
+        );
         assert!(errors("a {} \n b }").first().unwrap().starts_with("a.css:2"));
     }
 }

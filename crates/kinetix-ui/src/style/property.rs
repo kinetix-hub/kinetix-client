@@ -23,6 +23,7 @@ pub const NAMES: &[&str] = &[
     "background-image",
     "background-position",
     "background-repeat",
+    "background-tint",
     "border-color",
     "border-image-repeat",
     "border-image-slice",
@@ -347,6 +348,7 @@ fn look(name: &str, tokens: &[Token]) -> Result<Setter, String> {
         "selection-color" => color(tokens).and_then(|color| set(move |style| style.selection = color)),
         "prompt-color" => color(tokens).and_then(|color| set(move |style| style.prompt = color)),
         "border-color" => color(tokens).and_then(|color| set(move |style| style.border_color = color)),
+        "background-tint" => color(tokens).and_then(|color| set(move |style| style.background_tint = color)),
         "background-image" => {
             let image = image(single(tokens)?)?;
             set(move |style| style.background_image.clone_from(&image))

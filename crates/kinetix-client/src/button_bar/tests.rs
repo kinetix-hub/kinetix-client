@@ -59,8 +59,13 @@ impl Client {
 #[test]
 fn each_button_does_what_a_key_does() {
     let mut client = Client::new();
+    client.stage.change("guild.is-on", false.into());
+    client.update();
+    assert!(client.stage.click("#button-bar .guild").is_none(), "only where there are guilds");
+    client.stage.change("guild.is-on", true.into());
+    client.update();
     let buttons = names(&client.stage.value(SHOWN));
-    assert_eq!(buttons.len(), 9);
+    assert_eq!(buttons.len(), 10);
     for button in &buttons {
         client.asked();
         client.click(&format!("#button-bar .{button}"));

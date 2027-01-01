@@ -1,0 +1,21 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+#guild-page { width: 620px; }
+#guild-page > .content { gap: var(--margin-unrelated); }
+text-area { height: 62px; flex-shrink: 0; }
+.people { height: 200px; }
+.fights { height: 90px; }
+.people > .content, .fights > .content, table { flex: 1; min-height: 0; }
+.turn { justify-content: end; }
+.empty { padding: 2px; color: var(--text-disabled); }
+.mark { width: 20px; align-items: center; justify-content: center; }
+.wide { flex: 1; min-width: 0; }
+.rank { width: 130px; }
+.vocation { width: 110px; }
+.level { width: 50px; }
+.presence { width: 66px; }
+.score { width: 80px; }
+.moment { width: 125px; }
+.online-true { color: var(--text-better); }
+.answers { justify-content: end; gap: var(--margin-related); }

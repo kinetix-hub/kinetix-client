@@ -1,0 +1,27 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The form of a new guild, and what it takes to found one. -->
+<component name="guild-found">
+  <row class="sides">
+    <frame class="left" caption="{tr('guild.found.new')}">
+      <row class="line"><label class="what" text="{tr('guild.found.name')}" /><input class="field" value="{guild-choice.found.name}" most="29" /></row>
+      <row class="line"><label class="what" text="{tr('guild.found.emblem')}" /><emblem of="{guild.found.emblem}" /><guild-act does="choose-emblem" icon="flag" /></row>
+      <label text="{tr('guild.found.motto')}" />
+      <text-edit class="motto" value="{guild-choice.found.motto}" most="{255}" />
+      <label text="{tr('guild.found.description')}" />
+      <text-edit class="long" value="{guild-choice.found.description}" most="{500}" />
+    </frame>
+    <column class="right">
+      <frame class="full" caption="{tr('guild.found.needs')}">
+        <row class="need" for="need in guild.found.needs">
+          <guild-mark of="{'met-' + need.is-met}" /><label text="{tr('guild.needs.' + need.name, needed: number(need.needed))}" />
+        </row>
+        <label class="info" if="{!(guild.rules.vice-leaders == 0)}"
+          text="{tr('guild.found.vices', days: guild.rules.days-to-form, needed: guild.rules.vice-leaders)}" />
+        <label class="info" text="{tr('guild.found.forever')}" />
+        <label class="info" if="{guild.rules.one-office == 1}" text="{tr('guild.found.one-office')}" />
+      </frame>
+      <button class="gold" set="{guild-choice.do}" to="found" disabled="{guild.why.found}" hint="{tr(guild.why.found)}" text="{tr('guild.do.found')}" />
+    </column>
+  </row>
+</component>

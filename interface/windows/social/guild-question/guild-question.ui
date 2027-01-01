@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is asked before something is done to a guild, or the answer that it needs: a text, one of a list or a goal. -->
+<dialog id="guild-question" modal="" title="{tr('guild.questions.' + guild.question.about + '-title')}">
+  <label class="asked" text="{tr('guild.questions.' + guild.question.about, name: guild.question.name, guild: guild.question.guild, gold: number(guild.question.gold))}" />
+  <label class="asked" if="{guild.question.kind == 'name'}" text="{tr('guild.questions.type-name', guild: guild.question.guild)}" />
+  <input value="{guild-choice.answer.text}" most="29" if="{guild.question.kind == 'name'}" />
+  <input value="{guild-choice.answer.text}" most="30" if="{guild.question.kind == 'text'}" />
+  <text-edit value="{guild-choice.answer.text}" most="{255}" if="{guild.question.kind == 'long'}" />
+  <column class="rows" if="{guild.question.kind == 'pick'}">
+    <row class="row" for="one in guild.question.rows" set="{guild-choice.answer.pick}" to="{one.number}" checked="{one.number == guild-choice.answer.pick}">
+      <label text="{one.name}" if="{one.name}" /><label text="{tr(one.key)}" if="{one.key}" />
+    </row>
+  </column>
+  <row class="goal" if="{guild.question.kind == 'goal'}">
+    <select value="{guild-choice.answer.goal}" items="{guild.question.goals}" texts="guild.goals" />
+    <stepper value="{guild-choice.answer.amount}" least="{1}" most="{99999}" if="{!(guild-choice.answer.goal == 'never')}" />
+  </row>
+  <separator />
+  <row class="answers">
+    <button id="ok" set="{guild-choice.do}" to="answer" disabled="{guild.why.answer}" hint="{tr(guild.why.answer)}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

@@ -1,0 +1,28 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+guild-act {
+  flex-direction: row;
+  width: 106px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0 4px;
+  gap: 2px;
+  align-items: center;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+guild-act:active { border-image-source: url(components/button/pressed.png); }
+guild-act > .text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 8px;
+  line-height: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-button);
+}
+guild-act:disabled > .text { color: var(--text-disabled); }
+guild-act:disabled > guild-mark { opacity: 0.4; }

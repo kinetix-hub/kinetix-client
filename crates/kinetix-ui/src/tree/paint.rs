@@ -112,7 +112,7 @@ impl Interface {
                 scale: self.scale,
                 shift: Point { x: -x, y: -y },
                 is_stretched: false,
-                tint,
+                tint: style.background_tint.faded(opacity),
             };
             if !style.background_repeat || cell.0.is_some() {
                 // The image starts at the position, which is negative to show a later part of it.

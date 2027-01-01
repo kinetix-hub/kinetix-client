@@ -1,11 +1,15 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
+mod guild;
+
 use kinetix_core::{Direction, Position, Way};
 
 use crate::bytes::Output;
 use crate::message::{OfferId, OfferPage, Tactics};
 use crate::session::LEAVE;
+
+pub use guild::GuildRequest;
 
 /// How far something said in the open is heard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -216,6 +220,10 @@ pub enum Order {
     /// Asks for the message of the guild, to write another.
     AskGuildMessage,
     WriteGuildMessage(String),
+    /// Says that the client understands what only our server sends.
+    KnowsExtras,
+    /// Something of the window of the guilds, which only our server has.
+    AskGuild(GuildRequest),
     AskQuests,
     /// Asks for the missions of a quest.
     AskMissions(u16),
@@ -364,6 +372,11 @@ const MOST_STEPS: usize = 127;
 /// More things than a list of loot can have.
 pub const MOST_IN_LOOT_LIST: usize = 2000;
 
+/// Of what only our server understands: what the client says it knows, and the guilds.
+const KNOWS: u8 = 0;
+/// Who the client says it is.
+const NAME: &str = "Kinetix";
+pub(crate) const GUILDS: u8 = 233;
 /// How many missions can be counted.
 const MOST_FOLLOWED: usize = 255;
 
@@ -452,6 +465,8 @@ impl Order {
             Self::WritePaper { number, text } => code(0x89).u32(*number).text(text),
             Self::AskGuildMessage => code(0x9B),
             Self::WriteGuildMessage(text) => code(0x9C).text(text),
+            Self::KnowsExtras => code(0x32).u8(KNOWS).text(NAME),
+            Self::AskGuild(request) => code(0x32).u8(GUILDS).text(request.as_str()),
             Self::AskQuests => code(0xF0),
             Self::AskMissions(quest) => code(0xF1).u16(*quest),
             Self::FollowMissions { missions, new, lets_go } => {

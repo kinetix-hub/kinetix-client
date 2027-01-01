@@ -20,6 +20,7 @@ beside it.
 | `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
+| `pager` | the buttons that turn the pages of a list | `value`: path of the page, from 0 to `last`; `page` and `pages`: what is read between the buttons |
 | `search` | a field with a button that erases it | `value`: path |
 | `text-area` | a long text that scrolls | `text` |
 | `text-edit` | a long text that is written, and scrolls | `value`: path, `most`: `most="{200}"`, `fixed`: only to read and copy |
@@ -43,6 +44,9 @@ beside it.
 | `combat-controls` | how the character fights, beside the inventory | `small`: in one line |
 | `spell-icon` | the picture of a spell, or of a kind of spell with `class="group"` | `icon`: its number |
 | `passive-icon` | the picture of what helps the character by itself | `icon`: its place in the image, from 0 |
+| `emblem` | the emblem of a guild, half as large with `class="small"` | `of`: path of an emblem |
+| `guild-mark` | a small picture of what happens in a guild | `of`: `calendar`, `coins`, `deposit`, `down`, `flag`, `hourglass`, `leader`, `letter`, `member`, `minus`, `no`, `peace`, `pencil`, `plus`, `search`, `skull`, `sword`, `up`, `vice` or `yes` |
+| `guild-head` | what everybody can know of a guild | `of`: path of a guild, as `guild.own.page` |
 | `map-mark-icon` | the picture of a mark of the small map | `icon`: its number, from 0 to 39; `new`: with a light behind it |
 | `action-bar` | a bar with buttons that do something | `of`: path of the bar; `side`; `back`, `forward`, `start` and `end`: the icons of its ends |
 | `action-button` | one of those buttons | `of`: path of the button |

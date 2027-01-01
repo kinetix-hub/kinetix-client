@@ -1,0 +1,37 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Another guild: what it says of itself, who is in it and the wars that it is in. -->
+<dialog id="guild-page" modal="" title="{guild.page.name}">
+  <guild-head of="{guild.page}" />
+  <text-area text="{guild.page.description}" if="{guild.page.description}" />
+  <label class="empty" text="{tr('guild.page.no-description')}" if="{!guild.page.description}" />
+  <frame class="people" caption="{tr('guild.page.members')}">
+    <table>
+      <table-head><table-title class="mark" /><table-title class="wide" text="{tr('guild.columns.name')}" /><table-title class="rank" text="{tr('guild.columns.rank')}" /><table-title class="vocation" text="{tr('guild.columns.vocation')}" /><table-title class="level" text="{tr('guild.columns.level')}" /><table-title class="presence" text="{tr('guild.columns.status')}" /></table-head>
+      <table-rows>
+        <table-row for="one in guild.page-members.rows">
+          <table-cell class="mark"><guild-mark of="{one.mark}" /></table-cell><table-cell class="wide" text="{one.name}" />
+          <table-cell class="rank" text="{one.rank}" /><table-cell class="vocation" text="{tr('guild.vocations.' + one.vocation)}" />
+          <table-cell class="level" text="{one.level}" /><table-cell class="presence online-{one.is-online}" text="{tr('guild.online-' + one.is-online)}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="turn" if="{guild.page-members.has-pages}"><guild-turn list="{guild.page-members}" value="{guild-choice.page.page-members}" /></row>
+  </frame>
+  <frame class="fights" caption="{tr('guild.page.wars')}" if="{guild.rules.wars == 1}">
+    <table>
+      <table-head><table-title class="wide" text="{tr('guild.columns.enemy')}" /><table-title class="score" text="{tr('guild.columns.score')}" /><table-title class="score" text="{tr('guild.columns.limit')}" /><table-title class="moment" text="{tr('guild.columns.ends')}" /></table-head>
+      <table-rows>
+        <label class="empty" if="{guild.page-wars.is-empty}" text="{tr('guild.page.no-wars')}" />
+        <table-row for="one in guild.page-wars.rows">
+          <table-cell class="wide" text="{one.name}" /><table-cell class="score" text="{one.score}" /><table-cell class="score" text="{one.limit}" /><table-cell class="moment" text="{one.ends}" />
+        </table-row>
+      </table-rows>
+    </table>
+  </frame>
+  <separator />
+  <row class="answers">
+    <button set="{guild-choice.do}" to="apply-to-page" disabled="{guild.why.apply-to-page}" hint="{tr(guild.why.apply-to-page)}" text="{tr('guild.do.apply')}" if="{!guild.is-member}" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

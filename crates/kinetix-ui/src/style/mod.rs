@@ -26,6 +26,8 @@ pub struct Style {
     pub background_image: Option<Arc<str>>,
     pub background_position: (f32, f32),
     pub background_repeat: bool,
+    /// What each point of the image is multiplied by.
+    pub background_tint: Color,
     pub border_color: Color,
     /// Image whose corners stay whole while sides and middle repeat.
     pub border_image: Option<Arc<str>>,
@@ -113,6 +115,7 @@ impl Style {
             background_image: None,
             background_position: (0.0, 0.0),
             background_repeat: true,
+            background_tint: Color::WHITE,
             border_color: Color::TRANSPARENT,
             border_image: None,
             border_slice: [0.0; 4],

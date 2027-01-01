@@ -69,11 +69,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 input.skip(groups.into())?;
             }
             0xD3 => input.skip(5)?,
-            // Something for scripts, which only our server sends.
-            0x32 => {
-                input.skip(1)?;
-                input.text()?;
-            }
             0x77 => input.skip(5)?,
             0xD4 => {
                 for _ in 0..input.u8()? {

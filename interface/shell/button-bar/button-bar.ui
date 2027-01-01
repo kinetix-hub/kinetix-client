@@ -13,7 +13,7 @@
   <row class="tools" if="{layout.button-bar.open}">
     <row class="chosen">
       <box class="tool {button.name}" for="button in button-bar.buttons" checked="{button.is-open}"
-        hint="{tr('button-bar.hint.' + button.name + '-' + button.is-open)}"><box class="icon" through="" /></box>
+        hint="{tr('button-bar.hint.' + button.name + '-' + button.is-open)}"><box class="icon" through="" /><box class="notice" through="" if="{button.calls}" /></box>
     </row>
     <vertical-separator through="" />
     <row class="always">

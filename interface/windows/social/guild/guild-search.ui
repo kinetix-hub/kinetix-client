@@ -1,0 +1,29 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- All the guilds of the world. -->
+<component name="guild-search">
+  <row class="top">
+    <search value="{guild-choice.search}" />
+    <checkbox if="{guild.rules.applications == 1}" text="{tr('guild.search.only-open')}" value="{guild-choice.only-open}" />
+    <box class="between" />
+    <label text="{tr('guild.search.total', guilds: guild.guilds.total)}" />
+  </row>
+  <table class="guilds">
+    <table-head><table-title class="face" /><table-title class="wide" text="{tr('guild.columns.name')}" /><table-title class="count" text="{tr('guild.columns.members')}" /><table-title class="count" text="{tr('guild.columns.online')}" /><table-title class="kind" text="{tr('guild.columns.status')}" /><table-title class="kind" text="{tr('guild.columns.applications')}" /></table-head>
+    <table-rows>
+      <label class="empty" if="{guild.guilds.is-empty}" text="{tr('guild.search.none')}" />
+      <table-row class="tall" for="one in guild.guilds.rows" set="{guild-choice.chosen.guild}" to="{one.number}" checked="{one.number == guild-choice.chosen.guild}">
+        <table-cell class="face"><emblem class="small" of="{one.emblem}" /></table-cell><table-cell class="wide" text="{one.name}" />
+        <table-cell class="count" text="{one.members}" /><table-cell class="count" text="{one.online}" />
+        <table-cell class="kind" text="{tr('guild.status.' + one.status)}" /><table-cell class="kind" text="{tr('guild.takes-' + one.takes-applications)}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <row class="acts">
+    <guild-act does="view-guild" why="{guild.why.view-guild}" icon="search" />
+    <guild-act does="apply" why="{guild.why.apply}" icon="letter" if="{!guild.is-member}" />
+    <guild-act does="declare-on" why="{guild.why.declare-on}" icon="sword" if="{guild.is-member}" />
+    <box class="between" />
+    <guild-turn list="{guild.guilds}" value="{guild-choice.page.guilds}" />
+  </row>
+</component>
