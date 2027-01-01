@@ -1,0 +1,42 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a player wears, and everything that there is to tell of it or of one of its things. -->
+<dialog id="inspect-character" escapes="" title="{tr('inspect.character')}">
+  <row class="inspected">
+    <column class="worn">
+      <row class="places">
+        <column class="places-column" if="{!inspect.character.shows-outfit}">
+          <large-slot of="{inspect.character.slots.neck}" name="neck" />
+          <large-slot of="{inspect.character.slots.left-hand}" name="left-hand" />
+          <large-slot of="{inspect.character.slots.finger}" name="finger" />
+        </column>
+        <column class="places-column" if="{!inspect.character.shows-outfit}">
+          <large-slot of="{inspect.character.slots.head}" name="head" />
+          <large-slot of="{inspect.character.slots.torso}" name="torso" />
+          <large-slot of="{inspect.character.slots.legs}" name="legs" />
+          <large-slot of="{inspect.character.slots.feet}" name="feet" />
+        </column>
+        <column class="places-column" if="{!inspect.character.shows-outfit}">
+          <large-slot of="{inspect.character.slots.back}" name="back" />
+          <large-slot of="{inspect.character.slots.right-hand}" name="right-hand" />
+          <large-slot of="{inspect.character.slots.hip}" name="hip" />
+        </column>
+        <box class="figure" if="{inspect.character.shows-outfit}"><item of="{inspect.character.look}" /></box>
+      </row>
+      <row class="views"><inspect-turn shows-outfit="{inspect.character.shows-outfit}" value="{inspect-choice.turn}" /></row>
+    </column>
+    <column class="told">
+      <row class="head">
+        <label class="inspecting" text="{tr('inspect.inspecting', name: inspect.character.name)}" />
+        <imbuement-icon for="icon in inspect.character.imbuements" of="{icon}" />
+      </row>
+      <text-area text="{inspect.character.text}" />
+    </column>
+  </row>
+  <separator />
+  <row class="bottom">
+    <box class="copy" set="{inspect-choice.copy}" to="character" hint="{tr('inspect.copy')}" />
+    <box class="between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

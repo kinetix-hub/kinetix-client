@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A place of the body, twice as large as in the inventory. Only what is worn can be chosen. -->
+<component name="large-slot" props="of name">
+  <box class="empty of-{name}" if="{!of}" />
+  <box class="thing" set="{inspect-choice.slot}" to="{name}" checked="{inspect.character.chosen == name}" if="{of}">
+    <large-thing of="{of}" />
+    <label class="count" text="{of.count}" if="{of.count}" />
+  </box>
+</component>

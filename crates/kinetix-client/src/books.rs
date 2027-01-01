@@ -11,6 +11,7 @@ use kinetix_script::GameCommand;
 use crate::cyclopedia::Cyclopedia;
 use crate::game::Game;
 use crate::guild::Guilds;
+use crate::inspect::Inspections;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
 use crate::quests::Quests;
@@ -22,6 +23,7 @@ pub struct Books {
     quests: Quests,
     guilds: Guilds,
     cyclopedia: Cyclopedia,
+    inspections: Inspections,
 }
 
 impl Books {
@@ -30,6 +32,7 @@ impl Books {
         self.quests.hear(message, now);
         self.guilds.hear(message, now);
         self.cyclopedia.hear(message);
+        self.inspections.hear(message);
     }
 
     /// Reads what this character chose.
@@ -44,6 +47,7 @@ impl Books {
         self.papers.close(stage);
         self.quests.close(stage);
         self.cyclopedia.close(stage);
+        self.inspections.close(stage);
         self.guilds.close(stage);
     }
 
@@ -55,6 +59,7 @@ impl Books {
     /// Returns what to ask the server for.
     pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
         self.papers.update(&game.appearances, stage);
+        self.inspections.update(&game.appearances, stage);
         let mut orders = self.quests.update(now, stage, layouts);
         orders.extend(self.guilds.update(now, stage));
         orders.extend(self.cyclopedia.update(now, game, stage, layouts));

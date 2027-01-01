@@ -1,0 +1,7 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+inspect-turn { width: 33px; height: 33px; flex-shrink: 0; }
+inspect-turn > icon-button { width: 33px; height: 33px; }
+inspect-turn > icon-button > .icon.player { width: 30px; height: 28px; background-image: url(components/inspect-turn/player.png); }
+inspect-turn > icon-button > .icon.equipment { width: 32px; height: 28px; background-image: url(components/inspect-turn/equipment.png); }

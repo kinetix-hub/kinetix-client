@@ -1,0 +1,21 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Everything that there is to tell of a thing. The server may tell of more than one. -->
+<dialog id="inspect-object" escapes="" title="{tr('inspect.object')}">
+  <column class="all">
+    <column class="one" for="thing in inspect.things">
+      <row class="head">
+        <box class="what"><large-thing of="{thing.picture}" /></box>
+        <label class="inspecting" text="{tr('inspect.inspecting', name: thing.name)}" />
+        <imbuement-icon for="icon in thing.imbuements" of="{icon}" />
+      </row>
+      <text-area text="{thing.text}" />
+    </column>
+  </column>
+  <separator />
+  <row class="bottom">
+    <box class="copy" set="{inspect-choice.copy}" to="things" hint="{tr('inspect.copy')}" />
+    <box class="between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

@@ -8,7 +8,7 @@
     <radio value="{cyclopedia-choice.looks.kind}" option="familiars" text="{tr('character.looks.familiars')}" />
     <select value="{cyclopedia-choice.looks.origin}" items="{of.origins}" texts="{'character.looks.of-' + of.kind}" />
   </row>
-  <column class="looks">
+  <column class="looks-grid">
     <row>
       <column class="look" for="one in of.lines">
         <item of="{one.look}" through="" />

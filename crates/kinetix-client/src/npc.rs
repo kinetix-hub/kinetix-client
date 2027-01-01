@@ -108,6 +108,7 @@ impl Npcs {
                 Order::LeaveNpcs
             }
             GameCommand::LookInShop(item, fluid) => Order::LookInShop(item, fluid),
+            GameCommand::InspectInShop(item, fluid) => Order::LookCloserInShop(item, fluid),
             GameCommand::Buy { ware, amount, ignores_capacity, in_bags } => {
                 Order::Buy { ware, amount, ignores_capacity, in_bags }
             }

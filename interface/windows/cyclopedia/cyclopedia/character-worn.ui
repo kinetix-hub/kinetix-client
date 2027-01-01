@@ -1,0 +1,34 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What the character wears, as the players who look closely at it see it. -->
+<component name="character-worn" props="of">
+  <row class="worn-head">
+    <column class="worn-left">
+      <row class="worn-top">
+        <row class="worn-places" if="{!of.shows-outfit}">
+        <column class="worn-column">
+          <worn-slot of="{of.slots.neck}" name="neck" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.left-hand}" name="left-hand" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.finger}" name="finger" chosen="{of.chosen}" />
+        </column>
+        <column class="worn-column">
+          <worn-slot of="{of.slots.head}" name="head" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.torso}" name="torso" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.legs}" name="legs" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.feet}" name="feet" chosen="{of.chosen}" />
+        </column>
+        <column class="worn-column">
+          <worn-slot of="{of.slots.back}" name="back" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.right-hand}" name="right-hand" chosen="{of.chosen}" />
+          <worn-slot of="{of.slots.hip}" name="hip" chosen="{of.chosen}" />
+        </column>
+        </row>
+        <box class="worn-figure" if="{of.shows-outfit}"><item of="{of.look}" /></box>
+        <inspect-turn shows-outfit="{of.shows-outfit}" value="{cyclopedia-choice.worn.turn}" />
+      </row>
+      <label text="{tr('inspect.inspecting', name: of.name)}" />
+    </column>
+    <row class="worn-magic"><imbuement-icon for="icon in of.imbuements" of="{icon}" /></row>
+  </row>
+  <text-area text="{of.text}" />
+</component>

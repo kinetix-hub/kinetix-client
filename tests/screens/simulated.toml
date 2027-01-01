@@ -9,7 +9,9 @@ version = "0.1.0"
 # What the page with all the components shows and changes.
 [examples]
 pile = 40
-items = { sword = { id = 3264, amount = 0, tier = 3 }, coins = { id = 3031, amount = 87, count = "87" } }
+pressed = false
+imbuements = [{ sheet = "first", cell = 1 }, { sheet = "first", cell = 41 }, { sheet = "second", cell = 15 }]
+items = { sword = { id = 3264, amount = 0, tier = 3, large-tier = 2 }, coins = { id = 3031, amount = 87, count = "87" } }
 turn = 1
 guild = { name = "Lions of Thais", emblem = { ground = "#00a0d4", tint = "#7f0000", pattern = 1, symbol = 0 }, leader = "Ana da Silva", hall = "Warriors Guildhall", founded = "2026-11-11", members = 48, online = 12, status = "active", description = "We hunt together and help who begins. Everybody is welcome at the guildhall on Fridays.", takes-applications = true }
 emblem = { ground = "#8c5a1e", tint = "#e0c060", pattern = 5, symbol = 34 }
@@ -457,6 +459,16 @@ menu = [
 ]
 deaths = { page = 1, pages = 3, is-first = true, is-last = false, lines = [{ at = "2026-12-30, 21:14:05", text = "Died at Level 119 by a dragon lord." }, { at = "2026-12-12, 08:02:41", text = "Killed at Level 118 by an elder beholder and a giant spider." }] }
 kills = { page = 1, pages = 1, is-first = true, is-last = true, lines = [{ at = "2026-12-29, 20:10:00", text = "Killed Example Mage.", kind = "justified" }, { at = "2026-12-28, 19:10:00", text = "Killed Example Druid.", kind = "unjustified" }, { at = "2026-12-27, 18:10:00", text = "Killed Example Paladin.", kind = "guild-war" }] }
+
+[cyclopedia.character.worn]
+player = "Aurora Knight"
+name = "Aurora Knight"
+text = "Character Title: Gold Hoarder\nLevel: 120\nVocation: Elite Knight\nOutfit: Knight"
+look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }
+slots = { head = { id = 3385, amount = 0 }, neck = { id = 3572, amount = 0 }, back = { id = 2854, amount = 0 }, torso = { id = 3366, amount = 0 }, right-hand = { id = 3414, amount = 0 }, left-hand = { id = 3296, amount = 0, tier = 3, large-tier = 2 }, legs = { id = 3364, amount = 0 }, hip = { id = 3447, amount = 64, count = "64" } }
+shows-outfit = false
+chosen = ""
+imbuements = []
 
 [cyclopedia.character.bought]
 store-boost = "00:45"
@@ -1214,6 +1226,19 @@ kind = "sort"
 silent = false
 
 # The bars with actions.
+[inspect]
+things = [{ name = "warlord sword", picture = { id = 3296, amount = 0, tier = 3, large-tier = 2 }, text = "Attack: 53\nDefence: 38\nClassification: 4\nTier: 3\nRequired Level: 120\nProfessions: knights\nImbuement Slots: 3\nWeight: 64.00 oz\nDescription: Strong powers flow in this magic sword.", imbuements = [{ sheet = "first", cell = 3 }, { sheet = "first", cell = 48 }, { sheet = "second", cell = 15 }] }]
+
+[inspect.character]
+player = "Aurora Knight"
+name = "Aurora Knight"
+text = "Character Title: Gold Hoarder\nLevel: 120\nVocation: Elite Knight\nOutfit: Knight"
+look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }
+slots = { head = { id = 3385, amount = 0 }, neck = { id = 3572, amount = 0 }, back = { id = 2854, amount = 0 }, torso = { id = 3366, amount = 0 }, right-hand = { id = 3414, amount = 0 }, left-hand = { id = 3296, amount = 0, tier = 3, large-tier = 2 }, legs = { id = 3364, amount = 0 }, hip = { id = 3447, amount = 64, count = "64" } }
+shows-outfit = false
+chosen = ""
+imbuements = []
+
 [examples.actions]
 locked = false
 list = { order = ["III", "II", "I"], parts = [{ look = "full", icon = 0 }, { look = "full", icon = 38, wait = 40, left = "2.0" }, { look = "empty" }] }

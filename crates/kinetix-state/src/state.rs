@@ -243,6 +243,7 @@ impl State {
                 self.creatures.get_mut(own)?.direction = *direction;
             }
             Message::Creature { id, news } => return self.creatures.change(*id, news),
+            Message::Closeness { player, closeness } => self.creatures.get_mut(*player)?.closeness = *closeness,
             Message::WorldLight { level, color } => self.world_light = (*level, *color),
             Message::WorldTime(hour, minute) => self.world_time = (*hour, *minute),
             Message::Player(player) => self.player = *player,
@@ -323,7 +324,6 @@ impl State {
             | Message::Beasts(_)
             | Message::Closer { .. }
             | Message::CloserPlayer { .. }
-            | Message::Closeness(_)
             | Message::Profile(_)
             | Message::Quests(_)
             | Message::Missions { .. }

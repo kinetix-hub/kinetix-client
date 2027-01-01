@@ -27,6 +27,7 @@ mod guild;
 mod hands;
 mod headless;
 mod hotkeys;
+mod inspect;
 mod inventory;
 mod keys;
 mod language;

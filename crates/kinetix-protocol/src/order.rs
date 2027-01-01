@@ -242,6 +242,15 @@ pub enum Order {
     Inspect(InspectRequest),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
+    /// Everything about a thing that is somewhere.
+    LookCloserAt(Spot),
+    /// Everything about what is sold in the shop, and how many of it.
+    LookCloserInShop(u16, u8),
+    /// Everything about something of the trade with a player.
+    LookCloserInTrade {
+        is_theirs: bool,
+        place: u8,
+    },
     AskQuests,
     /// Asks for the missions of a quest.
     AskMissions(u16),
@@ -507,6 +516,9 @@ impl Order {
             Self::Beasts(request) => request.write(),
             Self::Profile { player, page } => page.write(*player),
             Self::Inspect(request) => request.write(),
+            Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
+            Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
+            Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),
             Self::LookCloser(item) => code(0xCD).u8(3).u16(*item).u8(1),
             Self::CancelOffer(offer) => code(0xF7).u32(offer.time).u16(offer.number),
             Self::AcceptOffer(offer, amount) => code(0xF8).u32(offer.time).u16(offer.number).u16(*amount),

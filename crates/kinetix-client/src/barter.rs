@@ -67,6 +67,9 @@ impl Barter {
             // The server closes the window.
             GameCommand::RejectTrade if is_trading => Order::RejectTrade,
             GameCommand::LookInTrade { is_theirs, place } if is_trading => Order::LookInTrade { is_theirs, place },
+            GameCommand::InspectInTrade { is_theirs, place } if is_trading => {
+                Order::LookCloserInTrade { is_theirs, place }
+            }
             _ => return None,
         })
     }

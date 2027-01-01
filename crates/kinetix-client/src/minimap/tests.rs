@@ -50,6 +50,7 @@ fn someone(id: u32) -> Thing {
         shield: 0,
         bubble: 0,
         frame: 0xFF,
+        closeness: kinetix_protocol::Closeness::default(),
         blocks: true,
     }))
 }

@@ -29,16 +29,26 @@ pub fn add_functions(
     if is_client {
         add_storage(lua, game, act)?;
     }
-    let run = act.clone();
-    let look = move |_: &Lua, (is_theirs, place): (bool, u8)| {
-        let place = place.checked_sub(1).ok_or_else(|| mlua::Error::runtime("the things are counted from 1"))?;
-        run(GameCommand::LookInTrade { is_theirs, place })
-    };
-    game.set("look_in_trade", lua.create_function(look)?)?;
-    let run = act.clone();
-    let look =
-        move |_: &Lua, (item, fluid): (u16, Option<u8>)| run(GameCommand::LookInShop(item, fluid.unwrap_or_default()));
-    game.set("look_in_shop", lua.create_function(look)?)?;
+    for (name, is_close) in [("look_in_trade", false), ("inspect_in_trade", true)] {
+        let run = act.clone();
+        let look = move |_: &Lua, (is_theirs, place): (bool, u8)| {
+            let place = place.checked_sub(1).ok_or_else(|| mlua::Error::runtime("the things are counted from 1"))?;
+            run(if is_close {
+                GameCommand::InspectInTrade { is_theirs, place }
+            } else {
+                GameCommand::LookInTrade { is_theirs, place }
+            })
+        };
+        game.set(name, lua.create_function(look)?)?;
+    }
+    for (name, command) in [
+        ("look_in_shop", GameCommand::LookInShop as fn(u16, u8) -> GameCommand),
+        ("inspect_in_shop", GameCommand::InspectInShop),
+    ] {
+        let run = act.clone();
+        let look = move |_: &Lua, (item, fluid): (u16, Option<u8>)| run(command(item, fluid.unwrap_or_default()));
+        game.set(name, lua.create_function(look)?)?;
+    }
     for (name, is_buying) in [("buy", true), ("sell", false)] {
         let run = act.clone();
         let deal = move |_: &Lua, (item, amount, how): (u16, u16, Option<Table>)| {

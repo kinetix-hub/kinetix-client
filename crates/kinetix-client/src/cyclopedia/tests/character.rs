@@ -336,3 +336,21 @@ fn a_title_is_searched_and_chosen() {
     // What is locked for good, what is not there and what is already shown ask for nothing.
     assert_eq!((choose(1), choose(200), choose(2)), (vec![], vec![], vec![]));
 }
+
+#[test]
+fn the_character_itself_opens_what_it_wears() {
+    use kinetix_protocol::{Seen, Worn, WornThing};
+
+    let mut client = Client::at_character();
+    client.stage.click(".character-box").unwrap();
+    assert_eq!(client.step(), asked(&[ProfilePage::Worn]));
+    let blade = Seen { name: "blade".into(), ..Seen::default() };
+    let things = vec![WornThing { slot: 6, thing: blade }];
+    client.hear_of(Profile::Worn(Worn { name: "Ana".into(), things, ..Worn::default() }));
+    let name = |client: &Client| client.stage.text("cyclopedia.character.worn.name");
+    assert_eq!(name(&client), "Ana");
+    for expected in ["blade", "Ana"] {
+        client.stage.change("cyclopedia-choice.worn.slot", "left-hand".into());
+        assert_eq!((client.step(), name(&client).as_str()), (vec![], expected));
+    }
+}

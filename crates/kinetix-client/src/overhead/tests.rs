@@ -38,6 +38,7 @@ fn told(id: u32, name: &str, kind: Kind) -> Thing {
         shield: 7,
         bubble: 1,
         frame: 0xFF,
+        closeness: kinetix_protocol::Closeness::default(),
         blocks: true,
     }))
 }

@@ -340,7 +340,10 @@ pub enum Message {
         worn: Box<Worn>,
     },
     /// Who of this player and the character may look closely at the other.
-    Closeness(Closeness),
+    Closeness {
+        player: u32,
+        closeness: Closeness,
+    },
     /// A page of a character in the Cyclopedia.
     Profile(Box<Profile>),
     /// Every quest that the character began.
@@ -479,7 +482,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xEE => input.resource()?,
             0x2F | 0x61 | 0x62 | 0x73 | 0xB9 | 0xBD | 0xD5..=0xD9 | 0xE6 => input.beasts(code)?,
             0x76 => self.closer()?,
-            0x77 => input.closeness()?,
+            0x77 => Message::Closeness { player: input.u32()?, closeness: input.closeness()? },
             0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

@@ -32,10 +32,9 @@ pub struct Worn {
     pub about: Vec<(String, String)>,
 }
 
-/// Who may look closely at whom.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Who may look closely at whom: the character and another player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Closeness {
-    pub player: u32,
     /// The player asked for it.
     pub is_asked: bool,
     /// The character may look at the player.
@@ -45,10 +44,10 @@ pub struct Closeness {
 }
 
 impl Input<'_> {
-    pub(super) fn closeness(&mut self) -> Result<Message> {
-        let (player, state) = (self.u32()?, self.u8()?);
+    pub(super) fn closeness(&mut self) -> Result<Closeness> {
+        let state = self.u8()?;
         let has = |bit: u8| state & bit != 0;
-        Ok(Message::Closeness(Closeness { player, is_asked: has(1), may_look: has(4), is_allowed: has(8) }))
+        Ok(Closeness { is_asked: has(1), may_look: has(4), is_allowed: has(8) })
     }
 
     fn told(&mut self) -> Result<Vec<(String, String)>> {

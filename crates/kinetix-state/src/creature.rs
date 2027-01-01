@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use kinetix_core::{Direction, Position};
-use kinetix_protocol::{Echo, Icon, Kind, News, Outfit};
+use kinetix_protocol::{Closeness, Echo, Icon, Kind, News, Outfit};
 
 use crate::Mismatch;
 
@@ -38,6 +38,7 @@ pub struct Creature {
     pub bubble: u8,
     /// Color of the frame around it, or 0xFF.
     pub frame: u8,
+    pub closeness: Closeness,
     pub blocks: bool,
     /// `None` when it is not in sight.
     pub at: Option<Position>,
@@ -108,6 +109,7 @@ impl Creatures {
             shield: told.shield,
             bubble: told.bubble,
             frame: told.frame,
+            closeness: told.closeness,
             blocks: told.blocks,
             at: before.and_then(|before| before.at),
         };

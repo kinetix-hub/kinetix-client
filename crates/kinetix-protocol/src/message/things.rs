@@ -3,7 +3,7 @@
 
 use kinetix_core::{Direction, ItemParts};
 
-use super::{ItemTypes, Message, MessageProblem, Messages, Result};
+use super::{Closeness, ItemTypes, Message, MessageProblem, Messages, Result};
 use crate::bytes::Input;
 
 /// Numbers that come where the number of an item would, for creatures.
@@ -102,6 +102,7 @@ pub struct Creature {
     pub bubble: u8,
     /// Color of the frame around it, or 0xFF.
     pub frame: u8,
+    pub closeness: Closeness,
     /// Whether the player cannot go through it.
     pub blocks: bool,
 }
@@ -202,8 +203,7 @@ impl Input<'_> {
             other => other,
         };
         let (bubble, frame) = (self.u8()?, self.u8()?);
-        // Who may inspect whom.
-        self.u8()?;
+        let closeness = self.closeness()?;
         let blocks = self.flag()?;
         Ok(Creature {
             id,
@@ -220,6 +220,7 @@ impl Input<'_> {
             shield,
             bubble,
             frame,
+            closeness,
             blocks,
         })
     }

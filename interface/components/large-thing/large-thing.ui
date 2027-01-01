@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A thing of the game twice as large, with the mark of its tier. `of` says where it is. -->
+<component name="large-thing" props="of">
+  <item of="{of}" zoom="2" through="" />
+  <box class="large-tier" cell="{of.large-tier}" through="" if="{of.tier}" />
+</component>

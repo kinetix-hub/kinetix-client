@@ -58,6 +58,6 @@ fn a_player_is_told_with_all_that_it_wears() {
 
 #[test]
 fn players_say_who_may_look_at_whom() {
-    let closeness = Closeness { player: 9, is_asked: true, may_look: false, is_allowed: true };
-    assert_eq!(one(Output::default().u8(0x77).u32(9).u8(0b1001)), Message::Closeness(closeness));
+    let closeness = Closeness { is_asked: true, may_look: false, is_allowed: true };
+    assert_eq!(one(Output::default().u8(0x77).u32(9).u8(0b1001)), Message::Closeness { player: 9, closeness });
 }

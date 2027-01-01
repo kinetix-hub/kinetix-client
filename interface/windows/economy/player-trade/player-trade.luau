@@ -11,8 +11,10 @@ for side, is_theirs in { [".own"] = false, [".theirs"] = true } do
         game.look_in_trade(is_theirs, event.item.place)
     end)
     window:on("right-click", side .. " > item-slot", function(event)
-        ui.menu({ { id = "look", tr = "context-menu.look" } }, function()
-            game.look_in_trade(is_theirs, event.item.place)
+        local entries = { { id = "look", tr = "context-menu.look" }, { id = "inspect", tr = "context-menu.inspect" } }
+        ui.menu(entries, function(id)
+            local act = if id == "look" then game.look_in_trade else game.inspect_in_trade
+            act(is_theirs, event.item.place)
         end)
     end)
 end

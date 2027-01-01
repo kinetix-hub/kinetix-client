@@ -22,6 +22,9 @@
       <frame caption="select"><select-example /></frame>
       <frame caption="slider"><slider-example /></frame>
       <frame caption="item-slot"><item-slot-example /></frame>
+      <frame caption="large-thing"><large-thing-example /></frame>
+      <frame caption="imbuement-icon"><imbuement-icon-example /></frame>
+      <frame caption="inspect-turn"><inspect-turn-example /></frame>
       <frame caption="catalogue"><catalogue-example /></frame>
     </column>
     <column class="group" if="{examples.page == 'organize'}">

@@ -7,6 +7,7 @@ use kinetix_protocol::{CREATURE, Container, Creature, Greeting, Item, Kind, Mess
 use kinetix_render::Rect;
 
 mod looting;
+mod menu;
 mod storing;
 mod trading;
 
@@ -101,6 +102,7 @@ fn creature(id: u32, name: &str) -> Thing {
         shield: 0,
         bubble: 0,
         frame: 0xFF,
+        closeness: kinetix_protocol::Closeness::default(),
         blocks: true,
     }))
 }
@@ -320,7 +322,8 @@ fn what_is_used_with_another_thing_waits_for_it() {
     let hip = player.slot(2.0, 2.0);
     assert_eq!(player.click(Button::Right, hip), []);
     assert!(player.entries().contains(&"Use with ...".to_owned()), "{:?}", player.entries());
-    let entry = player.middle("#context-menu .entry:even .face");
+    let first = player.stage.interface.area("#context-menu .entry").unwrap();
+    let entry = Point { x: first.x + 20.0, y: first.y + first.height / 2.0 + (first.height + 3.0) * 2.0 };
     assert_eq!(player.click(Button::Left, entry), []);
     let stop = player.middle("#stop");
     player.go(stop);
@@ -422,48 +425,6 @@ fn a_part_of_a_pile_is_chosen_in_a_window() {
     assert!(!player.stage.interface.is_open("move-amount"));
 }
 
-#[test]
-fn the_menu_has_the_entries_of_the_official_client() {
-    let mut player =
-        Player::new("smart", [vec![vec![thing(BAG, 0)]], vec![vec![]; 5], vec![vec![creature(RAT, "Rat")]]].concat());
-    // Far enough for the menu not to be over it.
-    let (bag, rat) = (player.tile(1), player.tile(7));
-    player.click(Button::Right, bag);
-    let entries = player.entries();
-    for entry in ["Look", "(Shift)", "Open", "(Ctrl)"] {
-        assert!(entries.iter().any(|text| text == entry), "{entry}: {entries:?}");
-    }
-    // A press outside only closes it.
-    assert_eq!(player.click(Button::Left, rat), []);
-    assert!(!player.stage.interface.is_open("context-menu"));
-    player.click(Button::Right, rat);
-    assert!(player.entries().iter().any(|text| text == "Copy Name"));
-    let look = player.middle("#context-menu .face");
-    assert_eq!(player.click(Button::Left, look), [Order::Look(on(7, 1, CREATURE))]);
-}
-
-#[test]
-fn a_tab_to_talk_with_a_player_opens_from_the_menu() {
-    let Thing::Creature(mut bento) = creature(RAT, "Bento") else { unreachable!() };
-    bento.kind = Kind::Player(1);
-    let mut player = Player::new("smart", [vec![vec![]; 6], vec![vec![Thing::Creature(bento)]]].concat());
-    let bento = player.tile(7);
-    player.click(Button::Right, bento);
-    let entries = player.entries();
-    assert!(entries.iter().any(|text| text == "Message to Bento"), "{entries:?}");
-    let menu = player.stage.interface.area("#context-menu").unwrap();
-    // Down the menu, until the one that opens it.
-    for down in (4..menu.height as u32).step_by(8) {
-        let at = Point { x: menu.x + 20.0, y: menu.y + down as f32 };
-        player.click(Button::Right, bento);
-        player.click(Button::Left, at);
-        if player.hands.spoken_to.is_some() {
-            break;
-        }
-    }
-    assert_eq!(player.hands.spoken_to.as_deref(), Some("Bento"));
-}
-
 fn within(container: u8, slot: u8, id: u16) -> Target {
     Target { spot: Spot::Inside { container, slot }, id }
 }
@@ -507,13 +468,14 @@ fn a_container_opens_in_the_window_of_the_one_it_is_in() {
     assert_eq!(player.click(Button::Left, ground), [Order::Use { what: on(1, 1, BAG), window: 1 }]);
     assert_eq!(player.click(Button::Left, inside), [Order::Use { what: within(0, 0, BAG), window: 0 }]);
     let mut choose = |line: f32| {
+        player.stage.close("context-menu");
         player.click(Button::Right, inside);
         let first = player.stage.interface.area("#context-menu .entry").unwrap();
-        let at = Point { x: first.x + 20.0, y: first.y + first.height * (line + 0.5) };
+        let at = Point { x: first.x + 20.0, y: first.y + first.height / 2.0 + (first.height + 3.0) * line };
         player.click(Button::Left, at)
     };
-    assert_eq!(choose(1.0), [Order::Use { what: within(0, 0, BAG), window: 0 }]);
-    assert_eq!(choose(2.0), [Order::Use { what: within(0, 0, BAG), window: 1 }]);
+    assert_eq!(choose(2.0), [Order::Use { what: within(0, 0, BAG), window: 0 }]);
+    assert_eq!(choose(3.0), [Order::Use { what: within(0, 0, BAG), window: 1 }]);
     player.click(Button::Right, inside);
     let entries = player.entries();
     for entry in ["Open in new window", "Move up"] {

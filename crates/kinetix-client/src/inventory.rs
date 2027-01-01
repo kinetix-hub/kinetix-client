@@ -28,6 +28,10 @@ pub fn slot_of(path: &str) -> Option<u8> {
     SLOTS.iter().position(|slot| *slot == name).and_then(|slot| u8::try_from(slot).ok())
 }
 
+pub fn name_of_slot(slot: u8) -> &'static str {
+    SLOTS.get(usize::from(slot)).copied().unwrap_or_default()
+}
+
 /// Of which things it is told how much time or how many charges are left.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Left {
@@ -119,6 +123,8 @@ pub fn described(worn: &Worn, files: &Appearances, now: Instant, left: Left) -> 
         ("id", u32::from(item.id).into()),
         ("amount", u32::from(item.amount).into()),
         ("count", text),
+        // Where its larger mark is among the others.
+        ("large-tier", u32::from(item.tier.saturating_sub(1)).into()),
         ("tier", if item.tier > 0 { u32::from(item.tier).into() } else { Value::Nil }),
     ])
 }

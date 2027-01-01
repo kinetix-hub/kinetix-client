@@ -1,0 +1,13 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+imbuement-icon {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+imbuement-icon > .picture { position: absolute; left: 1px; top: 1px; width: 64px; height: 64px; }
+imbuement-icon > .first { background-image: url(components/imbuement-icon/first.png); }
+imbuement-icon > .second { background-image: url(components/imbuement-icon/second.png); }

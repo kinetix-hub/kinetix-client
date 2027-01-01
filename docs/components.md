@@ -20,6 +20,9 @@ beside it.
 | `slider` | a number from 0 to 100, by dragging | `value`: path |
 | `amount-slider` | a number from one to another | `value`: path; `least` and `most`: numbers |
 | `place-slider` | how many of something that can be thousands: one by one in the first half, and then faster | `place`: path of a number from 0 to 1000; `steps`: path that gets `-1` or `1` from the buttons at its ends, or up to `1000` with Shift and Ctrl held |
+| `large-thing` | a thing of the game twice as large, with the mark of its tier | `of`: path of the thing, with `large-tier` (from 0) beside its `tier` |
+| `imbuement-icon` | the picture of the magic that was put in a thing | `of`: path of `{sheet, cell}`, as in `inspect` |
+| `inspect-turn` | goes from what a player wears to its outfit, and back | `shows-outfit`: which one is seen now; `value`: made true when it is pressed |
 | `item-slot` | the place of a thing of the game | `of`: path of the thing; `picture`: `head`, `neck`, `back`, `torso`, `right-hand`, `left-hand`, `legs`, `feet`, `finger` or `hip`, seen while it is empty; `valued`: whether it also shows what its loot is worth, as the player chose in the options |
 | `stepper` | a number, typed or by its buttons | `value`: path, `least` and `most`: `least="{1}"` |
 | `pager` | the buttons that turn the pages of a list | `value`: path of the page, from 0 to `last`; `page` and `pages`: what is read between the buttons |

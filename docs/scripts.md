@@ -166,9 +166,11 @@ It needs the permission `act.player`, and works once for each click or key.
 | `game.zoom_map(steps)` | shows it twice as large at each step, or half with `-1` |
 | `game.show_floor(floor)` | shows another floor on it |
 | `game.leave_npcs()` | ends the talks with NPCs |
+| `game.inspect_in_shop(number, fluid)` | opens the window with everything about it |
 | `game.look_in_shop(number, fluid)` | looks at something of `shop`. `fluid` is what it is full of, and can be left out |
 | `game.buy(number, amount, how)` | buys from the NPC, up to 10000. In `how`, which can be left out: `fluid`, `ignores_capacity` and `in_bags` |
 | `game.sell(number, amount, how)` | sells to it. In `how`: `fluid` and `keeps_worn`, which does not sell what the character wears |
+| `game.inspect_in_trade(theirs, place)` | opens the window with everything about it |
 | `game.look_in_trade(theirs, place)` | looks at something of the trade with a player, by its `place`; `theirs` is whether the other one gives it |
 | `game.reject_trade()` | gives up that trade. Only the player accepts one |
 | `game.loot_nearby()` | loots the corpses around the character |

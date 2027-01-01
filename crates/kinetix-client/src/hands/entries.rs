@@ -8,8 +8,9 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::{Kind, OfferPage, Order, Stow};
+use kinetix_protocol::{Closeness, InspectRequest, Kind, OfferPage, Order, Stow};
 use kinetix_script::entry_of;
+use kinetix_state::State;
 use kinetix_ui::{Interface, Value};
 
 use super::{Found, Place, Reach};
@@ -63,6 +64,7 @@ pub fn of(
     reach: &Reach<'_>,
     preset: &str,
     listed: &BTreeSet<u16>,
+    lets_everyone: bool,
     interface: &Interface,
 ) -> (Vec<Act>, Vec<Value>) {
     let mut entries = List { acts: Vec::new(), entries: Vec::new(), interface };
@@ -72,9 +74,12 @@ pub fn of(
         entries.add("look", key("(Shift)"), Act::Look(found));
         let page = reach.files.trade(found.target.id).page;
         let is_kept = reach.object(found).is_some_and(|it| it.flags.has(Flags::TAKEN) && !it.flags.has(Flags::FIXED));
-        if found.creature.is_none() && is_kept && page > 0 {
-            // ASSUMED(15.40): right after this one.
-            entries.add("cyclopedia", "", Act::Explain(page));
+        if found.creature.is_none() && is_kept {
+            entries.add("inspect", "", Act::Ask(Order::LookCloserAt(found.target.spot)));
+            if page > 0 {
+                // ASSUMED(15.40): right after this one.
+                entries.add("cyclopedia", "", Act::Explain(page));
+            }
         }
     } else if let Place::Listed(creature) = place {
         entries.add("look", key("(Shift)"), Act::LookAt(creature));
@@ -101,7 +106,9 @@ pub fn of(
         if reach.someone(place).is_none() {
             entries.separate();
         }
-        for (name, order) in party::choices(reach.state, id) {
+        for (name, order) in
+            party::choices(reach.state, id).into_iter().chain(inspect_choices(reach.state, id, lets_everyone))
+        {
             let name = format!("context-menu.{name}");
             let text = interface.translate(&name, &[("name", creature.name.as_str().into())]);
             entries.add_text(&text, "", Act::Ask(order));
@@ -111,6 +118,25 @@ pub fn of(
     }
     entries.entries.pop_if(|last| last.get("separator").is_some());
     (entries.acts, entries.entries)
+}
+
+/// Who may look closely at whom. Without `lets_everyone`, the player may also say it for this one.
+pub(super) fn inspect_choices(state: &State, id: u32, lets_everyone: bool) -> Vec<(&'static str, Order)> {
+    let is_own = state.greeting().is_some_and(|greeting| greeting.player == id);
+    let other = state.creatures().get(id).filter(|other| !is_own && matches!(other.kind, Kind::Player(_)));
+    let Some(creature) = other else { return Vec::new() };
+    let closeness = creature.closeness;
+    let look = match closeness.may_look {
+        true => ("inspect-player", InspectRequest::Look(id)),
+        false => ("ask-to-inspect", InspectRequest::Ask(id)),
+    };
+    let allow = match closeness {
+        Closeness { is_allowed: true, .. } => ("revoke-inspection", InspectRequest::Revoke(id)),
+        Closeness { is_asked: true, .. } => ("allow-inspection", InspectRequest::Allow(id)),
+        _ => ("invite-to-inspect", InspectRequest::Invite(id)),
+    };
+    let allow = (!lets_everyone).then_some(allow);
+    [look].into_iter().chain(allow).map(|(name, request)| (name, Order::Inspect(request))).collect()
 }
 
 /// What is done with a thing. The official client has one list for the map and another for what is carried, each always

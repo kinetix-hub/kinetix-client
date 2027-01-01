@@ -1,0 +1,6 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The picture of the magic that was put in a thing, in its frame. `of` says where it is: `{sheet, cell}`. -->
+<component name="imbuement-icon" props="of">
+  <box class="picture {of.sheet}" cell="{of.cell}" through="" />
+</component>

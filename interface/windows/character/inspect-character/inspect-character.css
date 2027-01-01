@@ -1,0 +1,46 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official InspectPlayerDialog.qml. */
+#inspect-character { width: 700px; }
+#inspect-character > .content { gap: var(--margin-unrelated); }
+.inspected { gap: var(--margin-unrelated); }
+.worn { gap: var(--margin-related); flex-shrink: 0; }
+.places { gap: var(--margin-related); width: 208px; height: 279px; }
+.places-column { width: 66px; gap: var(--margin-related); }
+.figure { flex: 1; align-items: center; justify-content: center; }
+.figure > item { width: 192px; height: 192px; flex-shrink: 0; }
+
+large-slot {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(windows/character/inspect-character/slot.png);
+  border-image-slice: 1;
+}
+large-slot > .thing { position: absolute; left: 0; top: 0; width: 66px; height: 66px; }
+large-slot > .thing:checked { border-width: 1px; border-color: var(--chosen-place); }
+large-slot > .thing > large-thing { position: absolute; left: 1px; top: 1px; }
+large-slot > .thing > .count { position: absolute; right: 2px; bottom: 2px; white-space: nowrap; color: var(--text-over-item); text-outline: var(--speech-outline); }
+large-slot > .empty { position: absolute; left: 1px; top: 1px; width: 64px; height: 64px; border-image-slice: 0; border-image-repeat: stretch; }
+large-slot > .of-head { border-image-source: url(components/item-slot/head.png); }
+large-slot > .of-neck { border-image-source: url(components/item-slot/neck.png); }
+large-slot > .of-back { border-image-source: url(components/item-slot/back.png); }
+large-slot > .of-torso { border-image-source: url(components/item-slot/torso.png); }
+large-slot > .of-right-hand { border-image-source: url(components/item-slot/right-hand.png); }
+large-slot > .of-left-hand { border-image-source: url(components/item-slot/left-hand.png); }
+large-slot > .of-legs { border-image-source: url(components/item-slot/legs.png); }
+large-slot > .of-feet { border-image-source: url(components/item-slot/feet.png); }
+large-slot > .of-finger { border-image-source: url(components/item-slot/finger.png); }
+large-slot > .of-hip { border-image-source: url(components/item-slot/hip.png); }
+
+.views { justify-content: center; gap: 2px; }
+.told { flex: 1; min-width: 0; gap: var(--margin-related); }
+.told > text-area { flex: 1; }
+.head { gap: var(--margin-related); align-items: end; }
+.head > .inspecting { flex: 1; min-width: 0; }
+.bottom { gap: var(--margin-related); }
+.bottom > .between { flex: 1; }
+.copy { width: 20px; height: 20px; background-image: url(components/button/copy.png); click-sounds: var(--button-sounds); }
+.copy:active { background-image: url(components/button/copy-pressed.png); }

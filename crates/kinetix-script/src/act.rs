@@ -84,8 +84,15 @@ pub enum GameCommand {
     LeaveNpcs,
     /// Something of the shop, by its number and what it is full of.
     LookInShop(u16, u8),
+    /// Opens the window with everything about it.
+    InspectInShop(u16, u8),
     /// Something of the trade with a player, by its place from zero.
     LookInTrade {
+        is_theirs: bool,
+        place: u8,
+    },
+    /// Opens the window with everything about it.
+    InspectInTrade {
         is_theirs: bool,
         place: u8,
     },

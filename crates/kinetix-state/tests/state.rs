@@ -39,6 +39,7 @@ fn creature(id: u32, new: Option<(&str, u32)>) -> Told {
         shield: 0,
         bubble: 0,
         frame: 0xFF,
+        closeness: kinetix_protocol::Closeness::default(),
         blocks: true,
     }))
 }
@@ -311,4 +312,17 @@ fn it_never_loses_count() {
             agree(&state);
         }
     }
+}
+
+#[test]
+fn who_may_look_closely_at_whom_is_kept() {
+    use kinetix_protocol::Closeness;
+
+    let mut state = state();
+    let told =
+        |player, may_look| Message::Closeness { player, closeness: Closeness { may_look, ..Closeness::default() } };
+    let known = state.creatures().iter().next().unwrap().0;
+    state.apply(&told(known, true), &is_below).unwrap();
+    assert!(state.creatures().get(known).unwrap().closeness.may_look);
+    assert!(state.apply(&told(999_999, true), &is_below).is_err());
 }

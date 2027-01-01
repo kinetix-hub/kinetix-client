@@ -121,6 +121,7 @@ mod tests {
                 shield,
                 bubble: 0,
                 frame: 0xFF,
+                closeness: kinetix_protocol::Closeness::default(),
                 blocks: true,
             }))
         });

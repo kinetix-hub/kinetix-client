@@ -21,6 +21,7 @@ use kinetix_ui::Value;
 use super::{CHOICE, DATA, number, put, take};
 use crate::account;
 use crate::game::Game;
+use crate::inspect::{Person, look};
 use crate::stage::Stage;
 use achievements::AchievementPage;
 use belongings::BelongingPage;
@@ -42,6 +43,8 @@ const BELONGINGS: &str = "belongings";
 const LOOKS: &str = "looks";
 const BOUGHT: &str = "bought";
 const TITLES: &str = "titles";
+/// Opened by the character itself, and not by the menu.
+const WORN: &str = "worn";
 /// The parts of the menu, each with its pages. One without more pages is a page itself.
 const MENU: [(&str, &[&str]); 7] = [
     ("stats", &[GENERAL, OFFENCE, DEFENCE, MISC]),
@@ -72,6 +75,7 @@ pub struct Character {
     looks: LookPage,
     bought: Value,
     titles: TitlePage,
+    worn: Option<Person>,
     /// What a page could not be shown for, to be said once.
     problem: Option<Unseen>,
     is_stale: bool,
@@ -133,13 +137,16 @@ impl Character {
                 self.titles.hear(*shown, all);
                 Some(ProfilePage::Titles.number())
             }
+            Profile::Worn(worn) => {
+                self.worn = Some(Person::new(worn));
+                Some(ProfilePage::Worn.number())
+            }
             Profile::Unseen { page, why } => {
                 if self.awaited == Some(*page) {
                     self.problem = Some(*why);
                 }
                 Some(*page)
             }
-            _ => None,
         };
         if number.is_some() && self.awaited == number {
             self.awaited = None;
@@ -175,10 +182,15 @@ impl Character {
             LOOKS => self.looks.update(stage),
             MISC => self.misc.update(&game.appearances, stage),
             TITLES => orders = self.titles.update(stage),
+            WORN => {
+                if let Some(worn) = &mut self.worn {
+                    self.is_stale |= worn.choose(&format!("{CHOICE}.worn"), true, stage);
+                }
+            }
             _ => {}
         }
         if std::mem::take(&mut self.is_stale) {
-            self.show(stage);
+            self.show(game, stage);
         }
         if let Some(why) = self.problem.take() {
             account::fail(stage, problem(why));
@@ -196,6 +208,7 @@ impl Character {
             LOOKS => ProfilePage::Looks,
             BOUGHT => ProfilePage::Bought,
             TITLES => ProfilePage::Titles,
+            WORN => ProfilePage::Worn,
             OFFENCE => ProfilePage::Offence,
             DEFENCE => ProfilePage::Defence,
             MISC => ProfilePage::Miscellany,
@@ -213,7 +226,7 @@ impl Character {
         self.ask(part)
     }
 
-    fn show(&self, stage: &mut Stage) {
+    fn show(&self, game: &Game, stage: &mut Stage) {
         let is_turning = self.deaths.is_turning || self.kills.is_turning;
         let mut shown = vec![
             ("page", self.page.into()),
@@ -226,6 +239,7 @@ impl Character {
             ("bought", self.bought.clone()),
             ("deaths", self.deaths.shown()),
             ("kills", self.kills.shown()),
+            ("worn", self.worn.as_ref().map(|worn| worn.shown(&game.appearances)).unwrap_or_default()),
         ];
         if let Some(base) = &self.base {
             shown.extend([
@@ -233,7 +247,7 @@ impl Character {
                 ("title", server(&base.title)),
                 ("level", number(base.level)),
                 ("vocation", base.vocation.as_str().into()),
-                ("look", look(base)),
+                ("look", look(&base.outfit)),
             ]);
         }
         if let Some(account) = &self.account {
@@ -263,25 +277,13 @@ impl Character {
 }
 
 fn page_named(name: &str) -> &'static str {
-    let pages = MENU.into_iter().flat_map(|(name, pages)| pages.iter().copied().chain([name]));
+    let pages = MENU.into_iter().flat_map(|(name, pages)| pages.iter().copied().chain([name])).chain([WORN]);
     pages.into_iter().find(|known| *known == name).unwrap_or(GENERAL)
 }
 
 /// Nothing when there is no text.
 fn server(text: &str) -> Value {
     if text.is_empty() { Value::Nil } else { text.into() }
-}
-
-fn look(base: &ProfileBase) -> Value {
-    let outfit = &base.outfit;
-    if outfit.look == 0 {
-        return if outfit.item == 0 { Value::Nil } else { Value::map([("id", number(outfit.item))]) };
-    }
-    Value::map([
-        ("outfit", number(outfit.look)),
-        ("colors", Value::List(outfit.colors.map(|color| u32::from(color).into()).into())),
-        ("addons", u32::from(outfit.addons).into()),
-    ])
 }
 
 fn account_of(account: &Account) -> Value {

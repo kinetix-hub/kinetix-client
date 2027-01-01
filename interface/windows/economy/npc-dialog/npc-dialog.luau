@@ -60,6 +60,7 @@ local function open_menu(ware)
     local entries = {}
     if ware then
         table.insert(entries, { id = "look", tr = "shop.menu.look" })
+        table.insert(entries, { id = "inspect", tr = "context-menu.inspect" })
         table.insert(entries, "-")
     end
     for _, name in if side == "buy" then { "name", "price", "weight" } else { "name", "price", "amount" } do
@@ -84,6 +85,8 @@ local function open_menu(ware)
         local action, value = id:match("^(%a+):?(.*)$")
         if action == "look" then
             game.look_in_shop(ware.number, ware.fluid)
+        elseif action == "inspect" then
+            game.inspect_in_shop(ware.number, ware.fluid)
         elseif action == "order" then
             state.set("layout.shop." .. order, value)
         else

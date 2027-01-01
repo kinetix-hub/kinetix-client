@@ -43,7 +43,7 @@ character-belongings .rest { flex: 1; min-width: 0; }
 .belonging-line { height: 36px; }
 .belonging-line > table-cell { align-items: center; }
 .belonging-line .text { flex: 1; }
-.belongings-grid, .looks {
+.belongings-grid, .looks-grid {
   flex: 1;
   min-height: 0;
   overflow-y: scroll;
@@ -56,8 +56,8 @@ character-belongings .rest { flex: 1; min-width: 0; }
 
 .look-kinds { padding: 7px; gap: 20px; align-items: center; }
 .look-kinds > select { flex: 1; }
-.looks { padding: 6px; }
-.looks > row { flex-wrap: wrap; gap: var(--margin-related); flex-shrink: 0; }
+.looks-grid { padding: 6px; }
+.looks-grid > row { flex-wrap: wrap; gap: var(--margin-related); flex-shrink: 0; }
 .look {
   width: 152px;
   height: 110px;

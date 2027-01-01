@@ -137,6 +137,7 @@ impl Interface {
             let picture = canvas.things.picture(canvas.images, id, number("amount").unwrap_or(1));
             let below = mark.filter(|(_, is_over)| !is_over).map(|(image, _)| image);
             let above = mark.filter(|(_, is_over)| *is_over).map(|(image, _)| image);
+            let most = most.max(self.nodes[node].zoom);
             for image in below.into_iter().chain(picture).chain(above) {
                 self.paint_zoomed(canvas, place, image, tint, most);
             }
@@ -336,5 +337,32 @@ mod tests {
         interface.update(&mut fonts);
         interface.paint(&mut list, &mut images, &mut fonts, &mut asked);
         assert_eq!(asked.1, [Look { outfit: 128, colors: [1, 2, 3, 4], addons: 3, quarter: None }]);
+    }
+
+    #[test]
+    fn how_much_larger_a_thing_may_be_has_limits() {
+        let zooms = ["", "zoom=\"2\"", "zoom=\"8\"", "zoom=\"9\"", "zoom=\"{bag}\""].map(|zoom| {
+            let window = format!(r#"<row id="bag" dock="center"><item of="{{bag}}" {zoom}/></row>"#);
+            let (mut library, mut errors) = (Library::default(), Vec::new());
+            library.sheet.add(
+                &"bag.css".into(),
+                "#bag { width: 80px; } item { width: 64px; height: 64px; }",
+                None,
+                &mut errors,
+            );
+            let Ok(Document::Window(element)) = markup::parse(&"bag.ui".into(), &window) else { panic!() };
+            library.windows.insert("bag".into(), element);
+            library.sheet.finish(&mut errors);
+            let store = Rc::new(RefCell::new(Store::default()));
+            store.borrow_mut().set("bag", Value::map([("id", 3031_u32.into())]));
+            let mut interface = Interface::new(Arc::new(library), store, "en");
+            interface.set_view(200.0, 200.0, 1.0);
+            interface.open("bag").ok()?;
+            interface.update(&mut Fonts::load(&[]));
+            let area = interface.area("item")?;
+            interface.pointer_moved(area.x + 5.0, area.y + 5.0);
+            interface.pointer.hover.map(|node| interface.nodes[node].zoom)
+        });
+        assert_eq!(zooms, [Some(1.0), Some(2.0), Some(8.0), None, None]);
     }
 }

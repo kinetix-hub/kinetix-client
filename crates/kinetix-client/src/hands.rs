@@ -30,6 +30,7 @@ use crate::map::Sight;
 use crate::stage::{Asker, Stage};
 use amount::{Amount, Purpose};
 use entries::Act;
+pub use entries::copy;
 pub use pick::{Found, Pile};
 pub use preset::Held;
 use preset::{Deed, Press, deed};
@@ -366,7 +367,14 @@ impl Hands {
             }
             Deed::Menu => {
                 let preset = stage.text(PRESET);
-                let (acts, entries) = entries::of(place, reach, &preset, &self.listed, &stage.interface);
+                let (acts, entries) = entries::of(
+                    place,
+                    reach,
+                    &preset,
+                    &self.listed,
+                    stage.choices.keys.lets_everyone_inspect,
+                    &stage.interface,
+                );
                 self.acts = acts;
                 stage.open_things_menu(Asker::Hands, entries);
             }

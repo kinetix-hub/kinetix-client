@@ -37,6 +37,7 @@ fn told(id: u32, name: &str, kind: Kind, health: u8) -> kinetix_protocol::Creatu
         shield: 0,
         bubble: 0,
         frame: 0xFF,
+        closeness: kinetix_protocol::Closeness::default(),
         blocks: true,
     }
 }

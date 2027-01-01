@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="worn-slot" props="of name chosen">
+  <box class="place" set="{cyclopedia-choice.worn.slot}" to="{name}" checked="{chosen == name}" disabled="{!of}">
+    <item-slot of="{of}" picture="{name}" />
+    <box class="around" through="" if="{chosen == name}" />
+  </box>
+</component>

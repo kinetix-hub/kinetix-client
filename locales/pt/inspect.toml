@@ -1,0 +1,9 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+character = "Inspecionar personagem"
+object = "Inspecionar objeto"
+inspecting = "Você está inspecionando: {name}"
+to-player = "Mostrar detalhes do personagem"
+to-equipment = "Mostrar detalhes do equipamento"
+copy = "Copiar informações"

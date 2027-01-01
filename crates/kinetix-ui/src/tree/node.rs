@@ -238,6 +238,8 @@ pub struct Node {
     pub thing: Option<String>,
     /// The thing is seen with the mark of what it is worth.
     pub is_valued: bool,
+    /// How many times larger than its picture a thing may be drawn, if it fits.
+    pub zoom: f32,
     /// Of a `picture`: which one of those that the client draws.
     pub drawn: Option<String>,
     /// Only for a `plot`: where in the data are its numbers, from 0 to 1.
@@ -306,6 +308,7 @@ impl Node {
             log: None,
             thing: None,
             is_valued: false,
+            zoom: 1.0,
             drawn: None,
             plot: None,
             modal: false,

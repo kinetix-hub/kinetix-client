@@ -13,7 +13,10 @@ use crate::markup::{Attribute, Element};
 use crate::style::State;
 use crate::value::{Store, Value};
 
-pub(super) const ATTRIBUTES: [&str; 41] = [
+/// Of an `item`.
+const MOST_ZOOM: f32 = 8.0;
+
+pub(super) const ATTRIBUTES: [&str; 42] = [
     "text",
     "class",
     "style",
@@ -40,6 +43,7 @@ pub(super) const ATTRIBUTES: [&str; 41] = [
     "through",
     "of",
     "valued",
+    "zoom",
     "pull",
     "behind",
     "hint",
@@ -201,6 +205,15 @@ impl Interface {
             }
             "valued" if self.nodes[node].tag != "item" => return Err("only an item has it".into()),
             "valued" => Target::Valued,
+            "zoom" if self.nodes[node].tag != "item" => return Err("only an item has it".into()),
+            "zoom" => {
+                let zoom = literal_number(&value)? as f32;
+                if !(1.0..=MOST_ZOOM).contains(&zoom) {
+                    return Err(format!("it goes from 1 to {MOST_ZOOM}"));
+                }
+                self.nodes[node].zoom = zoom;
+                return Ok(());
+            }
             "hint" => Target::Hint,
             "reveal" => Target::Reveal,
             "cell" => {

@@ -1,0 +1,16 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official InspectObjectDialog.qml. */
+#inspect-object { width: 482px; }
+#inspect-object > .content { gap: var(--margin-unrelated); }
+.all { max-height: 460px; gap: var(--margin-unrelated); overflow-y: auto; scrollbar-images: var(--scrollbar); }
+.one { flex-shrink: 0; gap: var(--margin-related); }
+.head { gap: var(--margin-related); align-items: end; }
+.head > .what { width: 66px; height: 66px; flex-shrink: 0; padding: 1px; }
+.head > .inspecting { flex: 1; min-width: 0; }
+.one > text-area { height: 150px; flex-shrink: 0; }
+.bottom { gap: var(--margin-related); }
+.bottom > .between { flex: 1; }
+.copy { width: 20px; height: 20px; background-image: url(components/button/copy.png); click-sounds: var(--button-sounds); }
+.copy:active { background-image: url(components/button/copy-pressed.png); }
