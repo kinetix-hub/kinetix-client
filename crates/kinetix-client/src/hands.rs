@@ -24,6 +24,7 @@ use winit::keyboard::KeyCode;
 use crate::battle;
 use crate::containers;
 use crate::fight::Fight;
+use crate::imbuing::tracker;
 use crate::inventory;
 use crate::locker;
 use crate::map::Sight;
@@ -113,7 +114,8 @@ impl Reach<'_> {
             let inside = || containers::place_of(path).map(|(container, slot)| Place::Inside(container, slot));
             let listed = || battle::creature_of(path, stage).map(Place::Listed);
             let found = || locker::place_of(path, stage).map(|(in_inbox, place)| Place::Found(in_inbox, place));
-            return inventory::slot_of(path).map(Place::Worn).or_else(inside).or_else(listed).or_else(found);
+            let worn = inventory::slot_of(path).or_else(|| tracker::place_of(path, stage));
+            return worn.map(Place::Worn).or_else(inside).or_else(listed).or_else(found);
         }
         if !stage.interface.is_over_game() {
             return None;
@@ -528,6 +530,10 @@ impl Hands {
 
     pub fn is_choosing(&self, asker: Asker) -> bool {
         self.aimed == Some(Aimed::Choice(asker))
+    }
+
+    pub fn stop_choosing(&mut self, asker: Asker) {
+        self.aimed.take_if(|aimed| *aimed == Aimed::Choice(asker));
     }
 
     pub fn take_picked(&mut self, asker: Asker) -> Option<Picked> {

@@ -1,0 +1,10 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+imbue = "You are about to imbue your item with \"{name}\". This uses up the materials it needs and {price} gold coins. Do you want to go on?"
+clear = "Do you want to pay {price} gold coins to clear the imbuement \"{name}\" from your item?"
+
+[titles]
+imbue = "Confirm Imbuing"
+clear = "Confirm Clearing"
+told = "Info"

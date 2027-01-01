@@ -521,7 +521,7 @@ impl ApplicationHandler<Signal> for App {
             self.spell_list.update(&game.state, &mut self.stage, &self.layouts);
             self.button_bar.update(&self.battle, &mut self.stage, &self.layouts);
             self.pvp.update(&game.state, &mut self.stage);
-            orders.extend(self.books.update(Instant::now(), game, &mut self.stage, &self.layouts));
+            orders.extend(self.books.update(Instant::now(), game, &mut self.hands, &mut self.stage, &self.layouts));
             orders.extend(self.minimap.take_orders());
             orders.extend(self.trades.update(game, &mut self.stage, &self.layouts));
             let found =

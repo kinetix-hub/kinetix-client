@@ -1,0 +1,90 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ImbuingDialog.qml. */
+#imbuing { width: 740px; }
+#imbuing > .content { gap: var(--margin-unrelated); }
+
+/* What there is more than what they need is shared by the two halves. */
+.imbuing-pick { min-height: 64px; gap: var(--margin-related); }
+.imbuing-ways, .imbuing-lies { flex: 1; flex-basis: auto; align-items: center; gap: var(--margin-related); }
+.imbuing-lies { justify-content: center; }
+.imbuing-way, .imbuing-button, .imbuing-act {
+  flex-shrink: 0;
+  border-image-source: url(components/button/normal.png);
+  border-image-slice: 1;
+  click-sounds: var(--button-sounds);
+}
+.imbuing-way:active, .imbuing-button:active, .imbuing-button:checked, .imbuing-act:active { border-image-source: url(components/button/pressed.png); }
+.imbuing-way.for-premium, .imbuing-button.for-premium { border-image-source: url(components/button/blue.png); }
+.imbuing-way.for-premium:active, .imbuing-button.for-premium:active, .imbuing-button.for-premium:checked { border-image-source: url(components/button/blue-pressed.png); }
+
+.imbuing-way { width: 96px; height: 64px; }
+.imbuing-crosshair { position: absolute; left: 40px; top: 16px; width: 23px; height: 23px; background-image: url(foundation/pointers/crosshair.png); }
+.imbuing-blank { position: absolute; left: 32px; top: 8px; width: 32px; height: 32px; }
+.imbuing-way-name { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; white-space: nowrap; }
+.imbuing-way:active > .imbuing-crosshair { left: 41px; top: 17px; }
+.imbuing-way:active > .imbuing-way-name { left: 2px; }
+
+.imbuing-name { min-width: 0; text-align: right; }
+.imbuing-thing { width: 96px; height: 64px; flex-shrink: 0; align-items: center; }
+.imbuing-select { white-space: nowrap; flex-shrink: 0; }
+
+imbuing-square { width: 66px; height: 66px; flex-shrink: 0; border-image-source: url(foundation/frames/raised-thin.png); border-image-slice: 1; }
+imbuing-square.is-true { border-image-source: url(foundation/frames/sunken.png); }
+.imbuing-picture { position: absolute; left: 0; top: 0; border-image-source: none; }
+.imbuing-free { position: absolute; left: 1px; top: 1px; width: 64px; height: 64px; background-image: url(windows/equipment/imbuing/free.png); }
+.imbuing-line { position: absolute; left: 0; top: 0; width: 66px; height: 66px; border-width: 1px; border-color: #ffffff; }
+
+.imbuing-part { flex-shrink: 0; }
+.imbuing-dim { position: absolute; left: 1px; right: 1px; top: 1px; bottom: 1px; background-image: url(windows/equipment/imbuing/dim.png); }
+
+.imbuing-second > .content { padding: 5px 12px 7px 12px; min-height: 30px; }
+.imbuing-list { align-items: center; gap: var(--margin-related); }
+.imbuing-levels { height: 37px; gap: var(--margin-unrelated); }
+.imbuing-button { width: 144px; height: 37px; }
+.imbuing-level-sign { position: absolute; left: 6px; top: 14px; height: 9px; }
+.imbuing-level-sign.of-basic { width: 8px; background-image: url(windows/equipment/imbuing/basic.png); }
+.imbuing-level-sign.of-intricate { width: 18px; background-image: url(windows/equipment/imbuing/intricate.png); }
+.imbuing-level-sign.of-powerful { width: 28px; background-image: url(windows/equipment/imbuing/powerful.png); }
+.imbuing-level-name { position: absolute; left: 0; right: 0; top: 12px; text-align: center; white-space: nowrap; }
+.imbuing-premium { position: absolute; left: 116px; top: 9px; width: 22px; height: 19px; background-image: url(windows/equipment/imbuing/no-premium.png); }
+.imbuing-premium.has-it { background-image: url(windows/equipment/imbuing/premium.png); }
+.imbuing-button:active > .imbuing-level-sign, .imbuing-button:checked > .imbuing-level-sign { left: 7px; top: 15px; }
+.imbuing-button:active > .imbuing-level-name, .imbuing-button:checked > .imbuing-level-name { left: 2px; top: 13px; }
+.imbuing-button:active > .imbuing-premium, .imbuing-button:checked > .imbuing-premium { left: 117px; top: 10px; }
+
+/* Nine in each line. */
+.imbuing-offers { max-width: 630px; flex-wrap: wrap; }
+.imbuing-offer { width: 70px; height: 70px; }
+.imbuing-about { min-height: 13px; }
+
+.imbuing-third > .content { padding: 10px 12px 8px 12px; }
+.imbuing-act-row { height: 88px; gap: var(--margin-related); align-items: center; }
+.imbuing-takes { gap: var(--margin-related); margin-right: var(--margin-related); }
+.ingredient { width: 66px; gap: var(--margin-tight); flex-shrink: 0; }
+.imbuing-needed, .imbuing-count {
+  border-width: 1px;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.imbuing-needed { height: 66px; }
+.imbuing-needed > item { width: 64px; height: 64px; }
+.imbuing-count { height: 20px; align-items: center; justify-content: center; }
+.imbuing-count > label { white-space: nowrap; }
+.imbuing-count > .short-true { color: var(--text-short); }
+.imbuing-between { flex: 1; }
+.imbuing-arrow { width: 14px; height: 25px; flex-shrink: 0; background-image: url(windows/equipment/imbuing/arrow.png); }
+.imbuing-time { width: 279px; }
+.imbuing-doing { width: 128px; gap: var(--margin-tight); flex-shrink: 0; }
+.imbuing-act { height: 66px; align-items: center; justify-content: center; }
+.imbuing-sign { width: 61px; height: 60px; background-image: url(windows/equipment/imbuing/imbue.png); }
+.imbuing-act.is-imbued > .imbuing-sign { background-image: url(windows/equipment/imbuing/clear.png); }
+.imbuing-act:disabled > .imbuing-sign { background-image: url(windows/equipment/imbuing/imbue-disabled.png); }
+.imbuing-act.is-imbued:disabled > .imbuing-sign { background-image: url(windows/equipment/imbuing/clear-disabled.png); }
+.imbuing-act:active > .imbuing-sign { left: 1px; top: 1px; }
+.imbuing-price { width: 128px; justify-content: center; }
+.imbuing-words { min-height: 13px; }
+
+.imbuing-bottom { gap: var(--margin-related); align-items: center; }

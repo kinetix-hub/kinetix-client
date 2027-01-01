@@ -1,0 +1,12 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is worn and can be imbued, with the time that each imbuement still lasts. -->
+<side-panel id="imbuement-tracker" dock="right" title="{tr('imbuement-tracker.title')}" menu="{true}" menu-hint="{tr('imbuement-tracker.configure')}">
+  <row class="imbued-thing" for="row in imbuement-tracker.rows">
+    <item-slot of="{row.item}" />
+    <box class="imbued-place is-{place.state}" for="place in row.places" hint="{place.hint}">
+      <box class="imbued-picture {'imbued-' + place.picture.sheet}" cell="{place.picture.cell}" through="" if="{place.picture}" />
+      <label class="imbued-left" through="" text="{place.left}" if="{place.picture}" />
+    </box>
+  </row>
+</side-panel>

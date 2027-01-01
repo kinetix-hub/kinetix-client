@@ -50,6 +50,16 @@ pub fn left(seconds: u32) -> String {
     }
 }
 
+/// The same without the seconds.
+pub fn left_minutes(seconds: u32) -> String {
+    let (minutes, hours, days) = (seconds / 60, seconds / 3600, seconds / 86_400);
+    match minutes {
+        ..60 => format!("{minutes}min"),
+        60..=1440 => format!("{hours}h {}min", minutes % 60),
+        _ => format!("{days}d {}h {}min", hours % 24, minutes % 60),
+    }
+}
+
 fn to_berlin(at: u32) -> Zoned {
     let at = Timestamp::from_second(at.into()).unwrap_or_default();
     at.in_tz(BERLIN).unwrap_or_else(|_| at.to_zoned(TimeZone::UTC))
@@ -111,5 +121,7 @@ mod tests {
         assert_eq!(short, ["0s", "59s", "1m05", "10m", "1h01", "10h", "1d01", "10d"]);
         let long = [59, 65, 3_660, 90_060].map(left);
         assert_eq!(long, ["59s", "1min 5s", "1h 1min", "1d 1h 1min"]);
+        let minutes = [59, 65, 72_000, 86_400, 90_060].map(left_minutes);
+        assert_eq!(minutes, ["0min", "1min", "20h 0min", "24h 0min", "1d 1h 1min"]);
     }
 }

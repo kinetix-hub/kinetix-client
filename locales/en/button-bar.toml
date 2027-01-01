@@ -27,6 +27,7 @@ bosstiary-tracker = "Bosstiary Tracker"
 prey = "Prey"
 task-board = "Task Board"
 kill-tracker = "Kill Tracker"
+imbuement-tracker = "Imbuement Tracker"
 
 [hint]
 skills-false = "Open skills window"
@@ -65,3 +66,5 @@ task-board-false = "Open Task Board"
 task-board-true = "Open Task Board"
 kill-tracker-false = "Open Kill Tracker window"
 kill-tracker-true = "Close Kill Tracker window"
+imbuement-tracker-false = "Open imbuement tracker window"
+imbuement-tracker-true = "Close imbuement tracker window"

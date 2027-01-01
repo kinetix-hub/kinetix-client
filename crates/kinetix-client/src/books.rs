@@ -1,8 +1,8 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the preys and
-//! the task board.
+//! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
+//! preys, the task board and the shrine.
 
 use std::time::Instant;
 
@@ -12,6 +12,8 @@ use kinetix_script::GameCommand;
 use crate::cyclopedia::Cyclopedia;
 use crate::game::Game;
 use crate::guild::Guilds;
+use crate::hands::Hands;
+use crate::imbuing::Imbuing;
 use crate::inspect::Inspections;
 use crate::layouts::Layouts;
 use crate::paper::Papers;
@@ -31,6 +33,7 @@ pub struct Books {
     dressing: Dressing,
     preys: Preys,
     tasks: Tasks,
+    imbuing: Imbuing,
 }
 
 impl Books {
@@ -43,6 +46,7 @@ impl Books {
         self.dressing.hear(message);
         self.preys.hear(message, now);
         self.tasks.hear(message);
+        self.imbuing.hear(message, now);
     }
 
     /// Reads what this character chose.
@@ -51,6 +55,7 @@ impl Books {
         self.cyclopedia.open(layouts);
         self.guilds.close(stage);
         self.dressing.open(layouts);
+        self.imbuing.open(layouts);
     }
 
     /// Nothing of who played stays for the next character.
@@ -62,6 +67,7 @@ impl Books {
         self.dressing.close(stage);
         self.preys.close(stage);
         self.tasks.close(stage);
+        self.imbuing.close(stage);
         self.guilds.close(stage);
     }
 
@@ -71,7 +77,14 @@ impl Books {
     }
 
     /// Returns what to ask the server for.
-    pub fn update(&mut self, now: Instant, game: &Game, stage: &mut Stage, layouts: &Layouts) -> Vec<Order> {
+    pub fn update(
+        &mut self,
+        now: Instant,
+        game: &Game,
+        hands: &mut Hands,
+        stage: &mut Stage,
+        layouts: &Layouts,
+    ) -> Vec<Order> {
         self.papers.update(&game.appearances, stage);
         self.inspections.update(&game.appearances, stage);
         let mut orders = self.quests.update(now, stage, layouts);
@@ -80,6 +93,7 @@ impl Books {
         orders.extend(self.dressing.update(now, game, stage, layouts));
         orders.extend(self.preys.update(now, game, stage));
         orders.extend(self.tasks.update(now, game, stage));
+        orders.extend(self.imbuing.update(now, game, hands, stage, layouts));
         orders
     }
 
@@ -91,6 +105,7 @@ impl Books {
             self.dressing.wake_at(),
             self.preys.wake_at(),
             self.tasks.wake_at(),
+            self.imbuing.wake_at(),
         ];
         wakes.into_iter().flatten().min()
     }

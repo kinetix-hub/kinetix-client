@@ -55,16 +55,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 }
                 input.skip(1)?;
             }
-            // What came of something done in a window, some with a number.
-            0xED => {
-                let outcome = input.u8()?;
-                input.text()?;
-                input.skip(match outcome {
-                    0x50 => 4,
-                    0x5A => 1,
-                    _ => 0,
-                })?;
-            }
             0x63 => {
                 let size = input.u32()?;
                 input.skip(size as usize)?;

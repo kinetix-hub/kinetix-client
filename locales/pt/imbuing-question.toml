@@ -1,0 +1,10 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+imbue = "Você vai imbuir o seu item com \"{name}\". Isso gasta os materiais necessários e {price} moedas de ouro. Deseja continuar?"
+clear = "Deseja pagar {price} moedas de ouro para tirar o imbuement \"{name}\" do seu item?"
+
+[titles]
+imbue = "Confirmar Imbuement"
+clear = "Confirmar Remoção"
+told = "Informação"

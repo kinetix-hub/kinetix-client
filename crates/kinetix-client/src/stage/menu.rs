@@ -28,6 +28,7 @@ pub enum Asker {
     ActionBars,
     Minimap,
     Loot,
+    Imbuing,
 }
 
 impl Stage {

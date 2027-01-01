@@ -4,7 +4,7 @@
 //! What the messages of windows that do not exist yet are made of. When a window starts to read its own, it leaves
 //! this file.
 
-use super::layout::Part::{self, All, Bytes, EachBit, Few, Figure, If, Item, Kind, Long, Many, Text, Ware};
+use super::layout::Part::{self, Bytes, EachBit, Few, Figure, If, Kind, Many, Text, Ware};
 
 /// `None` when the message is not of a window.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
@@ -12,11 +12,10 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         // The team finder, for who leads and for who looks for a team.
         0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
         0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
-        0x5D => &[Few(&[Bytes(1), Item, Few(&[If(&[Text, Bytes(7)])])])],
         0x5F => WHEEL,
         0x74 => FRIENDS,
         // These only close something.
-        0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC => &[],
+        0x89 | 0xBC | 0xC9 | 0xE3 => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
         0x87 => FORGE,
@@ -47,15 +46,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0xE2 => &[Bytes(6), If(&[Text]), Kind(&[(&[1], &[Bytes(2)]), (&[2], &[Bytes(6)])]), Bytes(2)],
         0xE4 => &[Few(&[REWARD, REWARD]), Few(&[Bytes(4)]), Bytes(2)],
         0xE5 => &[Few(&[Bytes(5), Text, Bytes(2)])],
-        0xEB => &[
-            Kind(&[
-                (&[0], &[Bytes(1)]),
-                (&[1], &[Bytes(1), Ware, Few(&[If(&[IMBUEMENT, Bytes(8)])])]),
-                (&[2], &[Bytes(3)]),
-            ]),
-            Many(&[IMBUEMENT]),
-            Long(&[Bytes(4)]),
-        ],
         0xF4 => &[Few(&[Bytes(3), Text])],
         _ => return None,
     })
@@ -130,8 +120,6 @@ const HIGHSCORES: &[Part] = &[Kind(&[(
 
 /// Things, prey cards, an experience boost or something that is only counted.
 const REWARD: Part = Few(&[Kind(&[(&[1], &[Bytes(2), Text, Bytes(1)]), (&[2, 4], &[Bytes(1)]), (&[3], &[Bytes(4)])])]);
-
-const IMBUEMENT: Part = All(&[Bytes(4), Text, Text, Bytes(7), Few(&[Bytes(2), Text, Bytes(2)]), Bytes(4)]);
 
 #[cfg(test)]
 mod tests {

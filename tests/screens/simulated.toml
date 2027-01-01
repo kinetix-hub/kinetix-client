@@ -1955,3 +1955,36 @@ name = "Ana"
 packs = 5
 at-once = false
 hireling-sex = "male"
+
+[imbuing]
+kind = "thing"
+premium = true
+scroll = { id = 51442, amount = 1 }
+name = "Magic Plate Armor"
+thing = { id = 3366, amount = 1, tier = 2, large-tier = 1 }
+has-places = true
+places = [{ number = 0, picture = { sheet = "first", cell = 50 }, chosen = false }, { number = 1, chosen = true }, { number = 2, chosen = false }]
+listing = "empty"
+strength = "powerful"
+offers = [{ number = 1, picture = { sheet = "first", cell = 2 }, chosen = false }, { number = 2, picture = { sheet = "first", cell = 5 }, chosen = false }, { number = 3, picture = { sheet = "first", cell = 8 }, chosen = false }, { number = 4, picture = { sheet = "first", cell = 11 }, chosen = true }, { number = 5, picture = { sheet = "first", cell = 14 }, chosen = false }, { number = 6, picture = { sheet = "first", cell = 17 }, chosen = false }, { number = 7, picture = { sheet = "first", cell = 20 }, chosen = false }, { number = 8, picture = { sheet = "first", cell = 23 }, chosen = false }, { number = 9, picture = { sheet = "first", cell = 26 }, chosen = false }, { number = 10, picture = { sheet = "first", cell = 29 }, chosen = false }, { number = 11, picture = { sheet = "first", cell = 32 }, chosen = false }, { number = 12, picture = { sheet = "first", cell = 35 }, chosen = false }]
+about = "Converts 25% of the physical damage to fire damage."
+acting = "Imbue Empty Slot with \"Powerful Scorch\""
+has-chosen = true
+ingredients = [{ place = 0, look = { id = 9636, amount = 25 }, owned = 31, needed = 25, short = false }, { place = 1, look = { id = 5920, amount = 5 }, owned = 2, needed = 5, short = true }, { place = 2, look = { id = 5954, amount = 5 }, owned = 12, needed = 5, short = false }]
+price = 200000
+short = false
+can-act = false
+gold = 1250000
+words = "This imbuement needs green dragon scale, and you do not have enough of it."
+
+[imbuing-question]
+about = "imbue"
+name = "Powerful Scorch"
+price = 200000
+text = ""
+
+[imbuement-tracker]
+rows = [
+    { slot = 1, item = { id = 3392, amount = 1 }, places = [{ state = "lasting", picture = { sheet = "first", cell = 50 }, left = "19h", hint = "Powerful Void" }, { state = "empty", hint = "Empty slot" }] },
+    { slot = 4, item = { id = 3366, amount = 1, tier = 2 }, places = [{ state = "used", picture = { sheet = "first", cell = 5 }, left = "2h05", hint = "Powerful" }, { state = "gone", picture = { sheet = "first", cell = 35 }, left = "47m", hint = "Powerful" }, { state = "empty", hint = "Empty slot" }] },
+]

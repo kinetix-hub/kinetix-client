@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before gold is spent at the shrine, or what the server answered. -->
+<dialog id="imbuing-question" modal="" title="{tr('imbuing-question.titles.' + imbuing-question.about)}">
+  <label class="imbuing-asked" text="{tr('imbuing-question.' + imbuing-question.about, name: imbuing-question.name, price: number(imbuing-question.price))}" if="{!(imbuing-question.about == 'told')}" />
+  <label class="imbuing-asked" text="{server(imbuing-question.text)}" if="{imbuing-question.text}" />
+  <separator />
+  <row class="imbuing-answers">
+    <button id="yes" set="{imbuing-choice.agreed}" to="{true}" text="{tr('common.yes')}" if="{!(imbuing-question.about == 'told')}" />
+    <button id="no" text="{tr('common.no')}" if="{!(imbuing-question.about == 'told')}" />
+    <button id="ok" text="{tr('common.ok')}" if="{imbuing-question.about == 'told'}" />
+  </row>
+</dialog>

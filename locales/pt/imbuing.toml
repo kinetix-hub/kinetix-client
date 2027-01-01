@@ -1,0 +1,30 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Santuário de Imbuement"
+pick = "Escolha um Item ou Imbua um Pergaminho em Branco"
+pick-item = "Escolher Item"
+imbue-scroll = "Pergaminho"
+select-slot = "Escolha o espaço:"
+
+[lists]
+empty = "Escolha a Qualidade e o Imbuement"
+imbued = "Imbuement Escolhido"
+scrolls = "Escolha um Imbuement"
+
+[levels]
+basic = "Básico"
+intricate = "Intricado"
+powerful = "Poderoso"
+
+[acts]
+imbue = "Imbuir Espaço Vazio com \"{name}\""
+scroll = "Imbuir Pergaminho em Branco com \"{name}\""
+clear = "Remover Imbuement \"{name}\""
+
+[about]
+takes = "Este imbuement precisa de {name}."
+short-of = "Este imbuement precisa de {name}, e você não tem o bastante."
+time = "Por quanto tempo o imbuement ainda funciona."
+imbue = "Coloca o imbuement escolhido. Os materiais e o ouro são gastos."
+clear = "Quer outra coisa aqui? Pague para tirar o imbuement do item."

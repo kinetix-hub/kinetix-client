@@ -72,6 +72,8 @@ impl Permission {
                 "prey",
                 "kill-tracker",
                 "task-board",
+                "imbuing",
+                "imbuement-tracker",
                 "analysers",
                 "bot",
             ],

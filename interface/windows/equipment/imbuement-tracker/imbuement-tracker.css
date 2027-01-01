@@ -1,0 +1,17 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official ImbuementTrackerWidget.qml and ImbuementInfoLayout.qml. */
+#imbuement-tracker { height: 221px; min-height: 62px; }
+side-panel > .content { padding: 4px 0 6px 7px; gap: 3px; }
+side-panel > .header > .icon { background-image: url(windows/equipment/imbuement-tracker/icon.png); }
+
+.imbued-thing { gap: 3px; flex-shrink: 0; }
+.imbued-place { width: 34px; height: 34px; flex-shrink: 0; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; }
+.imbued-place.is-empty { border-image-source: url(foundation/frames/raised-thin.png); }
+.imbued-picture { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; }
+.imbued-first { background-image: url(windows/equipment/imbuement-tracker/first.png); }
+.imbued-second { background-image: url(windows/equipment/imbuement-tracker/second.png); }
+.imbued-left { position: absolute; left: -1px; right: 0; top: 0; text-align: center; white-space: nowrap; color: var(--text-over-item); text-outline: var(--speech-outline); }
+.imbued-place.is-gone > .imbued-left { color: var(--text-short); }
+.imbued-place.is-used > .imbued-left { color: #f8db38; }

@@ -13,16 +13,12 @@ pub(super) enum Part {
     /// Numbers that nobody reads, by how many bytes they take.
     Bytes(usize),
     Text,
-    Item,
     /// The type of an item, and its tier if the type has tiers.
     Ware,
     Figure,
-    /// Several that are always together.
-    All(&'static [Part]),
-    /// Lists with their length in one, two and four bytes.
+    /// Lists with their length in one and two bytes.
     Few(&'static [Part]),
     Many(&'static [Part]),
-    Long(&'static [Part]),
     /// One byte, and the rest when it is not zero.
     If(&'static [Part]),
     /// One byte that says what comes next. Nothing does after those that are not here, as in the official client.
@@ -41,14 +37,10 @@ impl<T: ItemTypes> Messages<'_, T> {
                 Part::Text => {
                     self.input.text()?;
                 }
-                Part::Item => {
-                    self.item()?;
-                }
                 Part::Ware => self.ware()?,
                 Part::Figure => {
                     self.input.figure()?;
                 }
-                Part::All(parts) => self.pass(parts)?,
                 Part::Few(parts) => {
                     let count = self.input.u8()?;
                     self.repeat(count.into(), parts)?;
@@ -56,10 +48,6 @@ impl<T: ItemTypes> Messages<'_, T> {
                 Part::Many(parts) => {
                     let count = self.input.u16()?;
                     self.repeat(count.into(), parts)?;
-                }
-                Part::Long(parts) => {
-                    let count = self.input.u32()?;
-                    self.repeat(count, parts)?;
                 }
                 Part::If(parts) => {
                     let is_there = self.input.flag()?;

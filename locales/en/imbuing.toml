@@ -1,0 +1,30 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Imbuement Shrine"
+pick = "Pick Item or Imbue a Blank Scroll"
+pick-item = "Pick Item"
+imbue-scroll = "Imbue Scroll"
+select-slot = "Select Slot:"
+
+[lists]
+empty = "Select Quality and Imbuement"
+imbued = "Selected Imbuement"
+scrolls = "Select an Imbuement"
+
+[levels]
+basic = "Basic"
+intricate = "Intricate"
+powerful = "Powerful"
+
+[acts]
+imbue = "Imbue Empty Slot with \"{name}\""
+scroll = "Imbue Blank Scroll with \"{name}\""
+clear = "Clear Imbuement \"{name}\""
+
+[about]
+takes = "This imbuement needs {name}."
+short-of = "This imbuement needs {name}, and you do not have enough of it."
+time = "How long the imbuement still works."
+imbue = "Put the chosen imbuement in it. The materials and the gold are used up."
+clear = "Do you want something else here? Pay to take the imbuement away from the item."

@@ -1,0 +1,11 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Imbuements"
+configure = "Clique para configurar o rastreador de imbuements."
+no-imbuement = "Espaço vazio"
+hint = "{name}\n\nTempo restante: {left}"
+show-empty = "Mostrar itens sem imbuement ativo"
+show-gone = "Mostrar imbuements que duram menos de 1h"
+show-used = "Mostrar imbuements que duram entre 1h e 3h"
+show-lasting = "Mostrar imbuements que duram mais de 3h"

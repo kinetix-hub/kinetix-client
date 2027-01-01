@@ -1,0 +1,73 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The shrine: what is imbued and where, which imbuement goes in it, and what it takes. What the pointer is over is
+     explained below. -->
+<dialog id="imbuing" escapes="" title="{tr('imbuing.title')}">
+  <frame class="imbuing-first" caption="{tr('imbuing.pick')}">
+    <row class="imbuing-pick">
+      <row class="imbuing-ways">
+        <box class="imbuing-way" set="{imbuing-choice.pick}" to="{true}">
+          <box class="imbuing-crosshair" through="" /><label class="imbuing-way-name" through="" text="{tr('imbuing.pick-item')}" />
+        </box>
+        <box class="imbuing-way" set="{imbuing-choice.scroll}" to="{true}" if="{imbuing.premium}">
+          <item class="imbuing-blank" through="" of="{imbuing.scroll}" /><label class="imbuing-way-name" through="" text="{tr('imbuing.imbue-scroll')}" />
+        </box>
+        <box class="imbuing-way for-premium" set="{store-choice.open}" to="premium" if="{!imbuing.premium}">
+          <item class="imbuing-blank" through="" of="{imbuing.scroll}" /><label class="imbuing-way-name" through="" text="{tr('imbuing.imbue-scroll')}" />
+        </box>
+      </row>
+      <row class="imbuing-lies">
+        <label class="imbuing-name" text="{imbuing.name}" if="{imbuing.thing}" />
+        <box class="imbuing-thing" if="{imbuing.thing}"><large-thing of="{imbuing.thing}" /></box>
+        <label class="imbuing-select" text="{tr('imbuing.select-slot')}" if="{imbuing.has-places}" />
+        <imbuing-square class="is-{place.chosen}" for="place in imbuing.places" of="{place}" set="{imbuing-choice.place}" to="{place.number}" />
+      </row>
+    </row>
+  </frame>
+  <box class="imbuing-part">
+    <frame class="imbuing-second" caption="{tr('imbuing.lists.' + imbuing.listing)}">
+      <column class="imbuing-list" if="{!(imbuing.kind == 'nothing')}">
+        <row class="imbuing-levels">
+          <imbuing-level of="basic" chosen="{imbuing.strength}" premium="{true}" if="{imbuing.listing == 'empty'}" />
+          <imbuing-level of="intricate" chosen="{imbuing.strength}" premium="{imbuing.premium}" marked="{true}" if="{!imbuing.lasts}" />
+          <imbuing-level of="powerful" chosen="{imbuing.strength}" premium="{imbuing.premium}" marked="{true}" if="{!imbuing.lasts}" />
+        </row>
+        <row class="imbuing-offers">
+          <box class="imbuing-offer" for="offer in imbuing.offers">
+            <imbuing-square class="is-{offer.chosen}" of="{offer}" marked="{offer.chosen}" set="{imbuing-choice.number}" to="{offer.number}" />
+          </box>
+        </row>
+      </column>
+      <label class="imbuing-about" text="{server(imbuing.about)}" if="{imbuing.about}" />
+    </frame>
+    <box class="imbuing-dim" if="{imbuing.kind == 'nothing'}" />
+  </box>
+  <box class="imbuing-part">
+    <frame class="imbuing-third" caption="{imbuing.acting}">
+      <row class="imbuing-act-row">
+        <row class="imbuing-takes" if="{!imbuing.lasts}">
+          <column class="ingredient ingredient-{part.place}" for="part in imbuing.ingredients">
+            <box class="imbuing-needed"><item of="{part.look}" zoom="2" through="" /></box>
+            <box class="imbuing-count"><label class="short-{part.short}" text="{part.owned + '/' + part.needed}" /></box>
+          </column>
+        </row>
+        <box class="imbuing-between" />
+        <box class="imbuing-arrow" if="{!imbuing.lasts}" />
+        <large-bar class="imbuing-time" percent="{imbuing.lasts.percent}" text="{imbuing.lasts.left}" if="{imbuing.lasts}" />
+        <box class="imbuing-between" /><box class="imbuing-between" if="{imbuing.lasts}" />
+        <column class="imbuing-doing" if="{imbuing.has-chosen}">
+          <box class="imbuing-act is-{imbuing.listing}" set="{imbuing-choice.act}" to="{true}" disabled="{!imbuing.can-act}"><box class="imbuing-sign" through="" /></box>
+          <balance class="imbuing-price" amount="{imbuing.price}" coin="gold" short="{imbuing.short}" />
+        </column>
+      </row>
+      <label class="imbuing-words" text="{imbuing.words}" />
+    </frame>
+    <box class="imbuing-dim" if="{!imbuing.has-chosen}" />
+  </box>
+  <separator />
+  <row class="imbuing-bottom">
+    <balance amount="{imbuing.gold}" coin="gold" />
+    <box class="imbuing-between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

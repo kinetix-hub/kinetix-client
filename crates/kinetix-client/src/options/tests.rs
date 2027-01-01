@@ -204,6 +204,7 @@ fn the_order_of_the_buttons_is_remembered() {
             "bosstiary-tracker",
             "prey",
             "kill-tracker",
+            "imbuement-tracker",
         ],
     );
     first.change("options.button-bar.shown", list(&shown));

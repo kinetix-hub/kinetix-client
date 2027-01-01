@@ -1,0 +1,13 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One of the three qualities. Without a premium account, the ones that need it lead to the store. -->
+<component name="imbuing-level" props="of chosen premium marked">
+  <box class="imbuing-button" set="{imbuing-choice.strength}" to="{of}" checked="{chosen == of}" if="{premium}">
+    <box class="imbuing-level-sign of-{of}" through="" /><label class="imbuing-level-name" through="" text="{tr('imbuing.levels.' + of)}" />
+    <box class="imbuing-premium has-it" through="" if="{marked}" />
+  </box>
+  <box class="imbuing-button for-premium" set="{store-choice.open}" to="premium" checked="{chosen == of}" if="{!premium}">
+    <box class="imbuing-level-sign of-{of}" through="" /><label class="imbuing-level-name" through="" text="{tr('imbuing.levels.' + of)}" />
+    <box class="imbuing-premium" through="" />
+  </box>
+</component>

@@ -210,6 +210,7 @@ impl App {
             Deed::ToggleBosstiaryTracker => self.toggle_window("bosstiary-tracker"),
             Deed::ToggleBossCooldowns => self.toggle_window("boss-cooldowns"),
             Deed::ToggleBestiaryTracker => self.toggle_window("bestiary-tracker"),
+            Deed::ToggleImbuementTracker => self.toggle_window("imbuement-tracker"),
             Deed::ToggleQuestLog => self.toggle_window("quest-log"),
             Deed::ToggleQuestTracker => self.toggle_window("quest-tracker"),
             Deed::ToggleUnjust => self.toggle_window(pvp::UNJUST),

@@ -306,6 +306,10 @@ impl State {
             | Message::Houses(_)
             | Message::Prey(_)
             | Message::Tasks(_)
+            | Message::Shrine(_)
+            | Message::ShrineClosed
+            | Message::WornImbuements(_)
+            | Message::Outcome { .. }
             | Message::Passive(_)
             | Message::Tactics(_)
             | Message::TargetLost

@@ -368,3 +368,15 @@ fn what_is_done_in_the_task_board_is_written() {
         (vec![0x5F, 15, 1, 0, 21, 0], vec![0x5F, 16, 1, 0, 21, 0])
     );
 }
+
+#[test]
+fn what_is_done_at_the_shrine_is_written() {
+    let bytes = |request| Order::Imbuing(request).write();
+    let target = Target { spot: Spot::Inside { container: 2, slot: 5 }, id: 300 };
+    assert_eq!(bytes(ImbuingRequest::Choose(target)), [0xB2, 1, 0xFF, 0xFF, 0x42, 0, 5, 44, 1, 5]);
+    assert_eq!(bytes(ImbuingRequest::Scrolls), [0xB2, 2]);
+    assert_eq!(bytes(ImbuingRequest::Imbue { place: 1, number: 300 }), [0xD5, 1, 44, 1, 0, 0]);
+    assert_eq!(bytes(ImbuingRequest::Clear(2)), [0xD6, 2]);
+    assert_eq!(bytes(ImbuingRequest::Close), [0xD7]);
+    assert_eq!(bytes(ImbuingRequest::Follow(true)), [0x60, 1]);
+}

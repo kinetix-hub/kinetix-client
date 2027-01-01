@@ -27,6 +27,7 @@ bosstiary-tracker = "Rastreador do Bosstiary"
 prey = "Presas"
 task-board = "Quadro de tarefas"
 kill-tracker = "Rastreador de Caça"
+imbuement-tracker = "Rastreador de Imbuements"
 
 [hint]
 skills-false = "Abrir a janela de habilidades"
@@ -65,3 +66,5 @@ task-board-false = "Abrir o quadro de tarefas"
 task-board-true = "Abrir o quadro de tarefas"
 kill-tracker-false = "Abrir o rastreador de caça"
 kill-tracker-true = "Fechar o rastreador de caça"
+imbuement-tracker-false = "Abrir o rastreador de imbuements"
+imbuement-tracker-true = "Fechar o rastreador de imbuements"

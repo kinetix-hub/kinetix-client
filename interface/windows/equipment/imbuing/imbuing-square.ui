@@ -1,0 +1,8 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A place of a thing, or an imbuement of the list. `marked` has a white line around it. -->
+<component name="imbuing-square" props="of marked">
+  <imbuement-icon class="imbuing-picture" of="{of.picture}" through="" if="{of.picture}" />
+  <box class="imbuing-free" through="" if="{!of.picture}" />
+  <box class="imbuing-line" through="" if="{marked}" />
+</component>

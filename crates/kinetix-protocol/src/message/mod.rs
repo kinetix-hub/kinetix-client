@@ -14,6 +14,7 @@ mod depot;
 mod guild;
 mod houses;
 mod hunt;
+mod imbuing;
 mod kinds;
 mod later;
 mod layout;
@@ -61,6 +62,7 @@ pub use guild::{
 };
 pub use houses::{BestBid, HouseLimits, HouseListing, HouseNews, HouseOutcome, HousePlans, HouseState, Tenancy};
 pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
+pub use imbuing::{Imbued, Imbuement, Ingredient, Lasting, OnShrine, Shrine, WornImbuements};
 pub use kinds::{Message, Place, Tactics, Tile};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
@@ -210,6 +212,10 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xC8 => input.wardrobe()?,
             0xE7..=0xE9 => input.preys(code)?,
             0x5B => input.tasks()?,
+            0x5D => self.worn_imbuements()?,
+            0xEB => self.shrine()?,
+            0xEC => Message::ShrineClosed,
+            0xED => input.outcome()?,
             0xDA => self.profile()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

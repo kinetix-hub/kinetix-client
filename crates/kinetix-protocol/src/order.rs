@@ -5,6 +5,7 @@ mod atlas;
 mod beasts;
 mod guild;
 mod houses;
+mod imbuing;
 mod prey;
 mod profile;
 mod store;
@@ -22,6 +23,7 @@ pub use atlas::AtlasRequest;
 pub use beasts::BeastRequest;
 pub use guild::GuildRequest;
 pub use houses::HouseRequest;
+pub use imbuing::ImbuingRequest;
 pub use prey::PreyRequest;
 pub use profile::{InspectRequest, ProfilePage};
 pub use store::{StoreAnswer, StoreRequest};
@@ -176,6 +178,7 @@ pub enum Order {
         request: PreyRequest,
     },
     Tasks(TaskRequest),
+    Imbuing(ImbuingRequest),
     /// Everything about a kind of thing, for its page in the Cyclopedia.
     LookCloser(u16),
     /// Everything about a thing that is somewhere.
@@ -456,6 +459,7 @@ impl Order {
             Self::Houses(request) => request.write(),
             Self::Prey { slot, request } => request.write(*slot),
             Self::Tasks(request) => request.write(),
+            Self::Imbuing(request) => request.write(),
             Self::LookCloserAt(spot) => spot.write(code(0xCD).u8(0)),
             Self::LookCloserInShop(item, amount) => code(0xCD).u8(1).u16(*item).u8(*amount),
             Self::LookCloserInTrade { is_theirs, place } => code(0xCD).u8(2).u8((*is_theirs).into()).u8(*place),
