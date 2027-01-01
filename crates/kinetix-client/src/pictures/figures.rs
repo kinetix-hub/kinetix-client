@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Somebody as large as on the map, with the mount and the familiar, standing or walking: the previews of the window of
-//! the outfits.
+//! the outfits, and the creatures of the day.
 
 use std::collections::{BTreeMap, HashSet};
 use std::time::{Duration, Instant};
@@ -13,7 +13,7 @@ use kinetix_protocol::Outfit;
 use kinetix_render::Images;
 
 use super::pieces::{self, Piece, Store, TILE, add, empty, shift_of};
-use crate::map::{Body, Creature, Figure, bodies, foot};
+use crate::map::{Body, Creature, Figure, bodies, foot, foot_takes};
 
 /// The ground and the podium of the official window.
 const FLOOR: u16 = 429;
@@ -38,6 +38,8 @@ pub struct Posed {
     pub walks: bool,
     pub has_floor: bool,
     pub has_podium: bool,
+    /// What the creature takes of its sprites is in the middle of the picture, and not its place on a tile.
+    pub is_centered: bool,
 }
 
 struct Shown {
@@ -91,7 +93,9 @@ impl Figures {
             if (is_whole && pieces != shown.drawn) || is_first {
                 let mut whole = empty(shown.size.0, shown.size.1);
                 if is_whole {
-                    self.sprites.put(&mut whole, &pieces, (0, 0));
+                    let first = pieces.first().filter(|_| shown.posed.is_centered);
+                    let corner = first.map(|piece| self.sprites.corner_of(piece)).unwrap_or_default();
+                    self.sprites.put(&mut whole, &pieces, corner);
                     shown.drawn = pieces;
                 }
                 images.draw(name, whole.width, whole.height, whole.pixels);
@@ -114,7 +118,7 @@ fn pieces_of(posed: &Posed, size: (u32, u32), time: u64, files: &Appearances, ne
     if posed.has_floor {
         floor(posed, size, time, files, &mut pieces);
     }
-    if posed.walks {
+    if posed.walks && posed.has_floor {
         *next = (*next).min(FRAME);
     }
     let moved = if posed.familiar == 0 { 0 } else { WITH_FAMILIAR };
@@ -126,11 +130,21 @@ fn pieces_of(posed: &Posed, size: (u32, u32), time: u64, files: &Appearances, ne
     }
     let raised = podium.map_or(0, |podium| i32::from(podium.elevation));
     let mut put = |body: Body<'_>, at: (i32, i32)| match body.walking.filter(|_| posed.walks) {
-        Some(walking) => add(walking, foot(time, TAKES, walking.thing.phases.into()), at, files, &mut pieces),
+        Some(walking) => {
+            let phases = walking.thing.phases.into();
+            let each = foot_takes(TAKES, phases);
+            *next = (*next).min(each - time % each);
+            add(walking, foot(time, TAKES, phases), at, files, &mut pieces);
+        }
         None => add(body.still, phase_of(body.still, time, files, next), at, files, &mut pieces),
     };
-    let outfit = Outfit { item: 0, ..posed.outfit };
-    let [mount, rider] = bodies(files, &standing(outfit, posed.direction), Position::default());
+    let [mount, rider] = bodies(files, &standing(posed.outfit, posed.direction), Position::default());
+    if let Some(alone) = rider.filter(|_| posed.is_centered) {
+        let [x, y, width, height] = alone.still.thing.front.map(i32::from);
+        let half = |start, size| start + if size == 0 { TILE } else { size / 2 };
+        put(alone, (middle.0 - half(x, width), middle.1 - half(y, height)));
+        return pieces;
+    }
     // Who is ridden stands in the middle of the picture, whatever its place on a tile is.
     let (x, y) = mount.or(rider).map(|below| shift_of(below.still)).unwrap_or_default();
     let at = (middle.0 + x - raised, middle.1 + y - raised);

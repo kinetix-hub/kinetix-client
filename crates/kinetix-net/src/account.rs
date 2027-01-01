@@ -147,9 +147,23 @@ pub(crate) fn agent(answering: Duration) -> ureq::Agent {
         .into()
 }
 
+/// What the site answers to a question.
+pub(crate) fn post(agent: &ureq::Agent, address: &str, question: &serde_json::Value) -> Result<Vec<u8>, SiteError> {
+    let unreachable = |error: ureq::Error| SiteError::Unreachable(error.to_string());
+    let mut answer = agent
+        .post(address)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json")
+        .send(question.to_string())
+        .map_err(unreachable)?;
+    if !answer.status().is_success() {
+        return Err(SiteError::Status(answer.status().as_u16()));
+    }
+    answer.body_mut().with_config().limit(MOST_BYTES).read_to_vec().map_err(unreachable)
+}
+
 fn ask(address: &str, credentials: &Credentials) -> Result<Answer, SiteError> {
     check(address)?;
-    let agent = agent(ANSWERING);
     let mut question = serde_json::json!({
         "type": "login",
         "email": credentials.email,
@@ -168,18 +182,7 @@ fn ask(address: &str, credentials: &Credentials) -> Result<Answer, SiteError> {
             question.insert(name.into(), code.as_str().into());
         }
     }
-    let unreachable = |error: ureq::Error| SiteError::Unreachable(error.to_string());
-    let mut answer = agent
-        .post(address)
-        .header("Content-Type", "application/json")
-        .header("Accept", "application/json")
-        .send(question.to_string())
-        .map_err(unreachable)?;
-    if !answer.status().is_success() {
-        return Err(SiteError::Status(answer.status().as_u16()));
-    }
-    let body = answer.body_mut().with_config().limit(MOST_BYTES).read_to_vec().map_err(unreachable)?;
-    read(&body)
+    read(&post(&agent(ANSWERING), address, &question)?)
 }
 
 #[derive(Default, Deserialize)]

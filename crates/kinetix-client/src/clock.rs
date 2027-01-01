@@ -96,6 +96,21 @@ pub fn days_of(year: u32, month: u32) -> u32 {
     date(year, month, 1).map_or(31, |first| first.days_in_month().unsigned_abs().into())
 }
 
+/// The six weeks of a month as a calendar shows them, from Monday. The first is never whole of this month.
+/// ASSUMED(15.40): when the month begins on a Monday, the week before it is shown, as the calendar of Qt does.
+pub fn weeks_of(year: u32, month: u32) -> Vec<(u32, u32, u32)> {
+    let Some(first) = date(year, month, 1) else { return Vec::new() };
+    let before = match first.weekday().to_monday_zero_offset() {
+        0 => 7,
+        days => i64::from(days),
+    };
+    let day = |days: i64| {
+        let day = first.checked_add(jiff::Span::new().days(days - before)).unwrap_or(first);
+        (day.year().unsigned_abs().into(), day.month().unsigned_abs().into(), day.day().unsigned_abs().into())
+    };
+    (0..42).map(day).collect()
+}
+
 /// When the server saves on a day.
 pub fn berlin_morning(year: u32, month: u32, day: u32) -> Option<u32> {
     let at = date(year, month, day)?.at(SERVER_SAVE, 0, 0, 0).in_tz(BERLIN).ok()?;
@@ -118,6 +133,9 @@ mod tests {
         assert_eq!(berlin_day(summer), (2027, 7, 5));
         assert_eq!([days_of(2027, 2), days_of(2028, 2), days_of(2027, 13)], [28, 29, 31]);
         assert_eq!(berlin_morning(2027, 2, 30), None);
+        let (january, february) = (weeks_of(2027, 1), weeks_of(2027, 2));
+        assert_eq!((january[0], january[4], january.len()), ((2026, 12, 28), (2027, 1, 1), 42));
+        assert_eq!((february[0], february[7]), ((2027, 1, 25), (2027, 2, 1)));
     }
 
     #[test]

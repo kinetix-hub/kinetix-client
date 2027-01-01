@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The name of a column of days. -->
+<component name="calendar-caption" props="text line">
+  <label text="{text}" />
+  <vertical-separator if="{line}" />
+</component>

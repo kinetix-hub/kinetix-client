@@ -2,5 +2,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <component name="dialog-example">
   <row class="states"><dialog title="{tr('components.title')}"><label text="{tr('components.normal')}" /></dialog></row>
+  <row class="states"><dialog-frame title="{tr('components.title')}"><label text="{tr('components.normal')}" /></dialog-frame></row>
   <row class="states"><dragon-header picture="{6}" /></row>
 </component>

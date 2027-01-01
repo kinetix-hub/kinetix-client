@@ -527,7 +527,12 @@ impl Interface {
                 || modal.is_none_or(|modal| self.nodes.above(node).any(|above| above == modal))
         };
         let overlay = self.overlays.iter().copied().rev().filter(answers).find_map(|node| self.hit_inside(node, at));
-        overlay.or_else(|| self.hit_inside(modal.unwrap_or(self.root), at))
+        let beside = || {
+            let modal = &self.nodes[modal?].window;
+            let windows = self.windows().into_iter().rev().map(|(_, node)| node);
+            windows.filter(|&node| self.nodes[node].beside == **modal).find_map(|node| self.hit_inside(node, at))
+        };
+        overlay.or_else(|| self.hit_inside(modal.unwrap_or(self.root), at)).or_else(beside)
     }
 
     fn hit_inside(&self, node: usize, at: Point) -> Option<usize> {

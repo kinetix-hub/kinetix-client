@@ -76,6 +76,7 @@ const WRITABLE: &[&str] = &[
     "wheel-choice",
     "wheel-preset",
     "task-choice",
+    "calendar-choice",
     "outfit-choice",
     "outfit-name",
 ];

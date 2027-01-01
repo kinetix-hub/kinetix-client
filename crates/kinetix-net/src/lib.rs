@@ -4,10 +4,12 @@
 //! The connections with the site, where the player logs in, with the pictures of the store and with the server. They live in threads of their own, so they go on while the window is busy.
 
 mod account;
+mod bulletin;
 mod downloads;
 mod link;
 mod stream;
 
 pub use account::{Account, Answer, Character, CodeKind, Credentials, Login, SiteError, World};
+pub use bulletin::{Advice, Bulletin, Occasion, Posted};
 pub use downloads::{Downloaded, Downloads};
 pub use link::{Ended, Event, Link, Target};

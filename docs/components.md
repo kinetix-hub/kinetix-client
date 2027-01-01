@@ -66,6 +66,9 @@ beside it.
 | `emblem` | the emblem of a guild, half as large with `class="small"` | `of`: path of an emblem |
 | `guild-mark` | a small picture of what happens in a guild | `of`: `calendar`, `coins`, `deposit`, `down`, `flag`, `hourglass`, `leader`, `letter`, `member`, `minus`, `no`, `peace`, `pencil`, `plus`, `search`, `skull`, `sword`, `up`, `vice` or `yes` |
 | `guild-head` | what everybody can know of a guild | `of`: path of a guild, as `guild.own.page` |
+| `calendar-day` | a day of a calendar. Its class is `near`, `away` (another month) or `marked`; the window gives its size | `day`: path of a map with `number`, `line` (a line at the right), `marks` (each with `name`, `season` or `reward`, and `about`), `events` (each with `text` and `color`), `about`, `has-top` and `is-alone` |
+| `calendar-caption` | the name of a column of days | `text`; `line` |
+| `dialog-frame` | the frame of a dialog, for what stays in its place. It has no margins inside | `title` |
 | `compass` | the sides where a map can go, around the time of the day. The window does it, by the classes `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw` and `c` | `time`: how far the picture of the day goes, in pixels |
 | `floor-bar` | the sixteen floors of a map, and the one that is seen | `pull`: path; `floor`: the one that is seen; `picture`: the name of another picture of them |
 | `zoom-button` | makes a map larger or smaller. The window does it, by the classes `zoom-in` and `zoom-out` | `way`: `in` or `out` |

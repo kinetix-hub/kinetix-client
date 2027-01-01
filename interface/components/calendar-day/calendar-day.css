@@ -1,0 +1,31 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+calendar-caption {
+  position: relative;
+  height: 14px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--table-header);
+}
+calendar-caption > label { white-space: nowrap; }
+calendar-caption > vertical-separator, calendar-day > vertical-separator { position: absolute; top: 0; bottom: 0; right: 0; }
+
+calendar-day { position: relative; flex-direction: column; flex-shrink: 0; overflow: hidden; background-color: var(--table-row-other); }
+calendar-day.near { background-color: var(--table-row); }
+calendar-day.marked { background-color: var(--table-selection); }
+
+calendar-day > .inside { gap: var(--margin-tight); min-width: 0; }
+calendar-day > .inside.line-true { margin-right: 2px; }
+calendar-day .date { gap: var(--margin-related); align-items: center; flex-shrink: 0; }
+calendar-day .date.alone-true { margin: var(--margin-tight) 0 var(--margin-tight) var(--margin-tight); }
+calendar-day .mark { width: 11px; height: 11px; flex-shrink: 0; }
+calendar-day .mark.season { background-image: url(components/calendar-day/season.png); }
+calendar-day .mark.reward { background-image: url(components/calendar-day/reward.png); }
+calendar-day .event { height: 14px; flex-shrink: 0; justify-content: center; padding: 0 0 0 2px; color: var(--text-caption); }
+calendar-day.near .event, calendar-day.marked .event { color: var(--text-dialog); }
+calendar-day .event > label { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+
+.day-example { width: 112px; }
+.day-example > calendar-day { height: 68px; }

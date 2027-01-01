@@ -25,7 +25,7 @@ use figure::figures;
 pub use figure::hook;
 #[cfg(test)]
 pub use figure::tests::outfits as dressed_files;
-pub use figure::{Body, Figure, bodies, foot};
+pub use figure::{Body, Figure, bodies, foot, foot_takes};
 use frames::TileMark;
 use land::Contents;
 pub use land::Creature;

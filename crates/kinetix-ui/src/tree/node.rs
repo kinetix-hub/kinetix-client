@@ -251,6 +251,8 @@ pub struct Node {
     pub plot: Option<String>,
     /// Only for a window: nothing else answers while it is in front.
     pub modal: bool,
+    /// Only for a window: the name of a modal one that lets the pointer reach this one.
+    pub beside: String,
     /// Escape is for this window while it is in the front, also when nobody types in it.
     pub escapes: bool,
     /// Only for a window: opens where the pointer is, and closes with a press anywhere else.
@@ -322,6 +324,7 @@ impl Node {
             drawn: None,
             plot: None,
             modal: false,
+            beside: String::new(),
             escapes: false,
             popup: false,
             pin: None,

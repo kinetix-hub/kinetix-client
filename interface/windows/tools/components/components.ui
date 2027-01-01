@@ -59,6 +59,7 @@
       <frame caption="guild-mark"><guild-mark-example /></frame>
       <frame caption="guild-head"><guild-head-example /></frame>
       <frame caption="map-mark-icon"><map-mark-icon-example /></frame>
+      <frame caption="calendar-day"><calendar-day-example /></frame>
       <frame caption="compass"><compass-example /></frame>
       <frame caption="floor-bar"><floor-bar-example /></frame>
       <frame caption="zoom-button"><zoom-button-example /></frame>

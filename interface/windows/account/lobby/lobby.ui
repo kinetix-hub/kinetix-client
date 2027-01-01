@@ -1,0 +1,36 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<row id="lobby" dock="center" beside="login">
+  <dialog-frame class="advice" title="{lobby.title}">
+    <column class="words"><label text="{lobby.text}" /></column>
+  </dialog-frame>
+  <dialog-frame id="open-calendar" title="{tr('calendar.title')}">
+    <row class="days">
+      <column class="one">
+        <calendar-caption text="{tr('lobby.now')}" line="{true}" />
+        <calendar-day class="{lobby.now.kind}" day="{lobby.now}" />
+      </column>
+      <column class="one">
+        <calendar-caption text="{tr('lobby.next')}" line="{false}" />
+        <calendar-day class="{lobby.next.kind}" day="{lobby.next}" />
+      </column>
+      <box class="breath" style="border-color: {lobby.border}" through="" />
+    </row>
+  </dialog-frame>
+  <dialog-frame class="boosted" title="{tr('lobby.boosted')}">
+    <row class="both">
+      <column class="who" hint="{tr('lobby.no-creature')}" if="{!lobby.creature}">
+        <box class="figure"><box class="nobody" /></box><label text="{tr('lobby.creature')}" />
+      </column>
+      <column class="who" hint="{tr('lobby.creature-hint', name: lobby.creature)}" if="{lobby.creature}">
+        <picture class="figure" of="lobby-creature" through="" /><label text="{tr('lobby.creature')}" />
+      </column>
+      <column class="who" hint="{tr('lobby.no-boss')}" if="{!lobby.boss}">
+        <box class="figure"><box class="nobody" /></box><label text="{tr('lobby.boss')}" />
+      </column>
+      <column class="who" hint="{tr('lobby.boss-hint', name: lobby.boss)}" if="{lobby.boss}">
+        <picture class="figure" of="lobby-boss" through="" /><label text="{tr('lobby.boss')}" />
+      </column>
+    </row>
+  </dialog-frame>
+</row>

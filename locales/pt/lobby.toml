@@ -1,0 +1,14 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+now = "Ativos"
+next = "Próximos"
+advice = "Dica"
+no-advice = "As novidades do jogo são contadas no site do servidor. Vale dar uma olhada de vez em quando."
+boosted = "Com bônus"
+creature = "Criatura"
+boss = "Chefe"
+no-creature = "Nenhuma criatura tem bônus no momento."
+no-boss = "Nenhum chefe tem bônus no momento."
+creature-hint = "Criatura com bônus hoje: {name}\n\nAté o próximo server save ela dá mais\nexperiência, deixa mais loot e volta\nmais cedo."
+boss-hint = "Chefe com bônus hoje: {name}\n\nAté o próximo server save ele deixa mais\nloot e conta mais para o Bosstiary."

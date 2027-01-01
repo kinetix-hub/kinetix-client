@@ -21,7 +21,7 @@ const OWN: &str = "own";
 /// What every addon can read.
 const FREE: &str = "client";
 /// They would take the keyboard or the mouse from the game.
-const RESERVED: [&str; 3] = ["main", "modal", "popup"];
+const RESERVED: [&str; 4] = ["beside", "main", "modal", "popup"];
 /// They change what they are given.
 const WRITES: [&str; 7] = ["value", "toggle", "set", "drag", "pull", "step", "dismiss"];
 

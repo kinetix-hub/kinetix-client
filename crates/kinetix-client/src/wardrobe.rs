@@ -420,12 +420,13 @@ impl Open {
 
     fn posed(&self) -> Posed {
         Posed {
-            outfit: self.choice.worn(),
+            outfit: Outfit { item: 0, ..self.choice.worn() },
             familiar: self.choice.called(),
             direction: self.choice.direction,
             walks: self.choice.is_on(Check::Movement),
             has_floor: self.choice.is_on(Check::Floor),
             has_podium: self.choice.is_on(Check::Podium),
+            is_centered: false,
         }
     }
 

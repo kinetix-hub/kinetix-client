@@ -9,6 +9,8 @@
 login = "https://example.com/api/login"
 # The public key of the server, as `openssl rsa -pubin -modulus -noout` writes it, without "Modulus=".
 key = ""
+# Where the site has the advice shown below the login, a list of `title` and `richText`. Without it there is none.
+advice = "https://example.com/hints.json"
 
 # Only `https://` and `http://` are opened. A button whose address is empty, or is not here, is turned off.
 [links]

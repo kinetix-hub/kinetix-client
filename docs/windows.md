@@ -124,6 +124,7 @@ the windows of the client. A thing that an addon keeps in `own` is only shown.
 | `panel` | it lives in the bars at the sides; `side-panel` already has it |
 | `behind` | is painted behind the map |
 | `modal` | nothing else answers while it is open. Not for addons |
+| `beside` | the name of a modal window; the pointer still reaches this one while that one is open. Not for addons |
 | `escapes` | Esc reaches it as `cancel` while it is in the front, also when nobody types in it |
 | `popup` | opens at the pointer and closes with a press elsewhere. Not for addons |
 

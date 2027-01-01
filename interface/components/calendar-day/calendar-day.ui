@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A day of a calendar: its number, the marks of what happens, and a line for each event that fits. -->
+<component name="calendar-day" props="day">
+  <separator />
+  <vertical-separator if="{day.line}" />
+  <column class="{'inside line-' + day.line}">
+    <row class="{'date alone-' + day.is-alone}" if="{day.has-top}">
+      <label class="number" if="{day.number}" text="{day.number}" />
+      <box class="{'mark ' + mark.name}" for="mark in day.marks" hint="{mark.about}" />
+    </row>
+    <box class="event" for="event in day.events" style="background-color: {event.color}" hint="{day.about}">
+      <label text="{event.text}" hint="{day.about}" />
+    </box>
+  </column>
+</component>

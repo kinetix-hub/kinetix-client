@@ -1,0 +1,10 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="calendar-day-example">
+  <row class="states">
+    <column class="day-example" for="column in examples.calendar">
+      <calendar-caption text="{column.name}" line="{column.day.line}" />
+      <calendar-day class="{column.day.kind}" day="{column.day}" />
+    </column>
+  </row>
+</component>

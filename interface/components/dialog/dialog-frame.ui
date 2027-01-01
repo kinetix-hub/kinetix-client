@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The frame of a dialog for what stays in its place, as what is below the login. What is inside chooses its own margins. -->
+<component name="dialog-frame" props="title">
+  <box class="header"><label text="{title}" /></box>
+  <column class="content"><slot /></column>
+</component>

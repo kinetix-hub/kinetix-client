@@ -1,0 +1,24 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* As the bar of gamewindow.qml: as wide as the smallest window of the official client. */
+#lobby { bottom: 0; width: 1020px; max-width: 100%; height: 117px; }
+
+#lobby > .advice { flex: 1; min-width: 0; }
+#lobby > .advice > .content { padding: 0 4px 4px 4px; }
+.words { flex: 1; min-height: 0; overflow-y: auto; scrollbar-images: var(--scrollbar); }
+
+#open-calendar { width: 246px; flex-shrink: 0; }
+#open-calendar > .content { padding: 6px 10px 10px 10px; }
+.days { position: relative; flex: 1; min-height: 0; border-image-source: url(foundation/frames/sunken.png); border-image-slice: 1; border-width: 1px; }
+.days > .one { flex: 1; flex-basis: 0; min-width: 0; }
+.days > .one > calendar-day { flex: 1; min-height: 0; }
+.days > .breath { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-width: 1px; }
+
+#lobby > .boosted { width: 168px; flex-shrink: 0; }
+#lobby > .boosted > .content { padding: 12px 14px 0 14px; }
+.both { gap: var(--margin-unrelated); }
+.who { width: 64px; align-items: center; gap: var(--margin-related); }
+.who > .figure { width: 64px; height: 64px; align-items: center; justify-content: center; }
+.who > label { white-space: nowrap; }
+.nobody { width: 8px; height: 21px; background-image: url(windows/account/lobby/nobody.png); }

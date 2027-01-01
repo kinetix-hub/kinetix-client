@@ -1,0 +1,20 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<dialog id="event-calendar" modal="" title="{tr('calendar.title')}">
+  <row class="months">
+    <icon-button icon="less" step="{calendar-choice.month}" to="-1" limits="0 11" disabled="{calendar.is-first}" />
+    <label class="month" text="{calendar.caption}" />
+    <icon-button icon="more" step="{calendar-choice.month}" to="1" limits="0 11" disabled="{calendar.is-last}" />
+    <label class="time" text="{calendar.time}" />
+  </row>
+  <column class="weeks">
+    <row><calendar-caption for="one in calendar.names" style="width: {one.width}px" text="{one.name}" line="{one.line}" /></row>
+    <row for="week in calendar.weeks" style="height: {week.height}px">
+      <calendar-day for="day in week.days" class="{day.kind}" style="width: {day.width}px" day="{day}" />
+    </row>
+    <box class="frame" through="" />
+  </column>
+  <label text="{tr('calendar.about')}" />
+  <separator />
+  <row class="buttons"><button id="close" text="{tr('calendar.close')}" /></row>
+</dialog>

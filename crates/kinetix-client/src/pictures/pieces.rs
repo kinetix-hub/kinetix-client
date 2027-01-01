@@ -81,6 +81,12 @@ impl Store {
         }
     }
 
+    /// How far the corner of the sprite of a piece is from where the piece is.
+    pub fn corner_of(&self, piece: &Piece) -> (i32, i32) {
+        let size = self.sprites.get(&piece.sprite).map_or((0, 0), |sprite| (sprite.width as i32, sprite.height as i32));
+        (TILE - size.0 - piece.shift.0, TILE - size.1 - piece.shift.1)
+    }
+
     #[cfg(test)]
     pub fn of(sprites: HashMap<u32, Sprite>) -> Self {
         Self { sprites, wanted: HashSet::new() }

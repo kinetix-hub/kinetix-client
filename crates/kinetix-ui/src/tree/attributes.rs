@@ -16,7 +16,7 @@ use crate::value::{Store, Value};
 /// Of an `item`.
 const MOST_ZOOM: f32 = 8.0;
 
-pub(super) const ATTRIBUTES: [&str; 44] = [
+pub(super) const ATTRIBUTES: [&str; 45] = [
     "text",
     "class",
     "style",
@@ -38,6 +38,7 @@ pub(super) const ATTRIBUTES: [&str; 44] = [
     "most",
     "escapes",
     "modal",
+    "beside",
     "reveal",
     "main",
     "through",
@@ -177,6 +178,11 @@ impl Interface {
             }
             "escapes" => {
                 self.nodes[node].escapes = true;
+                return Ok(());
+            }
+            "beside" => {
+                let Expression::Literal(modal) = value else { return Err("needs the name of a window".into()) };
+                self.nodes[node].beside = modal.to_string();
                 return Ok(());
             }
             "modal" => {

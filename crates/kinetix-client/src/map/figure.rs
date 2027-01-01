@@ -150,9 +150,13 @@ fn pile(object: &Appearance, amount: u8) -> Look {
 /// The picture of the feet after some time walking.
 // ASSUMED(15.40): the pace is the one of the OTClient, still to be compared with the official client.
 pub fn foot(time: u64, takes: u64, phases: u32) -> u32 {
+    (time / foot_takes(takes, phases) % u64::from(phases.max(1))) as u32
+}
+
+/// How long who walks stays in the same phase.
+pub fn foot_takes(takes: u64, phases: u32) -> u64 {
     let phases = u64::from(phases.max(1));
-    let each = if phases > 2 { (takes * 3 / (phases * 2)).clamp(30, 80) } else { (takes / phases).clamp(20, 205) };
-    (time / each % phases) as u32
+    if phases > 2 { (takes * 3 / (phases * 2)).clamp(30, 80) } else { (takes / phases).clamp(20, 205) }
 }
 
 #[cfg(test)]

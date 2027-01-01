@@ -1,0 +1,30 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Calendário de eventos"
+about = "* O evento começa ou termina no server save deste dia."
+close = "Fechar"
+month = "{month} {year}"
+
+[days]
+1 = "Segunda"
+2 = "Terça"
+3 = "Quarta"
+4 = "Quinta"
+5 = "Sexta"
+6 = "Sábado"
+7 = "Domingo"
+
+[months]
+1 = "Janeiro"
+2 = "Fevereiro"
+3 = "Março"
+4 = "Abril"
+5 = "Maio"
+6 = "Junho"
+7 = "Julho"
+8 = "Agosto"
+9 = "Setembro"
+10 = "Outubro"
+11 = "Novembro"
+12 = "Dezembro"

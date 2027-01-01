@@ -234,6 +234,8 @@ impl App {
             !matches!(command, Command::Chat(_) | Command::Game(_) | Command::ComeBack(_) | Command::Act(_))
         });
         let Some(entrance) = &mut self.entrance else { return };
+        entrance.look_around(&mut self.stage, waker(&self.proxy));
+        entrance.lobby.show_boosted(|| self.arguments.open_game(), &mut self.stage);
         let mut asked = entrance.update(&mut self.stage);
         for command in requests {
             asked = entrance.obey(command, &mut self.stage, waker(&self.proxy)).or(asked);
@@ -241,7 +243,7 @@ impl App {
         let result = match asked {
             Some(Request::Enter(target, request)) => {
                 let start = Instant::now();
-                self.arguments.open_game().and_then(|(view, game)| {
+                entrance.lobby.files.take().map_or_else(|| self.arguments.open_game(), Ok).and_then(|(view, game)| {
                     println!("files of the game opened in {:.0} ms", start.elapsed().as_secs_f64() * 1000.0);
                     Ok((view, Session::join(target, request, game, waker(&self.proxy))?))
                 })

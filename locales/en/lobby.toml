@@ -1,0 +1,14 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+now = "Active"
+next = "Upcoming"
+advice = "Hint"
+no-advice = "What is new in the game is told on the site of the server. It is worth a look now and then."
+boosted = "Boosted"
+creature = "Creature"
+boss = "Boss"
+no-creature = "There is no boosted creature at the moment."
+no-boss = "Currently, no boss is boosted."
+creature-hint = "Today's boosted creature: {name}\n\nUntil the next server save it gives more\nexperience, drops more loot and comes\nback sooner."
+boss-hint = "Today's boosted boss: {name}\n\nUntil the next server save it drops more\nloot and counts more for the Bosstiary."

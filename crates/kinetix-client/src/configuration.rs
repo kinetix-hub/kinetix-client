@@ -28,6 +28,8 @@ pub const LINKS: [&str; 9] = [
 pub struct Configuration {
     /// Where the site answers to a login.
     pub login: String,
+    /// Where the site has the advice that is shown below the login, if it has any.
+    pub advice: Option<String>,
     pub key: ServerKey,
     /// Pages by their name, such as `get-coins`.
     links: BTreeMap<String, String>,
@@ -54,7 +56,8 @@ impl Configuration {
                 eprintln!("config: the link '{name}' is not an address of the web");
             }
         }
-        Ok(Self { login: text("login")?.to_owned(), key: ServerKey::from_hex(text("key")?)?, links })
+        let advice = text("advice").ok().filter(|address| !address.is_empty()).map(str::to_owned);
+        Ok(Self { login: text("login")?.to_owned(), advice, key: ServerKey::from_hex(text("key")?)?, links })
     }
 
     pub fn link(&self, name: &str) -> Option<&str> {

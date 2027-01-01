@@ -47,3 +47,18 @@ fn the_pictures_wait_for_their_sprites_and_are_forgotten() {
     figures.hide("one");
     assert!(figures.shown.is_empty());
 }
+
+#[test]
+fn who_is_centered_has_its_body_in_the_middle_whatever_its_sprite_is() {
+    let files = dressed_files(&[]);
+    let (mut figures, mut images) = (Figures::default(), Images::new("nowhere"));
+    let posed = Posed { outfit: Outfit { look: 5, ..Outfit::default() }, is_centered: true, ..Posed::default() };
+    figures.show("one", (64, 64), posed);
+    for id in figures.draw(&files, &HashSet::new(), &mut images).0 {
+        figures.hear(id, &Sprite { width: 64, height: 64, pixels: vec![255; 64 * 64 * 4] });
+    }
+    figures.draw(&files, &HashSet::new(), &mut images);
+    let piece = figures.shown["one"].drawn[0];
+    // Without a place told by the files it is the whole sprite, which has the size of the picture.
+    assert_eq!((piece.at, figures.sprites.corner_of(&piece)), ((0, 0), (-32, -32)));
+}

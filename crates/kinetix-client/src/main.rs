@@ -37,6 +37,7 @@ mod inventory;
 mod keys;
 mod language;
 mod layouts;
+mod lobby;
 mod locker;
 mod loot;
 mod map;

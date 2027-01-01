@@ -12,6 +12,7 @@ use kinetix_script::Command;
 use kinetix_ui::Value;
 
 use crate::configuration::{Configuration, LINKS};
+use crate::lobby::{self, Lobby};
 use crate::session::Over;
 use crate::settings::Kept;
 use crate::stage::Stage;
@@ -49,6 +50,10 @@ pub struct Entrance {
     account: Option<Account>,
     /// Who entered last.
     character: String,
+    /// What is below the login.
+    pub lobby: Lobby,
+    /// The player is before the game again.
+    comes_out: bool,
 }
 
 impl Entrance {
@@ -76,6 +81,8 @@ impl Entrance {
             typed: None,
             account: None,
             character: String::new(),
+            lobby: Lobby::default(),
+            comes_out: true,
         };
         new.forget(stage);
         match configuration {
@@ -105,6 +112,14 @@ impl Entrance {
         stage.open_window("login");
     }
 
+    /// Looks at what the site tells to everyone, while there is no game.
+    pub fn look_around(&mut self, stage: &mut Stage, wake: impl Fn() + Send + 'static) {
+        if std::mem::take(&mut self.comes_out) {
+            self.lobby.open(self.configuration.as_ref(), stage, wake);
+        }
+        self.lobby.update(Instant::now(), stage);
+    }
+
     pub fn character(&self) -> &str {
         &self.character
     }
@@ -115,11 +130,12 @@ impl Entrance {
 
     /// When to look again even if nothing happens.
     pub fn wake_at(&self) -> Option<Instant> {
-        match self.step {
+        let step = match self.step {
             // Its notice counts the seconds.
             Step::Waiting(at) => Some(at.min(Instant::now() + Duration::from_millis(250))),
             _ => None,
-        }
+        };
+        step.into_iter().chain(self.lobby.wake_at()).min()
     }
 
     /// Does what a window asked for.
@@ -295,6 +311,7 @@ impl Entrance {
         self.step = Step::Playing;
         stage.close("notice");
         stage.close("characters");
+        self.lobby.close(stage);
         stage.mark_outside(false);
     }
 
@@ -314,6 +331,8 @@ impl Entrance {
     /// The session ended. `asked` when the player wanted to leave.
     pub fn over(&mut self, stage: &mut Stage, why: &Over, asked: bool) {
         self.step = Step::Outside;
+        // When it ends before it began, what is around the login is still there.
+        self.comes_out = !stage.interface.is_open(lobby::WINDOW);
         stage.mark_outside(true);
         stage.close("notice");
         stage.open_window("characters");
