@@ -319,6 +319,7 @@ impl State {
             | Message::Houses(_)
             | Message::Prey(_)
             | Message::Tasks(_)
+            | Message::Soulseals(_)
             | Message::Forge(_)
             | Message::Daily(_)
             | Message::Highscores(_)

@@ -3,7 +3,7 @@
 
 //! Everything with a text to read: what is written on things, the log of the quests, the guilds, the Cyclopedia, the
 //! preys, the task board, the shrine, the forge, the wheel, the weapons, the daily rewards, the VIPs, the
-//! highscores and the podiums.
+//! highscores, the podiums and the Soulpit.
 
 use std::time::Instant;
 
@@ -26,6 +26,7 @@ use crate::prey::Preys;
 use crate::proficiency::Masteries;
 use crate::quests::Quests;
 use crate::rewards::Rewards;
+use crate::soulseals::Soulseals;
 use crate::stage::Stage;
 use crate::tasks::Tasks;
 use crate::vips::Vips;
@@ -50,6 +51,7 @@ pub struct Books {
     vips: Vips,
     ranks: Ranks,
     podiums: Podiums,
+    soulpit: Soulseals,
 }
 
 impl Books {
@@ -70,6 +72,7 @@ impl Books {
         self.vips.hear(message, now);
         self.ranks.hear(message);
         self.podiums.hear(message);
+        self.soulpit.hear(message);
     }
 
     /// Reads what this character chose.
@@ -100,6 +103,7 @@ impl Books {
         self.vips.close(stage);
         self.ranks.close(stage);
         self.podiums.close(stage);
+        self.soulpit.close(stage);
         self.guilds.close(stage);
     }
 
@@ -133,6 +137,7 @@ impl Books {
         orders.extend(self.vips.update(now, &game.state, stage, layouts));
         orders.extend(self.ranks.update(clock::now(), stage));
         orders.extend(self.podiums.update(&game.races, stage));
+        orders.extend(self.soulpit.update(game, stage));
         orders
     }
 

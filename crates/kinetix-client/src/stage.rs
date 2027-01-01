@@ -79,6 +79,7 @@ const WRITABLE: &[&str] = &[
     "calendar-choice",
     "outfit-choice",
     "podium-choice",
+    "soulseals-choice",
     "outfit-name",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
@@ -433,6 +434,13 @@ impl Stage {
     /// A copy of what is there.
     pub fn value(&self, path: &str) -> Value {
         self.store.borrow().get(path).cloned().unwrap_or_default()
+    }
+
+    /// What a window asked for, which is then forgotten. `None` when nothing is there.
+    pub fn take(&mut self, path: &str) -> Option<Value> {
+        let value = Some(self.value(path)).filter(|value| *value != Value::Nil)?;
+        self.change(path, Value::Nil);
+        Some(value)
     }
 
     pub fn is_true(&self, path: &str) -> bool {

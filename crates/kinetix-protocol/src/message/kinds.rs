@@ -283,6 +283,9 @@ pub enum Message {
     Houses(Box<HouseNews>),
     Prey(Box<PreyNews>),
     Tasks(Box<TaskNews>),
+    /// Opens the window where a creature is chosen to fight in the Soulpit. It tells whose Animus Mastery the
+    /// character has.
+    Soulseals(Vec<u16>),
     /// The wall of the daily rewards.
     Daily(Box<DailyNews>),
     /// Who is the best at something, or nothing when that is not known.

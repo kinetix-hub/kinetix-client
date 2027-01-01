@@ -28,6 +28,7 @@ use crate::prey::{self, Preys};
 use crate::proficiency;
 use crate::pvp;
 use crate::session::Session;
+use crate::soulseals::Soulseals;
 use crate::talk::Channel;
 use crate::tasks::{self, Tasks};
 use crate::typing::edit;
@@ -91,8 +92,10 @@ impl App {
             return self.does_outside(events, code, keys, event.repeat);
         }
         let is_free = self.stage.interface.keyboard() != Keyboard::Interface && !self.stage.interface.has_popup();
-        let in_lists =
-            |stage: &mut _| Cyclopedia::key(code, stage) || Preys::key(code, stage) || Tasks::key(code, stage);
+        let in_lists = |stage: &mut _| {
+            let is_near = Cyclopedia::key(code, stage) || Preys::key(code, stage);
+            is_near || Tasks::key(code, stage) || Soulseals::key(code, stage)
+        };
         if is_free && (self.minimap.key(code, keys.ctrl, &mut self.stage) || in_lists(&mut self.stage)) {
             return true;
         }

@@ -1,0 +1,19 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Soulseals"
+creatures = "Creatures"
+fight = "Fight"
+help = "Fight the chosen creature in the Soulpit."
+confirm = "Confirm"
+# The price and its picture come after this, and then a question mark.
+sure = "Are you sure you want to fight \"{name}\" for"
+
+[difficulties]
+all = "All"
+harmless = "Harmless"
+trivial = "Trivial"
+easy = "Easy"
+medium = "Medium"
+hard = "Hard"
+challenging = "Challenging"

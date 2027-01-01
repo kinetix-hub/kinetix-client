@@ -138,10 +138,7 @@ fn take(stage: &mut Stage, name: &str) -> Option<Value> {
 }
 
 fn take_from(stage: &mut Stage, choice: &str, name: &str) -> Option<Value> {
-    let path = format!("{choice}.{name}");
-    let value = Some(stage.value(&path)).filter(|value| *value != Value::Nil)?;
-    stage.change(&path, Value::Nil);
-    Some(value)
+    stage.take(&format!("{choice}.{name}"))
 }
 
 fn small(value: &Value) -> Option<u16> {

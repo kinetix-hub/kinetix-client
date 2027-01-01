@@ -106,3 +106,12 @@ fn a_task_board_that_does_not_exist_is_refused() {
     let whole = rest(bounty(0), 0).done();
     assert!(read(&mut Reader::default(), &whole[..whole.len() - 1]).is_err(), "cut short");
 }
+
+#[test]
+fn the_soulpit_tells_whose_animus_mastery_there_is() {
+    let all = Output::default().u8(0xBA).u16(2).u16(21).u16(258);
+    assert_eq!(one(all), Message::Soulseals(vec![21, 258]));
+    assert_eq!(one(Output::default().u8(0xBA).u16(0)), Message::Soulseals(Vec::new()));
+    let cut = Output::default().u8(0xBA).u16(2).u16(21).done();
+    assert!(read(&mut Reader::default(), &cut).is_err());
+}

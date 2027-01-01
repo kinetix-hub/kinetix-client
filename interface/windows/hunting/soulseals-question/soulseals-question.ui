@@ -1,0 +1,11 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Before the soulseals are paid. -->
+<dialog id="soulseals-question" modal="" title="{tr('soulseals.confirm')}">
+  <row class="soulseals-asked"><label class="soulseals-sure" text="{soulseals-question.text}" /><label text="{number(soulseals-question.price)}" /><coin of="soulseals" /><label text="?" /></row>
+  <separator />
+  <row class="soulseals-answers">
+    <button id="ok" set="{soulseals-choice.agreed}" to="{true}" text="{tr('common.ok')}" />
+    <button id="cancel" text="{tr('common.cancel')}" />
+  </row>
+</dialog>

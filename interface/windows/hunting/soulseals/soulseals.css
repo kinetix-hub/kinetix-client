@@ -1,0 +1,49 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official SoulSealsDialog.qml. */
+#soulseals { width: 358px; height: 412px; }
+#soulseals > .content { padding: 12px 16px; gap: var(--margin-unrelated); }
+.soulseals-frame {
+  height: 329px;
+  padding: 10px;
+  gap: var(--margin-unrelated);
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+}
+.soulseals-filter { height: 21px; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--margin-unrelated); }
+.soulseals-filter > search { width: 141px; }
+.soulseals-filter > select { width: 150px; }
+.soulseals-names { flex: 1; min-height: 0; }
+.soulseals-names table-row { height: 36px; }
+.soulseals-who { width: 197px; }
+.soulseals-cost { width: 90px; }
+table-cell.soulseals-who { height: 36px; padding: 0 7px 0 0; align-items: center; }
+table-cell.soulseals-cost { height: 36px; padding: 0; gap: var(--margin-tight); align-items: center; justify-content: end; }
+.soulseals-look { width: 32px; height: 32px; flex-shrink: 0; }
+.soulseals-look > item { width: 32px; height: 32px; }
+.soulseals-name { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.soulseals-mastery {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  background-image: url(windows/hunting/soulseals/mastery.png);
+}
+.soulseals-chosen { height: 64px; flex-shrink: 0; gap: var(--margin-related); }
+.soulseals-seen {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background-image: url(foundation/background-dark.png);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.soulseals-seen > item { width: 64px; height: 64px; }
+.soulseals-deed { flex: 1; min-width: 0; margin: 10px; gap: var(--margin-unrelated); }
+.soulseals-chosen-name { height: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.soulseals-pay { align-items: center; }
+.soulseals-pay > balance { width: 52px; }
+.soulseals-pay > help { margin-left: 5px; }
+.soulseals-bottom { align-items: center; justify-content: space-between; }

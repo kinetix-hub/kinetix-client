@@ -230,6 +230,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xC8 => input.wardrobe()?,
             0xE7..=0xE9 => input.preys(code)?,
             0x5B => input.tasks()?,
+            0xBA => input.soulseals()?,
             0x5D => self.worn_imbuements()?,
             0x5F => input.wheel()?,
             0xC5 => input.gem_news()?,

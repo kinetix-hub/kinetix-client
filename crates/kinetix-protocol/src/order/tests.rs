@@ -358,6 +358,7 @@ fn what_is_done_with_a_prey_says_which_one() {
 #[test]
 fn what_is_done_in_the_task_board_is_written() {
     let bytes = |request| Order::Tasks(request).write();
+    assert_eq!(Order::FightInSoulpit(258).write(), [0xBA, 2, 1]);
     let plain = [
         (TaskRequest::ShowBounties, 0),
         (TaskRequest::ShowWeek, 1),

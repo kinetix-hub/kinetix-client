@@ -2294,3 +2294,20 @@ creature = true
 podium = true
 floor = true
 search = ""
+
+[soulseals]
+difficulties = ["all", "harmless", "trivial", "easy", "medium", "hard", "challenging"]
+owned = 1240
+name = "Cyclops Smith"
+look = { outfit = 277, colors = [0, 0, 0, 0], addons = 0 }
+price = 30
+can-fight = true
+rows = [{ race = 1, name = "Ancient Scarab", look = { outfit = 79, colors = [0, 0, 0, 0], addons = 0 }, price = "40", is-mastered = false, is-chosen = false }, { race = 2, name = "Bear", look = { outfit = 16, colors = [0, 0, 0, 0], addons = 0 }, price = "20", is-mastered = false, is-chosen = false }, { race = 3, name = "Cyclops Smith", look = { outfit = 277, colors = [0, 0, 0, 0], addons = 0 }, price = "30", is-mastered = false, is-chosen = true }, { race = 4, name = "Demon", look = { outfit = 35, colors = [0, 0, 0, 0], addons = 0 }, price = "60", is-mastered = false, is-chosen = false }, { race = 5, name = "Dragon Lord of the Long Name", look = { outfit = 39, colors = [0, 0, 0, 0], addons = 0 }, price = "50", is-mastered = false, is-chosen = false }, { race = 6, name = "Rat", look = { outfit = 21, colors = [0, 0, 0, 0], addons = 0 }, price = "10", is-mastered = true, is-chosen = false }, { race = 7, name = "Snake", look = { outfit = 28, colors = [0, 0, 0, 0], addons = 0 }, price = "10", is-mastered = true, is-chosen = false }]
+
+[soulseals-choice]
+search = ""
+difficulty = "all"
+
+[soulseals-question]
+text = 'Are you sure you want to fight "Cyclops Smith" for'
+price = 30

@@ -371,13 +371,7 @@ fn put(stage: &mut Stage, path: &str, value: Value) {
 
 /// Takes what a window asked for, so that it is done only once.
 fn take(stage: &mut Stage, name: &str) -> Option<Value> {
-    let path = format!("{CHOICE}.{name}");
-    let value = stage.value(&path);
-    if value == Value::Nil {
-        return None;
-    }
-    stage.change(&path, Value::Nil);
-    Some(value)
+    stage.take(&format!("{CHOICE}.{name}"))
 }
 
 fn taken(stage: &mut Stage, name: &str) -> Option<u16> {

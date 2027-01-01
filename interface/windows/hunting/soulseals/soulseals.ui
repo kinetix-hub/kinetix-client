@@ -1,0 +1,39 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The creatures of the Soulpit, and how many soulseals it costs to fight each one. -->
+<dialog id="soulseals" escapes="" title="{tr('soulseals.title')}">
+  <column class="soulseals-frame">
+    <row class="soulseals-filter">
+      <search value="{soulseals-choice.search}" />
+      <select value="{soulseals-choice.difficulty}" items="{soulseals.difficulties}" texts="soulseals.difficulties" />
+    </row>
+    <table class="soulseals-names">
+      <table-head><table-title class="soulseals-who" text="{tr('soulseals.creatures')}" /><table-title class="soulseals-cost" text="{tr('soulseals.title')}" /><separator /></table-head>
+      <table-rows>
+        <table-row for="one in soulseals.rows" set="{soulseals-choice.race}" to="{one.race}" checked="{one.is-chosen}" reveal="{one.is-chosen}">
+          <table-cell class="soulseals-who">
+            <box class="soulseals-look" through=""><item of="{one.look}" /></box><label class="soulseals-name" text="{one.name}" />
+            <box class="soulseals-mastery" through="" if="{one.is-mastered}" />
+          </table-cell>
+          <table-cell class="soulseals-cost"><label text="{one.price}" /><coin of="soulseals" /></table-cell>
+        </table-row>
+      </table-rows>
+    </table>
+    <row class="soulseals-chosen">
+      <box class="soulseals-seen"><item of="{soulseals.look}" zoom="2" through="" if="{soulseals.look}" /></box>
+      <column class="soulseals-deed">
+        <label class="soulseals-chosen-name" text="{soulseals.name}" />
+        <row class="soulseals-pay">
+          <button id="fight" set="{soulseals-choice.fight}" to="{true}" disabled="{!soulseals.can-fight}" text="{tr('soulseals.fight')}" />
+          <balance amount="{soulseals.price}" coin="soulseals" />
+          <help text="{tr('soulseals.help')}" />
+        </row>
+      </column>
+    </row>
+  </column>
+  <separator />
+  <row class="soulseals-bottom">
+    <balance amount="{soulseals.owned}" coin="soulseals" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

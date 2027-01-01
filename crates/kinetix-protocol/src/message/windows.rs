@@ -25,7 +25,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
             &[Bytes(12), NAMES, NAMES, NAMES, Bytes(12), NAMES, NAMES, NAMES]
         }
         0xB6 => &[Bytes(2)],
-        0xBA => &[Many(&[Bytes(2)])],
         0xF4 => &[Few(&[Bytes(3), Text])],
         _ => return None,
     })

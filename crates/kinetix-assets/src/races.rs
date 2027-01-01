@@ -27,6 +27,8 @@ pub struct Race {
     pub item: u16,
     /// From 0, harmless, to 5, challenging.
     pub difficulty: u8,
+    /// From 0, common, to 3, very rare.
+    pub rarity: u8,
     /// It may come in the tasks of the task board.
     pub is_hunted: bool,
     /// Bosses are not in the bestiary.
@@ -96,6 +98,7 @@ fn race(mut fields: Fields<'_>, is_boss: bool) -> Result<Race, &'static str> {
             }
             3 => look(&mut race, field.message()?)?,
             4 => race.difficulty = field.small()?,
+            5 => race.rarity = field.small()?,
             7 => race.is_hunted = field.small::<u8>()? != 0,
             _ => {}
         }
@@ -144,7 +147,7 @@ mod tests {
     }
 
     fn race(number: u8, name: &str, look: &[u8]) -> Vec<u8> {
-        group(1, &[&[8, number][..], &group(2, name.as_bytes()), &group(3, look), &[32, 3, 56, 1]].concat())
+        group(1, &[&[8, number][..], &group(2, name.as_bytes()), &group(3, look), &[32, 3, 40, 2, 56, 1]].concat())
     }
 
     #[test]
@@ -157,7 +160,7 @@ mod tests {
             Races::read(&[second, other, boss, race(5, "mooh'tah two-headed rat", &[32, 99])].concat()).unwrap();
         let rat = races.find(21).unwrap();
         assert_eq!((&*rat.name, rat.outfit, rat.colors, rat.addons), ("Rat", 21, [1, 2, 3, 4], 3));
-        assert_eq!((rat.difficulty, rat.is_hunted), (3, true));
+        assert_eq!((rat.difficulty, rat.rarity, rat.is_hunted), (3, 2, true));
         let thing = races.find(5).unwrap();
         assert_eq!((&*thing.name, thing.outfit, thing.item), ("Mooh'tah Two-Headed Rat", 0, 99));
         let boss = races.find(46).unwrap();

@@ -158,6 +158,11 @@ fn wrong<T>(what: &'static str, value: u8) -> Result<T> {
 }
 
 impl Input<'_> {
+    pub(super) fn soulseals(&mut self) -> Result<Message> {
+        let count = self.u16()?;
+        Ok(Message::Soulseals((0..count).map(|_| Ok(self.u16()?)).collect::<Result<_>>()?))
+    }
+
     pub(super) fn tasks(&mut self) -> Result<Message> {
         let news = match self.u8()? {
             0 => TaskNews::Bounties(self.bounties()?),

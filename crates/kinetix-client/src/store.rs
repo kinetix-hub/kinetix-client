@@ -106,13 +106,7 @@ fn put(stage: &mut Stage, path: &str, value: Value) {
 
 /// What the player asked for, which is done once.
 fn take(stage: &mut Stage, name: &str) -> Option<Value> {
-    let path = format!("{CHOICE}.{name}");
-    let value = stage.value(&path);
-    if value == Value::Nil {
-        return None;
-    }
-    stage.change(&path, Value::Nil);
-    Some(value)
+    stage.take(&format!("{CHOICE}.{name}"))
 }
 
 fn take_text(stage: &mut Stage, name: &str) -> Option<String> {

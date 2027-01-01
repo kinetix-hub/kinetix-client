@@ -190,6 +190,8 @@ pub enum Order {
         request: PreyRequest,
     },
     Tasks(TaskRequest),
+    /// Pays with soulseals to fight a creature in the Soulpit.
+    FightInSoulpit(u16),
     Imbuing(ImbuingRequest),
     Forge(ForgeRequest),
     Reward(RewardRequest),
@@ -479,6 +481,7 @@ impl Order {
             Self::Houses(request) => request.write(),
             Self::Prey { slot, request } => request.write(*slot),
             Self::Tasks(request) => request.write(),
+            Self::FightInSoulpit(race) => code(0xBA).u16(*race),
             Self::Imbuing(request) => request.write(),
             Self::Forge(request) => request.write(),
             Self::Reward(request) => request.write(),

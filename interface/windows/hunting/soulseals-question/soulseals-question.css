@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* As wide as its text, as the official TibiaMessageDialog.qml. */
+#soulseals-question { min-width: 300px; }
+#soulseals-question > .content { gap: var(--margin-unrelated); }
+.soulseals-asked { align-items: center; }
+.soulseals-asked > label { white-space: nowrap; }
+.soulseals-sure { margin-right: 4px; }
+.soulseals-answers { justify-content: end; gap: var(--margin-related); }
