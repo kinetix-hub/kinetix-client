@@ -5,8 +5,12 @@
 
 mod achievements;
 mod belongings;
+mod defence;
 mod history;
 mod looks;
+mod offence;
+mod other;
+mod stat;
 mod strength;
 
 use kinetix_protocol::{Account, Message, Order, Profile, ProfileBase, ProfilePage, Unseen};
@@ -20,18 +24,27 @@ use achievements::AchievementPage;
 use belongings::BelongingPage;
 use history::History;
 use looks::LookPage;
+use other::OtherPage;
 
 /// The character itself, whatever its number is.
 const OWN: u32 = 0;
 const GENERAL: &str = "general";
+const OFFENCE: &str = "offence";
+const DEFENCE: &str = "defence";
+const MISC: &str = "misc";
 const DEATHS: &str = "deaths";
 const KILLS: &str = "kills";
 const ACHIEVEMENTS: &str = "achievements";
 const BELONGINGS: &str = "belongings";
 const LOOKS: &str = "looks";
 /// The parts of the menu, each with its pages. One without more pages is a page itself.
-const MENU: [(&str, &[&str]); 5] =
-    [("stats", &[GENERAL]), ("battles", &[DEATHS, KILLS]), (ACHIEVEMENTS, &[]), (BELONGINGS, &[]), (LOOKS, &[])];
+const MENU: [(&str, &[&str]); 5] = [
+    ("stats", &[GENERAL, OFFENCE, DEFENCE, MISC]),
+    ("battles", &[DEATHS, KILLS]),
+    (ACHIEVEMENTS, &[]),
+    (BELONGINGS, &[]),
+    (LOOKS, &[]),
+];
 
 #[derive(Default)]
 pub struct Character {
@@ -42,6 +55,9 @@ pub struct Character {
     awaited: Option<u8>,
     account: Option<Account>,
     general: Value,
+    offence: Value,
+    defence: Value,
+    misc: OtherPage,
     deaths: History,
     kills: History,
     achievements: AchievementPage,
@@ -67,6 +83,18 @@ impl Character {
             Profile::General(general) => {
                 self.general = strength::numbers(general);
                 Some(ProfilePage::General.number())
+            }
+            Profile::Offence(offence) => {
+                self.offence = offence::numbers(offence);
+                Some(ProfilePage::Offence.number())
+            }
+            Profile::Defence(defence) => {
+                self.defence = defence::numbers(defence);
+                Some(ProfilePage::Defence.number())
+            }
+            Profile::Miscellany(misc) => {
+                self.misc.hear(misc);
+                Some(ProfilePage::Miscellany.number())
             }
             Profile::Deaths(part) => {
                 self.deaths.hear(part.page, part.pages, history::deaths(&part.lines));
@@ -127,6 +155,7 @@ impl Character {
             ACHIEVEMENTS => self.achievements.update(&game.achievements, stage),
             BELONGINGS => self.belongings.update(&game.appearances, stage),
             LOOKS => self.looks.update(stage),
+            MISC => self.misc.update(&game.appearances, stage),
             _ => {}
         }
         if std::mem::take(&mut self.is_stale) {
@@ -145,6 +174,9 @@ impl Character {
             ACHIEVEMENTS => ProfilePage::Achievements,
             BELONGINGS => ProfilePage::Belongings,
             LOOKS => ProfilePage::Looks,
+            OFFENCE => ProfilePage::Offence,
+            DEFENCE => ProfilePage::Defence,
+            MISC => ProfilePage::Miscellany,
             _ => ProfilePage::General,
         };
         self.awaited = Some(page.number());
@@ -167,6 +199,8 @@ impl Character {
             ("is-known", self.base.is_some().into()),
             ("is-loading", (self.awaited.is_some() && !is_turning).into()),
             ("general", self.general.clone()),
+            ("offence", self.offence.clone()),
+            ("defence", self.defence.clone()),
             ("deaths", self.deaths.shown()),
             ("kills", self.kills.shown()),
         ];

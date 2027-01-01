@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What makes its attacks stronger. -->
+<component name="character-offence" props="of">
+  <column class="strength"><row class="halves">
+    <column class="half">
+      <character-stat for="stat in of.left" of="{stat}" />
+    </column>
+    <vertical-separator />
+    <column class="half">
+      <label text="{tr('skills.critical')}" hint="{tr('skills.critical-hint')}" if="{of.has-critical}" />
+      <character-stat class="inner" for="stat in of.critical" of="{stat}" />
+      <character-stat for="stat in of.right" of="{stat}" />
+    </column>
+  </row></column>
+</component>

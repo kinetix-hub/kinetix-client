@@ -21,6 +21,9 @@
     </column>
     <column class="character-shown" if="{!of.is-loading}">
       <character-general of="{of}" if="{of.page == 'general'}" />
+      <character-offence of="{of.offence}" if="{of.page == 'offence'}" />
+      <character-defence of="{of.defence}" if="{of.page == 'defence'}" />
+      <character-misc of="{cyclopedia.misc}" if="{of.page == 'misc'}" />
       <character-history of="{of.deaths}" cause="{true}" if="{of.page == 'deaths'}" />
       <character-history of="{of.kills}" if="{of.page == 'kills'}" />
       <character-achievements of="{cyclopedia.achievements}" if="{of.page == 'achievements'}" />

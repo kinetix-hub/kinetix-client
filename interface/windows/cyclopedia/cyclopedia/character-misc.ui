@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The powers of its equipment, its blessings, its better spells and what it drank. -->
+<component name="character-misc" props="of">
+  <column class="strength"><row class="halves">
+    <column class="half">
+      <character-stat for="stat in of.stats" of="{stat}" />
+      <row class="whole blessed" hint="{tr('strength.blessings-hint', own: of.blessings, all: of.all-blessings)}">
+        <label class="what" text="{tr('strength.blessings')}" />
+        <label text="{of.blessings + '/' + of.all-blessings}" />
+        <box class="blessings {pvp.blessed}" />
+      </row>
+      <column class="group" for="origin in of.origins">
+        <label text="{tr('strength.augments.' + origin.name)}" hint="{tr('strength.augments.' + origin.name + '-hint')}" />
+        <column class="augmented"><character-stat for="spell in origin.spells" of="{spell}" /></column>
+      </column>
+    </column>
+    <vertical-separator />
+    <column class="half">
+      <column class="group" if="{of.concoctions}">
+        <label text="{tr('strength.concoctions')}" />
+        <row class="drinks"><item-slot for="one in of.concoctions" of="{one.thing}" hint="{one.name + ': ' + one.left}" /></row>
+      </column>
+      <column class="group" if="{of.waits}">
+        <label text="{tr('strength.waits')}" />
+        <row class="drinks"><item-slot for="one in of.waits" of="{one.thing}" hint="{one.name + ': ' + one.left}" /></row>
+      </column>
+    </column>
+  </row></column>
+</component>

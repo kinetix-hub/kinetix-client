@@ -38,6 +38,9 @@ character-section > .entry:active, character-section > .entry:checked { border-i
 .entry > .arrow.closed { right: 6px; background-image: url(windows/settings/options/menu-arrow-down.png); }
 .picture.stats { background-image: url(windows/cyclopedia/cyclopedia/character-stats.png); }
 .picture.general { background-image: url(windows/cyclopedia/cyclopedia/character-general.png); }
+.picture.offence { background-image: url(windows/cyclopedia/cyclopedia/character-offence.png); }
+.picture.defence { background-image: url(windows/cyclopedia/cyclopedia/character-defence.png); }
+.picture.misc { background-image: url(windows/cyclopedia/cyclopedia/character-misc.png); }
 .picture.battles { background-image: url(windows/cyclopedia/cyclopedia/character-battles.png); }
 .picture.deaths { background-image: url(windows/cyclopedia/cyclopedia/character-deaths.png); }
 .picture.kills { background-image: url(windows/cyclopedia/cyclopedia/character-kills.png); }

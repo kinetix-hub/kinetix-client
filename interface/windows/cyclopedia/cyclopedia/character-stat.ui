@@ -1,0 +1,14 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- One number of the character, and under it where each part comes from. -->
+<component name="character-stat" props="of">
+  <row class="whole" hint="{tr(of.hint, value: number(of.value), element: tr('elements.' + of.element), flat: of.flat, percent: of.percent)}">
+    <label class="what" text="{tr(of.text, name: of.name)}" />
+    <label class="total {of.change}" text="{of.sign + number(of.value) + of.unit}" />
+    <element-icon element="{of.element}" hint="{tr('elements.' + of.element)}" if="{of.element}" />
+  </row>
+  <row class="source" for="one in of.parts" hint="{tr(one.hint, value: number(one.value), percent: one.percent, skill: tr(one.skill))}">
+    <label class="share" text="{one.sign + number(one.value) + one.unit}" />
+    <label class="what" text="{tr('strength.words.' + of.words, what: tr(one.text, name: one.name, first: one.first, last: one.last, element: tr('elements.' + one.element)))}" />
+  </row>
+</component>

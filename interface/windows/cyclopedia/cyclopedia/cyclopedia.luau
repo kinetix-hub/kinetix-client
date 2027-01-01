@@ -11,6 +11,8 @@ window:on("click", "#manage-loot", function()
     ui.window("manage-containers"):open()
 end)
 
+window:on("click", ".blessed > .blessings", game.show_blessings)
+
 window:on("click", "#close", function()
     window:close()
 end)

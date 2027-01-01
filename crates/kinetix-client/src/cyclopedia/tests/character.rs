@@ -3,8 +3,8 @@
 
 use kinetix_assets::Achievements;
 use kinetix_protocol::{
-    Achieved, Belonging, Death, General, Look, Looks, Origin, Outfit, Profile, ProfileBase, ProfilePage, ProfilePart,
-    Unseen,
+    Achieved, Against, Augment, Belonging, Death, Defence, General, Look, Looks, Miscellany, OfSkill, Offence, Origin,
+    Outfit, Profile, ProfileBase, ProfilePage, ProfilePart, Resistance, Unseen,
 };
 
 use super::*;
@@ -183,4 +183,91 @@ fn the_appearances_are_chosen_by_kind_and_by_where_they_come_from() {
         (names(&client), client.stage.text("cyclopedia-choice.looks.origin")),
         (Vec::<String>::new(), "all".to_owned())
     );
+}
+
+fn seen<'a>(value: &'a Value, path: &str) -> &'a Value {
+    path.split('.').fold(value, |value, part| value.get(part).unwrap_or_else(|| panic!("{part} of {path}")))
+}
+
+#[test]
+fn each_strength_says_where_it_comes_from() {
+    let mut client = Client::at_character();
+    client.hear_of(base());
+    client.stage.change("cyclopedia-choice.character-page", "offence".into());
+    assert_eq!(client.step(), asked(&[ProfilePage::Offence]));
+    let skill = OfSkill { skill: 8, part: 0.0, amount: 100.0 };
+    client.hear_of(Profile::Offence(Box::new(Offence {
+        flat_bonus: [24, 24, 0],
+        attack: [180, 24, 56],
+        skill,
+        critical_chance: [0.15, 0.05, 0.1, 0.0, 0.0, 0.0, 0.0],
+        accuracy: vec![(1, 0.9), (2, 0.9), (3, 0.75)],
+        perfect_shot: [0, 0, 0, 65, 0, 0, 0],
+        of_skills: [vec![OfSkill { skill: 8, part: 0.1, amount: 10.5 }], vec![], vec![]],
+        against: Against { powerful: 0.02, beasts: vec![("Dragon".into(), 0.05)] },
+        ..Offence::default()
+    })));
+    assert!(!client.is("is-loading"));
+    let page = client.stage.value("cyclopedia.character.offence");
+    // Only one part: it is the number itself.
+    assert_eq!(seen(&page, "left.0.parts"), &Value::Nil);
+    assert_eq!(seen(&page, "left.1.parts.2.text"), &"strength.skills.sword".into());
+    assert_eq!(seen(&page, "left.2.parts.1.text"), &"strength.powerful".into());
+    assert_eq!(seen(&page, "left.3.parts.0.percent"), &10.0.into());
+    assert!(page.get("left").unwrap().get("4").is_none(), "nothing else was told");
+    assert_eq!(seen(&page, "has-critical"), &true.into());
+    assert_eq!((seen(&page, "critical.0.value"), seen(&page, "critical.0.unit")), (&15.0.into(), &"%".into()));
+    assert_eq!(seen(&page, "right.0.parts.0.last"), &2.into());
+    assert_eq!(seen(&page, "right.1.parts.0.first"), &4.into());
+    client.stage.update();
+}
+
+#[test]
+fn what_makes_the_damage_worse_is_seen() {
+    let mut client = Client::at_character();
+    client.hear_of(base());
+    client.stage.change("cyclopedia-choice.character-page", "defence".into());
+    assert_eq!(client.step(), asked(&[ProfilePage::Defence]));
+    client.hear_of(Profile::Defence(Box::new(Defence {
+        mitigation: [0.055, 1.05, 0.02, 0.03, 1.0],
+        magic_shield: (120, 100, 1.2),
+        resistances: vec![Resistance { element: 1, part: -0.05 }, Resistance { element: 9, part: 0.1 }],
+        ..Defence::default()
+    })));
+    let page = client.stage.value("cyclopedia.character.defence");
+    assert_eq!(seen(&page, "left.2.text"), &"skills.mitigation".into());
+    assert_eq!(seen(&page, "left.2.parts.2.sign"), &"* ".into());
+    assert!(seen(&page, "left.2.parts").get("3").is_none(), "what multiplies by one changes nothing");
+    assert_eq!(seen(&page, "left.3.parts.1.value"), &120.0.into());
+    assert_eq!((seen(&page, "right.0.change"), seen(&page, "right.1.change")), (&"same".into(), &"worse".into()));
+    assert_eq!(
+        (seen(&page, "right.7.element"), seen(&page, "right.7.change")),
+        (&"life-drain".into(), &"better".into())
+    );
+}
+
+#[test]
+fn better_spells_are_told_once_each() {
+    let mut client = Client::at_character();
+    client.hear_of(base());
+    client.stage.change("cyclopedia-choice.character-page", "misc".into());
+    assert_eq!(client.step(), asked(&[ProfilePage::Miscellany]));
+    let augment = |spell, kind, amount| Augment { spell, kind, amount };
+    client.hear_of(Profile::Miscellany(Box::new(Miscellany {
+        blessings: (2, 7),
+        concoctions: vec![(3725, 3_660)],
+        augments: [
+            vec![augment(9, 6, -2.0), augment(1, 8, 1.0), augment(9, 2, 0.05), augment(9, 99, 1.0)],
+            vec![],
+            vec![],
+        ],
+        ..Miscellany::default()
+    })));
+    let page = client.stage.value("cyclopedia.misc");
+    assert_eq!(seen(&page, "origins.0.spells.0.parts.0.value"), &Value::Nil);
+    let sword = seen(&page, "origins.0.spells.1.parts");
+    assert_eq!((seen(sword, "0.value"), seen(sword, "0.unit")), (&(-2.0).into(), &"s".into()));
+    assert_eq!((seen(sword, "1.value"), sword.get("2")), (&5.0.into(), None));
+    assert_eq!(seen(&page, "concoctions.0.thing.count"), &"1h01".into());
+    assert!(seen(&page, "stats").get("0").is_none());
 }

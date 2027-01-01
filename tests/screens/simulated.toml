@@ -437,7 +437,7 @@ vocation = "Elite Knight"
 look = { outfit = 131, colors = [95, 116, 121, 115], addons = 3 }
 account = { is-online = true, has-premium = true, loyalty = "Scout of Tibia", badges = [{ picture = "n1", name = "Fledgling Hero" }, { picture = "n5", name = "Veteran Hero" }, { picture = "n8", name = "Loyal Member" }, { picture = "n14", name = "Gold" }] }
 menu = [
-    { name = "stats", to = "general", is-chosen = false, is-closed = false, inside = [{ name = "general", is-chosen = true }] },
+    { name = "stats", to = "general", is-chosen = false, is-closed = false, inside = [{ name = "general", is-chosen = true }, { name = "offence", is-chosen = false }, { name = "defence", is-chosen = false }, { name = "misc", is-chosen = false }] },
     { name = "battles", to = "deaths", is-chosen = false, is-closed = true, inside = [] },
     { name = "achievements", to = "achievements", is-chosen = false, is-closed = false, inside = [] },
     { name = "belongings", to = "belongings", is-chosen = false, is-closed = false, inside = [] },
@@ -445,6 +445,84 @@ menu = [
 ]
 deaths = { page = 1, pages = 3, is-first = true, is-last = false, lines = [{ at = "2026-12-30, 21:14:05", text = "Died at Level 119 by a dragon lord." }, { at = "2026-12-12, 08:02:41", text = "Killed at Level 118 by an elder beholder and a giant spider." }] }
 kills = { page = 1, pages = 1, is-first = true, is-last = true, lines = [{ at = "2026-12-29, 20:10:00", text = "Killed Example Mage.", kind = "justified" }, { at = "2026-12-28, 19:10:00", text = "Killed Example Druid.", kind = "unjustified" }, { at = "2026-12-27, 18:10:00", text = "Killed Example Paladin.", kind = "guild-war" }] }
+
+[cyclopedia.character.offence]
+has-critical = true
+left = [{ text = "strength.flat-bonus", hint = "strength.flat-bonus-hint", sign = "", value = 64, unit = "", words = "from", parts = [{ text = "strength.sources.level", hint = "strength.about.level", sign = "", value = 24, unit = "" },
+    { text = "strength.sources.wheel", hint = "strength.about.wheel", sign = "", value = 40, unit = "" }] },
+    { text = "skills.attack", hint = "skills.attack-hint", sign = "", value = 214, unit = "", words = "from", element = "physical", parts = [{ text = "strength.sources.flat-bonus", hint = "strength.about.flat-bonus", sign = "", value = 64, unit = "" },
+    { text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "", value = 52, unit = "" },
+    { text = "strength.skills.sword", hint = "strength.about.skill", value = 78, sign = "", unit = "" },
+    { text = "strength.sources.tactics", hint = "strength.about.tactics", sign = "", value = 20, unit = "" }] },
+    { text = "skills.converted", hint = "skills.converted-hint", sign = "+", value = 44, unit = "%", words = "from", element = "ice" },
+    { text = "skills.life-leech", hint = "skills.life-leech-hint", sign = "+", value = 27.5, unit = "%", words = "from", parts = [{ text = "strength.sources.imbuement", hint = "strength.about.imbuement", sign = "+", value = 25, unit = "%" },
+    { text = "strength.sources.wheel", hint = "strength.about.wheel", sign = "+", value = 2.5, unit = "%" }] },
+    { text = "strength.life-on-hit", hint = "strength.life-on-hit-hint", sign = "", value = 12, unit = "", words = "from" },
+    { text = "skills.mana-leech", hint = "skills.mana-leech-hint", sign = "+", value = 8, unit = "%", words = "from" },
+    { text = "skills.onslaught", hint = "skills.onslaught-hint", sign = "+", value = 5.65, unit = "%", words = "from", parts = [{ text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "+", value = 4.65, unit = "%" },
+    { text = "strength.sources.calendar", hint = "strength.about.calendar", sign = "+", value = 1, unit = "%" }] },
+    { text = "strength.against", hint = "strength.against-hint", sign = "", value = "", unit = "", words = "against", parts = [{ text = "strength.named", hint = "strength.named-hint", sign = "+", value = 5, unit = "%", name = "Dragon Lords" },
+    { text = "strength.powerful", hint = "strength.named-hint", sign = "+", value = 2, unit = "%" }] },
+    { text = "strength.auto-attack", hint = "strength.auto-attack-hint", sign = "", value = 11, unit = "", words = "from", parts = [{ text = "strength.skills.sword", hint = "strength.attack-of-skill", sign = "", value = 10.5, unit = "", percent = 10, skill = "strength.skills.sword" }] }]
+critical = [{ text = "skills.critical-chance", hint = "skills.critical-chance-hint", sign = "+", value = 15, unit = "%", words = "from", parts = [{ text = "strength.sources.flat-bonus", hint = "strength.about.flat-bonus", sign = "+", value = 5, unit = "%" },
+    { text = "strength.sources.imbuement", hint = "strength.about.imbuement", sign = "+", value = 10, unit = "%" }] },
+    { text = "strength.critical-chances", hint = "strength.critical-chances-hint", sign = "", value = "", unit = "", words = "for", parts = [{ text = "strength.of-element", hint = "strength.named-hint", sign = "+", value = 3, unit = "%", element = "fire" },
+    { text = "strength.runes", hint = "strength.named-hint", sign = "+", value = 1.5, unit = "%" },
+    { text = "strength.auto-attacks", hint = "strength.named-hint", sign = "+", value = 2, unit = "%" }] },
+    { text = "skills.critical-damage", hint = "skills.critical-damage-hint", sign = "+", value = 60, unit = "%", words = "from", parts = [{ text = "strength.sources.flat-bonus", hint = "strength.about.flat-bonus", sign = "+", value = 10, unit = "%" },
+    { text = "strength.sources.imbuement", hint = "strength.about.imbuement", sign = "+", value = 50, unit = "%" }] }]
+right = [{ text = "strength.cleave", hint = "strength.cleave-hint", sign = "+", value = 45, unit = "%", words = "from" },
+    { text = "strength.accuracy", hint = "strength.accuracy-hint", sign = "", value = "", unit = "", words = "from", parts = [{ text = "strength.ranges", hint = "strength.named-hint", sign = "", value = 90, unit = "%", first = 1, last = 3 },
+    { text = "strength.range", hint = "strength.named-hint", sign = "", value = 75.55, unit = "%", first = 4 }] },
+    { text = "strength.perfect-shot", hint = "strength.perfect-shot-hint", sign = "", value = "", unit = "", words = "from", parts = [{ text = "strength.range", hint = "strength.perfect-range", sign = "+", value = 65, unit = "", first = 4 }] },
+    { text = "strength.above-95", hint = "strength.above-95-hint", sign = "+", value = 3, unit = "%", words = "from" },
+    { text = "strength.below-30", hint = "strength.below-30-hint", sign = "+", value = 6, unit = "%", words = "from" },
+    { text = "strength.armor-penetration", hint = "strength.armor-penetration-hint", sign = "+", value = 10, unit = "%", words = "from" },
+    { text = "strength.pierce", hint = "strength.pierce-hint", sign = "", value = "", unit = "", words = "from", parts = [{ text = "elements.fire", hint = "strength.named-hint", sign = "+", value = 5, unit = "%" },
+    { text = "elements.ice", hint = "strength.named-hint", sign = "+", value = 2, unit = "%" }] }]
+
+[cyclopedia.character.defence]
+left = [{ text = "skills.defense", hint = "skills.defense-hint", sign = "", value = 142, unit = "", words = "from", parts = [{ text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "", value = 37, unit = "" },
+    { text = "strength.skills.shielding", hint = "strength.about.skill", value = 105, sign = "", unit = "" }] },
+    { text = "skills.armor", hint = "skills.armor-hint", sign = "", value = 58, unit = "", words = "from" },
+    { text = "skills.mantra", hint = "skills.mantra-hint", sign = "", value = 12, unit = "", words = "from" },
+    { text = "skills.mitigation", hint = "skills.mitigation-hint", sign = "+", value = 6.38, unit = "%", words = "from", parts = [{ text = "strength.sources.defence", hint = "strength.about.defence", sign = "+", value = 2.5, unit = "%" },
+    { text = "strength.skills.shielding", hint = "strength.about.skill", sign = "+", value = 3.1, unit = "%" },
+    { text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "* ", value = 105, unit = "%" },
+    { text = "strength.sources.wheel", hint = "strength.about.wheel", sign = "* ", value = 108.5, unit = "%" }] },
+    { text = "strength.magic-shield", hint = "strength.magic-shield-hint", sign = "", value = 520, unit = "", words = "from", flat = 100, percent = 120, parts = [{ text = "strength.direct", hint = "strength.named-hint", sign = "", value = 100, unit = "" },
+    { text = "strength.by-part", hint = "strength.named-hint", sign = "* ", value = 120, unit = "%" }] },
+    { text = "skills.dodge", hint = "skills.dodge-hint", sign = "+", value = 4.2, unit = "%", words = "from", parts = [{ text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "+", value = 3.2, unit = "%" },
+    { text = "strength.sources.calendar", hint = "strength.about.calendar", sign = "+", value = 1, unit = "%" }] },
+    { text = "skills.reflection", hint = "skills.reflection-hint", sign = "", value = 150, unit = "", words = "from" }]
+right = [{ text = "elements.physical", hint = "strength.takes-less", sign = "+", value = 8.5, unit = "%", words = "from", change = "better", element = "physical", percent = 8.5 },
+    { text = "elements.fire", hint = "strength.takes-more", sign = "", value = -5, unit = "%", words = "from", change = "worse", element = "fire", percent = 5 },
+    { text = "elements.earth", hint = "strength.takes-less", sign = "+", value = 0, unit = "%", words = "from", change = "same", element = "earth", percent = 0 },
+    { text = "elements.energy", hint = "strength.takes-less", sign = "+", value = 12, unit = "%", words = "from", change = "better", element = "energy", percent = 12 },
+    { text = "elements.ice", hint = "strength.takes-less", sign = "+", value = 0, unit = "%", words = "from", change = "same", element = "ice", percent = 0 },
+    { text = "elements.holy", hint = "strength.takes-more", sign = "", value = -2, unit = "%", words = "from", change = "worse", element = "holy", percent = 2 },
+    { text = "elements.death", hint = "strength.takes-less", sign = "+", value = 5, unit = "%", words = "from", change = "better", element = "death", percent = 5 },
+    { text = "elements.mana-drain", hint = "strength.takes-less", sign = "+", value = 10, unit = "%", words = "from", change = "better", element = "mana-drain", percent = 10 }]
+
+[cyclopedia.misc]
+blessings = 5
+all-blessings = 8
+stats = [{ text = "skills.momentum", hint = "skills.momentum-hint", sign = "+", value = 6.25, unit = "%", words = "from", parts = [{ text = "strength.sources.equipment", hint = "strength.about.equipment", sign = "+", value = 4.25, unit = "%" },
+    { text = "strength.sources.wheel", hint = "strength.about.wheel", sign = "+", value = 2, unit = "%" }] },
+    { text = "skills.transcendence", hint = "skills.transcendence-hint", sign = "+", value = 1.3, unit = "%", words = "from" },
+    { text = "skills.amplification", hint = "skills.amplification-hint", sign = "+", value = 2.1, unit = "%", words = "from" }]
+origins = [{ name = "proficiency", spells = [{ text = "strength.named", name = "Fierce Berserk", hint = "strength.named-hint", words = "plain", parts = [{ text = "strength.kinds.damage", hint = "strength.named-hint", sign = "+", value = 8, unit = "%" },
+    { text = "strength.kinds.cooldown", hint = "strength.named-hint", sign = "", value = -2, unit = "s" }] },
+    { text = "strength.named", name = "Groundshaker", hint = "strength.named-hint", words = "plain", parts = [{ text = "strength.kinds.area", hint = "strength.named-hint", sign = "", value = "", unit = "" },
+    { text = "strength.kinds.critical-chance", hint = "strength.named-hint", sign = "+", value = 2.5, unit = "%" }] }] },
+    { name = "wheel", spells = [{ text = "strength.named", name = "Front Sweep", hint = "strength.named-hint", words = "plain", parts = [{ text = "strength.kinds.life-leech", hint = "strength.named-hint", sign = "+", value = 5, unit = "%" },
+    { text = "strength.kinds.next-attack", hint = "strength.named-hint", sign = "", value = 15, unit = "%" }] }] },
+    { name = "equipment", spells = [{ text = "strength.named", name = "Chivalrous Challenge", hint = "strength.named-hint", words = "plain", parts = [{ text = "strength.kinds.targets", hint = "strength.named-hint", sign = "+", value = 1, unit = "" },
+    { text = "strength.kinds.group-cooldown", hint = "strength.named-hint", sign = "", value = -1, unit = "s" }] }] }]
+concoctions = [{ thing = { id = 36723, count = "59m" }, name = "Kooldown-Aid", left = "59min 12s" },
+    { thing = { id = 36724, count = "1h00" }, name = "Strike Enhancement", left = "1h 0min" },
+    { thing = { id = 36725, count = "10h" }, name = "Stamina Extension", left = "10h 4min" }]
+waits = [{ thing = { id = 36723, count = "59m" }, name = "Kooldown-Aid", left = "59min 12s" }]
 
 [cyclopedia.character.general]
 level = 120

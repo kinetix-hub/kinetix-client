@@ -258,7 +258,7 @@ fn group(lines: impl IntoIterator<Item = Option<Value>>) -> Value {
     if lines.is_empty() { Value::Nil } else { Value::List(lines) }
 }
 
-fn element(number: u8) -> Value {
+pub fn element(number: u8) -> Value {
     ELEMENTS.get(usize::from(number)).map_or(Value::Nil, |name| (*name).into())
 }
 
@@ -338,7 +338,7 @@ fn change_of(now: f64, base: f64) -> &'static str {
     }
 }
 
-fn percent(part: f64) -> f64 {
+pub fn percent(part: f64) -> f64 {
     (part * 10_000.0).round() / 100.0
 }
 
