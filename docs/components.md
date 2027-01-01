@@ -34,7 +34,7 @@ beside it.
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |
 | `dialog` | a window over the game | `title`, and what is inside it |
-| `side-panel` | a window for the bars at the sides | `title`, `menu` for a button that opens a menu, with its `menu-hint`, `thing` for the icon, `up` for a button to what is around, `add` for one that opens another like it, with its `add-hint`, `expands` for one that shows more, pressed while `expanded`, and what is inside it |
+| `side-panel` | a window for the bars at the sides | `title`, `menu` for a button that opens a menu, with its `menu-hint`, `thing` for the icon, `up` for a button to what is around, `add` for one that opens another like it, with its `add-hint`, `expands` for one that shows more, pressed while `expanded`, `searches` for one that looks for something, with its `search-hint`, and what is inside it |
 | `element-icon` | the icon of a kind of damage, as `fire` | `element` |
 | `condition-icon` | something the character is under, as `poisoned` | `condition` |
 | `condition-bar` | the frame with an image for each one, and what each means | `conditions` |

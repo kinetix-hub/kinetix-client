@@ -46,7 +46,7 @@ side-panel .up:active { background-image: url(components/side-panel/up-pressed.p
 side-panel .menu { margin-right: 4px; }
 side-panel .expand { width: 12px; height: 12px; margin-right: 4px; background-image: url(components/side-panel/expand.png); }
 side-panel .expand:active, side-panel .expand:checked { background-image: url(components/side-panel/expand-pressed.png); }
-side-panel .add {
+side-panel .add, side-panel .search {
   width: 12px;
   height: 12px;
   align-items: center;
@@ -56,7 +56,9 @@ side-panel .add {
   click-sounds: var(--button-sounds);
 }
 side-panel .cross { width: 8px; height: 8px; background-image: url(components/side-panel/add.png); }
-side-panel .add:active { border-image-source: url(components/button/dark-pressed.png); }
+side-panel .search { margin-right: 4px; }
+side-panel .lens { width: 8px; height: 8px; background-image: url(components/side-panel/search.png); }
+side-panel .add:active, side-panel .search:active { border-image-source: url(components/button/dark-pressed.png); }
 side-panel .menu, side-panel .minimize, side-panel .maximize, side-panel .close { width: 12px; height: 12px; }
 side-panel .menu { background-image: url(components/side-panel/menu.png); }
 side-panel .menu:active { background-image: url(components/side-panel/menu-pressed.png); }

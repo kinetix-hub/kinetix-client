@@ -24,6 +24,26 @@ fn looted(x: i32, index: u8) -> Vec<Order> {
 }
 
 impl Player {
+    /// The menu of what is there, with `-` in the place of each line.
+    pub(super) fn menu(&mut self, at: Point) -> Vec<String> {
+        self.hands.held = Held::default();
+        assert_eq!(self.click(Button::Right, at), []);
+        let entry = |place: usize| {
+            let is_line = self.stage.is_true(&format!("menu.entries.{place}.separator"));
+            if is_line { "-".to_owned() } else { self.stage.text(&format!("menu.entries.{place}.text")) }
+        };
+        (0..20).map(entry).filter(|name| !name.is_empty()).collect()
+    }
+
+    /// Presses one entry of the menu.
+    pub(super) fn choose(&mut self, at: Point, text: &str) -> Vec<Order> {
+        let names: Vec<_> = self.menu(at).into_iter().filter(|name| name != "-").collect();
+        let place = names.iter().position(|name| name == text);
+        let faces = self.stage.interface.areas("#context-menu .face", names.len());
+        let face = faces[place.unwrap_or_else(|| panic!("'{text}' is not in {names:?}"))];
+        self.click(Button::Left, Point { x: face.x + 4.0, y: face.y + 4.0 })
+    }
+
     fn click_with(&mut self, held: Held, button: Button, x: u16) -> Vec<Order> {
         self.hands.held = held;
         self.click(button, self.tile(x))
@@ -65,30 +85,20 @@ fn the_classic_way_loots_with_the_button_that_was_chosen() {
 #[test]
 fn the_menu_loots_and_changes_the_list() {
     let mut player = hunter("smart");
-    let choose = |player: &mut Player, at: Point, text: &str| {
-        player.hands.held = Held::default();
-        assert_eq!(player.click(Button::Right, at), []);
-        let name = |place: usize| player.stage.text(&format!("menu.entries.{place}.text"));
-        let names: Vec<_> = (0..15).map(name).filter(|name| !name.is_empty()).collect();
-        let place = names.iter().position(|name| name == text);
-        let faces = player.stage.interface.areas("#context-menu .face", names.len());
-        let face = faces[place.unwrap_or_else(|| panic!("'{text}' is not in {names:?}"))];
-        player.click(Button::Left, Point { x: face.x + 4.0, y: face.y + 4.0 })
-    };
     let at = player.tile(2);
-    assert_eq!(choose(&mut player, at, "Loot corpse"), looted(2, 1));
+    assert_eq!(player.choose(at, "Loot corpse"), looted(2, 1));
 
     player.fill(0, false, vec![item(SWORD, 0)]);
     let bag = player.inside(0, 0);
-    assert_eq!(choose(&mut player, bag, "Add to Loot List"), []);
+    assert_eq!(player.choose(bag, "Add to Loot List"), []);
     assert_eq!(player.hands.to_list.take(), Some(SWORD));
     player.hands.listed.insert(SWORD);
-    assert_eq!(choose(&mut player, bag, "Remove from Loot List"), []);
+    assert_eq!(player.choose(bag, "Remove from Loot List"), []);
     assert_eq!(player.hands.to_list.take(), Some(SWORD));
 
     let open = Container { item: item(CORPSE, 0), items: vec![item(SWORD, 0)], capacity: 8, ..Container::default() };
     player.hear(Message::Container(Box::new(open)));
     player.step();
     let sword = Target { spot: Spot::Inside { container: 0, slot: 0 }, id: SWORD };
-    assert_eq!(choose(&mut player, bag, "Loot"), [Order::Loot { what: sword, with_others: false }]);
+    assert_eq!(player.choose(bag, "Loot"), [Order::Loot { what: sword, with_others: false }]);
 }

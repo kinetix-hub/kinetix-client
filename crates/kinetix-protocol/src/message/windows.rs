@@ -29,15 +29,12 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         0x74 => FRIENDS,
         0x76 => &[Kind(&[(&[0], &[Bytes(5), Few(&[SEEN])]), (&[1], &[Bytes(5), WORN])])],
         // These only close something.
-        0x89 | 0x9A | 0xBC | 0xC9 | 0xE3 | 0xEC | 0xF7 => &[],
+        0x89 | 0xBC | 0xC9 | 0xE3 | 0xEC | 0xF7 => &[],
         0x80 => CHARACTER_SALE,
         0x81 => &[Bytes(4), Text, Text],
         0x87 => FORGE,
         0x88 => &[Bytes(4), Few(&[Bytes(5), Text, Bytes(1)])],
         0x8A => &[Bytes(3), Ware, Ware, Kind(&[(&[2], &[Bytes(1)]), (&[4, 5, 6, 7, 8], &[Ware])])],
-        // The search of the depot.
-        0x94 => &[Many(&[Ware, Bytes(2)])],
-        0x99 => &[Ware, Bytes(4), Few(&[Item]), Bytes(4), Few(&[Item]), Few(&[Bytes(6)])],
         // A book and the list of a house.
         0x96 => &[Bytes(4), Item, Bytes(2), Text, Text, Bytes(1), Text],
         0x97 => &[Bytes(5), Text],

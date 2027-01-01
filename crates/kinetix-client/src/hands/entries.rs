@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use arboard::Clipboard;
 use kinetix_assets::Flags;
 use kinetix_core::ItemParts;
-use kinetix_protocol::{Kind, Order};
+use kinetix_protocol::{Kind, Order, Stow};
 use kinetix_script::entry_of;
 use kinetix_ui::{Interface, Value};
 
@@ -30,6 +30,14 @@ pub enum Act {
     /// Takes it to the container that this one is in.
     MoveUp(Found),
     Rotate(Found),
+    /// Opens what something that was found is in.
+    OpenParent {
+        in_inbox: bool,
+        place: u8,
+    },
+    /// Puts it in the stash, after it is asked how many.
+    Stow(Found),
+    StowContents(Found),
     /// Waits for the player to point at who it is offered to.
     Trade(Found),
     Pack(Found),
@@ -62,42 +70,7 @@ pub fn of(
     } else if let Place::Listed(creature) = place {
         entries.add("look", key("(Shift)"), Act::LookAt(creature));
     }
-    if let Some((found, object)) = reach.to_use(place).and_then(|found| Some((found, reach.object(found)?))) {
-        let has = |flag| object.flags.has(flag);
-        if object.parts.has(ItemParts::CONTAINER) {
-            entries.add("open", key("(Ctrl)"), Act::Use(found));
-            if matches!(place, Place::Inside(..)) {
-                entries.add("open-apart", "", Act::OpenApart(found));
-            }
-        } else if has(Flags::USED_WITH) {
-            entries.add("use-with", key("(Ctrl)"), Act::Use(found));
-        } else if has(Flags::USABLE) || has(Flags::FORCED_USE) {
-            entries.add("use", key("(Ctrl)"), Act::Use(found));
-        }
-        if has(Flags::ROTATES) {
-            entries.add("rotate", "", Act::Rotate(found));
-        }
-        if has(Flags::PACKS) {
-            entries.add("wrap", "", Act::Pack(found));
-        }
-        if has(Flags::UNPACKS) {
-            entries.add("unwrap", "", Act::Pack(found));
-        }
-    }
-    // ASSUMED(15.40): where it is among the others.
-    if let Some(found) = reach.to_use(place)
-        && reach.object(found).is_some_and(|object| object.flags.has(Flags::TAKEN))
-    {
-        entries.separate();
-        entries.add("trade", "", Act::Trade(found));
-    }
-    if let Place::Inside(container, slot) = place
-        && reach.state.containers().get(container).is_some_and(|container| container.has_parent)
-        && let Some(found) = reach.inside(container, slot)
-    {
-        entries.add("move-up", "", Act::MoveUp(found));
-    }
-    add_loot(&mut entries, place, reach, preset, listed);
+    add_things(&mut entries, place, reach, preset, listed);
     if let Some(id) = reach.someone(place)
         && let Some(creature) = reach.state.creatures().get(id)
     {
@@ -131,27 +104,80 @@ pub fn of(
     (entries.acts, entries.entries)
 }
 
-// ASSUMED(15.40): where these are, and that they are apart from the others. The words are of the official client; the
-// last one is not, because its window opens from others that are not here yet.
-fn add_loot(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &str, listed: &BTreeSet<u16>) {
+/// What is done with a thing. The official client has one list for the map and another for what is carried, each always
+/// in the same order.
+fn add_things(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &str, listed: &BTreeSet<u16>) {
     let Some(found) = reach.to_use(place) else { return };
     let Some(object) = reach.object(found) else { return };
-    let (is_corpse, is_taken) = (reach.is_corpse(found), object.flags.has(Flags::TAKEN));
-    let is_on_map = matches!(place, Place::Tile(_));
+    let has = |flag| object.flags.has(flag);
+    let (is_on_map, is_container) = (matches!(place, Place::Tile(_)), object.parts.has(ItemParts::CONTAINER));
+    // The classic way has no keys for these.
+    let key = if preset == "classic" { "" } else { "(Ctrl)" };
+    if is_container {
+        entries.add("open", key, Act::Use(found));
+        if matches!(place, Place::Inside(..)) {
+            entries.add("open-apart", "", Act::OpenApart(found));
+        }
+    } else if has(Flags::USED_WITH) {
+        entries.add("use-with", key, Act::Use(found));
+    } else if has(Flags::USABLE) || has(Flags::FORCED_USE) {
+        entries.add("use", key, Act::Use(found));
+    }
+    if let Place::Found(in_inbox, place) = place {
+        entries.add("open-parent", "", Act::OpenParent { in_inbox, place });
+    }
+    if !is_on_map {
+        add_loot(entries, place, reach, preset, found);
+    }
+    for (name, flag) in [("wrap", Flags::PACKS), ("unwrap", Flags::UNPACKS)] {
+        if has(flag) {
+            entries.add(name, "", Act::Pack(found));
+        }
+    }
+    if !is_on_map {
+        entries.separate();
+        if let Place::Inside(container, _) = place
+            && reach.state.containers().get(container).is_some_and(|container| container.has_parent)
+        {
+            entries.add("move-up", "", Act::MoveUp(found));
+        }
+    }
+    if has(Flags::ROTATES) {
+        entries.add("rotate", "", Act::Rotate(found));
+    }
+    if is_on_map {
+        add_loot(entries, place, reach, preset, found);
+        entries.separate();
+    }
+    if has(Flags::TAKEN) && !has(Flags::FIXED) {
+        entries.add("trade", "", Act::Trade(found));
+    }
     entries.separate();
-    if is_corpse && is_on_map {
+    if is_container && !has(Flags::CORPSE) && !is_on_map {
+        entries.add("manage-loot", "", Act::ManageLoot);
+    }
+    if has(Flags::TAKEN) && !has(Flags::FIXED) && !has(Flags::CORPSE) {
+        let name = if listed.contains(&found.target.id) { "unlist-loot" } else { "list-loot" };
+        entries.add(name, "", Act::List(found.target.id));
+    }
+    entries.separate();
+    match reach.stows(place, found) {
+        Some(Stow::Contents) => entries.add("stow-contents", "", Act::StowContents(found)),
+        Some(_) => {
+            entries.add("stow", "", Act::Stow(found));
+            entries.add("stow-alike", "", Act::Ask(Order::Stow { what: found.target, how: Stow::Alike }));
+        }
+        None => {}
+    }
+}
+
+fn add_loot(entries: &mut List<'_>, place: Place, reach: &Reach<'_>, preset: &str, found: Found) {
+    if reach.is_corpse(found) && matches!(place, Place::Tile(_)) {
         entries.add("loot-corpse", if preset == "smart" { "(Alt)" } else { "" }, Act::LootCorpse(found));
     } else if reach.is_in_corpse(place) {
         entries.add("loot", "", Act::Loot(found));
     } else if reach.is_reward_chest(found) {
         entries.add("collect-all", "", Act::CollectReward(found));
-    }
-    if is_taken && !is_corpse {
-        let name = if listed.contains(&found.target.id) { "unlist-loot" } else { "list-loot" };
-        entries.add(name, "", Act::List(found.target.id));
-        if object.parts.has(ItemParts::CONTAINER) {
-            entries.add("manage-loot", "", Act::ManageLoot);
-        }
     }
 }
 

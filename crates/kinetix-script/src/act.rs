@@ -91,6 +91,19 @@ pub enum GameCommand {
     },
     AcceptTrade,
     RejectTrade,
+    /// Answers the window that asks before a container goes empty to the stash.
+    AnswerStow(bool),
+    /// Takes something out of the stash. Without `asks`, how many is only asked when no key says it.
+    TakeOut {
+        id: u16,
+        asks: bool,
+    },
+    /// Opens the search in the locker, or brings it up to date.
+    OpenSearch,
+    /// Shows where the thing that is chosen is.
+    Search,
+    /// Takes what the search shows.
+    TakeFound,
     Buy {
         ware: (u16, u8),
         amount: u16,

@@ -39,6 +39,7 @@ use crate::hands::{Button, Hands};
 use crate::inventory::Inventory;
 use crate::language::Language;
 use crate::layouts::Layouts;
+use crate::locker::Locker;
 use crate::loot::Loot;
 use crate::map::{Land, MapView, Scene};
 use crate::measure::Tour;
@@ -155,6 +156,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
         action_bars,
         spell_list,
         loot: Loot::default(),
+        locker: Locker::default(),
         sound,
         death: Death::default(),
         pvp: Pvp::default(),
@@ -283,6 +285,7 @@ struct App {
     action_bars: ActionBars,
     spell_list: SpellList,
     loot: Loot,
+    locker: Locker,
     sound: Sound,
     death: Death,
     pvp: Pvp,
@@ -522,6 +525,7 @@ impl ApplicationHandler<Signal> for App {
             self.pvp.update(&game.state, &mut self.stage);
             self.npcs.update(&game.state, &game.appearances, &mut self.stage, &self.layouts);
             orders.extend(self.barter.update(&game.appearances, &mut self.stage));
+            orders.extend(self.locker.update(game, self.analysers.prices(), &mut self.stage, &self.layouts));
             self.analysers.update(Instant::now(), &game.state, &game.appearances, &mut self.stage, &self.layouts);
             let (hands, stage) = (&mut self.hands, &mut self.stage);
             let (looting, full) = self.loot.update(&game.state, &game.appearances, hands, stage, &self.layouts);

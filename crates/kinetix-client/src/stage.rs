@@ -54,6 +54,8 @@ const WRITABLE: &[&str] = &[
     "npc-size",
     "trade",
     "trade-warning",
+    "stash-search",
+    "locker-choice",
 ];
 /// Things asked by the windows that are for the client. Nobody asks for so many before they are seen.
 const MOST_REQUESTS: usize = 64;

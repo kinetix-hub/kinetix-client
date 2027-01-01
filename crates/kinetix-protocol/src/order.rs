@@ -53,6 +53,8 @@ pub enum Spot {
     Worn(u8),
     /// In a container that is open.
     Inside { container: u8, slot: u8 },
+    /// Among what the search found in the locker.
+    Found { in_inbox: bool, place: u8 },
 }
 
 /// A thing, as the client points to it.
@@ -68,6 +70,7 @@ pub const CREATURE: u16 = 0x63;
 /// In the place of a coordinate, what is not on the map.
 const NOT_ON_MAP: u16 = 0xFFFF;
 const CONTAINER: u16 = 0x40;
+const FOUND: u16 = 0x20;
 
 impl Spot {
     fn write(self, out: Output) -> Output {
@@ -75,6 +78,7 @@ impl Spot {
             Self::Tile { at, .. } => out.u16(at.x).u16(at.y).u8(at.z),
             Self::Worn(slot) => out.u16(NOT_ON_MAP).u16(slot.into()).u8(0),
             Self::Inside { container, slot } => out.u16(NOT_ON_MAP).u16(CONTAINER | u16::from(container)).u8(slot),
+            Self::Found { in_inbox, place } => out.u16(NOT_ON_MAP).u16(FOUND | u16::from(in_inbox)).u8(place),
         }
     }
 
@@ -83,6 +87,7 @@ impl Spot {
             Self::Tile { index, .. } => index,
             Self::Worn(_) => 0,
             Self::Inside { slot, .. } => slot,
+            Self::Found { place, .. } => place,
         }
     }
 }
@@ -100,6 +105,17 @@ pub enum LootSide {
     Loot,
     /// To receive what is taken from the stash.
     Obtain,
+}
+
+/// What goes to the stash.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stow {
+    /// So many of the pile.
+    Amount(u8),
+    /// What is inside of it.
+    Contents,
+    /// Everything of the same kind that is where it is.
+    Alike,
 }
 
 /// Something the player wants the character to do.
@@ -170,6 +186,32 @@ pub enum Order {
     },
     AcceptTrade,
     RejectTrade,
+    Stow {
+        what: Target,
+        how: Stow,
+    },
+    TakeFromStash {
+        id: u16,
+        amount: u32,
+    },
+    OpenSearch,
+    CloseSearch,
+    /// Where in the locker the things of one kind are. Only some kinds have a tier.
+    Search {
+        id: u16,
+        tier: Option<u8>,
+    },
+    /// Opens what something that was found is in.
+    OpenFound {
+        in_inbox: bool,
+        place: u8,
+    },
+    /// Takes what the search found, as many as the character can carry.
+    TakeFound {
+        id: u16,
+        tier: Option<u8>,
+        in_inbox: bool,
+    },
     /// Uses it, or opens it. A container opens in this window.
     Use {
         what: Target,
@@ -358,6 +400,17 @@ impl Order {
             Self::LookInTrade { is_theirs, place } => code(0x7E).u8((*is_theirs).into()).u8(*place),
             Self::AcceptTrade => code(0x7F),
             Self::RejectTrade => code(0x80),
+            Self::Stow { what, how } => match how {
+                Stow::Amount(amount) => what.write(code(0x28).u8(0)).u8(*amount),
+                Stow::Contents => what.write(code(0x28).u8(1)),
+                Stow::Alike => what.write(code(0x28).u8(2)),
+            },
+            Self::TakeFromStash { id, amount } => code(0x28).u8(3).u16(*id).u32(*amount),
+            Self::OpenSearch => code(0x92),
+            Self::CloseSearch => code(0x93),
+            Self::Search { id, tier } => code(0x94).u16(*id).bytes(tier.as_slice()),
+            Self::OpenFound { in_inbox, place } => Spot::Found { in_inbox: *in_inbox, place: *place }.write(code(0x95)),
+            Self::TakeFound { id, tier, in_inbox } => code(0x29).u16(*id).bytes(tier.as_slice()).u8((!in_inbox).into()),
             Self::Look(what) => what.write(code(0x8C)),
             Self::Use { what, window } => what.write(code(0x82)).u8(*window),
             Self::Equip { id, tier: None } => code(0x77).u16(*id),

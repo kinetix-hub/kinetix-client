@@ -16,8 +16,6 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x1B => {}
             // Alive or not: these come alone and are answered before this.
             0x1D | 0x1E => {}
-            // Supply stash.
-            0x29 => input.list(6)?,
             // Weapon in use.
             0x5C => input.skip(7)?,
             // Celebrates something, or takes a picture of it.
@@ -38,7 +36,7 @@ impl<T: ItemTypes> Messages<'_, T> {
             0xD9 => input.skip(2)?,
             0xE6 => input.skip(4)?,
             0xFA => input.dialog()?,
-            0x19 | 0x2A => input.skip(2)?,
+            0x19 => input.skip(2)?,
             // Followed creatures or bosses.
             0xB9 => {
                 input.skip(1)?;

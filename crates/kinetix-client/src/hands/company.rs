@@ -21,7 +21,7 @@ impl Reach<'_> {
         match place {
             Place::Tile(at) => self.pile(at).creature()?.creature,
             Place::Listed(creature) => Some(creature),
-            Place::Worn(_) | Place::Inside(..) => None,
+            Place::Worn(_) | Place::Inside(..) | Place::Found(..) => None,
         }
     }
 

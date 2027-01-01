@@ -1,5 +1,9 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-title = "Move Items"
-ask = "Set or type the number of items you want to move"
+title-move = "Move Items"
+title-stow = "Stow Items"
+title-retrieve = "Retrieve Items"
+ask-move = "Set or type the number of items you want to move"
+ask-stow = "Set or type the number of items you want to stow"
+ask-retrieve = "Set or type the number of items you want to retrieve"

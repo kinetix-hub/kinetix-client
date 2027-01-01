@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What is in the stash. The client opens it when the server tells what is there. -->
+<dialog id="stash" title="{tr('stash.title')}">
+  <column class="choices">
+    <row class="line">
+      <box class="third"><search value="{stash-search}" /></box>
+      <box class="third"><select value="{layout.stash.order}" items="{stash.orders}" texts="stash.orders" /></box>
+      <box class="third" />
+    </row>
+    <row class="line">
+      <box class="third"><select value="{layout.stash.kind}" items="{stash.kinds}" texts="container.kinds" /></box>
+      <box class="third"><select value="{layout.stash.buyer}" items="{stash.buyers}" none="{tr('stash.no-buyer')}" /></box>
+      <box class="third" />
+    </row>
+  </column>
+  <column class="things">
+    <row class="slots">
+      <item-slot for="one in stash.things" of="{one.thing}"
+        hint="{tr('stash.about', amount: number(one.units), name: one.name, npc: number(one.npc), market: number(one.market))}" />
+    </row>
+    <label class="hidden" text="{tr('stash.hidden', count: stash.hidden)}" if="{stash.hidden}" />
+  </column>
+  <separator />
+  <row class="bottom">
+    <button id="containers" text="{tr('loot.title')}" />
+    <box class="between" />
+    <button id="close" text="{tr('common.close')}" />
+  </row>
+</dialog>

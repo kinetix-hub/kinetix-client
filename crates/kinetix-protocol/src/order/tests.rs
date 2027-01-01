@@ -103,6 +103,7 @@ fn loot_is_told_by_what_is_done_with_it() {
 
 #[test]
 fn a_fight_is_told_by_the_number_of_the_creature() {
+    let inside = Target { spot: Spot::Inside { container: 2, slot: 5 }, id: 9 };
     for (order, message) in [
         (Order::Attack { creature: 0x0102, count: 3 }, &[0xA1, 2, 1, 0, 0, 3, 0, 0, 0][..]),
         (Order::Follow { creature: 0, count: 4 }, &[0xA2, 0, 0, 0, 0, 4, 0, 0, 0]),
@@ -124,6 +125,21 @@ fn a_fight_is_told_by_the_number_of_the_creature() {
         (Order::LookInTrade { is_theirs: true, place: 4 }, &[0x7E, 1, 4]),
         (Order::AcceptTrade, &[0x7F]),
         (Order::RejectTrade, &[0x80]),
+        (Order::Stow { what: inside, how: Stow::Amount(9) }, &[0x28, 0, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5, 9]),
+        (Order::Stow { what: inside, how: Stow::Contents }, &[0x28, 1, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5]),
+        (Order::Stow { what: inside, how: Stow::Alike }, &[0x28, 2, 0xFF, 0xFF, 0x42, 0, 5, 9, 0, 5]),
+        (Order::TakeFromStash { id: 0x0102, amount: 70_000 }, &[0x28, 3, 2, 1, 0x70, 0x11, 1, 0]),
+        (Order::OpenSearch, &[0x92]),
+        (Order::CloseSearch, &[0x93]),
+        (Order::Search { id: 9, tier: None }, &[0x94, 9, 0]),
+        (Order::Search { id: 9, tier: Some(2) }, &[0x94, 9, 0, 2]),
+        (Order::OpenFound { in_inbox: true, place: 3 }, &[0x95, 0xFF, 0xFF, 0x21, 0, 3]),
+        (Order::TakeFound { id: 9, tier: None, in_inbox: false }, &[0x29, 9, 0, 1]),
+        (Order::TakeFound { id: 9, tier: Some(0), in_inbox: true }, &[0x29, 9, 0, 0, 0]),
+        (
+            Order::Look(Target { spot: Spot::Found { in_inbox: false, place: 4 }, id: 9 }),
+            &[0x8C, 0xFF, 0xFF, 0x20, 0, 4, 9, 0, 4],
+        ),
         (Order::Tactics(Tactics { chases: true, is_secure: false, pvp: 2 }), &[0xA0, 1, 0, 2]),
     ] {
         assert_eq!(order.write(), message, "{order:?}");

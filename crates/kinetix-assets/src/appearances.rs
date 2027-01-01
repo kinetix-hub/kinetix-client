@@ -4,8 +4,9 @@
 use kinetix_core::ItemParts;
 
 use crate::flags::Flags;
+use crate::trade::Traders;
 use crate::wire::{Field, Fields};
-use crate::{AssetError, Catalog, Trade};
+use crate::{AssetError, Catalog, Market, Trade};
 
 type Result<T> = std::result::Result<T, &'static str>;
 
@@ -96,6 +97,7 @@ pub struct Appearances {
     named: Vec<(u16, u32)>,
     /// What shopkeepers pay and ask, only of the objects that they trade.
     traded: Vec<(u16, Trade)>,
+    traders: Traders,
 }
 
 impl Appearances {
@@ -117,7 +119,7 @@ impl Appearances {
             if number == 1 {
                 all.take_name(id, field.message()?)?;
                 // As with the names, one that cannot be read is no reason to have no map.
-                let trade = Trade::read(field.message()?).unwrap_or_default();
+                let trade = Trade::read(id, field.message()?, &mut all.traders).unwrap_or_default();
                 if trade != Trade::default() {
                     all.traded.push((id, trade));
                 }
@@ -136,6 +138,7 @@ impl Appearances {
         all.named.sort_unstable();
         all.traded.sort_unstable_by_key(|(object, _)| *object);
         all.traded.shrink_to_fit();
+        all.traders.finish();
         all.names.shrink_to_fit();
         all.named.shrink_to_fit();
         all.objects.shrink_to_fit();
@@ -160,7 +163,7 @@ impl Appearances {
         start.and_then(|start| self.names.get(start..)?.split('\n').next()).unwrap_or_default()
     }
 
-    /// What the shopkeepers of the game pay and ask for an object.
+    /// What the shopkeepers of the game pay and ask for an object, and how the market knows it.
     pub fn trade(&self, id: u16) -> Trade {
         let found = self.traded.binary_search_by_key(&id, |(object, _)| *object).ok();
         found.and_then(|found| self.traded.get(found)).map(|(_, trade)| *trade).unwrap_or_default()
@@ -168,7 +171,21 @@ impl Appearances {
 
     /// What some NPC buys or sells.
     pub fn traded(&self) -> impl Iterator<Item = u16> {
-        self.traded.iter().map(|(object, _)| *object)
+        self.traded.iter().filter(|(_, trade)| trade.pays > 0 || trade.asks > 0).map(|(object, _)| *object)
+    }
+
+    /// What the market trades.
+    pub fn marketed(&self) -> impl Iterator<Item = (u16, Market)> {
+        self.traded.iter().filter_map(|(object, trade)| Some((*object, trade.market?)))
+    }
+
+    /// Who buys something from the players.
+    pub fn buyers(&self) -> &[String] {
+        self.traders.names()
+    }
+
+    pub fn is_bought_by(&self, object: u16, buyer: &str) -> bool {
+        self.traders.buys(buyer, object)
     }
 
     /// Whether an object becomes another one when it is put on, as the rings whose time only passes then.

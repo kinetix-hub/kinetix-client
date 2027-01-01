@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! What scripts can do in a talk with an NPC and in a trade with a player.
+//! What scripts can do in a talk with an NPC, in a trade with a player and at the stash.
 
 use mlua::{Lua, Table};
 
@@ -25,6 +25,9 @@ pub fn add_functions(
         // What an addon could give away with one click of the player would not come back.
         let run = act.clone();
         game.set("accept_trade", lua.create_function(move |_, _: mlua::MultiValue| run(GameCommand::AcceptTrade))?)?;
+    }
+    if is_client {
+        add_storage(lua, game, act)?;
     }
     let run = act.clone();
     let look = move |_: &Lua, (is_theirs, place): (bool, u8)| {
@@ -54,6 +57,31 @@ pub fn add_functions(
             })
         };
         game.set(name, lua.create_function(deal)?)?;
+    }
+    Ok(())
+}
+
+/// The stash and the search in the locker, which have windows of the client.
+fn add_storage(
+    lua: &Lua,
+    game: &Table,
+    act: &(impl Fn(GameCommand) -> mlua::Result<()> + Clone + 'static),
+) -> mlua::Result<()> {
+    let run = act.clone();
+    game.set("answer_stow", lua.create_function(move |_, agrees: bool| run(GameCommand::AnswerStow(agrees)))?)?;
+    let run = act.clone();
+    let take = move |_: &Lua, (id, asks): (u16, Option<bool>)| {
+        run(GameCommand::TakeOut { id, asks: asks.unwrap_or_default() })
+    };
+    game.set("take_from_stash", lua.create_function(take)?)?;
+    let plain = [
+        ("open_search", GameCommand::OpenSearch),
+        ("search_locker", GameCommand::Search),
+        ("take_found", GameCommand::TakeFound),
+    ];
+    for (name, command) in plain {
+        let run = act.clone();
+        game.set(name, lua.create_function(move |_, _: mlua::MultiValue| run(command))?)?;
     }
     Ok(())
 }

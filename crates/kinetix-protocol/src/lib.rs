@@ -18,12 +18,12 @@ pub use frame::{BodyError, Receiving, Sending, body_size, open_first, seal_login
 pub use login::{Challenge, Greeting, LoginError, LoginRequest, Reply};
 pub use message::{
     Blessed, BlessedLevel, Blessing, BlessingEvent, Blessings, Boost, Carried, Chances, Container, Creature, Echo,
-    Effect, Hunted, Hunter, Icon, Inside, Item, ItemTypes, Kind, LootPlace, LootPlaces, MarketPrice, Message,
+    Effect, Found, Hunted, Hunter, Icon, Inside, Item, ItemTypes, Kind, LootPlace, LootPlaces, MarketPrice, Message,
     MessageError, MessageProblem, Messages, Monk, News, NpcTalk, Outfit, PartyHunt, Passive, PassiveState, Place,
-    Player, Podium, Rates, Reader, Shop, Skill, Skills, Speech, SpellChange, SpellPart, Standing, Tactics, Thing, Tile,
-    Toll, Trail, Unjust, Unjustified, Ware,
+    Player, Podium, Rates, Reader, Shop, Skill, Skills, Speech, SpellChange, SpellPart, Standing, Stored, Tactics,
+    Thing, Tile, Toll, Trail, Unjust, Unjustified, Ware,
 };
-pub use order::{Aim, CREATURE, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, Spot, Target, Voice};
+pub use order::{Aim, CREATURE, LootSide, MOST_IN_LOOT_LIST, MOST_PRICES, Order, Spot, Stow, Target, Voice};
 pub use recording::{Recorded, Recorder, Recording};
 pub use rsa::{BadKey, ServerKey};
 pub use session::{PING, PING_BACK, SESSION_ENDED};

@@ -90,6 +90,8 @@ a list are counted from 1 in a script, and from 0 in a path: `own.names.0` is `s
 | `npc` | the talk with NPCs: `names`; `look`, of who talks, when it is only one; `words`, each with `text`, or `nil`; `lines`, as in the chat | `read.chat` |
 | `shop` | what an NPC trades, in the side that is seen: `side`, `buy` or `sell`; `wares`, each with `number`, `fluid`, `name`, `price`, `weight` in ounces, `item` and `state`, which is `missing` when it cannot be traded; `currency-name`; `balance`, `cash` and `bank`. `nil` without a shop | `read.player` |
 | `player-trade` | the trade with a player: `own` and `theirs`, each with `name` and `items`, as in `inventory` with `place`, and `nil` until it is offered; `state`: `waiting`, `offered` or `agreed`. `nil` without a trade | `read.player` |
+| `stash` | what is in the stash while its window is open: `things`, each with `number`, `name`, `units`, `npc` and `market` for what one is worth, and `thing`, as in `inventory` | `read.player` |
+| `locker` | the search in the locker: `things`, each with `number`, `name`, `tier` and `units`; `found` with `number`, `name`, `tier`, `stash` and `places`, each with `name` and `units`; `items`, the ones of the place that is seen, as in `inventory` | `read.player` |
 | `messages` | what is written over the map: `center`, `notice`, `private` and `status` | `read.chat` |
 
 What there is in `player`. A `...-percent` goes from 0 to 100, and a `...-state` or `...-change` is a word, as `better`,

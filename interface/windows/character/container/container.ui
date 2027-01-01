@@ -3,6 +3,7 @@
 <!-- One window for each container that is open. The sizes come with the data, because they follow what is inside. -->
 <side-panel id="container" dock="right" for="container in containers" class="{'manual-' + container.is-manual}" title="{container.name}"
   thing="{container.thing}" menu="{container.has-menu}" menu-hint="{container.menu-hint}" up="{container.has-parent}"
+  searches="{container.has-search}" search-hint="{tr('locker.open')}"
   style="min-height: {container.least-height}px; height: {container.first-height}px; max-height: {container.most-height}px">
   <item class="inside" of="{container.any}">
     <box class="places">

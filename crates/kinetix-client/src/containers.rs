@@ -26,7 +26,7 @@ const CHOICES: [&str; 3] = ["containers-first", "nested", "move-nested"];
 // ASSUMED(15.40): it is off in each session, as the files that the official client keeps do not have it.
 const MANUAL: &str = "manual";
 /// Questions that the player does not want to be asked again.
-const SILENT: [&str; 2] = ["sort-silent", "move-silent"];
+const SILENT: [&str; 3] = ["sort-silent", "move-silent", "stow-silent"];
 /// How the slots are placed, from the official `container.qml`.
 const SLOTS_IN_ROW: usize = 4;
 const SLOT: usize = 37;
@@ -64,7 +64,7 @@ pub const KINDS: [&str; 32] = [
     "tibia-coins",
     "creature-products",
     "quivers",
-    "unknown",
+    "soul-cores",
     "fists",
     "unknown",
     "unknown",

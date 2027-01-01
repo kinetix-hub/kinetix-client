@@ -1,5 +1,9 @@
 # Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 # SPDX-License-Identifier: GPL-3.0-only
 
-title = "Mover itens"
-ask = "Escolha ou digite quantos itens você quer mover"
+title-move = "Mover itens"
+title-stow = "Guardar itens"
+title-retrieve = "Retirar itens"
+ask-move = "Escolha ou digite quantos itens você quer mover"
+ask-stow = "Escolha ou digite quantos itens você quer guardar"
+ask-retrieve = "Escolha ou digite quantos itens você quer retirar"

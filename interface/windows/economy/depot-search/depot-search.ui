@@ -1,0 +1,61 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Looks for something in the depot, in the stash and in the inbox. First the list of what can be there, and then where
+     what was chosen is. -->
+<side-panel id="depot-search" title="{tr('locker.title')}" dock="right" up="{locker.found}">
+  <column class="list" if="{!locker.found}">
+    <table class="kinds">
+      <table-rows>
+        <table-row for="kind in locker.kinds" set="{locker-choice.kind}" to="{kind}" checked="{kind == locker-choice.kind}">
+          <table-cell class="kind" text="{tr('container.kinds.' + kind)}" />
+        </table-row>
+      </table-rows>
+    </table>
+    <select value="{locker-choice.buyer}" items="{locker.buyers}" none="{tr('stash.no-buyer')}" />
+    <row class="filters">
+      <button toggle="{locker-choice.level}" checked="{locker-choice.level}" text="{tr('locker.level')}" hint="{tr('locker.level-hint')}" />
+      <button toggle="{locker-choice.vocation}" checked="{locker-choice.vocation}" text="{tr('locker.vocation')}" hint="{tr('locker.vocation-hint')}" />
+      <button class="one" toggle="{locker-choice.one-handed}" checked="{locker-choice.one-handed}"
+        disabled="{!locker.has-arms}" text="{tr('locker.one-handed')}" hint="{tr('locker.one-handed-hint')}" />
+      <button class="two" toggle="{locker-choice.two-handed}" checked="{locker-choice.two-handed}"
+        disabled="{!locker.has-arms}" text="{tr('locker.two-handed')}" hint="{tr('locker.two-handed-hint')}" />
+    </row>
+    <row class="filters">
+      <select value="{locker-choice.class}" items="{locker.classes}" texts="locker.classes" />
+      <select value="{locker-choice.tier}" items="{locker.tiers}" texts="locker.tiers" />
+    </row>
+    <checkbox text="{tr('locker.only-stored')}" value="{locker-choice.only-stored}" />
+    <label text="{tr('locker.items')}" />
+    <column class="things">
+      <row class="thing {'missing-' + one.is-empty}" for="one in locker.things" set="{locker-choice.chosen}" to="{one.key}" checked="{one.key == locker-choice.chosen}">
+        <item-slot of="{one.thing}" />
+        <label class="name" text="{one.name}" />
+      </row>
+      <label class="name" text="{tr('stash.hidden', count: locker.hidden)}" if="{locker.hidden}" />
+    </column>
+    <search value="{locker-choice.search}" />
+    <row class="bottom">
+      <icon-button class="refresh" icon="refresh" hint="{tr('locker.refresh')}" />
+      <icon-button class="show" icon="show" hint="{tr('locker.show')}" disabled="{!locker-choice.chosen}" />
+    </row>
+  </column>
+  <column class="found" if="{locker.found}">
+    <label class="what" text="{locker.found.name}" />
+    <row class="places">
+      <column class="place" for="place in locker.found.places">
+        <icon-button class="{'store in-' + place.name}" icon="{place.name}" set="{locker-choice.place}" to="{place.name}" checked="{place.name == locker-choice.place}"
+          disabled="{place.is-empty}" hint="{tr('locker.show-' + place.name)}" />
+        <label class="units" text="{number(place.units)}" hint="{tr('locker.' + place.words + '-in-' + place.name, count: number(place.units))}" />
+      </column>
+    </row>
+    <column class="stored">
+      <row class="stash" if="{locker-choice.place == 'stash'}">
+        <item-slot class="of-stash" of="{locker.found.stash}" />
+        <button class="retrieve" text="{tr('move-amount.title-retrieve')}" />
+      </row>
+      <row class="slots" if="{!(locker-choice.place == 'stash')}"><item-slot for="thing in locker.items" of="{thing}" /></row>
+    </column>
+    <button class="take" text="{tr('locker.take')}" disabled="{!locker.found.can-take}" if="{!(locker-choice.place == 'stash')}" />
+    <label class="note" text="{tr('locker.no-containers')}" if="{locker.found.is-container}" />
+  </column>
+</side-panel>

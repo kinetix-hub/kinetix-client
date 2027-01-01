@@ -30,7 +30,7 @@ use self::gains::Gains;
 use self::growth::Gained;
 use self::hits::Hits;
 use self::hunt::Hunt;
-use self::prices::Prices;
+pub use self::prices::Prices;
 use self::received::Received;
 use self::shown::Timetable;
 use crate::layouts::Layouts;
@@ -104,6 +104,11 @@ impl Default for Analysers {
 }
 
 impl Analysers {
+    /// What things are worth, as the server told it.
+    pub fn prices(&self) -> &Prices {
+        &self.prices
+    }
+
     /// Shows what this player wants to see.
     pub fn open(&mut self, stage: &mut Stage, layouts: &Layouts) {
         self.choices = Choices::open(stage, layouts);

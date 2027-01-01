@@ -7,6 +7,7 @@ use kinetix_protocol::{CREATURE, Container, Creature, Greeting, Item, Kind, Mess
 use kinetix_render::Rect;
 
 mod looting;
+mod storing;
 mod trading;
 
 use super::*;
@@ -37,6 +38,7 @@ fn files() -> Appearances {
             .iter()
             .flat_map(|&field| match field {
                 1 => vec![0x0A, 2, 8, 100],
+                36 => vec![0xA2, 2, 4, 8, 15, 16, id as u8],
                 16.. => vec![(field << 3) | 0x80, field >> 4, 1],
                 _ => vec![field << 3, 1],
             })
@@ -47,11 +49,11 @@ fn files() -> Appearances {
     };
     let all = [
         object(GROUND, &[1, 14]),
-        object(COINS, &[6, 18]),
+        object(COINS, &[6, 18, 36]),
         object(ROPE, &[7, 9, 18]),
         object(BAG, &[5, 7, 18]),
         object(WALL, &[3, 13, 14]),
-        object(SWORD, &[18]),
+        object(SWORD, &[18, 36]),
         object(POOL, &[12]),
         object(LEVER, &[3, 7, 8, 14]),
         object(CORPSE, &[5, 7, 18, 42]),

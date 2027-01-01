@@ -51,6 +51,7 @@ impl App {
             self.pvp.hear(message);
             self.npcs.hear(message);
             self.barter.hear(message);
+            self.locker.hear(message);
             self.analysers.hear(message, now);
             self.bot.hear(message);
         });
@@ -150,6 +151,7 @@ impl App {
         self.pvp.close(&mut self.stage);
         self.npcs.close(&mut self.stage, &self.layouts);
         self.barter.close(&mut self.stage);
+        self.locker.close(&mut self.stage);
         self.analysers.close(&mut self.stage);
         self.bot.close(&mut self.stage, &self.layouts);
         self.loot.close(&mut self.stage);
@@ -192,6 +194,8 @@ impl App {
                 Command::Game(GameCommand::Stop) => self.stop(),
                 Command::Game(GameCommand::AskBlessings) => self.ask(vec![Order::AskBlessings]),
                 Command::Game(GameCommand::ChooseAmount(agrees)) => self.hands.choose_amount(*agrees, &mut self.stage),
+                Command::Game(GameCommand::AnswerStow(agrees)) => self.hands.answer_stow(*agrees),
+                Command::Game(GameCommand::TakeOut { id, asks }) => self.take_out(*id, *asks),
                 Command::Game(GameCommand::Assign(answer)) => self.answer_window(*answer),
                 Command::Game(GameCommand::ChooseObject) => {
                     self.action_bars.choose_object(&mut self.hands, &mut self.stage);
@@ -211,6 +215,7 @@ impl App {
                 Command::Game(command) if self.minimap.obey(*command, Instant::now(), &mut self.stage) => {}
                 Command::Game(command) if let Some(order) = self.npcs.order_of(*command) => self.ask(vec![order]),
                 Command::Game(command) if let Some(order) = self.barter.order_of(*command) => self.ask(vec![order]),
+                Command::Game(command) if let Some(order) = self.search_order(*command) => self.ask(vec![order]),
                 Command::Game(command) => self.with_session(|session| {
                     let game = &session.game;
                     let order = game.fight.order_of(*command, &game.state);
@@ -260,6 +265,11 @@ impl App {
         }
     }
 
+    fn search_order(&self, command: GameCommand) -> Option<Order> {
+        let Some((_, Shown::Session(session))) = &self.map else { return None };
+        self.locker.order_of(command, &session.game.appearances, &self.stage)
+    }
+
     /// Changes the login for the game when there is a whole picture of it.
     pub(super) fn reveal(&mut self) {
         let Some(entrance) = self.entrance.as_mut().filter(|entrance| entrance.is_entering()) else { return };
@@ -295,6 +305,7 @@ impl App {
         self.loot.open(&mut self.stage, &self.layouts);
         self.analysers.open(&mut self.stage, &self.layouts);
         self.npcs.open(&mut self.stage, &self.layouts);
+        self.locker.open(&mut self.stage, &self.layouts);
         self.bot.open(&mut self.stage, &self.layouts);
     }
 

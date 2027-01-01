@@ -7,6 +7,7 @@
 mod amount;
 mod company;
 mod entries;
+mod keeping;
 mod loot;
 mod pick;
 mod preset;
@@ -17,16 +18,17 @@ use kinetix_assets::{Appearance, Appearances, FirstAction, Flags};
 use kinetix_core::{ItemParts, Position};
 use kinetix_protocol::{Aim, Order, Spot, Target};
 use kinetix_render::{Point, Rect};
-use kinetix_state::{State, Thing};
+use kinetix_state::State;
 use winit::keyboard::KeyCode;
 
 use crate::battle;
 use crate::containers;
 use crate::fight::Fight;
 use crate::inventory;
+use crate::locker;
 use crate::map::Sight;
 use crate::stage::{Asker, Stage};
-use amount::Amount;
+use amount::{Amount, Purpose};
 use entries::Act;
 pub use pick::{Found, Pile};
 pub use preset::Held;
@@ -60,6 +62,8 @@ enum Place {
     Inside(u8, Option<u8>),
     /// Someone in a list of creatures.
     Listed(u32),
+    /// Among what the search in the locker found, in the inbox or in the depot.
+    Found(bool, u8),
 }
 
 /// In the place of a slot: wherever there is room, and the container that this one is in.
@@ -73,7 +77,8 @@ impl Place {
             Self::Tile(at) => Spot::Tile { at, index: 0 },
             Self::Worn(slot) => Spot::Worn(slot),
             Self::Inside(container, slot) => Spot::Inside { container, slot: slot.unwrap_or(ANYWHERE) },
-            Self::Listed(_) => return None,
+            // ASSUMED(15.40): nothing can be left there.
+            Self::Listed(_) | Self::Found(..) => return None,
         })
     }
 
@@ -106,7 +111,8 @@ impl Reach<'_> {
         if let Some(path) = stage.interface.thing_under() {
             let inside = || containers::place_of(path).map(|(container, slot)| Place::Inside(container, slot));
             let listed = || battle::creature_of(path, stage).map(Place::Listed);
-            return inventory::slot_of(path).map(Place::Worn).or_else(inside).or_else(listed);
+            let found = || locker::place_of(path, stage).map(|(in_inbox, place)| Place::Found(in_inbox, place));
+            return inventory::slot_of(path).map(Place::Worn).or_else(inside).or_else(listed).or_else(found);
         }
         if !stage.interface.is_over_game() {
             return None;
@@ -128,7 +134,7 @@ impl Reach<'_> {
 
     /// Whether something can be left there.
     fn receives(&self, place: Place) -> bool {
-        let Place::Inside(container, _) = place else { return true };
+        let Place::Inside(container, _) = place else { return place.spot().is_some() };
         self.state.containers().get(container).is_some_and(|container| container.can_change)
     }
 
@@ -149,6 +155,7 @@ impl Reach<'_> {
             Place::Tile(at) => self.pile(at).to_look(),
             Place::Worn(slot) => self.worn(slot),
             Place::Inside(container, slot) => self.inside(container, slot),
+            Place::Found(in_inbox, slot) => self.found(in_inbox, slot),
             Place::Listed(_) => None,
         }
     }
@@ -158,6 +165,7 @@ impl Reach<'_> {
             Place::Tile(at) => self.pile(at).to_use(),
             Place::Worn(slot) => self.worn(slot),
             Place::Inside(container, slot) => self.inside(container, slot),
+            Place::Found(in_inbox, slot) => self.found(in_inbox, slot),
             Place::Listed(_) => None,
         }
     }
@@ -166,22 +174,12 @@ impl Reach<'_> {
         match place {
             Place::Tile(at) => Some(at),
             Place::Listed(creature) => self.state.creatures().get(creature)?.at,
-            Place::Worn(_) | Place::Inside(..) => None,
+            Place::Worn(_) | Place::Inside(..) | Place::Found(..) => None,
         }
     }
 
     fn tier_of(&self, found: Found) -> u8 {
-        let item = match found.target.spot {
-            Spot::Worn(slot) => self.state.worn(slot),
-            Spot::Inside { container, slot } => {
-                self.state.containers().get(container).and_then(|container| container.items.get(usize::from(slot)))
-            }
-            Spot::Tile { at, index } => match self.state.map().things(at).get(usize::from(index)) {
-                Some(Thing::Item(item)) => Some(item),
-                _ => None,
-            },
-        };
-        item.map_or(0, |item| item.tier)
+        self.item_of(found).map_or(0, |item| item.tier)
     }
 
     /// How many can be carried away.
@@ -249,6 +247,8 @@ pub struct Hands {
     carried: Option<Found>,
     aimed: Option<Aimed>,
     amount: Option<Amount>,
+    /// The container that goes empty to the stash, if the player agrees.
+    emptied: Option<Target>,
     /// What each entry of the menu does.
     acts: Vec<Act>,
     /// What the server has to be asked for.
@@ -282,6 +282,7 @@ impl Hands {
                 Some(Place::Tile(at)) => reach.pile(at).to_move(),
                 Some(Place::Worn(slot)) => reach.worn(slot),
                 Some(Place::Inside(container, slot)) => reach.inside(container, slot),
+                Some(Place::Found(in_inbox, slot)) => reach.found(in_inbox, slot),
                 Some(Place::Listed(_)) | None => None,
             };
             if self.carried.is_none() {
@@ -407,6 +408,7 @@ impl Hands {
             Place::Tile(at) => reach.pile(at).to_receive(),
             Place::Worn(slot) => reach.worn(slot),
             Place::Inside(container, slot) => reach.inside(container, slot),
+            Place::Found(in_inbox, slot) => reach.found(in_inbox, slot),
             Place::Listed(creature) => {
                 self.orders.push(Order::UseOn { what: what.target, creature });
                 return;
@@ -423,7 +425,7 @@ impl Hands {
         let all = reach.pile_of(what);
         let Some(to) = place.spot() else { return };
         if self.held.ctrl != stage.choices.keys.ctrl_drags_all && !self.held.shift && all > 1 {
-            self.amount = Some(Amount::ask(what, to, all, stage));
+            self.amount = Some(Amount::ask(Purpose::Move { what: what.target, to }, all.into(), stage));
             return;
         }
         let amount = if self.held.shift { 1 } else { all };
@@ -451,6 +453,9 @@ impl Hands {
                     }
                 }
                 Act::Trade(found) => self.aimed = Some(Aimed::Trade(found)),
+                Act::OpenParent { in_inbox, place } => self.orders.push(Order::OpenFound { in_inbox, place }),
+                Act::Stow(found) => self.stow(found, reach, stage),
+                Act::StowContents(found) => self.stow_contents(found, stage),
                 Act::Rotate(found) => self.orders.push(Order::Rotate(found.target)),
                 Act::Pack(found) => self.orders.push(Order::Pack(found.target)),
                 Act::Loot(found) => self.orders.push(Order::Loot { what: found.target, with_others: false }),

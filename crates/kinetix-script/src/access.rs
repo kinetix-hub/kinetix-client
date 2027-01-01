@@ -56,6 +56,8 @@ impl Permission {
                 "pvp",
                 "shop",
                 "player-trade",
+                "stash",
+                "locker",
                 "blessings",
                 "analysers",
                 "bot",

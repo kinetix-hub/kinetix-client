@@ -1,0 +1,22 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Stash"
+no-buyer = "Nenhum comerciante"
+about = "{amount}x {name}\nValor no NPC: {npc}\nValor no Market: {market}"
+hidden = "E mais {count}. Procure para ver."
+retrieve = "Retirar"
+
+[orders]
+name = "Nome (A-Z)"
+name-backwards = "Nome (Z-A)"
+market = "Valor no Market (do maior ao menor)"
+market-backwards = "Valor no Market (do menor ao maior)"
+total-market = "Valor total no Market (do maior ao menor)"
+total-market-backwards = "Valor total no Market (do menor ao maior)"
+npc = "Valor no NPC (do maior ao menor)"
+npc-backwards = "Valor no NPC (do menor ao maior)"
+total-npc = "Valor total no NPC (do maior ao menor)"
+total-npc-backwards = "Valor total no NPC (do menor ao maior)"
+amount = "Quantidade (da maior à menor)"
+amount-backwards = "Quantidade (da menor à maior)"

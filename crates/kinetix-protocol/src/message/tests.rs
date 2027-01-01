@@ -454,3 +454,19 @@ fn a_trade_has_the_things_of_each_side() {
     }
     assert_eq!(one(Output::default().u8(0x7F)), Message::TradeClosed);
 }
+
+#[test]
+fn the_stash_and_the_locker_are_told() {
+    let start = |code: u8| Output::default().u8(code);
+    assert_eq!(one(start(0x29).u16(2).u16(5).u32(70_000).u16(6).u32(1)), Message::Stash(vec![(5, 70_000), (6, 1)]));
+    assert_eq!(one(start(0x2A).u8(1).u8(0)), Message::AtHand { stash: true, market: false });
+    // Only what has tiers says its own.
+    let stored = one(start(0x94).u16(2).u16(100).u16(7).u16(102).u8(3).u16(1));
+    let of = |id, tier, amount| Stored { id, tier, amount };
+    assert_eq!(stored, Message::Stored(vec![of(100, 0, 7), of(102, 3, 1)]));
+    let item = Item { id: 100, ..Item::default() };
+    let out = start(0x99).u16(100).u32(9).u8(1).u16(100).u32(0).u8(0).u8(1).u16(100).u32(40);
+    let found = Found { id: 100, tier: 0, depot: (9, vec![item]), inbox: (0, vec![]), stash: 40 };
+    assert_eq!(one(out), Message::Found(Box::new(found)));
+    assert_eq!(one(start(0x9A)), Message::SearchClosed);
+}

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kinetix_core::{Direction, Position};
 use kinetix_protocol::{
-    Blessed, Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing,
+    Blessed, Found, Greeting, Item, LootPlaces, Message, Monk, Place, Player, Skills, SpellChange, SpellPart, Standing,
     Thing as Told, Tile, Unjust,
 };
 
@@ -64,6 +64,8 @@ pub struct State {
     loot_places: LootPlaces,
     unjust: Unjust,
     open_fights: u8,
+    has_stash_at_hand: bool,
+    found: Option<Box<Found>>,
     blessed: Blessed,
     /// What is only a number, by its kind.
     resources: BTreeMap<u8, u64>,
@@ -115,6 +117,16 @@ impl State {
     /// The kills that were not justified.
     pub fn unjust(&self) -> &Unjust {
         &self.unjust
+    }
+
+    /// Whether things can be put in the stash from where the character is.
+    pub fn has_stash_at_hand(&self) -> bool {
+        self.has_stash_at_hand
+    }
+
+    /// What the search in the locker found.
+    pub fn found(&self) -> Option<&Found> {
+        self.found.as_deref()
     }
 
     /// Fights with other players that are still open.
@@ -235,6 +247,9 @@ impl State {
             }
             Message::LootPlaces(places) => self.loot_places.clone_from(places),
             Message::Unjust(unjust) => self.unjust = *unjust,
+            Message::Found(found) => self.found = Some(found.clone()),
+            Message::Stored(_) | Message::SearchClosed => self.found = None,
+            Message::AtHand { stash, .. } => self.has_stash_at_hand = *stash,
             Message::OpenFights(count) => self.open_fights = *count,
             Message::Blessed(blessed) => self.blessed = *blessed,
             Message::Resource { kind, amount } => {
@@ -273,6 +288,7 @@ impl State {
             | Message::ShopClosed
             | Message::TradeOffer { .. }
             | Message::TradeClosed
+            | Message::Stash(_)
             | Message::Goods(_)
             | Message::Later(_) => {}
         }

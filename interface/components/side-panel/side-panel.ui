@@ -5,14 +5,16 @@
      the first time, and `max-height`. It never is higher than what it shows. `menu` is a button to choose what it shows, with
      its `menu-hint`; the script of the window hears the `click` on `.menu`. `thing` is a thing of the game to be the
      icon, and `up` a button to what is around, heard as `.up`. `add` is one to open another like it, with its
-     `add-hint`, heard as `.add`, and `expands` one to see more in it, heard as `.expand` and pressed while `expanded`. -->
-<component name="side-panel" props="title menu menu-hint thing up add add-hint expands expanded" panel="">
+     `add-hint`, heard as `.add`, and `expands` one to see more in it, heard as `.expand` and pressed while `expanded`. `searches` is
+     one to look for something, with its `search-hint`, heard as `.search`. -->
+<component name="side-panel" props="title searches search-hint menu menu-hint thing up add add-hint expands expanded" panel="">
   <row class="header" carries="">
     <box class="icon" if="{!thing}" />
     <item class="thing" of="{thing}" through="" if="{thing}" />
     <label class="title" text="{title}" />
     <row class="buttons">
       <box class="add" hint="{add-hint}" if="{add}"><box class="cross" through="" /></box>
+      <box class="search" hint="{search-hint}" if="{searches}"><box class="lens" through="" /></box>
       <box class="menu" hint="{menu-hint}" if="{menu}" />
       <box class="expand" hint="{menu-hint}" if="{expands}" checked="{expanded}" />
       <box class="up" hint="{tr('side-panel.up')}" if="{up}" />

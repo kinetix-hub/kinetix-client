@@ -30,6 +30,11 @@ impl Prices {
         self.or_market(item, coin.unwrap_or_else(|| files.trade(item).pays.into()))
     }
 
+    /// What it was sold for in the market, or zero.
+    pub fn in_market(&self, item: u16) -> u64 {
+        self.market.get(&item).copied().unwrap_or_default()
+    }
+
     /// What it costs.
     pub fn of_supply(&self, item: u16, files: &Appearances) -> u64 {
         self.or_market(item, files.trade(item).asks.into())
@@ -37,7 +42,7 @@ impl Prices {
 
     fn or_market(&self, item: u16, price: u64) -> u64 {
         match price {
-            0 => self.market.get(&item).copied().unwrap_or_default(),
+            0 => self.in_market(item),
             price => price,
         }
     }

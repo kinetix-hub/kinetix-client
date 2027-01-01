@@ -5,6 +5,7 @@
 //! be known: after one that is not, there is no way to find where the next begins.
 
 mod container;
+mod depot;
 mod hunt;
 mod later;
 mod layout;
@@ -28,6 +29,7 @@ use crate::bytes::{Input, ReadError};
 use crate::login::Greeting;
 
 pub use container::{Container, Inside};
+pub use depot::{Found, Stored};
 pub use hunt::{Hunted, Hunter, MarketPrice, PartyHunt};
 pub use loot::{LootPlace, LootPlaces};
 pub use magic::{Carried, Passive, PassiveState, SpellChange, SpellPart};
@@ -264,6 +266,17 @@ pub enum Message {
         items: Vec<Item>,
     },
     TradeClosed,
+    /// How many of each thing are in the stash. Said when it is opened, and when something is taken out.
+    Stash(Vec<(u16, u32)>),
+    /// Whether the stash and the market can be used from where the character is.
+    AtHand {
+        stash: bool,
+        market: bool,
+    },
+    /// Everything in the locker, for who searches it.
+    Stored(Vec<Stored>),
+    Found(Box<Found>),
+    SearchClosed,
     ShopClosed,
     /// How many of each thing the character could sell to who is trading.
     Goods(Vec<(u16, u16)>),
@@ -401,6 +414,11 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x7C => Message::ShopClosed,
             0x7D | 0x7E => self.trade_offer(code == 0x7E)?,
             0x7F => Message::TradeClosed,
+            0x29 => input.stash()?,
+            0x2A => Message::AtHand { stash: input.flag()?, market: input.flag()? },
+            0x94 => self.stored()?,
+            0x99 => self.found()?,
+            0x9A => Message::SearchClosed,
             0xEE => input.resource()?,
             0x82 => Message::WorldLight { level: input.u8()?, color: input.u8()? },
             0x83 => Message::Effects(input.effects()?),

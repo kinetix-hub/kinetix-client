@@ -145,6 +145,15 @@ impl App {
         }
     }
 
+    /// Takes something out of the stash, which may be seen in its window or only in the search.
+    pub(super) fn take_out(&mut self, id: u16, asks: bool) {
+        let kept = self.locker.in_stash(id);
+        let room = self.room();
+        if let Some(reach) = reach(&self.map, room) {
+            self.hands.take_out(id, kept, asks, &reach, &mut self.stage);
+        }
+    }
+
     /// Asks the server for what the hands did.
     pub(super) fn use_hands(&mut self) {
         let room = self.room();

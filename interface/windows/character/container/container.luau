@@ -103,6 +103,8 @@ window:on("click", ".menu", function(event)
     end)
 end)
 
+window:on("click", ".search", game.open_search)
+
 window:on("click", ".up", function(event)
     game.open_parent(event.item.number)
 end)
@@ -119,6 +121,13 @@ local function answer(agrees)
     local run = waiting
     waiting = nil
     question:close()
+    if state.get("container-question.kind") == "stow" then
+        if agrees and state.get("container-question.silent") then
+            state.set(path("stow-silent"), true)
+        end
+        game.answer_stow(agrees)
+        return
+    end
     if agrees and run then
         if state.get("container-question.silent") then
             state.set(path(state.get("container-question.kind") .. "-silent"), true)
@@ -132,5 +141,14 @@ question:on("click", "#yes", function()
 end)
 
 question:on("click", "#no", function()
+    answer(false)
+end)
+
+-- Enter and Escape answer too, as in the questions of the official client.
+question:on("submit", "*", function()
+    answer(true)
+end)
+
+question:on("cancel", "*", function()
     answer(false)
 end)

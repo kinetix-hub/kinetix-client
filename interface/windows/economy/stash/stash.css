@@ -1,0 +1,25 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official StashDialog.qml: twenty places across and eleven and a half down. */
+#stash { width: 791px; }
+#stash > .content { gap: var(--margin-unrelated); }
+.choices { gap: var(--margin-related); }
+.line { gap: var(--margin-unrelated); }
+.third { flex: 1; min-width: 0; }
+.third > search, .third > select { width: 100%; }
+
+.things {
+  height: 426px;
+  padding: 1px;
+  overflow-y: scroll;
+  scrollbar-images: var(--scrollbar);
+  background-color: var(--table);
+  border-image-source: url(foundation/frames/sunken.png);
+  border-image-slice: 1;
+}
+.slots { flex-wrap: wrap; gap: 3px; padding: 3px 0 3px 3px; flex-shrink: 0; }
+.hidden { padding: 5px; flex-shrink: 0; }
+.bottom { gap: var(--margin-unrelated); }
+.between { flex: 1; }
+#containers { width: 128px; }
