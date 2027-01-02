@@ -24,7 +24,7 @@ sounds from `assets/sounds/`, or the one given with `--sounds`. They are not her
 
 The images of the interface come with the project, in `assets/images/`. They belong to the original game, and the license of
 the client does not cover them. Their folders are the same as those of `interface/`: the images of the button are in
-`assets/images/components/button/`.
+`assets/images/components/button/`. The list of spells, `assets/spells.json`, is there and belongs to the original game too.
 
 ## Change the interface
 

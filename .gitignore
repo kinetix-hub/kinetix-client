@@ -17,9 +17,10 @@
 # Where this computer connects; `client.example.toml` is the model
 /config/client.toml
 
-# Files of the original game. Only the images of the interface are published
+# Files of the original game. Only the images of the interface and the list of spells are published
 /assets/*
 !/assets/images/
+!/assets/spells.json
 
 # Internal working notes, kept off the public repository
 /interno/
