@@ -61,6 +61,8 @@ python packaging/build_package.py --config <your client.toml> --things <files of
 It builds what a player needs in `target/package/`, with the licenses of everything that the client uses. The files of
 the game are not ours to publish: without `--things`, the package says where the player puts them.
 
+`--installer` makes an installer for Windows too, with [Inno Setup](https://jrsoftware.org) 6.
+
 The client of a package has no black window. What it writes goes to `logs/`, beside the settings of the player, and the ten
 last ones stay. If it ends by itself, the next time it shows a report, which is only sent if the player wants to and
 `config/client.toml` says where.

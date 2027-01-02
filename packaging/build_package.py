@@ -7,6 +7,7 @@ The files of the original game are not ours to publish. Without --things, the pa
 """
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -21,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = "https://github.com/kinetix-hub/kinetix-client"
 SYSTEMS = {"Windows": ("windows-x64", "x86_64-pc-windows-msvc", "Kinetix.exe"), "Linux": ("linux-x64", "x86_64-unknown-linux-gnu", "kinetix")}
+# What a player can change, and that a new version does not take away without a copy.
+CHANGEABLE = ("interface", "locales", "addons", "config")
 # What the interface starts with is in the last one.
 FOLDERS = ["interface", "locales", "addons"]
 FILES = ["LICENSE", "config/client.example.toml", "tests/screens/simulated.toml"]
@@ -97,6 +100,19 @@ def licenses(target):
     return ("\n\n" + "=" * 100 + "\n\n").join(parts) + "\n"
 
 
+def prints(folder):
+    files = sorted(file for name in CHANGEABLE for file in (folder / name).rglob("*") if file.is_file())
+    return "".join(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(folder).as_posix()}\n" for file in files)
+
+
+def compiler():
+    """Inno Setup, from https://jrsoftware.org, which makes the installer of Windows. `ISCC` may say where it is."""
+    places = [Path(os.environ[name]) for name in ("ProgramFiles(x86)", "ProgramFiles") if name in os.environ]
+    places.append(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs")
+    found = shutil.which(os.environ.get("ISCC", "ISCC")) or next((place / "Inno Setup 6/ISCC.exe" for place in places if (place / "Inno Setup 6/ISCC.exe").is_file()), None)
+    return found or sys.exit("the installer needs Inno Setup 6, from https://jrsoftware.org")
+
+
 def copy(source, to):
     to.parent.mkdir(parents=True, exist_ok=True)
     if source.is_dir():
@@ -111,7 +127,10 @@ def main():
     asked.add_argument("--things", type=Path, help="files of the game, which go in with the images of the interface")
     asked.add_argument("--sounds", type=Path, help="sounds of the game")
     asked.add_argument("--folder-only", action="store_true", help="does not make the .zip")
+    asked.add_argument("--installer", action="store_true", help="makes the installer of Windows too, with Inno Setup 6")
     asked = asked.parse_args()
+    # Before the long work.
+    installs = compiler() if asked.installer else None
 
     system, target, program = SYSTEMS.get(platform.system()) or sys.exit("there is no package for this system yet")
     version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
@@ -157,6 +176,7 @@ def main():
     told = README.format(version=version, program=program, missing="".join(missing), source=SOURCE, commit=commit)
     (folder / "README.txt").write_text(told, encoding="utf-8")
     (folder / "THIRD-PARTY-LICENSES.txt").write_text(licenses(target), encoding="utf-8")
+    (folder / "files.sha256").write_text(prints(folder), encoding="utf-8", newline="\n")
 
     files = sorted(file for file in folder.rglob("*") if file.is_file())
     print(f"{folder}: {len(files)} files, {sum(file.stat().st_size for file in files) / 1e6:.1f} MB")
@@ -166,6 +186,11 @@ def main():
             for file in files:
                 archive.write(file, file.relative_to(place))
         print(f"{packed}: {packed.stat().st_size / 1e6:.1f} MB")
+    if installs:
+        name = f"{folder.name}-setup"
+        given = [f"/DVersion={version}", f"/DPackage={folder}", f"/DName={name}", f"/O{place}", "/Qp"]
+        subprocess.run([installs, *given, ROOT / "packaging/windows.iss"], check=True)
+        print(f"{place / name}.exe: {(place / f'{name}.exe').stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

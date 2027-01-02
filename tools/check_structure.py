@@ -19,7 +19,7 @@ ROOT_FILES = {
 MOST_LINES = {".rs": 600, ".luau": 400, ".ui": 300, ".css": 300}
 FORBIDDEN_NAMES = {"utils", "util", "helpers", "helper", "misc", "manager", "new", "old", "v2", "final"}
 AUTHOR = "Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)"
-LICENSED = {".rs", ".luau", ".ui", ".css", ".wgsl", ".py", ".yml"}
+LICENSED = {".rs", ".luau", ".ui", ".css", ".wgsl", ".py", ".yml", ".iss"}
 # What each crate can use of ours. A crate that is not here is refused, so that its place is decided first.
 USES = {
     "kinetix-core": set(),

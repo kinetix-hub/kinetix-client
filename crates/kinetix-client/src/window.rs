@@ -189,6 +189,8 @@ pub fn run(arguments: Arguments) -> Result<()> {
     events.run_app(&mut app)?;
     app.options.save(&app.stage);
     app.stage.close_addons();
+    // The system takes the card back. When it also closed the windows, as an installer asks, OpenGL would panic here.
+    std::mem::forget(app.open.take());
     app.failure.map_or(Ok(()), Err)
 }
 
