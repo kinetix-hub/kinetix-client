@@ -227,3 +227,29 @@ fn the_order_of_the_buttons_is_remembered() {
     assert_eq!(second.value("options.button-bar.hidden"), list(&hidden));
     std::fs::remove_dir_all(folder).unwrap();
 }
+
+#[test]
+fn to_cancel_goes_back_to_what_was_kept_and_not_to_how_it_began() {
+    let folder = folder("options-cancel");
+    std::fs::write(
+        folder.join("settings.toml"),
+        "[options]\nframes = 90\nbutton-bar = { shown = [\"battle\"], hidden = [\"skills\"] }",
+    )
+    .unwrap();
+    let mut stage = stage();
+    Options::open(Some(Kept::open(Some(folder.clone()))), &mut stage);
+    std::fs::remove_dir_all(folder).unwrap();
+    stage.update();
+    let kept = ["options.frames", "options.button-bar.hidden"].map(|name| stage.value(name));
+
+    for frames in [30.0, 40.0] {
+        stage.open_window(OPTIONS);
+        stage.update();
+        stage.change("options.frames", Value::Number(frames));
+        stage.update();
+        stage.click("#options #cancel").unwrap();
+        stage.update();
+        assert_eq!(["options.frames", "options.button-bar.hidden"].map(|name| stage.value(name)), kept);
+    }
+    assert_eq!(kept[0], Value::Number(90.0));
+}

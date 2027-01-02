@@ -6,6 +6,10 @@ local options = ui.window("options")
 -- What the player had before opening or since the last "Apply"; "Cancel" goes back to it.
 local saved = state.get("options")
 
+options:on("open", "*", function()
+    saved = state.get("options")
+end)
+
 -- Which entry of the menu has each page.
 local GROUPS = {
     controls = "controls",

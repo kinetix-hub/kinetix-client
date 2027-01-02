@@ -36,7 +36,7 @@
       </table-row>
     </table-rows>
   </table>
-  <row class="asks">
+  <row class="requests">
     <box hint="{tr('social.search.only-main')}"><button set="{social-choice.invite}" to="{true}" disabled="{!of.can-ask}" text="{tr('social.search.invite')}" /></box>
     <button set="{social-choice.block}" to="{true}" disabled="{!of.can-ask}" text="{tr('social.search.block')}" />
   </row>

@@ -66,8 +66,8 @@ icon-button .icon.find { width: 13px; height: 13px; background-image: url(window
 .online-true, .online-name-true { color: var(--text-online); }
 .online-false { color: var(--text-offline); }
 .main { width: 9px; height: 8px; background-image: url(windows/social/social/main.png); }
-.asks { justify-content: center; gap: var(--margin-unrelated); flex-shrink: 0; }
-.asks button { width: 100px; }
+.requests { justify-content: center; gap: var(--margin-unrelated); flex-shrink: 0; }
+.requests button { width: 100px; }
 
 .badge-line { height: 67px; }
 .badge-name > label, .badge-about > label { flex: 1; min-width: 0; }

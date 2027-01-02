@@ -92,6 +92,19 @@ def image_problems():
             yield f"{path.relative_to(ROOT).as_posix()}: nothing uses this image"
 
 
+def style_problems():
+    """The sheets in the folder of a window are all for that window, so what one says of a name also changes the other."""
+    told = {}
+    for sheet in sorted((ROOT / "interface/windows").rglob("*.css")):
+        text = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.DOTALL)
+        for selectors in re.findall(r"([^{}]+)\{", text):
+            for selector in selectors.split(","):
+                told.setdefault((sheet.parent, selector.strip()), set()).add(sheet.name)
+    for (folder, selector), sheets in told.items():
+        if len(sheets) > 1:
+            yield f"{folder.relative_to(ROOT).as_posix()}: '{selector}' is in {' and '.join(sorted(sheets))}, and one changes the other"
+
+
 def crate_problems():
     for manifest in sorted(ROOT.glob("crates/*/Cargo.toml")):
         crate = tomllib.loads(manifest.read_text(encoding="utf-8"))
@@ -106,6 +119,7 @@ def crate_problems():
 def main():
     problems = [f"{path.as_posix()}: {problem}" for path in files() for problem in file_problems(path)]
     problems += image_problems()
+    problems += style_problems()
     problems += crate_problems()
     print("\n".join(problems) or "structure: nothing out of place")
     return 1 if problems else 0
