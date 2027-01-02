@@ -24,9 +24,8 @@ SOURCE = "https://github.com/kinetix-hub/kinetix-client"
 SYSTEMS = {"Windows": ("windows-x64", "x86_64-pc-windows-msvc", "Kinetix.exe"), "Linux": ("linux-x64", "x86_64-unknown-linux-gnu", "kinetix")}
 # What a player can change, and that a new version does not take away without a copy.
 CHANGEABLE = ("interface", "locales", "addons", "config")
-# What the interface starts with is in the last one.
 FOLDERS = ["interface", "locales", "addons"]
-FILES = ["LICENSE", "config/client.example.toml", "tests/screens/simulated.toml"]
+FILES = ["LICENSE", "config/client.example.toml"]
 OWN_ASSETS = ["spells.json", "spell-previews.json"]
 NOTICES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
 README = """Kinetix {version}

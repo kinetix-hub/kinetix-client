@@ -212,6 +212,11 @@ impl Arguments {
             && !self.measure
     }
 
+    /// Whether nobody plays, and the windows are only seen. A player never sees what was made up.
+    pub fn is_made_up(&self) -> bool {
+        self.connect.is_none() && self.replay.is_none() && !self.logs_in()
+    }
+
     /// Where the server is, and the pages of the buttons.
     pub fn open_configuration(&self) -> Result<Configuration> {
         Configuration::open(&self.config.clone().unwrap_or_else(|| self.root.join("config/client.toml")))
@@ -302,5 +307,20 @@ mod tests {
         assert_eq!(root(Some(&project.join("Kinetix.exe"))), project);
         assert_eq!(root(Some(&project.join("target/release/kinetix-client.exe"))), Path::new("."));
         assert_eq!(root(None), Path::new("."));
+    }
+
+    #[test]
+    fn who_plays_never_sees_what_was_made_up() {
+        let made_up = |given: &str| Arguments::read(given.split_whitespace().map(str::to_owned)).unwrap().is_made_up();
+        for plays in [
+            "",
+            "--language pt",
+            "--replay a.kxs",
+            "--replay a.kxs --open skills",
+            "--connect localhost:7172 --world Kinetix --character Ana --key key.txt",
+        ] {
+            assert!(!made_up(plays), "{plays}");
+        }
+        assert!(made_up("--open skills") && made_up("--snapshot a.png"));
     }
 }

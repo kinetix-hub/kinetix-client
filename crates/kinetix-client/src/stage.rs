@@ -146,13 +146,18 @@ pub struct Stage {
     pub requests: Vec<Command>,
 }
 
+/// What is shown when there is no server to tell it, to see the windows while they are made.
+fn made_up(root: &Path) -> Result<Value> {
+    let data = root.join("tests/screens/simulated.toml");
+    let data = std::fs::read_to_string(&data).with_context(|| data.display().to_string())?;
+    Ok(toml::from_str::<toml::Value>(&data)?.into())
+}
+
 impl Stage {
     pub fn open(arguments: &Arguments) -> Result<Self> {
         let root = arguments.root.clone();
         let library = load(&root).map_err(|errors| anyhow!("{}", lines(&errors).join("\n")))?;
-        let data = root.join("tests/screens/simulated.toml");
-        let data = std::fs::read_to_string(&data).with_context(|| data.display().to_string())?;
-        let store = Store::new(toml::from_str::<toml::Value>(&data)?.into());
+        let store = Store::new(if arguments.is_made_up() { made_up(&root)? } else { Value::map([]) });
         let store = Rc::new(RefCell::new(store));
         let mut stage = Self {
             interface: Interface::new(library.clone(), store.clone(), "en"),

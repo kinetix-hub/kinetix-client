@@ -35,7 +35,7 @@ fn the_key_turns_everything_off_and_back_to_how_it_was() {
 #[test]
 fn without_files_the_page_knows_that_there_is_nothing() {
     let (mut stage, mut sound) = (stage(), Sound::open(Path::new("nowhere"), false, || {}));
-    assert!(stage.is_true("sound.ready"));
+    stage.change("sound.ready", true.into());
     sound.update(&mut stage);
     assert!(!stage.is_true("sound.ready"));
     // What was asked for is not kept for later.
