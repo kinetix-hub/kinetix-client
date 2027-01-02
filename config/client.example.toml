@@ -15,6 +15,13 @@ advice = "https://example.com/hints.json"
 # `log`. Without it, the report can only be copied.
 reports = ""
 
+# Who tells about new versions of the client. Without it, none is looked for.
+[update]
+# The `update.json` that `packaging/announce_update.py` writes. Its signature is the same address with `.sig`.
+address = ""
+# The public half of the key that signs them. What has another signature is never installed.
+key = ""
+
 # Only `https://` and `http://` are opened. A button whose address is empty, or is not here, is turned off.
 [links]
 # The window of the login.

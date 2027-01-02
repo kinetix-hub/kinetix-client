@@ -12,6 +12,7 @@ use serde::Deserialize;
 use thiserror::Error;
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 
+const MOST_PLACES: u32 = 4;
 const ANSWERING: Duration = Duration::from_secs(20);
 /// Far more than an account with many characters needs.
 const MOST_BYTES: u64 = 1024 * 1024;
@@ -135,11 +136,21 @@ pub(crate) fn check(address: &str) -> Result<(), SiteError> {
 
 /// Who asks. It only goes to the address that it is given, and to no other.
 pub(crate) fn agent(answering: Duration) -> ureq::Agent {
+    configured(answering, 0, false)
+}
+
+/// Who asks for a file that may be kept in another place, as the ones of GitHub are. What comes has to be checked.
+pub(crate) fn following(address: &str, answering: Duration) -> ureq::Agent {
+    configured(answering, MOST_PLACES, address.starts_with("https"))
+}
+
+fn configured(answering: Duration, places: u32, is_protected: bool) -> ureq::Agent {
     // The certificates are the ones of the system.
     let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
     ureq::Agent::config_builder()
         .timeout_global(Some(answering))
-        .max_redirects(0)
+        .max_redirects(places)
+        .https_only(is_protected)
         .http_status_as_error(false)
         .user_agent("kinetix-client")
         .tls_config(tls)

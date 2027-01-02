@@ -58,8 +58,15 @@ Name: "{autodesktop}\Kinetix"; Filename: "{app}\Kinetix.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Kinetix.exe"; Description: "{cm:LaunchProgram,Kinetix}"; Flags: nowait postinstall skipifsilent
+; The client that asked for its new version.
+Filename: "{app}\Kinetix.exe"; Flags: nowait; Check: WantsToOpen
 
 [Code]
+function WantsToOpen: Boolean;
+begin
+  Result := ExpandConstant('{param:OPEN|0}') = '1';
+end;
+
 { What was installed is in files.sha256. A file that is not as it came was changed by the player, and is copied to the
   folder of the settings before the new version takes its place. }
 procedure KeepWhatChanged;

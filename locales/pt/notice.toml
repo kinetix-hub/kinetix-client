@@ -21,6 +21,7 @@ no-character-data = "Sem dados no momento. Tente de novo mais tarde. Um personag
 hidden-character = "Você não tem permissão para ver os dados deste personagem."
 no-inspection = "Você não tem permissão para inspecionar este personagem."
 report-sent = "O relatório foi enviado. Obrigado!"
+not-updated = "Não foi possível instalar a versão nova. Esta continua funcionando, e o Kinetix tenta de novo na próxima vez que abrir."
 report-not-sent = "O relatório não pôde ser enviado. Ele continua na pasta logs, junto das suas configurações."
 
 [title]

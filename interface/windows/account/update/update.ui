@@ -1,0 +1,23 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A new version of the client, and how much of it came. -->
+<dialog id="update" modal="" title="{tr('update.title')}">
+  <label class="wrapped" text="{tr('update.description', version: update.version, own: update.own)}" />
+  <column class="part" if="{update.notes}">
+    <label text="{tr('update.notes')}" />
+    <text-area class="notes" text="{update.notes}" />
+  </column>
+  <label class="wrapped" text="{tr('update.how', size: update.size)}" if="{update.can-install}" />
+  <label class="wrapped" text="{tr('update.by-hand')}" if="{update.has-page}" />
+  <column class="part" if="{update.is-coming}">
+    <label text="{tr('update.coming', percent: update.percent)}" />
+    <progress-bar percent="{update.percent}" />
+  </column>
+  <separator />
+  <row class="buttons">
+    <button id="install" text="{tr('update.install')}" set="{update-choice.asked}" to="install" if="{update.can-install}" disabled="{update.is-coming}" />
+    <button id="page" text="{tr('update.page')}" set="{update-choice.asked}" to="page" if="{update.has-page}" />
+    <button id="later" text="{tr('update.later')}" closes="" if="{!update.is-coming}" />
+    <button id="cancel" text="{tr('common.cancel')}" closes="" if="{update.is-coming}" />
+  </row>
+</dialog>

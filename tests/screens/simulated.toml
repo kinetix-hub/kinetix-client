@@ -76,6 +76,19 @@ code = ""
 [code]
 kind = "email"
 
+[update]
+version = "0.2.0"
+own = "0.1.0"
+notes = "The map is drawn faster.\nThe bot finds its way back after a teleport."
+size = 29
+can-install = true
+has-page = false
+is-coming = true
+percent = 42
+
+[update-choice]
+asked = ""
+
 [crash]
 can-send = true
 about = "Kinetix 0.1.0\nwindows x86_64\n2027-01-01 21:40, after 4210 s\ncode 0xC0000005"

@@ -33,6 +33,7 @@ const WRITABLE: &[&str] = &[
     "secret",
     "characters",
     "crash-choice",
+    "update-choice",
     "chat-input",
     "open-channel",
     "layout",

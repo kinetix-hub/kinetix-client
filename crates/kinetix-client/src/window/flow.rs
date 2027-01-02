@@ -243,6 +243,9 @@ impl App {
             return;
         };
         entrance.look_around(&mut self.stage, waker(&self.proxy));
+        if entrance.is_leaving() {
+            self.close_at = Some(Instant::now());
+        }
         entrance.lobby.show_boosted(|| self.arguments.open_game(), &mut self.stage);
         let mut asked = entrance.update(&mut self.stage);
         for command in requests {

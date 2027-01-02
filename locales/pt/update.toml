@@ -1,0 +1,12 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Nova Versão"
+description = "O Kinetix {version} está disponível. Você tem a versão {own}."
+notes = "O que há de novo:"
+how = "O download tem {size} MB. O Kinetix fecha, é atualizado e abre de novo. As suas configurações continuam."
+by-hand = "Esta cópia do Kinetix não foi posta aqui pelo instalador, então a versão nova precisa ser baixada na página dela."
+coming = "Baixando: {percent}%"
+install = "Atualizar"
+page = "Abrir Página"
+later = "Depois"

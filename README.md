@@ -62,6 +62,7 @@ It builds what a player needs in `target/package/`, with the licenses of everyth
 the game are not ours to publish: without `--things`, the package says where the player puts them.
 
 `--installer` makes an installer for Windows too, with [Inno Setup](https://jrsoftware.org) 6.
+`packaging/announce_update.py` signs what tells the installed clients about it; how is written at its top.
 
 The client of a package has no black window. What it writes goes to `logs/`, beside the settings of the player, and the ten
 last ones stay. If it ends by itself, the next time it shows a report, which is only sent if the player wants to and

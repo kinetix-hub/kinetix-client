@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The official client is updated by its launcher, so this window has the measures of CrashReportDialog.qml. */
+#update { width: 420px; }
+#update > .content { gap: var(--margin-unrelated); }
+.part { gap: var(--margin-related); }
+.notes { height: 100px; }
+.buttons { justify-content: end; gap: var(--margin-related); }
+#install, #page { width: var(--button-wider); }

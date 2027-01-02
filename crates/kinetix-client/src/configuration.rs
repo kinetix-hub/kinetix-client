@@ -8,9 +8,11 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use anyhow::{Context as _, Result};
+use kinetix_net::UpdateKey;
 use kinetix_protocol::ServerKey;
 
 use crate::settings::read;
+use crate::update::Channel;
 
 /// Each one is turned on in a button when the file has its address.
 pub const LINKS: [&str; 9] = [
@@ -33,6 +35,8 @@ pub struct Configuration {
     /// Where the site receives the report of a client that ended by itself, if it does.
     pub reports: Option<String>,
     pub key: ServerKey,
+    /// Who tells about new versions of the client, if somebody does.
+    pub update: Option<Channel>,
     /// Pages by their name, such as `get-coins`.
     links: BTreeMap<String, String>,
 }
@@ -60,7 +64,8 @@ impl Configuration {
         }
         let optional = |name| text(name).ok().filter(|address| !address.is_empty()).map(str::to_owned);
         let (advice, reports) = (optional("advice"), optional("reports"));
-        Ok(Self { login: text("login")?.to_owned(), advice, reports, key: ServerKey::from_hex(text("key")?)?, links })
+        let key = ServerKey::from_hex(text("key")?)?;
+        Ok(Self { login: text("login")?.to_owned(), advice, reports, key, update: channel(table), links })
     }
 
     pub fn link(&self, name: &str) -> Option<&str> {
@@ -77,6 +82,18 @@ impl Configuration {
         )
         .unwrap()
     }
+}
+
+/// Without its key nothing is brought: any program could be put in the place of the client.
+fn channel(table: &toml::Table) -> Option<Channel> {
+    let update = table.get("update")?.as_table()?;
+    let text = |name| update.get(name).and_then(toml::Value::as_str).filter(|text| !text.is_empty());
+    let address = text("address")?.to_owned();
+    let key = text("key").and_then(UpdateKey::from_hex);
+    if key.is_none() {
+        eprintln!("config: new versions are not looked for, because the key of [update] is not valid");
+    }
+    Some(Channel { address, key: key? })
 }
 
 #[cfg(test)]
@@ -110,5 +127,19 @@ mod tests {
         let links = model.get("links").and_then(toml::Value::as_table).unwrap();
         assert!(LINKS.iter().all(|name| links.contains_key(*name)) && links.len() == LINKS.len());
         assert!(Configuration::from_table(&model).is_err());
+    }
+
+    #[test]
+    fn new_versions_are_only_looked_for_with_a_key() {
+        let read = |text: &str| channel(&text.parse().unwrap());
+        let address = "address = 'https://example.com/update.json'";
+        // The key of the first example of RFC 8032.
+        let key = "key = 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'";
+        assert!(read(&format!("[update]\n{address}\n{key}")).is_some());
+        assert!(
+            ["", "[update]", &format!("[update]\n{address}"), &format!("[update]\n{key}")]
+                .into_iter()
+                .all(|text| read(text).is_none())
+        );
     }
 }

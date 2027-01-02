@@ -76,6 +76,7 @@ mod talk;
 mod tasks;
 mod trades;
 mod typing;
+mod update;
 mod vips;
 mod walks;
 mod wardrobe;

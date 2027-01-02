@@ -17,6 +17,7 @@ use crate::lobby::{self, Lobby};
 use crate::session::Over;
 use crate::settings::Kept;
 use crate::stage::Stage;
+use crate::update::NewVersion;
 
 /// Far more than an account can have; the rest of a wrong answer is left out.
 const MOST_CHARACTERS: usize = 200;
@@ -60,6 +61,7 @@ pub struct Entrance {
     /// What is below the login.
     pub lobby: Lobby,
     crash: CrashReport,
+    new_version: Option<NewVersion>,
     /// The player is before the game again.
     comes_out: bool,
 }
@@ -92,6 +94,7 @@ impl Entrance {
             returns: None,
             lobby: Lobby::default(),
             crash: CrashReport::default(),
+            new_version: None,
             comes_out: true,
         };
         new.forget(stage);
@@ -127,10 +130,20 @@ impl Entrance {
     /// Looks at what the site tells to everyone, while there is no game.
     pub fn look_around(&mut self, stage: &mut Stage, wake: impl Fn() + Send + Clone + 'static) {
         self.crash.update(stage, wake.clone());
+        let channel = self.configuration.as_ref().and_then(|configuration| configuration.update.as_ref());
+        let new = self.new_version.get_or_insert_with(|| NewVersion::open(channel, &self.kept, wake.clone()));
+        let is_read = ["crash-report", "notice", "code"].into_iter().any(|window| stage.interface.is_open(window));
+        let is_free = matches!(self.step, Step::Outside) && self.account.is_none() && !is_read;
+        new.update(is_free, stage, wake.clone());
         if std::mem::take(&mut self.comes_out) {
             self.lobby.open(self.configuration.as_ref(), stage, wake);
         }
         self.lobby.update(Instant::now(), stage);
+    }
+
+    /// The client ends, so that a new version takes its place.
+    pub fn is_leaving(&self) -> bool {
+        self.new_version.as_ref().is_some_and(NewVersion::is_installing)
     }
 
     pub fn character(&self) -> &str {
@@ -148,7 +161,8 @@ impl Entrance {
             Step::Waiting(at) => Some(at.min(Instant::now() + Duration::from_millis(250))),
             _ => None,
         };
-        step.into_iter().chain(self.lobby.wake_at()).min()
+        let new = self.new_version.as_ref().and_then(NewVersion::wake_at);
+        step.into_iter().chain(new).chain(self.lobby.wake_at()).min()
     }
 
     /// Does what a window asked for.
