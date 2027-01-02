@@ -11,6 +11,9 @@ login = "https://example.com/api/login"
 key = ""
 # Where the site has the advice shown below the login, a list of `title` and `richText`. Without it there is none.
 advice = "https://example.com/hints.json"
+# Where the site receives the report of a client that ended by itself, if the player sends it: `about`, `comment` and
+# `log`. Without it, the report can only be copied.
+reports = ""
 
 # Only `https://` and `http://` are opened. A button whose address is empty, or is not here, is turned off.
 [links]

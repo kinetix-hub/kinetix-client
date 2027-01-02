@@ -76,6 +76,15 @@ code = ""
 [code]
 kind = "email"
 
+[crash]
+can-send = true
+about = "Kinetix 0.1.0\nwindows x86_64\n2027-01-01 21:40, after 4210 s\ncode 0xC0000005"
+log = "drawing with a graphics card (Dx12)\nlogged in, 3 characters\nfiles of the game opened in 212 ms\nentered in 48.2 ms\nthe bot is on\nthe sound 120.ogg is not heard: the file is not there\nthe bot is off\nfiles read again in 31.0 ms\nthe bot is on"
+
+[crash-choice]
+asked = ""
+comment = "I opened a bag while I was walking."
+
 [notice]
 title = "sorry"
 about = "unreachable"

@@ -1,0 +1,15 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Relatório de Erro"
+description = "O cliente fechou sozinho na última vez que você jogou. O que ele estava fazendo foi guardado num relatório, que nos ajuda a achar o erro. Nada foi enviado, e nada é enviado se você cancelar."
+about = "Dados necessários:"
+about-help = "Qual era o cliente, qual era o sistema e como ele fechou."
+comment = "Conte o que você estava fazendo logo antes do erro:"
+log = "Relatório completo:"
+log-help = "As últimas coisas que o cliente escreveu: a placa de vídeo, os arquivos que faltaram e os erros. O seu e-mail e o nome do seu usuário neste computador foram tirados."
+consent = "O que está nas duas caixas, com o seu comentário, só é usado para achar e corrigir erros do cliente. Você escolhe se quer enviar."
+only-copy = "Este servidor não recebe relatórios. Você pode copiar o relatório e entregá-lo a quem cuida do servidor."
+send = "Enviar Relatório"
+copy = "Copiar"
+failed = "O Kinetix não pôde continuar."

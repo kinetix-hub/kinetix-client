@@ -12,6 +12,7 @@ use kinetix_script::Command;
 use kinetix_ui::Value;
 
 use crate::configuration::{Configuration, LINKS};
+use crate::crash::CrashReport;
 use crate::lobby::{self, Lobby};
 use crate::session::Over;
 use crate::settings::Kept;
@@ -58,6 +59,7 @@ pub struct Entrance {
     returns: Option<u32>,
     /// What is below the login.
     pub lobby: Lobby,
+    crash: CrashReport,
     /// The player is before the game again.
     comes_out: bool,
 }
@@ -89,6 +91,7 @@ impl Entrance {
             character: String::new(),
             returns: None,
             lobby: Lobby::default(),
+            crash: CrashReport::default(),
             comes_out: true,
         };
         new.forget(stage);
@@ -99,6 +102,8 @@ impl Entrance {
                 sorry(stage, "no-configuration", "");
             }
         }
+        let address = new.configuration.as_ref().and_then(|configuration| configuration.reports.as_deref());
+        new.crash = CrashReport::open(&new.kept, address, stage);
         new
     }
 
@@ -120,7 +125,8 @@ impl Entrance {
     }
 
     /// Looks at what the site tells to everyone, while there is no game.
-    pub fn look_around(&mut self, stage: &mut Stage, wake: impl Fn() + Send + 'static) {
+    pub fn look_around(&mut self, stage: &mut Stage, wake: impl Fn() + Send + Clone + 'static) {
+        self.crash.update(stage, wake.clone());
         if std::mem::take(&mut self.comes_out) {
             self.lobby.open(self.configuration.as_ref(), stage, wake);
         }
@@ -398,6 +404,11 @@ impl Entrance {
 
 fn sorry(stage: &mut Stage, about: &str, text: &str) {
     notice(stage, "sorry", about, text, false);
+}
+
+/// Tells the player that something went well.
+pub fn tell(stage: &mut Stage, about: &str) {
+    notice(stage, "done", about, "", false);
 }
 
 /// Tells the player why something of a window could not be seen.

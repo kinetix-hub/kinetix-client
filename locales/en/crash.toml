@@ -1,0 +1,15 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+title = "Error Report"
+description = "The client ended by itself the last time that you played. What it was doing was written in a report, which helps us to find the mistake. Nothing was sent, and nothing is sent if you cancel."
+about = "Necessary Data:"
+about-help = "Which client and which system it was, and how it ended."
+comment = "Please tell us what you were doing just before the crash:"
+log = "Full Error Report:"
+log-help = "The last things that the client wrote: the graphics card, the files that were missing and the mistakes. Your email and the name of your user on this computer were taken out."
+consent = "What is in both boxes, with your comment, is only used to find and fix mistakes of the client. Sending it is up to you."
+only-copy = "This server does not receive reports. You can copy it, and give it to who takes care of the server."
+send = "Send Full Report"
+copy = "Copy"
+failed = "Kinetix could not go on."

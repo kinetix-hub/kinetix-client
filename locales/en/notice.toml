@@ -20,8 +20,11 @@ broken = "The session ended because of a problem in the conversation with the se
 no-character-data = "No data at the moment. Please try again later. A character that left a game world may take about 15 minutes to be here."
 hidden-character = "You are not allowed to see this character's data."
 no-inspection = "You are not allowed to inspect this character."
+report-sent = "The report was sent. Thank you!"
+report-not-sent = "The report could not be sent. It is still in the folder logs, beside your settings."
 
 [title]
 connecting = "Connecting"
 sorry = "Sorry"
 error = "Error"
+done = "Done"

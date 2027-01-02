@@ -7,9 +7,11 @@ mod account;
 mod bulletin;
 mod downloads;
 mod link;
+mod report;
 mod stream;
 
 pub use account::{Account, Answer, Character, CodeKind, Credentials, Login, SiteError, World};
 pub use bulletin::{Advice, Bulletin, Occasion, Posted};
 pub use downloads::{Downloaded, Downloads};
 pub use link::{Ended, Event, Link, Target};
+pub use report::ReportSent;

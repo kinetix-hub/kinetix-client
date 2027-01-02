@@ -10,9 +10,8 @@ use kinetix_render::Rect;
 use winit::dpi::{PhysicalPosition, PhysicalSize};
 use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
-use winit::window::Window;
 
-use super::{App, Pane};
+use super::{App, Pane, dress};
 use crate::map;
 use crate::session::Session;
 
@@ -24,7 +23,7 @@ impl App {
         if open.second.take().is_some() || self.map.is_none() {
             return Ok(());
         }
-        let mut attributes = Window::default_attributes().with_title("Kinetix - map").with_inner_size(SECOND_SIZE);
+        let mut attributes = dress::window("Kinetix - map").with_inner_size(SECOND_SIZE);
         // On another monitor when there is one.
         let current = open.main.window.current_monitor();
         if let Some(other) = events.available_monitors().find(|monitor| Some(monitor) != current.as_ref()) {

@@ -1,7 +1,9 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The Kinetix client. For now it shows the map that a server tells about; the windows have made up data.
+//! The Kinetix client.
+
+#![cfg_attr(feature = "packaged", windows_subsystem = "windows")]
 
 mod account;
 mod action_bars;
@@ -19,6 +21,7 @@ mod character;
 mod clock;
 mod configuration;
 mod containers;
+mod crash;
 mod cyclopedia;
 mod death;
 mod dragon;
@@ -26,6 +29,7 @@ mod effects;
 mod fight;
 mod forge;
 mod game;
+mod guard;
 mod guild;
 mod hands;
 mod headless;
@@ -106,6 +110,11 @@ use talk::Talk;
 
 fn main() -> Result<()> {
     let arguments = Arguments::read(std::env::args().skip(1))?;
+    if guard::is_needed(&arguments)
+        && let Some(ended) = guard::run(&arguments)
+    {
+        return ended;
+    }
     if arguments.no_window {
         let (_, game) = arguments.open_game()?;
         let tiles = arguments.tiles.as_deref();

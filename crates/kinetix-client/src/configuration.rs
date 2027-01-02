@@ -30,6 +30,8 @@ pub struct Configuration {
     pub login: String,
     /// Where the site has the advice that is shown below the login, if it has any.
     pub advice: Option<String>,
+    /// Where the site receives the report of a client that ended by itself, if it does.
+    pub reports: Option<String>,
     pub key: ServerKey,
     /// Pages by their name, such as `get-coins`.
     links: BTreeMap<String, String>,
@@ -56,8 +58,9 @@ impl Configuration {
                 eprintln!("config: the link '{name}' is not an address of the web");
             }
         }
-        let advice = text("advice").ok().filter(|address| !address.is_empty()).map(str::to_owned);
-        Ok(Self { login: text("login")?.to_owned(), advice, key: ServerKey::from_hex(text("key")?)?, links })
+        let optional = |name| text(name).ok().filter(|address| !address.is_empty()).map(str::to_owned);
+        let (advice, reports) = (optional("advice"), optional("reports"));
+        Ok(Self { login: text("login")?.to_owned(), advice, reports, key: ServerKey::from_hex(text("key")?)?, links })
     }
 
     pub fn link(&self, name: &str) -> Option<&str> {

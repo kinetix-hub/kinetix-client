@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 mod choices;
+mod dress;
 mod flow;
 mod mouse;
 mod second;
@@ -192,7 +193,7 @@ pub fn run(arguments: Arguments) -> Result<()> {
 }
 
 /// Wakes the window from another thread.
-fn waker(proxy: &EventLoopProxy<Signal>) -> impl Fn() + Send + Sync + 'static {
+fn waker(proxy: &EventLoopProxy<Signal>) -> impl Fn() + Send + Sync + Clone + 'static {
     let proxy = proxy.clone();
     move || {
         // It only fails when the client is already closing.
@@ -319,10 +320,8 @@ struct App {
 impl App {
     fn open_window(&mut self, events: &ActiveEventLoop) -> Result<()> {
         let (width, height) = self.arguments.size;
-        let attributes = Window::default_attributes()
-            .with_title("Kinetix")
-            .with_inner_size(PhysicalSize::new(width, height))
-            .with_min_inner_size(SMALLEST);
+        let attributes =
+            dress::window("Kinetix").with_inner_size(PhysicalSize::new(width, height)).with_min_inner_size(SMALLEST);
         let window = Arc::new(events.create_window(attributes)?);
         let size = window.inner_size();
         let (gpu, surface) =

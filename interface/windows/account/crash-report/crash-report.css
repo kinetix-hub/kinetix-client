@@ -1,0 +1,12 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official CrashReportDialog.qml. */
+#crash-report { width: 620px; }
+#crash-report > .content { gap: var(--margin-unrelated); }
+.part { gap: var(--margin-related); }
+.caption { justify-content: space-between; align-items: center; }
+.about { height: 120px; }
+.log { height: 100px; }
+.buttons { justify-content: end; gap: var(--margin-related); }
+#copy, #send { width: var(--button-wider); }

@@ -1,0 +1,30 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- How the client ended the last time, when it was not the player who closed it. -->
+<dialog id="crash-report" modal="" title="{tr('crash.title')}">
+  <label class="wrapped" text="{tr('crash.description')}" />
+  <column class="part">
+    <row class="caption">
+      <label text="{tr('crash.about')}" />
+      <help text="{tr('crash.about-help')}" />
+    </row>
+    <text-area class="about" text="{crash.about}" />
+    <label class="wrapped" text="{tr('crash.comment')}" />
+    <input id="comment" value="{crash-choice.comment}" most="1000" />
+  </column>
+  <column class="part">
+    <row class="caption">
+      <label text="{tr('crash.log')}" />
+      <help text="{tr('crash.log-help')}" />
+    </row>
+    <label class="wrapped" text="{tr('crash.consent')}" if="{crash.can-send}" />
+    <label class="wrapped" text="{tr('crash.only-copy')}" if="{!crash.can-send}" />
+    <text-area class="log" text="{crash.log}" />
+  </column>
+  <separator />
+  <row class="buttons">
+    <button id="copy" text="{tr('crash.copy')}" set="{crash-choice.asked}" to="copy" />
+    <button id="send" text="{tr('crash.send')}" set="{crash-choice.asked}" to="send" if="{crash.can-send}" />
+    <button id="cancel" text="{tr('common.cancel')}" closes="" />
+  </row>
+</dialog>

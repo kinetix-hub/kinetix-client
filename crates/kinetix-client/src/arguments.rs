@@ -1,7 +1,7 @@
 // Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
 // SPDX-License-Identifier: GPL-3.0-only
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,7 +17,7 @@ use crate::map::{MapView, Scene};
 
 const HELP: &str = "\
 kinetix-client [options]
-  --root <folder>       folder with interface/, locales/ and assets/ (default: this one)
+  --root <folder>       folder with interface/, locales/ and assets/ (default: the one of the program, or this one)
   --language <en|pt>
   --size <1280x720>     size of the window or of the picture
   --scale <1.5>         size of the interface
@@ -45,6 +45,7 @@ kinetix-client [options]
   --tiles <file>        with --no-window: writes the items in sight at the end
   --click <selector>    clicks before the picture; can be repeated
   --point <selector>    rests the pointer there for the picture, to see what explains it
+  --watched             another copy of the program keeps what this one writes
   --measure             writes how long things take; with a scene, in a window";
 
 /// What is needed to enter a server.
@@ -79,6 +80,7 @@ pub struct Arguments {
     pub look: (f32, f32),
     pub second: bool,
     pub measure: bool,
+    pub watched: bool,
     pub connect: Option<Connect>,
     pub replay: Option<PathBuf>,
     pub no_window: bool,
@@ -88,7 +90,7 @@ pub struct Arguments {
 impl Arguments {
     pub fn read(mut given: impl Iterator<Item = String>) -> Result<Self> {
         let mut arguments = Self {
-            root: PathBuf::from("."),
+            root: root(std::env::current_exe().ok().as_deref()),
             language: None,
             size: (1280, 720),
             scale: 1.0,
@@ -107,6 +109,7 @@ impl Arguments {
             look: (0.0, 0.0),
             second: false,
             measure: false,
+            watched: false,
             connect: None,
             replay: None,
             no_window: false,
@@ -118,6 +121,10 @@ impl Arguments {
         while let Some(name) = given.next() {
             if name == "--measure" {
                 arguments.measure = true;
+                continue;
+            }
+            if name == "--watched" {
+                arguments.watched = true;
                 continue;
             }
             if name == "--no-window" {
@@ -265,6 +272,12 @@ impl Arguments {
     }
 }
 
+/// An installed client has its files beside it, whatever the folder that it is opened from.
+fn root(program: Option<&Path>) -> PathBuf {
+    let folder = program.and_then(Path::parent).filter(|folder| folder.join("interface").is_dir());
+    folder.unwrap_or(Path::new(".")).to_owned()
+}
+
 fn step(letter: char) -> Result<Way> {
     Ok(match letter {
         'n' => Way::North,
@@ -277,4 +290,17 @@ fn step(letter: char) -> Result<Way> {
         '7' => Way::NorthWest,
         other => bail!("--walk does not know '{other}'"),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_files_beside_the_program_are_used_before_the_ones_of_this_folder() {
+        let project = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+        assert_eq!(root(Some(&project.join("Kinetix.exe"))), project);
+        assert_eq!(root(Some(&project.join("target/release/kinetix-client.exe"))), Path::new("."));
+        assert_eq!(root(None), Path::new("."));
+    }
 }
