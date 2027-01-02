@@ -235,15 +235,15 @@ fn a_session_that_ends_goes_back_to_the_characters() {
         assert!(player.stage.interface.texts().any(|text| text == "Something is wrong."));
         assert!(player.key(key).is_none() && player.is_open(&[]));
     }
-    player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true);
+    player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true, false);
     player.step();
     assert!(player.is_open(&["characters"]));
-    player.entrance.over(&mut player.stage, &Over::Link(Ended::Refused("Banished.".into())), false);
+    player.entrance.over(&mut player.stage, &Over::Link(Ended::Refused("Banished.".into())), false, false);
     player.step();
     assert!(player.stage.interface.texts().any(|text| text == "Banished."));
     player.key(Key::Enter);
     let wait = Ended::Wait { text: "Full.".into(), seconds: 1 };
-    player.entrance.over(&mut player.stage, &Over::Link(wait), false);
+    player.entrance.over(&mut player.stage, &Over::Link(wait), false, false);
     assert!(player.step().is_none() && player.entrance.wake_at().is_some());
     std::thread::sleep(Duration::from_millis(1100));
     assert!(matches!(player.step(), Some(Request::Enter(..))));
@@ -258,7 +258,7 @@ fn who_comes_back_from_a_death_enters_without_choosing_again() {
     player.entrance.entered(&mut player.stage);
     player.entrance.come_back();
     assert!(player.step().is_none());
-    player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true);
+    player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true, false);
     player.entrance.come_back();
     let Some(Request::Enter(_, again)) = player.step() else { panic!("nobody came back") };
     assert_eq!(again.character, first.character);
@@ -271,4 +271,45 @@ fn premium_days_are_counted_as_the_player_does() {
     assert_eq!(premium(&with(true, 1001 + DAY), 1000), ("premium", 2));
     assert_eq!(premium(&with(true, 0), 1000), ("endless", 0));
     assert_eq!(premium(&with(false, i64::MIN), 1000), ("free", 0));
+}
+
+#[test]
+fn who_lost_the_connection_tries_again_until_it_gives_up() {
+    let mut player = Player::new();
+    player.answer(Ok(Answer::Entered(account())));
+    player.key(Key::Enter);
+    let silent = || Over::Link(Ended::Silent);
+    let mut waits = Vec::new();
+    player.entrance.entered(&mut player.stage);
+    for time in 0..MOST_RETURNS {
+        // What closes before the game began did not send anybody away.
+        let why = if time == 3 { Over::Link(Ended::Closed) } else { silent() };
+        player.entrance.over(&mut player.stage, &why, false, true);
+        let Step::Waiting(at) = player.entrance.step else { panic!("it does not try") };
+        waits.push((at - Instant::now()).as_secs_f64().round() as u64);
+        player.step();
+        assert!(player.stage.interface.texts().any(|text| text.starts_with("The connection was lost. Trying")));
+        player.entrance.step = Step::Waiting(Instant::now());
+        assert!(matches!(player.step(), Some(Request::Enter(..))));
+    }
+    assert_eq!(waits, [5, 10, 20, 40, 60, 60, 60, 60, 60, 60]);
+    player.entrance.over(&mut player.stage, &silent(), false, false);
+    assert_eq!((player.stage.text("notice.about").as_str(), player.entrance.take_return()), ("silent", false));
+
+    // Once it is back, the next time begins from the start, and only if it is still wanted.
+    let fall = |player: &mut Player, why: Over, returns: bool| {
+        player.entrance.entered(&mut player.stage);
+        player.entrance.over(&mut player.stage, &why, false, returns);
+        matches!(player.entrance.step, Step::Waiting(_))
+    };
+    assert!(fall(&mut player, silent(), true));
+    player.entrance.entered(&mut player.stage);
+    assert!(player.entrance.take_return() && !player.entrance.take_return());
+    assert!(!fall(&mut player, silent(), false));
+    assert!(!fall(&mut player, Over::Link(Ended::Closed), true), "the server sent it away");
+    assert!(!player.entrance.take_return());
+    assert!(fall(&mut player, silent(), true));
+    player.step();
+    player.click("#notice #cancel");
+    assert!(player.is_open(&["characters"]) && !player.entrance.take_return());
 }

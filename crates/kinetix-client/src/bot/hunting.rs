@@ -11,7 +11,8 @@ use kinetix_ui::Value;
 
 use super::business::{Business, nearest_npc};
 use super::ground::{Cost, Ground};
-use super::{PLACES, routes, shown};
+use super::importing::{Brought, Source};
+use super::{PLACES, importing, routes, shown};
 use crate::layouts::Layouts;
 use crate::minimap::Journey;
 use crate::stage::Stage;
@@ -21,10 +22,14 @@ const DATA: &str = "bot.hunt";
 const ASKED: &str = "bot-route";
 /// Before a route is taken away.
 pub const QUESTION: &str = "bot-forget-route";
+/// The routes of other clients.
+const IMPORT: &str = "bot-import";
+const IMPORTED: &str = "bot.import";
 /// What can be written in a route by hand.
-const KINDS: [&str; 10] = ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "buy", "travel"];
+const KINDS: [&str; 13] =
+    ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "withdraw", "buy", "travel", "talk", "say"];
 /// The ones that say where to, or how long.
-const WRITTEN: [&str; 5] = ["label", "jump", "wait", "check", "travel"];
+const WRITTEN: [&str; 8] = ["label", "jump", "wait", "check", "withdraw", "travel", "talk", "say"];
 
 #[derive(Default)]
 pub struct Hunting {
@@ -34,6 +39,7 @@ pub struct Hunting {
     crosses: bool,
     recorder: Option<Recorder>,
     names: Vec<String>,
+    sources: Vec<Source>,
     /// The route in use, and whether its file could not be read.
     name: String,
     is_refused: bool,
@@ -56,6 +62,8 @@ pub struct Around<'a> {
     pub is_by_hand: bool,
     pub is_safe: bool,
     pub has_targets: bool,
+    /// The routine is not done with what is beside the character.
+    pub holds: bool,
     pub is_spared: &'a dyn Fn(u32) -> bool,
     pub amount: &'a dyn Fn(u16) -> u32,
     pub cost: Cost<'a>,
@@ -76,7 +84,7 @@ impl Hunting {
 
     pub fn close(&mut self, stage: &mut Stage, layouts: &Layouts) {
         self.stop_recording(layouts);
-        stage.close(QUESTION);
+        [QUESTION, IMPORT].iter().for_each(|window| stage.close(window));
         stage.change(ASKED, Value::Nil);
         *self = Self::default();
     }
@@ -137,16 +145,30 @@ impl Hunting {
             if let Some(problem) = routes::name_problem(&name, &self.names) {
                 return Some(problem);
             }
-            routes::write(&name, &[], shared);
-            self.names.push(name.clone());
-            self.names.sort_by_key(|name| name.to_lowercase());
-            self.stop_recording(layouts);
-            (self.name, self.steps, self.is_refused) = (name.clone(), Vec::new(), false);
-            self.has_changed();
+            self.create(name, Vec::new(), stage, layouts);
             change(stage, "name", Value::Nil);
-            change(stage, "chosen", Value::Nil);
-            stage.change(&route, name.into());
             return None;
+        }
+        match asked {
+            "import" => {
+                self.list_sources(stage, layouts);
+                stage.open_window(IMPORT);
+                return None;
+            }
+            "bring" => {
+                let problem = self.bring(stage, layouts).err();
+                stage.change(&format!("{IMPORTED}.problem"), problem.map_or(Value::Nil, Value::from));
+                return None;
+            }
+            "folder" => {
+                if let Some(folder) = importing::folder(shared)
+                    && let Err(error) = std::fs::create_dir_all(&folder).and_then(|()| open::that_detached(&folder))
+                {
+                    eprintln!("the folder of the routes did not open: {error}");
+                }
+                return None;
+            }
+            _ => {}
         }
         if self.name.is_empty() {
             return Some("no-route");
@@ -171,6 +193,51 @@ impl Hunting {
         None
     }
 
+    fn create(&mut self, name: String, steps: Vec<Step>, stage: &mut Stage, layouts: &Layouts) {
+        routes::write(&name, &steps, layouts.shared());
+        self.names.push(name.clone());
+        self.names.sort_by_key(|name| name.to_lowercase());
+        self.stop_recording(layouts);
+        (self.name, self.steps, self.is_refused) = (name.clone(), steps, false);
+        self.has_changed();
+        change(stage, "chosen", Value::Nil);
+        stage.change(&format!("{PLACES}.hunt.route"), name.into());
+    }
+
+    fn list_sources(&mut self, stage: &mut Stage, layouts: &Layouts) {
+        self.sources = importing::sources(layouts.shared());
+        let source = |(place, source): (usize, &Source)| {
+            Value::map([
+                ("number", (place as u32 + 1).into()),
+                ("name", source.name.as_str().into()),
+                ("group", source.group.as_str().into()),
+            ])
+        };
+        let list: Vec<_> = self.sources.iter().enumerate().map(source).collect();
+        let files = if list.is_empty() { Value::Nil } else { Value::List(list) };
+        stage.change(IMPORTED, Value::map([("files", files)]));
+        change(stage, "source", Value::Nil);
+    }
+
+    /// Makes a route of the chosen file, or says why it cannot.
+    fn bring(&mut self, stage: &mut Stage, layouts: &Layouts) -> Result<(), &'static str> {
+        let chosen = stage.number(&format!("{ASKED}.source")).and_then(|number| (number as usize).checked_sub(1));
+        let source = chosen.and_then(|place| self.sources.get(place)).ok_or("no-file")?;
+        let Brought { steps, left, guessed } = importing::read(source).ok_or("not-a-route")?;
+        let name = importing::free_name(&source.name, |name| routes::name_problem(name, &self.names));
+        let name = name.ok_or("many-routes")?;
+        let left: Vec<_> = left.iter().map(|(kind, count)| format!("{kind} ({count})")).collect();
+        let result = Value::map([
+            ("name", name.as_str().into()),
+            ("count", (steps.len() as u32).into()),
+            ("left", left.join(", ").into()),
+            ("guessed", guessed.into()),
+        ]);
+        stage.change(&format!("{IMPORTED}.result"), result);
+        self.create(name, steps, stage, layouts);
+        Ok(())
+    }
+
     /// What is written by hand, or why it cannot be.
     fn written(&self, kind: &str, text: &str, ground: Ground<'_>) -> Result<Step, &'static str> {
         let label = || routes::label_of(text).ok_or("bad-label");
@@ -188,6 +255,12 @@ impl Hunting {
             "sell" => talk(Deal::Sell),
             "bank" => talk(Deal::Bank),
             "buy" => talk(Deal::Buy),
+            "say" => routes::text_of(text).map(Step::Say).ok_or("bad-text"),
+            "talk" => talk(Deal::Say(routes::text_of(text).ok_or("bad-text")?)),
+            "withdraw" => {
+                let amount = text.trim().parse().ok().and_then(routes::amount_of);
+                talk(Deal::Withdraw(amount.ok_or("bad-amount")?))
+            }
             "travel" => talk(Deal::Travel(routes::label_of(text).ok_or("bad-place")?)),
             _ => Ok(Step::Walk(self.own)),
         }
@@ -341,6 +414,7 @@ impl Hunting {
                 target,
                 monsters: &monsters,
                 corpses: &corpses,
+                holds: around.holds,
                 ready: &|step| ground.ready(step),
                 amount: around.amount,
                 town,
@@ -441,12 +515,15 @@ impl Hunting {
 fn line(place: usize, step: &Step, ground: Ground<'_>) -> Value {
     let kind = match step {
         Step::Stairs(_, way) => format!("stairs-{}", routes::name_of(*way)),
+        Step::Use { item: 0, .. } => "use-any".to_owned(),
+        Step::Talk { npc, deal: Deal::Say(_), .. } if npc.is_empty() => "talk-near".to_owned(),
         step => routes::kind_of(step).to_owned(),
     };
     let what = match step {
         Step::Use { item, .. } | Step::UseWith { item, .. } => shown::name_of(*item, ground.files),
         Step::Label(name) | Step::Jump(name) | Step::Check(name) => name.clone(),
-        Step::Talk { deal: Deal::Travel(place), .. } => place.clone(),
+        Step::Say(text) | Step::Talk { deal: Deal::Travel(text) | Deal::Say(text), .. } => text.clone(),
+        Step::Talk { deal: Deal::Withdraw(amount), .. } => amount.to_string(),
         Step::Wait(seconds) => seconds.to_string(),
         Step::Walk(_) | Step::Stairs(..) | Step::Talk { .. } | Step::Keep(_) => String::new(),
     };

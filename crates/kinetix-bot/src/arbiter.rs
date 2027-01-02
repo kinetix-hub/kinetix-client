@@ -8,6 +8,7 @@ use kinetix_assets::Spell;
 use crate::combat::{Combat, Rest, is_attack};
 use crate::healing::Healing;
 use crate::hunt::Act;
+use crate::routine::{Chore, Chores, Reach, Routine};
 use crate::view::View;
 
 /// How long the answer of the server may take. A potion that was drunk also makes the next one wait this long.
@@ -46,6 +47,8 @@ pub enum Doing {
     },
     /// Because of the hunt, which knows by itself whether it worked.
     Act(Act),
+    /// Because of the routine.
+    Chore(Chore),
 }
 
 /// What is done only once at a time. The server lets the kinds go together.
@@ -75,7 +78,7 @@ impl Doing {
             // A rune is used as a potion is, and hits as a spell does.
             Self::Throw { .. } => &[Kind::Use, Kind::Hit],
             Self::Attack { .. } => &[Kind::Target],
-            Self::Act(_) => &[],
+            Self::Act(_) | Self::Chore(_) => &[],
         }
     }
 }
@@ -90,6 +93,7 @@ pub struct Bot {
     chosen: Option<(u32, u64)>,
     refused: Vec<(u16, u32)>,
     resting: Vec<(Rest, u64)>,
+    chores: Chores,
 }
 
 impl Bot {
@@ -101,7 +105,10 @@ impl Bot {
         }
         self.hear(view, now);
         let rests = |rest: Rest| self.resting.iter().any(|(other, _)| *other == rest);
-        let wanted = [healing.suggest(view), combat.suggest(view, self.last, &rests)].concat();
+        let mut wanted = healing.suggest(view);
+        if !view.is_training {
+            wanted.extend(combat.suggest(view, self.last, &rests));
+        }
         let mut taken: Vec<Kind> = self.asked.iter().flat_map(|(doing, _)| doing.kinds(view)).copied().collect();
         let mut done = Vec::new();
         for doing in wanted {
@@ -114,10 +121,27 @@ impl Bot {
         done
     }
 
+    /// Follows what is beside the character. True while it should not walk away.
+    pub fn stays(&mut self, routine: &Routine, view: &View<'_>, reach: &Reach<'_>, now: u64) -> bool {
+        self.chores.follow(routine, view, reach, now)
+    }
+
+    /// What comes after all the rest, when nothing of it was chosen nor waits for an answer.
+    pub fn idle(&mut self, routine: &Routine, view: &View<'_>, reach: &Reach<'_>, now: u64) -> Option<Doing> {
+        let is_busy = self.asked.iter().any(|(doing, _)| !doing.kinds(view).contains(&Kind::Target));
+        if is_busy || view.life.0 == 0 {
+            return None;
+        }
+        self.chores.suggest(routine, view, reach, now)
+    }
+
     /// It really left. What could not leave is decided again.
     pub fn did(&mut self, doing: &Doing, now: u64) {
         if let Doing::Attack { creature } = doing {
             self.chosen = Some((*creature, now));
+        }
+        if let Doing::Chore(chore) = doing {
+            return self.chores.did(chore, now);
         }
         self.asked.push((doing.clone(), now));
     }
@@ -134,7 +158,7 @@ impl Bot {
                     view.game.spell(*spell).is_none_or(|spell| !view.game.is_rune_ready(spell))
                 }
                 // Who is attacked is known as soon as it is asked for.
-                Doing::Attack { .. } | Doing::Act(_) => true,
+                Doing::Attack { .. } | Doing::Act(_) | Doing::Chore(_) => true,
             };
             let is_late = now >= at + ANSWER;
             if let Doing::Cast { spell, .. } | Doing::Throw { spell, .. } = &doing
@@ -190,8 +214,8 @@ impl Bot {
     }
 
     /// When to decide again even if nothing else happens.
-    pub fn wake_at(&self) -> Option<u64> {
+    pub fn wake_at(&self, now: u64) -> Option<u64> {
         let answers = self.asked.iter().map(|(_, at)| at + ANSWER);
-        answers.chain(self.resting.iter().map(|(_, until)| *until)).min()
+        answers.chain(self.resting.iter().map(|(_, until)| *until)).chain(self.chores.wake_at(now)).min()
     }
 }

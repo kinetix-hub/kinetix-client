@@ -90,8 +90,16 @@ impl World {
                     Words::Yes if matches!(self.route[self.hunter.point()], Step::Talk { deal: Deal::Bank, .. }) => {
                         self.money = (0, self.money.0 + self.money.1);
                     }
+                    Words::Yes
+                        if matches!(self.route[self.hunter.point()], Step::Talk { deal: Deal::Withdraw(_), .. }) =>
+                    {
+                        self.money = (self.money.0 + 300, self.money.1 - 300);
+                    }
                     Words::Yes => self.own = at(500),
-                    Words::Deposit | Words::Place(_) => {}
+                    Words::Deposit | Words::Place(_) | Words::Withdraw(_) => {}
+                    Words::Free(word) if word == "fly" => self.own = at(500),
+                    // Not every word has an answer.
+                    Words::Free(_) => self.answers -= 1,
                 }
             }
             Deed::Leave => (self.is_talking, self.is_trading) = (false, false),
@@ -148,7 +156,7 @@ impl World {
                 self.carried.iter().map(more).collect()
             };
             let town = Town {
-                npc: &|name| npc.filter(|_| name == "Ana").map(|at| (NPC, at)),
+                npc: &|name| npc.filter(|_| ["Ana", ""].contains(&name)).map(|at| (NPC, at)),
                 partners: if self.is_talking { &[NPC] } else { &[] },
                 answers: self.answers,
                 shop: self.is_trading.then_some(&self.wares[..]),
@@ -166,6 +174,7 @@ impl World {
                 target: None,
                 monsters: &[],
                 corpses: &[],
+                holds: false,
                 ready: &|_| Ready::Yes,
                 amount: &|item| self.amount(item),
                 town: &town,
@@ -296,4 +305,26 @@ fn the_loot_goes_to_the_stash_from_every_bag() {
     let mut world = World::new(vec![Step::Keep(at(50))]);
     world.run(10_000);
     assert_eq!(world.hunter.ended(), Some(Ended::NoStash));
+}
+
+#[test]
+fn money_is_taken_from_the_bank_and_any_words_can_be_said() {
+    let words = |words: &str| talk(Deal::Say(words.into()));
+    let mut world = World::new(vec![talk(Deal::Withdraw(300)), words("mission, ,yes"), Step::Wait(60)]);
+    world.money = (20, 1_000);
+    let ask = |words: Words| Deed::Ask(words);
+    let free = |word: &str| Deed::Ask(Words::Free(word.into()));
+    let hello = || Deed::Greet(NPC);
+    let first = [hello(), ask(Words::Withdraw(300)), ask(Words::Yes), Deed::Leave];
+    let all = [&first[..], &[hello(), free("mission"), free("yes"), Deed::Leave]].concat();
+    assert_eq!(world.deeds(20_000), all);
+    assert_eq!((world.money, world.hunter.ended()), ((320, 700), None));
+    // A word can take the character to another place.
+    let mut world = World::new(vec![words("fly,back"), Step::Walk(at(501))]);
+    assert_eq!(world.deeds(10_000), [hello(), free("fly")]);
+    assert_eq!((world.own, world.hunter.ended()), (at(501), Some(Ended::Finished)));
+    // Without a name it is the nearest one.
+    let mut world = World::new(vec![Step::Talk { at: HOME, npc: String::new(), deal: Deal::Bank }]);
+    world.money = (5, 0);
+    assert!(world.deeds(5_000).contains(&hello()));
 }

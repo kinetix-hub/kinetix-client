@@ -2,8 +2,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Something that the bot does when little is left of something: `of` says what it is, and `own` is where the player
      changes it. With `slot`, what is used is chosen by a press; with `watches`, it is for the life or for the mana; and
-     with `amounts`, it is done when there are many monsters, and not when little life is left. A `bare` one has no limit. -->
-<component name="bot-row" props="name of own slot watches amounts bare">
+     with `amounts`, it is done when there are many monsters, and not when little life is left. A `bare` one has no limit,
+     and a `full` one is done when there is as much as the limit. -->
+<component name="bot-row" props="name of own slot watches amounts bare full">
   <checkbox text="" value="{own.on}" />
   <box class="slot" set="{bot-choice.row}" to="{name}" hint="{tr('bot.choose')}" if="{slot}">
     <spell-icon icon="{of.icon}" through="" if="{of.icon}" />
@@ -17,9 +18,14 @@
     <bot-obstacle of="{of}" />
   </column>
   <select value="{own.watches}" items="{bot.details.lists.watches}" texts="bot.lists.watches" if="{watches}" />
-  <row class="limit" if="{!(amounts + bare)}">
+  <row class="limit" if="{!(amounts + bare + full)}">
     <label text="{tr('bot.below')}" />
     <stepper value="{own.below}" least="{1}" most="{99}" />
+    <label text="%" />
+  </row>
+  <row class="limit" if="{full}">
+    <label text="{tr('bot.from')}" />
+    <stepper value="{own.from}" least="{1}" most="{100}" />
     <label text="%" />
   </row>
   <row class="limit" if="{amounts}">

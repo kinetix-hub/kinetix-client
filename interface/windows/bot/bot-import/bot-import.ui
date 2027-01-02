@@ -1,0 +1,28 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Brings a route of the OTClient or of its older bots, and says what of it has no step here. -->
+<dialog id="bot-import" modal="" escapes="" title="{tr('bot.import.title')}">
+  <label text="{tr('bot.import.about')}" />
+  <table>
+    <table-head><table-title class="name" text="{tr('bot.import.file')}" /><table-title class="group" text="{tr('bot.import.group')}" /></table-head>
+    <table-rows>
+      <table-row for="file in bot.import.files" set="{bot-route.source}" to="{file.number}" checked="{bot-route.source == file.number}">
+        <table-cell class="name" text="{file.name}" />
+        <table-cell class="group" text="{file.group}" />
+      </table-row>
+    </table-rows>
+  </table>
+  <label text="{tr('bot.import.nothing')}" if="{!bot.import.files}" />
+  <label class="problem" text="{tr('bot.import.problems.' + bot.import.problem)}" if="{bot.import.problem}" />
+  <column class="result" if="{bot.import.result}">
+    <label class="done" text="{tr('bot.import.done', name: bot.import.result.name, count: bot.import.result.count)}" />
+    <label text="{tr('bot.import.guessed', count: bot.import.result.guessed)}" if="{!(bot.import.result.guessed == 0)}" />
+    <label text="{tr('bot.import.left', what: bot.import.result.left)}" if="{bot.import.result.left}" />
+  </column>
+  <separator />
+  <row class="answers">
+    <button class="folder" text="{tr('bot.import.folder')}" set="{bot-route.asked}" to="folder" />
+    <button id="bring" text="{tr('bot.import.bring')}" set="{bot-route.asked}" to="bring" disabled="{!bot-route.source}" />
+    <button text="{tr('common.close')}" closes="" />
+  </row>
+</dialog>

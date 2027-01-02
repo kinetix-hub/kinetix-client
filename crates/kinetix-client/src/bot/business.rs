@@ -99,7 +99,13 @@ impl Business {
         };
         let wares: Option<Vec<_>> = self.wares.as_ref().map(|wares| wares.iter().map(ware).collect());
         decide(&Town {
-            npc: &|name| npcs(state).find(|(_, other, _)| *other == name).map(|(id, _, at)| (id, at)),
+            npc: &|name| {
+                match name {
+                    "" => nearest(state),
+                    name => npcs(state).find(|(_, other, _)| *other == name),
+                }
+                .map(|(id, _, at)| (id, at))
+            },
             partners: &self.partners,
             answers: self.answers,
             shop: wares.as_deref(),
@@ -119,10 +125,14 @@ fn npcs(state: &State) -> impl Iterator<Item = (u32, &str, Position)> {
 
 /// Who would be talked to from where the character is.
 pub fn nearest_npc(state: &State) -> Option<String> {
+    nearest(state).map(|(_, name, _)| name.to_owned())
+}
+
+fn nearest(state: &State) -> Option<(u32, &str, Position)> {
     let own = state.map().center()?;
     let far = |at: Position| at.x.abs_diff(own.x).max(at.y.abs_diff(own.y));
     let near = npcs(state).filter(|(_, _, at)| at.z == own.z && far(*at) <= NEAR);
-    near.min_by_key(|(id, _, at)| (far(*at), *id)).map(|(_, name, _)| name.to_owned())
+    near.min_by_key(|(id, _, at)| (far(*at), *id))
 }
 
 fn bags(state: &State, files: &Appearances) -> Vec<Bag> {

@@ -10,6 +10,7 @@ use super::*;
 
 mod combat;
 mod hunt;
+mod routine;
 mod town;
 
 const SPELLS: &str = include_str!("../../../tests/samples/spells.json");
@@ -105,6 +106,7 @@ fn view<'a>(game: &'a Fake, life: u32, friends: &'a [Friend]) -> View<'a> {
         is_safe: false,
         is_hasted: false,
         is_strengthened: false,
+        is_training: false,
         field: None,
         friends,
         game,
@@ -122,6 +124,7 @@ fn words(doing: &[Doing]) -> Vec<String> {
         Doing::Throw { rune, creature, .. } => format!("{rune} on {creature}"),
         Doing::Attack { creature } => format!("attack {creature}"),
         Doing::Act(act) => format!("{act:?}"),
+        Doing::Chore(chore) => format!("{chore:?}"),
     };
     doing.iter().map(of).collect()
 }
@@ -176,7 +179,7 @@ fn it_waits_for_the_answer_of_the_server() {
     assert_eq!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 10), asked);
     asked.iter().for_each(|doing| bot.did(doing, 10));
     assert!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 20).is_empty());
-    assert_eq!(bot.wake_at(), Some(1_010));
+    assert_eq!(bot.wake_at(10), Some(1_010));
     // The spell was cast and can be cast again; nothing was said of the potion.
     game.waiting.push(game.id("exura"));
     assert!(bot.decide(&healing, &combat::nothing(), &view(&game, 100, &[]), 100).is_empty());

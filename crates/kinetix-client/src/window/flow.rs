@@ -85,12 +85,14 @@ impl App {
                 return events.exit();
             }
             let asked = self.left_at.is_some_and(|at| at.elapsed() < FAREWELL);
-            if self.bot.stop("lost", &mut self.stage) && !asked {
+            let returns = self.bot.returns();
+            let was_on = self.bot.stop("lost", &mut self.stage);
+            if was_on && !asked {
                 self.sound.warn();
             }
             let comes_back = self.death.close(&mut self.stage) && asked;
             if let Some(entrance) = &mut self.entrance {
-                entrance.over(&mut self.stage, &ended, asked);
+                entrance.over(&mut self.stage, &ended, asked, was_on && returns);
                 if comes_back {
                     entrance.come_back();
                 }
@@ -292,8 +294,12 @@ impl App {
             entrance.entered(&mut self.stage);
             self.layouts.enter(entrance.character(), &mut self.stage);
             let title = entrance.character().to_owned();
+            let returned = entrance.take_return();
             self.set_title(&title);
             self.open_game();
+            if returned {
+                self.bot.go_on(&mut self.stage);
+            }
         }
     }
 

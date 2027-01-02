@@ -6,7 +6,7 @@
 use kinetix_assets::{Appearances, Flags};
 use kinetix_bot::{Act, Deed, Ready, Step, Words};
 use kinetix_core::{ItemParts, Position, View, Way};
-use kinetix_protocol::{Order, Spot, Stow, Target};
+use kinetix_protocol::{Order, Spot, Stow, Target, Voice};
 use kinetix_state::{State, Thing};
 
 use super::ANYWHERE;
@@ -61,6 +61,10 @@ impl Ground<'_> {
 
     pub fn ready(&self, step: &Step) -> Ready {
         match step {
+            Step::Use { at, item: 0 } => {
+                let top = Pile::new(self.state, self.files, *at).to_use();
+                if top.is_some_and(|top| top.creature.is_none()) { Ready::Yes } else { Ready::Missing }
+            }
             Step::Use { at, item } if self.items(*at).any(|(_, id, _)| id == *item) => Ready::Yes,
             // The thing is another one now, as a door that someone opened.
             Step::Use { at, .. } if !self.items(*at).any(|(_, id, _)| self.has(id, Flags::BLOCKS_WAY)) => Ready::Done,
@@ -92,6 +96,11 @@ impl Ground<'_> {
                 let spot = Spot::Tile { at, index: u8::try_from(index).ok()? };
                 Order::Loot { what: Target { spot, id }, with_others: true }
             }
+            Act::Say(ref text) => Order::Say(Voice::Say, text.clone()),
+            Act::Use { at, item: 0 } => {
+                let what = Pile::new(self.state, self.files, at).to_use()?.target;
+                Order::Use { what, window: self.state.containers().free_window() }
+            }
             Act::Use { at, item } => {
                 let (index, id, _) = self.items(at).find(|(_, id, _)| *id == item)?;
                 let spot = Spot::Tile { at, index: u8::try_from(index).ok()? };
@@ -115,7 +124,8 @@ impl Ground<'_> {
                 Words::Deposit => "deposit all".to_owned(),
                 Words::Trade => "trade".to_owned(),
                 Words::Yes => "yes".to_owned(),
-                Words::Place(place) => place.clone(),
+                Words::Place(words) | Words::Free(words) => words.clone(),
+                Words::Withdraw(amount) => format!("withdraw {amount}"),
             }),
             Deed::Leave => Order::LeaveNpcs,
             Deed::Buy { ware, amount: many } => {

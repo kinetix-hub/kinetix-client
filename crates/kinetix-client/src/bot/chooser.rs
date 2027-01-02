@@ -4,12 +4,13 @@
 //! The window that lists the spells, the potions or the runes that a row can have, and the order of the attacks.
 
 use kinetix_assets::Vocation;
-use kinetix_bot::{POTIONS as ALL, Use, View, fits, is_attack, is_stance, potion};
+use kinetix_bot::{POTIONS as ALL, Use, View, fits, is_attack, is_stance, potion, trains, weapons};
 use kinetix_ui::Value;
 
 use super::business::MONEY;
 use super::choices::combat::{ATTACKS, STANCE};
 use super::choices::healing::{FRIEND, POTIONS, SUPPORT};
+use super::choices::routine::{EXERCISE, TRAINING};
 use super::choices::supplies::SUPPLIES;
 use super::hands::ByHand;
 use super::sight::{Crowd, Sight};
@@ -88,6 +89,13 @@ fn list(row: &str, sight: &Sight<'_>, stage: &Stage) -> Vec<Value> {
     let id = |id: u16| ("id", u32::from(id).into());
     let is_own =
         |vocations: &[Vocation]| vocations.is_empty() || view.vocation.is_some_and(|own| vocations.contains(&own));
+    if row == EXERCISE {
+        let entry = |weapon| [shown::thing(weapon, &view, sight.files, &stage.interface), vec![id(weapon), level(0)]];
+        // The ones that the character has come first.
+        let mut all: Vec<_> = weapons().collect();
+        all.sort_by_key(|weapon| view.game.amount(*weapon) == 0);
+        return all.into_iter().map(|weapon| Value::map(entry(weapon).concat())).collect();
+    }
     let is_supply = SUPPLIES.contains(&row);
     if is_supply || POTIONS.contains(&row) {
         let potions = ALL.iter().filter(|potion| is_own(potion.vocations));
@@ -116,6 +124,7 @@ fn list(row: &str, sight: &Sight<'_>, stage: &Stage) -> Vec<Value> {
             FRIEND => fits(spell, Use::Friend),
             SUPPORT => fits(spell, Use::Support),
             STANCE => is_stance(spell),
+            TRAINING => trains(spell),
             row if ATTACKS.contains(&row) => is_attack(spell),
             _ => fits(spell, Use::Own),
         };

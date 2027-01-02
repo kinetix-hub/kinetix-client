@@ -4,18 +4,19 @@
 //! What the windows say of each thing that the bot can do: which spell or potion it is, and why it is not done.
 
 use kinetix_assets::{Appearances, Spell};
-use kinetix_bot::{Obstacle, Use, View, hits_many};
+use kinetix_bot::{Obstacle, Reach, Use, View, hits_many};
 use kinetix_ui::{Interface, Value};
 
 use super::choices::Choices;
 use super::choices::combat::{ATTACKS, PREFERS, STANCE};
 use super::choices::healing::{FRIEND, POTIONS, SPELLS, SUPPORT};
 use super::choices::hunt::MONSTERS;
+use super::choices::routine::{EXERCISE, TRAINING};
 use super::choices::supplies::SUPPLIES;
 
 /// What the lists of the window have, by the names of their texts.
 const LISTS: [(&str, &[&str]); 5] = [
-    ("pages", &["healing", "combat", "hunt", "supplies"]),
+    ("pages", &["healing", "combat", "hunt", "supplies", "routine"]),
     ("watches", &["life", "mana"]),
     ("who", &["party", "names"]),
     ("when", &["life", "monsters"]),
@@ -49,9 +50,9 @@ pub fn attack(of: &Spell, view: &View<'_>, files: &Appearances, interface: &Inte
 }
 
 pub fn data(
-    Choices { healing, combat, hunt, .. }: &Choices,
+    Choices { healing, combat, hunt, routine, .. }: &Choices,
     (has_route, has_place): (bool, bool),
-    view: &View<'_>,
+    (view, reach): (&View<'_>, &Reach<'_>),
     files: &Appearances,
     interface: &Interface,
 ) -> Value {
@@ -85,6 +86,12 @@ pub fn data(
     rows.push(("hunt", Vec::new(), obstacle));
     let is_lost = hunt.is_on && hunt.loots && !has_place;
     rows.push(("loot", Vec::new(), is_lost.then_some(Obstacle::NoPlace)));
+    let weapon = routine.exercise.weapon.map(|id| thing(id, view, files, interface)).unwrap_or_default();
+    rows.push((EXERCISE, weapon, routine.exercise_obstacle(view, reach)));
+    rows.push((TRAINING, of_spell(routine.training.spell), routine.training_obstacle(view)));
+    rows.push(("food", Vec::new(), routine.food_obstacle(view)));
+    let [knife, stake] = routine.tool_obstacles(view);
+    rows.extend([("skin", Vec::new(), knife), ("stake", Vec::new(), stake)]);
     let problems = rows.iter().filter_map(|(name, _, obstacle)| {
         // What goes away by itself would come and go all the time.
         let obstacle = obstacle.filter(|obstacle| !obstacle.is_passing())?;

@@ -1,0 +1,33 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="routine-page" class="page">
+  <column class="side">
+    <frame caption="{tr('bot.routine.training')}">
+      <bot-row name="training" of="{bot.details.rows.training}" own="{layout.bot.training}" slot="{true}" full="{true}" />
+      <help text="{tr('bot.routine.training-help')}" />
+    </frame>
+    <frame caption="{tr('bot.routine.exercise')}">
+      <bot-row name="exercise" of="{bot.details.rows.exercise}" own="{layout.bot.exercise}" slot="{true}" bare="{true}" />
+      <help text="{tr('bot.routine.exercise-help')}" />
+    </frame>
+  </column>
+  <column class="side">
+    <frame caption="{tr('bot.routine.things')}">
+      <checkbox text="{tr('bot.routine.eats')}" value="{layout.bot.food.on}" />
+      <bot-obstacle of="{bot.details.rows.food}" />
+      <checkbox text="{tr('bot.routine.coins')}" value="{layout.bot.coins.on}" />
+      <help text="{tr('bot.routine.things-help')}" />
+    </frame>
+    <frame caption="{tr('bot.routine.corpses')}">
+      <checkbox text="{tr('bot.routine.skins')}" value="{layout.bot.skin.on}" />
+      <bot-obstacle of="{bot.details.rows.skin}" />
+      <checkbox text="{tr('bot.routine.stakes')}" value="{layout.bot.stake.on}" />
+      <bot-obstacle of="{bot.details.rows.stake}" />
+      <help text="{tr('bot.routine.corpses-help')}" />
+    </frame>
+    <frame caption="{tr('bot.routine.connection')}">
+      <checkbox text="{tr('bot.routine.returns')}" value="{layout.bot.return.on}" />
+      <help text="{tr('bot.routine.returns-help')}" />
+    </frame>
+  </column>
+</component>

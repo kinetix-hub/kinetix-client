@@ -88,6 +88,8 @@ pub struct View<'a> {
     pub is_hasted: bool,
     /// Under one of the spells that help a whole party.
     pub is_strengthened: bool,
+    /// On a dummy, until the character does something else.
+    pub is_training: bool,
     /// Nothing before the server tells where the character is.
     pub field: Option<Field<'a>>,
     /// The others that are seen.
@@ -128,6 +130,11 @@ pub enum Obstacle {
     NoTargets,
     /// Nowhere is chosen for what is looted, so the server gives nothing.
     NoPlace,
+    /// It is only done in a protection zone.
+    Unprotected,
+    NoDummy,
+    /// What it is done with is not carried.
+    NoTool,
 }
 
 impl Obstacle {
@@ -148,6 +155,9 @@ impl Obstacle {
             Self::NoRoute => "no-route",
             Self::NoTargets => "no-targets",
             Self::NoPlace => "no-place",
+            Self::Unprotected => "unprotected",
+            Self::NoDummy => "no-dummy",
+            Self::NoTool => "no-tool",
         }
     }
 

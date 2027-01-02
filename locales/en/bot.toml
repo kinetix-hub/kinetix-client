@@ -14,6 +14,7 @@ nothing-fits = "Your vocation has nothing for this."
 below = "Below"
 target = "Attacking: {name}"
 at-least = "At least"
+from = "At least"
 
 [states]
 off = "The bot is off."
@@ -47,12 +48,18 @@ supply-2 = "Supply 2"
 supply-3 = "Supply 3"
 supply-4 = "Supply 4"
 supply-5 = "Supply 5"
+training = "Mana training"
+exercise = "Exercise weapon"
+food = "Food"
+skin = "Obsidian knife"
+stake = "Blessed wooden stake"
 
 [pages]
 healing = "Healing"
 combat = "Combat"
 hunt = "Hunt"
 supplies = "Supplies"
+routine = "Routine"
 
 [obstacles]
 nothing-chosen = "Nothing was chosen."
@@ -69,6 +76,9 @@ in-protection = "Not in a protection zone."
 no-route = "Choose or record a route."
 no-targets = "Turn on the target in Combat."
 no-place = "Choose where to put it."
+unprotected = "Only in a protection zone."
+no-dummy = "No exercise dummy in reach."
+no-tool = "You do not carry it."
 
 [lists.watches]
 life = "Health"
@@ -173,6 +183,7 @@ monsters-help = "Once a fight begins, it goes on until the last monster on the s
 loot = "Loot"
 loots = "Take from corpses with loot"
 loot-help = "After the fight, it goes to the corpses where the server shows that there is something for you, and takes it with the quick loot. What to take and where to keep it is chosen in the window of the containers."
+import = "Import"
 
 [hunt.kinds]
 walk = "This place"
@@ -185,6 +196,9 @@ sell = "Sell the loot"
 bank = "Deposit the money"
 buy = "Buy supplies"
 travel = "Travel"
+withdraw = "Withdraw money"
+talk = "Say to the NPC"
+say = "Say"
 
 [hunt.prompts]
 walk = "Where you are now"
@@ -197,6 +211,9 @@ sell = "Beside the NPC"
 bank = "Beside the NPC"
 buy = "Beside the NPC"
 travel = "Town to go to"
+withdraw = "Gold to withdraw"
+talk = "Words, with commas"
+say = "What is said"
 
 [hunt.problems]
 no-name = "Write a name for the route."
@@ -213,6 +230,8 @@ refused = "The file of this route could not be read."
 no-npc = "No NPC is near you."
 no-depot = "You are not beside a depot locker."
 bad-place = "Write where to travel to."
+bad-text = "Write what is said."
+bad-amount = "Write how much gold."
 
 [hunt.states]
 off = "The hunt is off."
@@ -254,3 +273,42 @@ sell = "Sell the loot to {npc}"
 bank = "Deposit the money with {npc}"
 buy = "Buy supplies from {npc}"
 travel = "Travel to {what} with {npc}"
+use-any = "Use what is at {at}"
+withdraw = "Withdraw {what} gold with {npc}"
+talk = "Say to {npc}: {what}"
+talk-near = "Say to the nearest NPC: {what}"
+say = "Say: {what}"
+
+[routine]
+training = "Mana Training"
+training-help = "With this much mana or more, the spell is cast to train the magic level. Only spells that need no target nor direction are listed. It waits while you attack someone."
+exercise = "Exercise Dummy"
+exercise-help = "In a protection zone, the weapon is used on the nearest dummy, and again when the training ends. Bows, rods and wands reach from afar; the others need the dummy beside you. While you train, the bot only heals your life, because anything else would end the training. It does not train during a hunt."
+things = "Food and Gold"
+eats = "Eat when little food is left"
+coins = "Change piles of 100 coins"
+things-help = "Only common food is eaten: dishes that give a bonus and sweets of events are left for you. Coins are changed when the container with them is open and you are not beside the depot nor trading."
+corpses = "Corpses"
+skins = "Use the obsidian knife"
+stakes = "Use the blessed wooden stake"
+corpses-help = "Used on the corpses beside you that give something, up to twice each. The loot goes first: in a hunt, the bot takes it before; without one, you have 3 seconds. It does not walk to a corpse, and waits while who you attack is near."
+connection = "Connection"
+returns = "Enter again when the connection is lost"
+returns-help = "When the connection fails while the bot is on, the same character enters again and the bot goes on. It tries up to 10 times, and Cancel stops it. It does not come back when the server itself sent the character away."
+
+[import]
+title = "Import a Route"
+about = "Brings routes of the OTClient (.json) and of its older bots (.cfg). The ones of the OTClient of this computer are already listed. Put other files in the folder and open this window again."
+file = "File"
+group = "Folder"
+nothing = "No file was found."
+folder = "Folder"
+bring = "Import"
+done = "The route \"{name}\" was created with {count} steps."
+guessed = "Check the direction of the stairs: {count} of them are not in the file."
+left = "Left out, because there is no step for it: {what}."
+
+[import.problems]
+no-file = "Choose a file."
+not-a-route = "This file has no route that can be read."
+many-routes = "There are too many routes. Delete one."

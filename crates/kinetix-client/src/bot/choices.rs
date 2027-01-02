@@ -6,9 +6,10 @@
 pub mod combat;
 pub mod healing;
 pub mod hunt;
+pub mod routine;
 pub mod supplies;
 
-use kinetix_bot::{Combat, Healing, Hunt, Limit, SpellRow};
+use kinetix_bot::{Combat, Healing, Hunt, Limit, Routine, SpellRow};
 use kinetix_ui::Value;
 use toml::Value as Kind;
 
@@ -22,6 +23,7 @@ pub struct Choices {
     pub hunt: Hunt,
     /// The name of the one that is hunted on.
     pub route: String,
+    pub routine: Routine,
 }
 
 /// The rows of a part, with their names.
@@ -30,7 +32,13 @@ type Rows = Vec<(&'static str, Value)>;
 impl Choices {
     /// As it begins, with everything off.
     pub fn first() -> Self {
-        Self { healing: healing::first(), combat: combat::first(), hunt: hunt::first(), route: String::new() }
+        Self {
+            healing: healing::first(),
+            combat: combat::first(),
+            hunt: hunt::first(),
+            route: String::new(),
+            routine: routine::first(),
+        }
     }
 
     /// What was kept, or the beginning when it is of a format that is not known here.
@@ -43,7 +51,8 @@ impl Choices {
     /// understood is as in the beginning.
     pub fn read(value: &Value) -> Self {
         let (hunt, route) = hunt::read(Given(value));
-        Self { healing: healing::read(Given(value)), combat: combat::read(Given(value)), hunt, route }
+        let routine = routine::read(Given(value));
+        Self { healing: healing::read(Given(value)), combat: combat::read(Given(value)), hunt, route, routine }
     }
 
     pub fn kept(&self, has_agreed: bool) -> Kind {
@@ -64,6 +73,7 @@ impl Choices {
                 combat::rows(&self.combat),
                 hunt::rows(&self.hunt, &self.route),
                 supplies::rows(&self.hunt.supplies),
+                routine::rows(&self.routine),
             ]
             .concat(),
         )
@@ -71,7 +81,7 @@ impl Choices {
 
     /// Something of it is on.
     pub fn is_on(&self) -> bool {
-        self.healing.is_on() || self.combat.is_on() || self.hunt.is_on
+        self.healing.is_on() || self.combat.is_on() || self.hunt.is_on || self.routine.is_on()
     }
 }
 

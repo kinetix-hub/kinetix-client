@@ -17,6 +17,8 @@ const TRIES: u32 = 3;
 const AWAY: u64 = 20_000;
 /// An NPC may say more than one thing, and would not hear what is said at once.
 const PAUSE: u64 = 700;
+/// After a word that nobody answers.
+const QUIET: u64 = 2_500;
 /// Less than what the server asks for, because the NPC also walks.
 const NEAR: i32 = 3;
 /// Farther than this it was taken to another place.
@@ -34,6 +36,10 @@ pub enum Deal {
     Buy,
     /// Goes to this place with it.
     Travel(String),
+    /// Takes this much money from the bank.
+    Withdraw(u32),
+    /// Says these words, one after the other, separated by commas.
+    Say(String),
 }
 
 /// What an NPC trades for gold.
@@ -91,6 +97,8 @@ pub enum Words {
     Trade,
     Yes,
     Place(String),
+    Withdraw(u32),
+    Free(String),
 }
 
 /// Something that the character does in the town.
@@ -163,6 +171,9 @@ pub(crate) struct Errand {
     tries: u32,
     answers: u32,
     from: Position,
+    /// What was in the purse, and how many words were said.
+    purse: u64,
+    said: usize,
     /// The last thing, once it left.
     pending: Option<Pending>,
     asks: Option<Pending>,
@@ -203,13 +214,14 @@ impl Errand {
         if self.tries >= TRIES {
             return After::Fail(Ended::NoAnswer);
         }
-        (self.stage, self.since, self.pending) = (Stage::Begin, None, None);
+        (self.stage, self.since, self.pending, self.said) = (Stage::Begin, None, None, 0);
         After::Wait
     }
 
     /// The boat left with the character.
     pub fn has_travelled(&self, own: Position) -> bool {
-        self.stage == Stage::Asked(Words::Yes) && (own.z != self.from.z || distance(own, self.from) > FAR)
+        matches!(self.stage, Stage::Asked(Words::Yes | Words::Free(_)))
+            && (own.z != self.from.z || distance(own, self.from) > FAR)
     }
 
     pub fn is_near(name: &str, land: &Land<'_>) -> bool {
@@ -232,16 +244,26 @@ impl Errand {
             },
             Stage::Greeted if is_talking && self.has_waited(PAUSE, now) => {
                 self.stage = Stage::Talking;
-                self.ask_first(deal, town)
+                self.ask_first(deal, land)
             }
-            Stage::Talking => self.ask_first(deal, town),
+            Stage::Talking => self.ask_first(deal, land),
             Stage::Asked(Words::Trade) if town.shop.is_some() => {
                 self.stage = Stage::Trading;
                 After::Wait
             }
             // Only the boat answers yes with a journey, which is looked at before the step.
             Stage::Asked(Words::Yes) if *deal == Deal::Bank && town.money.0 == 0 => After::Do(Deed::Leave),
-            Stage::Asked(Words::Deposit | Words::Place(_))
+            Stage::Asked(Words::Yes) if matches!(deal, Deal::Withdraw(_)) && town.money.0 > self.purse => {
+                After::Do(Deed::Leave)
+            }
+            // Not every word has an answer.
+            Stage::Asked(Words::Free(_))
+                if self.has_waited(PAUSE, now) && (town.answers != self.answers || self.has_waited(QUIET, now)) =>
+            {
+                self.said += 1;
+                self.say(deal, land)
+            }
+            Stage::Asked(Words::Deposit | Words::Place(_) | Words::Withdraw(_))
                 if town.answers != self.answers && self.has_waited(PAUSE, now) =>
             {
                 self.from = land.own;
@@ -257,18 +279,30 @@ impl Errand {
         }
     }
 
-    fn ask_first(&mut self, deal: &Deal, town: &Town<'_>) -> After {
-        self.answers = town.answers;
+    fn ask_first(&mut self, deal: &Deal, land: &Land<'_>) -> After {
+        let town = land.town;
+        (self.answers, self.purse) = (town.answers, town.money.0);
         match deal {
             Deal::Bank if town.money.0 == 0 => After::Do(Deed::Leave),
             Deal::Bank => After::Do(Deed::Ask(Words::Deposit)),
             Deal::Travel(place) => After::Do(Deed::Ask(Words::Place(place.clone()))),
+            Deal::Withdraw(amount) => After::Do(Deed::Ask(Words::Withdraw(*amount))),
+            Deal::Say(_) => self.say(deal, land),
             Deal::Sell | Deal::Buy if town.shop.is_some() => {
                 self.stage = Stage::Trading;
                 After::Wait
             }
             Deal::Sell | Deal::Buy => After::Do(Deed::Ask(Words::Trade)),
         }
+    }
+
+    /// The next of the words, or the end of the talk.
+    fn say(&mut self, deal: &Deal, land: &Land<'_>) -> After {
+        let Deal::Say(text) = deal else { return After::Done };
+        let mut words = text.split(',').map(str::trim).filter(|word| !word.is_empty());
+        let Some(word) = words.nth(self.said) else { return After::Do(Deed::Leave) };
+        (self.answers, self.from) = (land.town.answers, land.own);
+        After::Do(Deed::Ask(Words::Free(word.to_owned())))
     }
 
     /// Whether the last thing that was asked for is still on its way. What did not change is not asked for again.

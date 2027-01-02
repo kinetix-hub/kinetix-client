@@ -216,6 +216,11 @@ impl Healing {
         wanted.extend(self.own_spell(view));
         // One potion at a time: the mana waits for the life.
         let of_life = self.drink(Watched::Life, view.life, view);
+        // Anything else would end the training.
+        if view.is_training {
+            wanted.extend(of_life);
+            return wanted;
+        }
         wanted.extend(of_life.or_else(|| self.drink(Watched::Mana, view.mana, view)));
         wanted.extend(self.heal_friend(view));
         wanted.extend(self.raise_shield(view));

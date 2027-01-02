@@ -11,16 +11,18 @@ mod chooser;
 mod ground;
 mod hands;
 mod hunting;
+mod importing;
 mod routes;
 mod shown;
 mod sight;
 mod stances;
+mod surroundings;
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use kinetix_assets::{Appearances, Spells};
-use kinetix_bot::{Act, Bot, Doing};
+use kinetix_bot::{Act, Bot, Chore, Doing, Pile, Reach};
 use kinetix_protocol::{Aim, Message, Order, Spot, Target};
 use kinetix_state::State;
 use kinetix_ui::Value;
@@ -32,6 +34,7 @@ use self::hands::ByHand;
 use self::hunting::{Around, Hunting};
 use self::sight::Sight;
 use self::stances::Stances;
+use self::surroundings::{Surroundings, corpses, dummy};
 use crate::action_bars::Waits;
 use crate::fight::Fight;
 use crate::layouts::Layouts;
@@ -47,6 +50,8 @@ const ON: &str = "layout.bot.on";
 const HUNTS: &str = "layout.bot.hunt.on";
 /// How often the hunt looks around even if nothing happens.
 const LOOK: Duration = Duration::from_millis(250);
+/// With this much food left, in seconds, the routine looks for more.
+const HUNGER: u32 = 59;
 /// Where it is kept. Only of this character: another one has other spells.
 const PART: &str = "bot";
 pub const WINDOW: &str = "bot";
@@ -79,6 +84,7 @@ pub struct Runner {
     hands: ByHand,
     stances: Stances,
     hunting: Hunting,
+    surroundings: Surroundings,
     /// The choices as they were last read.
     read: Value,
     shown: Value,
@@ -102,6 +108,7 @@ impl Runner {
             hands: ByHand::default(),
             stances: Stances::default(),
             hunting: Hunting::default(),
+            surroundings: Surroundings::default(),
             read: Value::Nil,
             shown: Value::Nil,
             last: None,
@@ -156,11 +163,24 @@ impl Runner {
             self.hunting.refused();
         }
         self.hunting.business.hear(message);
+        self.surroundings.hear(message);
     }
 
     /// Something stopped by itself, and the player may be looking at something else.
     pub fn take_warning(&mut self) -> bool {
         self.hunting.take_warning()
+    }
+
+    /// The player wants the character back when the connection is lost while it plays.
+    pub fn returns(&self) -> bool {
+        self.choices.routine.returns
+    }
+
+    /// The character is back after the connection fell.
+    pub fn go_on(&self, stage: &mut Stage) {
+        if self.has_agreed && self.returns() {
+            stage.change(ON, true.into());
+        }
     }
 
     fn milliseconds(&self, now: Instant) -> u64 {
@@ -179,10 +199,11 @@ impl Runner {
             return Vec::new();
         }
         let (spells, stances, milliseconds) = (self.spells.clone(), self.stances.clone(), self.milliseconds(now));
+        let (food, is_training) = (self.surroundings.food(now), self.surroundings.is_training);
         let Seen { state, files, fight, waits, by_hand, cost } = seen;
         let ground = Ground { state, files };
         self.hands.follow(by_hand, state.map().center(), &spells, now);
-        let sight = Sight { state, files, spells: &spells, waits, fight, stances: &stances, now };
+        let sight = Sight { state, files, spells: &spells, waits, fight, stances: &stances, now, is_training };
         self.chooser.update(&sight, stage);
         self.follow(stage, layouts);
         self.hunting.follow(&self.choices.route, ground, stage, layouts);
@@ -200,16 +221,27 @@ impl Runner {
         if !self.is_on && !is_seen {
             return orders;
         }
-        let Choices { healing, combat, hunt, .. } = &self.choices;
+        let Choices { healing, combat, hunt, routine, .. } = &self.choices;
         let crowd = sight.crowd(healing, combat, hunts);
         let mut view = sight.view(&crowd, &self.hands);
+        let reach = Reach {
+            food,
+            is_by_hand: self.hands.moves() || fight.followed().is_some(),
+            hunts,
+            loots: hunt.loots,
+            dummy: &|is_far| dummy(ground, is_far),
+            coins: &|| self.surroundings.coins(ground),
+            corpses: &|| corpses(ground),
+        };
+        let holds = self.is_on && self.bot.stays(routine, &view, &reach, milliseconds);
         if hunts && let Some(field) = &mut view.field {
             let around = Around {
                 ground,
                 field,
-                is_by_hand: self.hands.moves() || fight.followed().is_some(),
+                is_by_hand: reach.is_by_hand,
                 is_safe: view.is_safe,
                 has_targets: combat.targets,
+                holds,
                 is_spared: &|creature| self.bot.is_spared(creature),
                 amount: &|thing| view.game.amount(thing),
                 cost,
@@ -225,7 +257,7 @@ impl Runner {
             let shown = shown::data(
                 &self.choices,
                 (self.hunting.has_route(), ground.has_place()),
-                &view,
+                (&view, &reach),
                 files,
                 &stage.interface,
             );
@@ -244,9 +276,15 @@ impl Runner {
         if !self.is_on {
             return orders;
         }
-        let wanted = self.bot.decide(healing, combat, &view, milliseconds);
+        let mut wanted = self.bot.decide(healing, combat, &view, milliseconds);
+        // The server does one thing with the hands at a time.
+        if wanted.is_empty() && orders.is_empty() {
+            wanted.extend(self.bot.idle(routine, &view, &reach, milliseconds));
+        }
+        let hunger = Duration::from_secs(food.saturating_sub(HUNGER).into());
+        let hunger = (routine.eats && !hunger.is_zero()).then(|| now + hunger);
         let look = hunts.then(|| now + LOOK);
-        self.next = sight.next().into_iter().chain(self.hands.next()).chain(look).min();
+        self.next = sight.next().into_iter().chain(self.hands.next()).chain(look).chain(hunger).min();
         let own = state.greeting().map(|greeting| greeting.player);
         let order = |doing: Doing| {
             let order = match &doing {
@@ -258,6 +296,7 @@ impl Runner {
                 }
                 // The hunt says by itself what to ask for.
                 Doing::Act(_) => return None,
+                Doing::Chore(chore) => surroundings::order(ground, chore)?,
                 Doing::Attack { creature } => Order::Attack { creature: *creature, count: 0 },
                 Doing::Drink { potion } => {
                     Order::UseOn { what: Target { spot: ANYWHERE, id: *potion }, creature: own? }
@@ -282,6 +321,12 @@ impl Runner {
         self.last = match doing {
             Doing::Cast { words, .. } => Some(words.clone()),
             Doing::Drink { potion: thing } | Doing::Throw { rune: thing, .. } => Some(shown::name_of(*thing, files)),
+            Doing::Chore(
+                Chore::Eat(thing)
+                | Chore::Change(Pile { coin: thing, .. })
+                | Chore::Exercise { weapon: thing, .. }
+                | Chore::Open { tool: thing, .. },
+            ) => Some(shown::name_of(*thing, files)),
             // It is said as who is attacked.
             Doing::Attack { .. } | Doing::Act(_) => return,
         };
@@ -289,7 +334,11 @@ impl Runner {
 
     /// When something can be done again, or the server is late.
     pub fn wake_at(&self) -> Option<Instant> {
-        let answer = self.bot.wake_at().filter(|_| self.is_on).map(|at| self.start + Duration::from_millis(at));
+        let answer = self
+            .bot
+            .wake_at(self.milliseconds(Instant::now()))
+            .filter(|_| self.is_on)
+            .map(|at| self.start + Duration::from_millis(at));
         self.next.into_iter().chain(answer).min()
     }
 

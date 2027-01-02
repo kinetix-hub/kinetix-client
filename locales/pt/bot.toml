@@ -14,6 +14,7 @@ nothing-fits = "Sua vocação não tem nada para isto."
 below = "Abaixo de"
 target = "Atacando: {name}"
 at-least = "Pelo menos"
+from = "A partir de"
 
 [states]
 off = "O bot está desligado."
@@ -47,12 +48,18 @@ supply-2 = "Suprimento 2"
 supply-3 = "Suprimento 3"
 supply-4 = "Suprimento 4"
 supply-5 = "Suprimento 5"
+training = "Treino de mana"
+exercise = "Arma de exercício"
+food = "Comida"
+skin = "Obsidian knife"
+stake = "Blessed wooden stake"
 
 [pages]
 healing = "Cura"
 combat = "Combate"
 hunt = "Caçada"
 supplies = "Suprimentos"
+routine = "Rotina"
 
 [obstacles]
 nothing-chosen = "Nada foi escolhido."
@@ -69,6 +76,9 @@ in-protection = "Não em área protegida."
 no-route = "Escolha ou grave uma rota."
 no-targets = "Ligue o alvo na página Combate."
 no-place = "Falta escolher onde guardar."
+unprotected = "Só em zona de proteção."
+no-dummy = "Nenhum dummy ao alcance."
+no-tool = "Você não tem este item."
 
 [lists.watches]
 life = "Vida"
@@ -173,6 +183,7 @@ monsters-help = "Depois que a luta começa, ela vai até o último monstro na te
 loot = "Saque"
 loots = "Pegar dos corpos com saque"
 loot-help = "Depois da luta, vai até os corpos em que o servidor mostra que há algo para você, e pega com o saque rápido. O que pegar e onde guardar se escolhe na janela de recipientes."
+import = "Importar"
 
 [hunt.kinds]
 walk = "Este lugar"
@@ -185,6 +196,9 @@ sell = "Vender o saque"
 bank = "Depositar o dinheiro"
 buy = "Comprar suprimentos"
 travel = "Viajar"
+withdraw = "Sacar dinheiro"
+talk = "Dizer ao NPC"
+say = "Dizer"
 
 [hunt.prompts]
 walk = "Onde você está agora"
@@ -197,6 +211,9 @@ sell = "Ao lado do NPC"
 bank = "Ao lado do NPC"
 buy = "Ao lado do NPC"
 travel = "Cidade de destino"
+withdraw = "Quanto sacar"
+talk = "Palavras, com vírgula"
+say = "O que é dito"
 
 [hunt.problems]
 no-name = "Escreva um nome para a rota."
@@ -213,6 +230,8 @@ refused = "O arquivo desta rota não pôde ser lido."
 no-npc = "Não há um NPC perto de você."
 no-depot = "Você não está ao lado de um armário do depósito."
 bad-place = "Escreva para onde viajar."
+bad-text = "Escreva o que é dito."
+bad-amount = "Escreva quanto ouro."
 
 [hunt.states]
 off = "A caçada está desligada."
@@ -254,3 +273,42 @@ sell = "Vender o saque para {npc}"
 bank = "Depositar o dinheiro com {npc}"
 buy = "Comprar suprimentos de {npc}"
 travel = "Viajar para {what} com {npc}"
+use-any = "Usar o que está em {at}"
+withdraw = "Sacar {what} de ouro com {npc}"
+talk = "Dizer a {npc}: {what}"
+talk-near = "Dizer ao NPC mais perto: {what}"
+say = "Dizer: {what}"
+
+[routine]
+training = "Treino de Mana"
+training-help = "Com esta mana ou mais, a magia é usada para treinar o nível mágico. Só aparecem magias que não precisam de alvo nem de direção. Ela espera enquanto você ataca alguém."
+exercise = "Exercise Dummy"
+exercise-help = "Em zona de proteção, a arma é usada no dummy mais perto, e de novo quando o treino acaba. Arcos, rods e wands alcançam de longe; as outras precisam do dummy ao seu lado. Durante o treino, o bot só cura a sua vida, porque qualquer outra coisa encerraria o treino. Ele não treina durante uma caçada."
+things = "Comida e Ouro"
+eats = "Comer quando houver pouca comida"
+coins = "Trocar pilhas de 100 moedas"
+things-help = "Só comida comum é usada: pratos que dão bônus e doces de eventos ficam para você. As moedas são trocadas com o recipiente delas aberto, longe do depósito e sem troca com outro jogador."
+corpses = "Corpos"
+skins = "Usar a obsidian knife"
+stakes = "Usar a blessed wooden stake"
+corpses-help = "Usa nos corpos ao seu lado que dão algo, até duas vezes em cada um. O saque vem antes: na caçada, o bot pega primeiro; sem ela, você tem 3 segundos. Ele não anda até um corpo, e espera enquanto quem você ataca está perto."
+connection = "Conexão"
+returns = "Entrar de novo se a conexão cair"
+returns-help = "Se a conexão falhar com o bot ligado, o mesmo personagem entra de novo e o bot continua. São até 10 tentativas, e Cancelar para. Ele não volta quando o próprio servidor tirou o personagem do jogo."
+
+[import]
+title = "Importar uma Rota"
+about = "Traz rotas do OTClient (.json) e dos bots antigos dele (.cfg). As do OTClient deste computador já aparecem na lista. Coloque outros arquivos na pasta e abra esta janela de novo."
+file = "Arquivo"
+group = "Pasta"
+nothing = "Nenhum arquivo foi encontrado."
+folder = "Pasta"
+bring = "Importar"
+done = "A rota \"{name}\" foi criada com {count} passos."
+guessed = "Confira a direção das escadas: {count} não estão no arquivo."
+left = "Ficou de fora, porque não há passo para isto: {what}."
+
+[import.problems]
+no-file = "Escolha um arquivo."
+not-a-route = "Este arquivo não tem uma rota que dê para ler."
+many-routes = "Há rotas demais. Apague uma."

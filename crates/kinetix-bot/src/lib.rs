@@ -12,6 +12,7 @@ mod healing;
 mod hunt;
 mod potions;
 mod route;
+mod routine;
 mod supplies;
 mod town;
 mod view;
@@ -21,7 +22,10 @@ pub use combat::{AttackRow, Combat, Prefers, hits_many, is_attack, is_stance};
 pub use healing::{Friends, Healing, Limit, PotionRow, SpellRow, Support, Use, Watched, When, fits};
 pub use hunt::{Act, Ended, Hunt, Hunter, Land, Phase, Ready};
 pub use potions::{POTIONS, Potion, potion};
-pub use route::{LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Recorder, Step};
+pub use route::{LONGEST_LABEL, LONGEST_TEXT, LONGEST_WAIT, MOST_STEPS, Recorder, Step};
+pub use routine::{
+    COINS, Chore, Corpse, DUMMIES, Exercise, PILE, Pile, Reach, Routine, Training, is_far, trains, weapons,
+};
 pub use supplies::{MOST_SUPPLIES, Supplies, Supply};
 pub use town::{Bag, Deal, Deed, Inside, Town, Ware, Words};
 pub use view::{Field, Friend, Game, Monster, Obstacle, Target, View};

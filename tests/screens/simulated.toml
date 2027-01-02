@@ -1817,7 +1817,7 @@ target = "Demon"
 
 [bot.details]
 problems = ["Potion 2: You have none left."]
-lists = { pages = ["healing", "combat", "hunt", "supplies"], monsters = ["fight", "pass"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
+lists = { pages = ["healing", "combat", "hunt", "supplies", "routine"], monsters = ["fight", "pass"], prefers = ["nearest", "weakest", "strongest", "crowded"], watches = ["life", "mana"], who = ["party", "names"], when = ["life", "monsters"] }
 
 [bot.details.rows]
 supply-1 = { thing = { id = 266, amount = 1 }, name = "Health potion", about = "You carry 40" }
@@ -1844,6 +1844,11 @@ attack-6 = {}
 stance = {}
 hunt = {}
 loot = {}
+training = { icon = 5, name = "Light Healing", about = "exura" }
+exercise = { thing = { id = 28556, amount = 1 }, name = "Exercise rod", about = "You carry 2" }
+food = {}
+skin = { obstacle = "no-tool" }
+stake = {}
 
 [bot.hunt]
 state = "walking"
@@ -1852,7 +1857,7 @@ count = 9
 recording = false
 refused = false
 names = ["Rats of the sewer", "Wolves"]
-kinds = ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "buy", "travel"]
+kinds = ["walk", "label", "jump", "wait", "check", "keep", "sell", "bank", "withdraw", "buy", "travel", "talk", "say"]
 writes = true
 steps = [
     { number = 1, kind = "walk", what = "", at = "32368, 32215, 7" },
@@ -1866,7 +1871,16 @@ steps = [
     { number = 9, kind = "buy", what = "", npc = "Xodet", at = "32398, 32225, 7" },
 ]
 
+[bot.import]
+files = [
+    { number = 1, name = "Wolves", group = "import" },
+    { number = 2, name = "Rats of Thais", group = "bot-routes" },
+    { number = 3, name = "dragons_darashia", group = "vBot_4.8" },
+]
+result = { name = "dragons darashia", count = 84, guessed = 3, left = "function (6), walkto (1)" }
+
 [bot-route]
+source = 3
 kind = "label"
 chosen = 4
 
@@ -1880,6 +1894,13 @@ capacity = { on = true, below = 200 }
 hunt = { on = true, route = "Wolves", does = "fight", monsters = 2, loots = true, repeats = true, crosses = false }
 on = true
 page = "healing"
+food = { on = true }
+coins = { on = false }
+skin = { on = true }
+stake = { on = false }
+return = { on = true }
+training = { on = true, from = 95, choice = 1 }
+exercise = { on = true, choice = 28556 }
 heal-1 = { on = true, below = 80, choice = 1 }
 heal-2 = { on = true, below = 60, choice = 2 }
 heal-3 = { on = false, below = 40, choice = 0 }

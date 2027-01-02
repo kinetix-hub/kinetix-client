@@ -54,6 +54,7 @@ struct World {
     target: Option<u32>,
     monsters: Vec<Monster>,
     corpses: Vec<(Position, usize)>,
+    holds: bool,
     ready: Ready,
     tools: u32,
     now: u64,
@@ -74,6 +75,7 @@ impl World {
             target: None,
             monsters: Vec::new(),
             corpses: Vec::new(),
+            holds: false,
             ready: Ready::Yes,
             tools: 1,
             now: 0,
@@ -101,6 +103,7 @@ impl World {
                 target: self.target,
                 monsters: &self.monsters,
                 corpses: &self.corpses,
+                holds: self.holds,
                 ready: &|_| ready,
                 amount: &|_| tools,
                 town: &nowhere(),
@@ -322,4 +325,15 @@ fn a_route_is_written_while_the_player_walks() {
     follow(&mut recorder, &mut route, at(15, 9));
     recorder.end(&mut route);
     assert_eq!(route.get(8..).unwrap(), [Step::Use { at: below, item: 1948 }, walk(15, 7), walk(15, 9)]);
+}
+
+#[test]
+fn it_stays_while_something_is_done_beside_it_and_says_what_the_route_says() {
+    let hello = || "hello".to_owned();
+    let mut world = World::new(vec![walk(0, 0), walk(8, 0), Step::Say(hello()), Step::Say(hello())]);
+    world.holds = true;
+    assert_eq!((world.run(5_000), world.hunter.phase(), world.own), (Vec::new(), Phase::Looting, HOME));
+    world.holds = false;
+    assert_eq!(world.run(5_000), [go(8, 0), Act::Say(hello()), Act::Say(hello())]);
+    assert_eq!(world.hunter.ended(), Some(Ended::Finished));
 }

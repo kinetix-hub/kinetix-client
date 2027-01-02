@@ -7,6 +7,7 @@ use kinetix_protocol::{Carried, Greeting, Message, Player, Standing};
 
 mod combat;
 mod hunt;
+mod routine;
 mod town;
 
 use super::*;

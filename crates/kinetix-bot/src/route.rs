@@ -11,6 +11,8 @@ use crate::town::Deal;
 pub const MOST_STEPS: usize = 500;
 /// In letters.
 pub const LONGEST_LABEL: usize = 20;
+/// Of what is said.
+pub const LONGEST_TEXT: usize = 100;
 /// In seconds.
 pub const LONGEST_WAIT: u16 = 600;
 
@@ -30,7 +32,7 @@ pub enum Step {
     Walk(Position),
     /// Goes exactly there and then one step more, which leads to another floor or place.
     Stairs(Position, Way),
-    /// Uses what is there: a ladder, a lever or a door.
+    /// Uses what is there: a ladder, a lever or a door. Zero is whatever is on top.
     Use {
         at: Position,
         item: u16,
@@ -47,12 +49,14 @@ pub enum Step {
     Wait(u16),
     /// Goes on from the label, unless it is time to go to the town. What comes after it is the way there and back.
     Check(String),
-    /// Goes there and talks to who has this name.
+    /// Goes there and talks to who has this name, or to the nearest one when there is none.
     Talk {
         at: Position,
         npc: String,
         deal: Deal,
     },
+    /// Says it in the open.
+    Say(String),
     /// Goes there, beside the depot, and puts the loot in the stash.
     Keep(Position),
 }
@@ -66,7 +70,7 @@ impl Step {
             | Self::UseWith { at, .. }
             | Self::Talk { at, .. }
             | Self::Keep(at) => Some(*at),
-            Self::Label(_) | Self::Jump(_) | Self::Wait(_) | Self::Check(_) => None,
+            Self::Label(_) | Self::Jump(_) | Self::Wait(_) | Self::Check(_) | Self::Say(_) => None,
         }
     }
 }

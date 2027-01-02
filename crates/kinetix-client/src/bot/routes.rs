@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use kinetix_bot::{Deal, LONGEST_LABEL, LONGEST_WAIT, MOST_STEPS, Step};
+use kinetix_bot::{Deal, LONGEST_LABEL, LONGEST_TEXT, LONGEST_WAIT, MOST_STEPS, Step};
 use kinetix_core::{FLOORS, Position, Way};
 use toml::{Table, Value as Kind};
 
@@ -18,6 +18,8 @@ const FORMAT: i64 = 1;
 const LONGEST_NAME: usize = 40;
 /// Of an NPC.
 const LONGEST_NPC: usize = 60;
+/// Taken from the bank at once.
+const MOST_MONEY: u32 = 1_000_000_000;
 /// Files looked at to find them, and how many are shown.
 const MOST_FILES: usize = 500;
 const MOST: usize = 100;
@@ -50,6 +52,28 @@ pub fn name_problem(name: &str, others: &[String]) -> Option<&'static str> {
 pub fn label_of(text: &str) -> Option<String> {
     let text = text.trim();
     (!text.is_empty() && text.chars().count() <= LONGEST_LABEL).then(|| text.to_owned())
+}
+
+/// What is said to an NPC or in the open.
+pub fn text_of(text: &str) -> Option<String> {
+    let text = text.trim();
+    let is_plain = !text.chars().any(char::is_control);
+    (!text.is_empty() && is_plain && text.chars().count() <= LONGEST_TEXT).then(|| text.to_owned())
+}
+
+pub fn amount_of(amount: i64) -> Option<u32> {
+    u32::try_from(amount).ok().filter(|amount| (1..=MOST_MONEY).contains(amount))
+}
+
+pub fn npc_of(name: &str) -> Option<String> {
+    let name = name.trim();
+    (name.chars().count() <= LONGEST_NPC).then(|| name.to_owned())
+}
+
+pub fn place_of(x: i64, y: i64, z: i64) -> Option<Position> {
+    let side = |side: i64| u16::try_from(side).ok().filter(|side| (1..u16::MAX).contains(side));
+    let z = u8::try_from(z).ok().filter(|z| *z < FLOORS)?;
+    Some(Position { x: side(x)?, y: side(y)?, z })
 }
 
 pub fn wait_of(seconds: i64) -> Option<u16> {
@@ -121,11 +145,14 @@ pub fn kind_of(step: &Step) -> &'static str {
         Step::Wait(_) => "wait",
         Step::Check(_) => "check",
         Step::Keep(_) => "keep",
+        Step::Say(_) => "say",
         Step::Talk { deal, .. } => match deal {
             Deal::Bank => "bank",
             Deal::Sell => "sell",
             Deal::Buy => "buy",
             Deal::Travel(_) => "travel",
+            Deal::Withdraw(_) => "withdraw",
+            Deal::Say(_) => "talk",
         },
     }
 }
@@ -133,21 +160,18 @@ pub fn kind_of(step: &Step) -> &'static str {
 fn step(kept: &Kind) -> Option<Step> {
     let number = |name: &str| kept.get(name)?.as_integer();
     let word = |name: &str| kept.get(name)?.as_str();
-    let at = || {
-        let side = |name: &str| u16::try_from(number(name)?).ok().filter(|side| (1..u16::MAX).contains(side));
-        let z = u8::try_from(number("z")?).ok().filter(|z| *z < FLOORS)?;
-        Some(Position { x: side("x")?, y: side("y")?, z })
-    };
-    let item = || u16::try_from(number("item")?).ok().filter(|item| *item > 0);
+    let at = || place_of(number("x")?, number("y")?, number("z")?);
+    let item = || u16::try_from(number("item")?).ok();
     let talk = |deal: Deal| {
-        let npc = word("npc").filter(|npc| !npc.is_empty() && npc.chars().count() <= LONGEST_NPC)?;
-        Some(Step::Talk { at: at()?, npc: npc.to_owned(), deal })
+        // Any of them hears words, and only who has a name does the rest.
+        let npc = npc_of(word("npc")?).filter(|npc| !npc.is_empty() || matches!(deal, Deal::Say(_)))?;
+        Some(Step::Talk { at: at()?, npc, deal })
     };
     Some(match word("kind")? {
         "walk" => Step::Walk(at()?),
         "stairs" => Step::Stairs(at()?, WAYS.iter().find(|(name, _)| Some(*name) == word("way")).map(|(_, way)| *way)?),
         "use" => Step::Use { at: at()?, item: item()? },
-        "use-with" => Step::UseWith { at: at()?, item: item()? },
+        "use-with" => Step::UseWith { at: at()?, item: item().filter(|item| *item > 0)? },
         "label" => Step::Label(label_of(word("name")?)?),
         "jump" => Step::Jump(label_of(word("name")?)?),
         "wait" => Step::Wait(wait_of(number("seconds")?)?),
@@ -156,6 +180,9 @@ fn step(kept: &Kind) -> Option<Step> {
         "bank" => talk(Deal::Bank)?,
         "sell" => talk(Deal::Sell)?,
         "buy" => talk(Deal::Buy)?,
+        "say" => Step::Say(text_of(word("text")?)?),
+        "talk" => talk(Deal::Say(text_of(word("text")?)?))?,
+        "withdraw" => talk(Deal::Withdraw(amount_of(number("amount")?)?))?,
         "travel" => talk(Deal::Travel(label_of(word("name")?)?))?,
         _ => return None,
     })
@@ -174,8 +201,11 @@ fn written(step: &Step) -> Kind {
         Step::Walk(_) | Step::Keep(_) => {}
         Step::Talk { npc, deal, .. } => {
             keep("npc", npc.as_str().into());
-            if let Deal::Travel(place) = deal {
-                keep("name", place.as_str().into());
+            match deal {
+                Deal::Travel(place) => drop(keep("name", place.as_str().into())),
+                Deal::Say(text) => drop(keep("text", text.as_str().into())),
+                Deal::Withdraw(amount) => drop(keep("amount", i64::from(*amount).into())),
+                Deal::Bank | Deal::Sell | Deal::Buy => {}
             }
         }
         Step::Stairs(_, way) => {
@@ -186,6 +216,9 @@ fn written(step: &Step) -> Kind {
         }
         Step::Label(name) | Step::Jump(name) | Step::Check(name) => {
             keep("name", name.as_str().into());
+        }
+        Step::Say(text) => {
+            keep("text", text.as_str().into());
         }
         Step::Wait(seconds) => {
             keep("seconds", i64::from(*seconds).into());
@@ -219,9 +252,13 @@ mod tests {
             Step::Jump("caça".into()),
             Step::Check("caça".into()),
             Step::Keep(AT),
+            Step::Say("utevo lux".into()),
+            Step::Use { at: AT, item: 0 },
+            Step::Talk { at: AT, npc: String::new(), deal: Deal::Say("mission, yes".into()) },
         ];
         let talk = |deal| Step::Talk { at: AT, npc: "Captain Bluebear".into(), deal };
-        let talks = [Deal::Bank, Deal::Sell, Deal::Buy, Deal::Travel("ab'dendriel".into())].map(talk);
+        let talks =
+            [Deal::Bank, Deal::Sell, Deal::Buy, Deal::Travel("ab'dendriel".into()), Deal::Withdraw(500)].map(talk);
         let steps = [&ways[..], &more[..], &talks[..]].concat();
         write("Ratos de Thais", &steps, shared);
         write("a/../b", &[], shared);
@@ -251,7 +288,9 @@ mod tests {
             "kind = 'walk'\nx = '5'\ny = 5\nz = 7",
             "kind = 'fly'\nx = 5\ny = 5\nz = 7",
             "kind = 'stairs'\nx = 5\ny = 5\nz = 7\nway = 'up'",
-            "kind = 'use'\nx = 5\ny = 5\nz = 7\nitem = 0",
+            "kind = 'use-with'\nx = 5\ny = 5\nz = 7\nitem = 0",
+            "kind = 'say'\ntext = \"a\\nb\"",
+            "kind = 'withdraw'\nx = 5\ny = 5\nz = 7\nnpc = 'Ana'\namount = 0",
             "kind = 'label'\nname = ' '",
             "kind = 'jump'\nname = 'a name that has too many letters'",
             "kind = 'wait'\nseconds = 601",

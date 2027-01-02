@@ -8,32 +8,44 @@ use kinetix_protocol::{Item, LootPlaces, Thing, Tile};
 use super::*;
 
 const GRASS: u16 = 1;
-const CORPSE: u16 = 2;
+pub const CORPSE: u16 = 2;
 const LADDER: u16 = 3;
+pub const MINOTAUR: u16 = 4011;
 const ROPE: u16 = 4;
-const HOME: Position = Position { x: 100, y: 100, z: 7 };
+pub const HOME: Position = Position { x: 100, y: 100, z: 7 };
 
 /// The second one is a corpse. The others are nothing special.
-fn files() -> Appearances {
+pub fn files() -> Appearances {
     let object = |id: u16, flags: &[u8]| {
-        let inside = [&[8, id as u8][..], &[0x12, 4, 0x1A, 2, 40, 1], &[0x1A, flags.len() as u8], flags].concat();
+        let inside =
+            [&[8, id as u8 | 0x80, (id >> 7) as u8][..], &[0x12, 4, 0x1A, 2, 40, 1], &[0x1A, flags.len() as u8], flags]
+                .concat();
         [vec![0x0A, inside.len() as u8], inside].concat()
     };
     let corpse = [&[42 << 3 & 0x7F | 0x80, (42 << 3 >> 7) as u8, 1][..]].concat();
-    Appearances::read(&[object(GRASS, &[]), object(CORPSE, &corpse), object(LADDER, &[]), object(ROPE, &[])].concat())
-        .unwrap()
+    Appearances::read(
+        &[
+            object(GRASS, &[]),
+            object(CORPSE, &corpse),
+            object(LADDER, &[]),
+            object(ROPE, &[]),
+            object(MINOTAUR, &corpse),
+        ]
+        .concat(),
+    )
+    .unwrap()
 }
 
-fn item(id: u16, has_loot: bool) -> Thing {
+pub fn item(id: u16, has_loot: bool) -> Thing {
     Thing::Item(Item { id, has_loot, ..Item::default() })
 }
 
-fn at(x: i32, y: i32) -> Position {
+pub fn at(x: i32, y: i32) -> Position {
     HOME.moved(x, y, 0).unwrap()
 }
 
 impl Playing {
-    fn walking(kept: Option<Kept>, language: &str) -> Self {
+    pub fn walking(kept: Option<Kept>, language: &str) -> Self {
         let mut new = Self::new(kept, language);
         new.files = files();
         new.arrive(HOME, Vec::new());
@@ -191,6 +203,7 @@ fn the_steps_are_changed_by_hand() {
     assert_eq!(add(&mut playing, "wait", "5"), "");
     assert_eq!(add(&mut playing, "wait", "601"), "bad-wait");
     assert_eq!(add(&mut playing, "label", " "), "bad-label");
+    assert_eq!(add(&mut playing, "say", " "), "bad-text");
     assert_eq!(add(&mut playing, "label", "a"), "");
     let steps = |playing: &Playing| playing.runner.hunting.steps_for_test().to_vec();
     let (walk, wait, label) = (Step::Walk(HOME), Step::Wait(5), Step::Label("a".into()));

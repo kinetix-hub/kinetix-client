@@ -21,6 +21,10 @@ use crate::stage::Stage;
 const MOST_CHARACTERS: usize = 200;
 /// The page that shows a wheel from its code.
 const PLANNER: &str = "wheel-planner";
+/// How often a character whose connection fell tries to enter again, and how long it waits before each time, in seconds.
+const MOST_RETURNS: u32 = 10;
+const FIRST_RETURN: u64 = 5;
+const LONGEST_RETURN: u64 = 60;
 const DAY: i64 = 24 * 60 * 60;
 
 enum Step {
@@ -50,6 +54,8 @@ pub struct Entrance {
     account: Option<Account>,
     /// Who entered last.
     character: String,
+    /// How many times it tried to enter again after the connection fell. Nothing when it does not try.
+    returns: Option<u32>,
     /// What is below the login.
     pub lobby: Lobby,
     /// The player is before the game again.
@@ -81,6 +87,7 @@ impl Entrance {
             typed: None,
             account: None,
             character: String::new(),
+            returns: None,
             lobby: Lobby::default(),
             comes_out: true,
         };
@@ -151,7 +158,7 @@ impl Entrance {
             (Command::Login, Step::Outside) if self.account.is_none() => self.ask(stage, wake),
             (Command::LogOut, Step::Outside) if self.account.is_some() => self.forget(stage),
             (Command::Play(name), Step::Outside) => {
-                self.character = name;
+                (self.character, self.returns) = (name, None);
                 return self.enter(stage);
             }
             (Command::Cancel, _) => return self.cancel(stage),
@@ -166,6 +173,7 @@ impl Entrance {
             stage.close("notice");
             return None;
         }
+        self.returns = None;
         // What was being waited for ends here, because it is dropped.
         let was = std::mem::replace(&mut self.step, Step::Outside);
         if stage.interface.is_open("notice") {
@@ -330,8 +338,31 @@ impl Entrance {
         }
     }
 
-    /// The session ended. `asked` when the player wanted to leave.
-    pub fn over(&mut self, stage: &mut Stage, why: &Over, asked: bool) {
+    /// Whether it is back after the connection fell, and so what was on can go on. Only once.
+    pub fn take_return(&mut self) -> bool {
+        self.returns.take().is_some()
+    }
+
+    /// The character that was playing tries to enter again, if it still can.
+    fn try_again(&mut self, stage: &mut Stage) -> bool {
+        let Some(tries) = self.returns.filter(|tries| *tries < MOST_RETURNS) else { return false };
+        self.returns = Some(tries + 1);
+        let seconds = (FIRST_RETURN << tries.min(8)).min(LONGEST_RETURN);
+        println!("the character tries to enter again in {seconds} s");
+        self.step = Step::Waiting(Instant::now() + Duration::from_secs(seconds));
+        stage.change("notice.seconds", Value::Number(seconds as f64));
+        notice(stage, "connecting", "returning", "", true);
+        true
+    }
+
+    /// The session ended. `asked` when the player wanted to leave, and `returns` when the character has to enter again
+    /// if the connection fell.
+    pub fn over(&mut self, stage: &mut Stage, why: &Over, asked: bool, returns: bool) {
+        if returns && matches!(self.step, Step::Playing) {
+            self.returns = Some(0);
+        }
+        // Something on the way may close what did not even begin.
+        let is_early = matches!(self.step, Step::Entering) && matches!(why, Over::Link(Ended::Closed));
         self.step = Step::Outside;
         // When it ends before it began, what is around the login is still there.
         self.comes_out = !stage.interface.is_open(lobby::WINDOW);
@@ -339,7 +370,16 @@ impl Entrance {
         stage.close("notice");
         stage.open_window("characters");
         if asked {
+            self.returns = None;
             return;
+        }
+        // Who was sent away by the server does not come back by itself.
+        let fell = matches!(why, Over::Link(Ended::Silent | Ended::Network(_) | Ended::NoAddress));
+        if (fell || is_early) && self.try_again(stage) {
+            return;
+        }
+        if !matches!(why, Over::Link(Ended::Wait { .. })) {
+            self.returns = None;
         }
         match why {
             Over::Link(Ended::Wait { text, seconds }) => {

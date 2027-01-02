@@ -10,6 +10,7 @@
       <row class="line">
         <input class="wide" value="{bot-route.name}" prompt="{tr('bot.hunt.name-prompt')}" most="40" />
         <button text="{tr('bot.hunt.new')}" set="{bot-route.asked}" to="new" />
+        <button class="import" text="{tr('bot.hunt.import')}" set="{bot-route.asked}" to="import" />
       </row>
       <table>
         <table-head><table-title class="number" text="{tr('bot.hunt.number')}" /><table-title class="what" text="{tr('bot.hunt.step')}" /></table-head>
@@ -29,7 +30,7 @@
       </row>
       <row class="line">
         <select class="kind" value="{bot-route.kind}" items="{bot.hunt.kinds}" texts="bot.hunt.kinds" />
-        <input class="wide" value="{bot-route.text}" prompt="{tr('bot.hunt.prompts.' + bot-route.kind)}" most="20" disabled="{!bot.hunt.writes}" />
+        <input class="wide" value="{bot-route.text}" prompt="{tr('bot.hunt.prompts.' + bot-route.kind)}" most="100" disabled="{!bot.hunt.writes}" />
         <button text="{tr('bot.hunt.add')}" set="{bot-route.asked}" to="add" />
       </row>
       <label class="problem" text="{tr('bot.hunt.problems.' + bot-route.problem)}" if="{bot-route.problem}" />

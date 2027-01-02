@@ -37,6 +37,7 @@ pub struct Sight<'a> {
     pub fight: &'a Fight,
     pub stances: &'a Stances,
     pub now: Instant,
+    pub is_training: bool,
 }
 
 impl Sight<'_> {
@@ -135,6 +136,7 @@ impl Sight<'_> {
             is_safe: is_under(self.state, "protected"),
             is_hasted: is_under(self.state, "hasted"),
             is_strengthened: is_under(self.state, "strengthened"),
+            is_training: self.is_training,
             field: self.field(crowd, hands),
             friends: &crowd.friends,
             game: self,
