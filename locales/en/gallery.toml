@@ -1,0 +1,26 @@
+# Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr)
+# SPDX-License-Identifier: GPL-3.0-only
+
+open = "Gallery"
+title = "Gallery of Addons"
+about = "These addons were read by who takes care of Kinetix before they came here. After you install one, turn it on in the page Addons of the options."
+remove = "Remove"
+code = "See Code"
+
+[look]
+waiting = "The list is being loaded. Please wait."
+failed = "The list could not be read. Check your connection and open this window again."
+empty = "There is no addon here yet."
+
+[state]
+none = "{size} KB"
+other = "You have {own}"
+installed = "Installed"
+coming = "Installing..."
+api = "For another Kinetix"
+
+[install]
+none = "Install"
+other = "Update"
+coming = "Install"
+api = "Install"

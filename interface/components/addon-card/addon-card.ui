@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Who made an addon, what it does and what it asks for. What can be done with it goes inside. -->
+<component name="addon-card" props="of">
+  <frame caption="{of.name}">
+    <row class="addon">
+      <column class="text">
+        <label if="{of.author}" class="made" text="{tr('addons.made', author: of.author, version: of.version)}" />
+        <label if="{of.about}" text="{of.about}" />
+        <label for="permission in of.asks" class="permission" text="{tr('addons.permission.' + permission)}" />
+        <label if="{of.problem}" class="problem" text="{tr('addons.problem.' + of.problem)}" />
+        <label if="{of.detail}" class="problem" text="{of.detail}" />
+      </column>
+      <column class="actions"><slot /></column>
+    </row>
+  </frame>
+</component>

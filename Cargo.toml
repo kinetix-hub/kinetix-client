@@ -42,6 +42,7 @@ notify = "9"
 num-bigint = "0.4"
 open = "5"
 png = "0.18"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 pollster = "1"
 rfd = { version = "0.18", default-features = false }
 roxmltree = "0.21"

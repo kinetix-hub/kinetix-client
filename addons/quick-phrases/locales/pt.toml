@@ -6,3 +6,5 @@ empty = "Escreva uma frase abaixo e adicione."
 new = "Nova frase"
 add = "Adicionar"
 remove = "Remover"
+# What the gallery says of it in this language.
+gallery-about = "Frases que você escreve uma vez e fala com um clique."

@@ -130,3 +130,17 @@ again. A file with a mistake keeps only its own addon out; the reason is in the 
 
 The windows of addons are closed at the login and at the list of characters. They cannot take the keyboard or the whole
 screen: `main`, `modal` and `popup` are refused.
+
+## The gallery
+
+Players also find addons in the gallery of the client: options, "Addons", "Gallery". It shows the ones that whoever takes
+care of the client has read before. To be there, the folder of your addon needs:
+
+- only files that end in `.toml`, `.luau`, `.ui`, `.css`, `.png`, `.md` or `.txt`, and maybe a `LICENSE`;
+- at most 200 files, 8 MB in all, and 4 MB packed;
+- a new `version` for each change, as it is how the players get the "Update" button.
+
+`gallery-about = "..."` in `locales/<language>.toml` is what the gallery says of the addon in that language; without it,
+it is the `about` of `addon.toml`. An addon from the gallery also starts off, and the player still sees what it asks for.
+
+Who takes care of the client signs the list with `packaging/announce_addons.py`; how is written at its top.

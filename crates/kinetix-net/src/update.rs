@@ -60,10 +60,10 @@ impl UpdateKey {
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct Installer {
-    address: String,
-    size: u64,
-    sha256: String,
+pub(crate) struct Announced {
+    pub address: String,
+    pub size: u64,
+    pub sha256: String,
 }
 
 /// A version that is newer than this one.
@@ -76,7 +76,7 @@ pub struct Update {
     /// What is new, by language.
     #[serde(default)]
     pub notes: BTreeMap<String, String>,
-    installers: BTreeMap<String, Installer>,
+    installers: BTreeMap<String, Announced>,
 }
 
 impl Update {
@@ -89,7 +89,7 @@ impl Update {
         number(&self.version) > number(version)
     }
 
-    fn installer(&self) -> Option<&Installer> {
+    fn installer(&self) -> Option<&Announced> {
         self.installers.get(SYSTEM)
     }
 
@@ -165,12 +165,14 @@ impl Download {
 }
 
 fn look(address: &str, key: &UpdateKey) -> Result<Update, UpdateError> {
-    let (told, signature) = (fetch(address)?, fetch(&format!("{address}.sig"))?);
+    Update::read(&signed(address, key, MOST_TOLD)?).ok_or(UpdateError::BadAnswer)
+}
+
+/// What is at an address, if its signature is beside it.
+pub(crate) fn signed(address: &str, key: &UpdateKey, most: u64) -> Result<Vec<u8>, UpdateError> {
+    let (told, signature) = (fetch(address, most)?, fetch(&format!("{address}.sig"), MOST_TOLD)?);
     // Nothing of it is read before.
-    if !key.accepts(&told, &signature) {
-        return Err(UpdateError::BadSignature);
-    }
-    Update::read(&told).ok_or(UpdateError::BadAnswer)
+    if key.accepts(&told, &signature) { Ok(told) } else { Err(UpdateError::BadSignature) }
 }
 
 fn get(address: &str, answering: Duration, most: u64) -> Result<impl Read, SiteError> {
@@ -183,14 +185,14 @@ fn get(address: &str, answering: Duration, most: u64) -> Result<impl Read, SiteE
     Ok(answer.into_body().into_reader().take(most))
 }
 
-fn fetch(address: &str) -> Result<Vec<u8>, SiteError> {
+pub(crate) fn fetch(address: &str, most: u64) -> Result<Vec<u8>, SiteError> {
     let mut told = Vec::new();
-    let read = get(address, ANSWERING, MOST_TOLD)?.read_to_end(&mut told);
+    let read = get(address, ANSWERING, most)?.read_to_end(&mut told);
     read.map_err(|error| SiteError::Unreachable(error.to_string()))?;
     Ok(told)
 }
 
-fn bring(installer: &Installer, file: &Path, come: &Arc<AtomicU64>) -> Result<(), UpdateError> {
+fn bring(installer: &Announced, file: &Path, come: &Arc<AtomicU64>) -> Result<(), UpdateError> {
     let expected: [u8; 32] = bytes(&installer.sha256).ok_or(UpdateError::BadAnswer)?;
     if installer.size > LARGEST {
         return Err(UpdateError::BadAnswer);
@@ -235,7 +237,7 @@ fn number(version: &str) -> Option<(u32, u32, u32)> {
     parts.next().is_none().then_some(number)
 }
 
-fn bytes<const COUNT: usize>(hex: &str) -> Option<[u8; COUNT]> {
+pub(crate) fn bytes<const COUNT: usize>(hex: &str) -> Option<[u8; COUNT]> {
     if hex.len() != COUNT * 2 || !hex.is_ascii() {
         return None;
     }

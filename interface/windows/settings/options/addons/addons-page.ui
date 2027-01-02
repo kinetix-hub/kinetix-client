@@ -4,24 +4,14 @@
 <component name="addons-page">
   <row class="about-addons">
     <label class="text" text="{tr('addons.about')}" />
+    <button id="addon-gallery-button" if="{gallery.is-there}" text="{tr('gallery.open')}" />
     <button id="addon-folder" text="{tr('addons.folder')}" />
   </row>
   <label if="{!addon-list}" text="{tr('addons.none')}" />
-  <frame for="addon in addon-list" caption="{addon.name}">
-    <row class="addon">
-      <column class="text">
-        <label if="{addon.author}" class="made" text="{tr('addons.made', author: addon.author, version: addon.version)}" />
-        <label if="{addon.about}" text="{addon.about}" />
-        <label for="permission in addon.asks" class="permission" text="{tr('addons.permission.' + permission)}" />
-        <label if="{addon.problem}" class="problem" text="{tr('addons.problem.' + addon.problem)}" />
-        <label if="{addon.detail}" class="problem" text="{addon.detail}" />
-      </column>
-      <column class="actions">
-        <label class="state {addon.state}" text="{tr('addons.state.' + addon.state)}" />
-        <button class="turn-on" if="{addon.can-start}" text="{tr('addons.turn-on')}" />
-        <button class="turn-off" if="{addon.can-stop}" text="{tr('addons.turn-off')}" />
-        <button class="open-addon" if="{addon.state == 'on'}" disabled="{!client.playing}" text="{tr('addons.open')}" />
-      </column>
-    </row>
-  </frame>
+  <addon-card for="addon in addon-list" of="{addon}">
+    <label class="state {addon.state}" text="{tr('addons.state.' + addon.state)}" />
+    <button class="turn-on" if="{addon.can-start}" text="{tr('addons.turn-on')}" />
+    <button class="turn-off" if="{addon.can-stop}" text="{tr('addons.turn-off')}" />
+    <button class="open-addon" if="{addon.state == 'on'}" disabled="{!client.playing}" text="{tr('addons.open')}" />
+  </addon-card>
 </component>

@@ -33,6 +33,7 @@
       <frame caption="icon-tabs"><icon-tabs-example /></frame>
       <frame caption="pager"><pager-example /></frame>
       <frame caption="folding-frame"><folding-frame-example /></frame>
+      <frame caption="addon-card"><addon-card-example /></frame>
       <frame caption="frame"><frame-example /></frame>
       <frame caption="separator"><separator-example /></frame>
       <frame caption="side-panel"><side-panel-example /></frame>

@@ -9,7 +9,7 @@
 .line > input { flex: 1; height: 20px; padding: 2px 1px 2px 4px; }
 
 .email { flex: 1; min-width: 0; position: relative; }
-.email > input { flex: 1; padding: 2px 20px 2px 4px; }
+.email > input { flex: 1; height: 20px; padding: 2px 20px 2px 4px; }
 
 #show-email, .mute {
   width: 18px;

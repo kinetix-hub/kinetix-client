@@ -115,6 +115,10 @@ options:on("click", ".open-addon", function(event)
     client.open_addon(event.item.id)
 end)
 
+options:on("click", "#addon-gallery-button", function()
+    ui.window("addon-gallery"):open()
+end)
+
 options:on("click", "#addon-folder", function()
     client.open_addon_folder()
 end)

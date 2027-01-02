@@ -1,0 +1,17 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The addons that can be brought. One that comes stays off until the player turns it on in the options. -->
+<dialog id="addon-gallery" modal="" title="{tr('gallery.title')}">
+  <label class="wrapped" text="{tr('gallery.about')}" />
+  <column class="offers">
+    <label if="{!gallery.offers}" text="{tr('gallery.look.' + gallery.look)}" />
+    <addon-card for="offer in gallery.offers" of="{offer}">
+      <label class="state" text="{tr('gallery.state.' + offer.state, own: offer.own, size: offer.size)}" />
+      <button class="install" if="{!offer.is-latest}" disabled="{!offer.can-install}" set="{gallery-choice.install}" to="{offer.id}" text="{tr('gallery.install.' + offer.state)}" />
+      <button class="remove" if="{offer.can-remove}" set="{gallery-choice.remove}" to="{offer.id}" text="{tr('gallery.remove')}" />
+      <button class="code" if="{offer.has-page}" set="{gallery-choice.page}" to="{offer.id}" text="{tr('gallery.code')}" />
+    </addon-card>
+  </column>
+  <separator />
+  <row class="buttons"><button id="close" text="{tr('common.close')}" closes="" /></row>
+</dialog>

@@ -50,6 +50,7 @@ beside it.
 | `separator`, `vertical-separator` | a line between things | nothing |
 | `frame` | a frame with a title | `caption`, and what is inside it |
 | `folding-frame` | a frame that opens and closes | `caption`, `open`: path, and what is inside it |
+| `addon-card` | who made an addon, what it does and what it asks for | `of`: path, as one of `addon-list`; its buttons go inside it |
 | `dialog` | a window over the game | `title`, and what is inside it |
 | `dragon-header` | the dragon over the edge of a dialog, as the first thing inside it; the dialog has a `margin-top` of 68 for it | `picture`: from 0 to 6; the client gives the ones of its own windows |
 | `side-panel` | a window for the bars at the sides | `title`, `menu` for a button that opens a menu, with its `menu-hint`, `thing` for the icon, `up` for a button to what is around, `add` for one that opens another like it, with its `add-hint`, `expands` for one that shows more, pressed while `expanded`, `searches` for one that looks for something, with its `search-hint`, and what is inside it |

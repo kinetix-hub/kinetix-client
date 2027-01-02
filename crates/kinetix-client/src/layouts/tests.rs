@@ -170,6 +170,24 @@ fn nothing_of_the_game_is_over_a_dialog() {
 }
 
 #[test]
+fn no_part_of_a_window_is_over_the_window_in_front_of_it() {
+    let folder = folder("windows");
+    let mut player = Player::new(&folder);
+    player.enter("Ana");
+    player.stage.close("options");
+    player.open("outfit");
+    let tabs = player.stage.interface.area("#outfit .color-tabs").unwrap();
+    let (x, y) = (tabs.x + tabs.width / 4.0, tabs.y + tabs.height / 2.0);
+    player.stage.interface.pointer_moved(x, y);
+    assert!(player.stage.interface.is_over("outfit"));
+    player.open("options");
+    assert!(player.stage.interface.area("#options").unwrap().contains(kinetix_render::Point { x, y }));
+    player.stage.interface.pointer_moved(x, y);
+    assert!(player.stage.interface.is_over("options"));
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
 fn no_name_leaves_the_folder_or_has_the_file_of_another() {
     let file = |name| file_of(name).map(|file| file.file_name().unwrap().to_str().unwrap().to_owned());
     assert_eq!(file("Ana Bela").unwrap(), "character-ana_bela.toml");

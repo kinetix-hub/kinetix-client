@@ -1,0 +1,18 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The list has the frame and the bar of the pages of the options. */
+#addon-gallery { width: 520px; }
+#addon-gallery > .content { gap: var(--margin-unrelated); }
+.offers {
+  height: 300px;
+  padding: 5px;
+  gap: var(--margin-related);
+  border-width: 2px;
+  border-image-source: url(foundation/frames/raised.png);
+  border-image-slice: 2;
+  overflow-y: auto;
+  scrollbar-images: var(--scrollbar);
+}
+.buttons { justify-content: end; }
+.install, .remove, .code { width: 64px; }

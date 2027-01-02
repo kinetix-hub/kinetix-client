@@ -115,6 +115,15 @@ impl Limits {
     }
 }
 
+/// What is in front of what: first by where it is raised from the whole screen, then by the order of the windows of the
+/// same place, and then by where it is raised inside its window.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Layer {
+    pub screen: i32,
+    pub window: usize,
+    pub inside: i32,
+}
+
 /// Where the player pointed when an element appeared, for the ones that appear there.
 #[derive(Clone, Copy)]
 pub struct Pin {
@@ -284,7 +293,9 @@ pub struct Node {
     pub scroll: f32,
     pub scroll_range: f32,
     /// Its `z-index` with the ones of what it is in, so that a part of a window never covers the window over it.
-    pub layer: i32,
+    pub layer: Layer,
+    /// Painted after what is not, from the lowest layer to the highest.
+    pub raised: bool,
     /// Height of everything inside, when it scrolls.
     pub content: f32,
     /// Only for what can be in a bar at the side of the game.
@@ -345,7 +356,8 @@ impl Node {
             clip: Rect::default(),
             scroll: 0.0,
             scroll_range: 0.0,
-            layer: 0,
+            layer: Layer::default(),
+            raised: false,
             content: 0.0,
             panel: None,
             offset: Point::default(),

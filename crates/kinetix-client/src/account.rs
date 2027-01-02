@@ -11,6 +11,7 @@ use kinetix_protocol::LoginRequest;
 use kinetix_script::Command;
 use kinetix_ui::Value;
 
+use crate::addons::gallery::Shelf;
 use crate::configuration::{Configuration, LINKS};
 use crate::crash::CrashReport;
 use crate::lobby::{self, Lobby};
@@ -62,6 +63,7 @@ pub struct Entrance {
     pub lobby: Lobby,
     crash: CrashReport,
     new_version: Option<NewVersion>,
+    gallery: Shelf,
     /// The player is before the game again.
     comes_out: bool,
 }
@@ -95,6 +97,7 @@ impl Entrance {
             lobby: Lobby::default(),
             crash: CrashReport::default(),
             new_version: None,
+            gallery: Shelf::default(),
             comes_out: true,
         };
         new.forget(stage);
@@ -107,6 +110,8 @@ impl Entrance {
         }
         let address = new.configuration.as_ref().and_then(|configuration| configuration.reports.as_deref());
         new.crash = CrashReport::open(&new.kept, address, stage);
+        let gallery = new.configuration.as_ref().and_then(|configuration| configuration.gallery.clone());
+        new.gallery = Shelf::open(gallery, &new.kept, stage);
         new
     }
 
@@ -135,6 +140,7 @@ impl Entrance {
         let is_read = ["crash-report", "notice", "code"].into_iter().any(|window| stage.interface.is_open(window));
         let is_free = matches!(self.step, Step::Outside) && self.account.is_none() && !is_read;
         new.update(is_free, stage, wake.clone());
+        self.gallery.update(stage, wake.clone());
         if std::mem::take(&mut self.comes_out) {
             self.lobby.open(self.configuration.as_ref(), stage, wake);
         }

@@ -1,0 +1,10 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+addon-card { flex-shrink: 0; }
+.addon { gap: var(--margin-unrelated); padding: 5px; }
+.addon > .text { flex: 1; min-width: 0; gap: var(--margin-label); }
+.addon > .actions { flex-shrink: 0; align-items: end; gap: var(--margin-label); }
+.addon .made, .addon .state.off { color: var(--text-disabled); }
+.addon .permission { padding: 0 0 0 8px; }
+.addon .problem, .addon .state.broken { color: var(--text-worse); }

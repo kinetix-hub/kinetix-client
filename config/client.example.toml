@@ -22,6 +22,12 @@ address = ""
 # The public half of the key that signs them. What has another signature is never installed.
 key = ""
 
+# The addons that the players can install from the options. Without it, there is no gallery.
+[gallery]
+# The `addons.json` that `packaging/announce_addons.py` writes, with its signature beside it, as in [update].
+address = ""
+key = ""
+
 # Only `https://` and `http://` are opened. A button whose address is empty, or is not here, is turned off.
 [links]
 # The window of the login.

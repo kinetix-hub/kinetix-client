@@ -21,6 +21,8 @@ no-character-data = "No data at the moment. Please try again later. A character 
 hidden-character = "You are not allowed to see this character's data."
 no-inspection = "You are not allowed to inspect this character."
 report-sent = "The report was sent. Thank you!"
+no-addon = "The addon could not be installed. Nothing was changed."
+addon-stays = "The addon could not be removed. Its files may be in use."
 not-updated = "The new version could not be installed. This one still works, and Kinetix tries again the next time that it opens."
 report-not-sent = "The report could not be sent. It is still in the folder logs, beside your settings."
 

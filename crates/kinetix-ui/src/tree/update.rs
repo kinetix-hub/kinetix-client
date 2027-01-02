@@ -8,7 +8,7 @@ use taffy::{AvailableSpace, Display, FlexDirection, Overflow, Position, compute_
 
 use super::Interface;
 use super::copies::file_name;
-use super::node::{Nodes, Pin, Target, TextBox};
+use super::node::{Layer, Nodes, Pin, Target, TextBox};
 use super::sector::read_sector;
 use crate::style::{State, Style, declaration};
 use crate::value::overlap;
@@ -317,9 +317,21 @@ impl Interface {
         };
         let view = self.view;
         let is_window = self.nodes[node].window_node == node && self.nodes[node].parent.is_some();
-        let below = self.nodes[node].parent.map_or(0, |parent| self.nodes[parent].layer);
+        let parent = self.nodes[node].parent;
+        let mut layer = parent.map_or_else(Layer::default, |parent| self.nodes[parent].layer);
+        let raise = self.nodes[node].style.z_index.max(0);
+        // The windows of a raised place are one over the other, each with everything that is raised inside of it.
+        let order = parent.filter(|&parent| is_window && raise == 0 && self.nodes[parent].style.z_index > 0);
+        if let Some(parent) = order {
+            layer.window = 1 + self.nodes[parent].children.iter().position(|&child| child == node).unwrap_or(0);
+        } else if layer.window > 0 {
+            layer.inside = layer.inside.saturating_add(raise);
+        } else {
+            layer.screen = layer.screen.saturating_add(raise);
+        }
         let own = &mut self.nodes[node];
-        own.layer = below.saturating_add(own.style.z_index.max(0));
+        own.layer = layer;
+        own.raised = raise > 0 || order.is_some();
         let old_width = own.rect.width;
         let mut rect = Rect::new(
             origin.x + layout.location.x,
@@ -351,6 +363,8 @@ impl Interface {
         if own.style.z_index > 0 && !own.hidden {
             clip = Rect::new(0.0, 0.0, view.width, view.height);
             rect.y = rect.y.min(view.height - rect.height).max(0.0);
+        }
+        if own.raised && !own.hidden {
             self.overlays.push(node);
         }
         let own = &mut self.nodes[node];

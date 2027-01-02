@@ -3,7 +3,9 @@
 
 //! Which addons there are, which ones the player turned on and what each one keeps.
 
+pub mod gallery;
 mod manifest;
+mod package;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

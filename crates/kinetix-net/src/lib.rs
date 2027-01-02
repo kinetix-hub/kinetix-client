@@ -6,6 +6,7 @@
 mod account;
 mod bulletin;
 mod downloads;
+mod gallery;
 mod link;
 mod report;
 mod stream;
@@ -14,6 +15,7 @@ mod update;
 pub use account::{Account, Answer, Character, CodeKind, Credentials, Login, SiteError, World};
 pub use bulletin::{Advice, Bulletin, Occasion, Posted};
 pub use downloads::{Downloaded, Downloads};
+pub use gallery::{Brought, Gallery, Offer};
 pub use link::{Ended, Event, Link, Target};
 pub use report::ReportSent;
 pub use update::{Download, Search, Update, UpdateError, UpdateKey};

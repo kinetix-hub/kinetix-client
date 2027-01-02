@@ -64,7 +64,7 @@ impl Interface {
         }
         canvas.list.pop_clip();
         for child in self.nodes[node].children.clone() {
-            if self.nodes[child].style.z_index <= 0 {
+            if !self.nodes[child].raised {
                 self.paint_node(canvas, child, opacity);
             }
         }

@@ -540,7 +540,7 @@ impl Interface {
         if own.hidden {
             return None;
         }
-        let children = own.children.iter().rev().filter(|&&child| self.nodes[child].style.z_index <= 0);
+        let children = own.children.iter().rev().filter(|&&child| !self.nodes[child].raised);
         let found = children.copied().find_map(|child| self.hit_inside(child, at));
         let is_here = |rect: &Rect| rect.contains(at);
         // What is beside the top of its bar belongs to something else.

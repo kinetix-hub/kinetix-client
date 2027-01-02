@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
+use anyhow::Result;
 use kinetix_render::Images;
 use kinetix_script::{Access, Grant, Limits, Script};
 use kinetix_ui::{Value, overlap};
@@ -27,6 +28,22 @@ impl Stage {
     pub fn open_addons(&mut self, kept: Option<Kept>) {
         self.addons = Addons::open(kept, self.root.join("addons"));
         self.use_addons();
+    }
+
+    pub fn addons(&self) -> &Addons {
+        &self.addons
+    }
+
+    /// Lets the files of an addon change, with nothing of it running. It is off after that when it goes away.
+    pub fn change_addon(&mut self, id: &str, goes_away: bool, change: impl FnOnce() -> Result<()>) -> Result<()> {
+        self.stop_addon(id);
+        let changed = change();
+        if goes_away && changed.is_ok() {
+            self.addons.turn(id, false);
+        }
+        self.addons.look();
+        self.use_addons();
+        changed
     }
 
     pub fn addon_folders(&self) -> &[PathBuf] {
