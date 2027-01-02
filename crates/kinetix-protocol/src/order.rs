@@ -16,6 +16,7 @@ mod rewards;
 mod store;
 mod target;
 mod tasks;
+mod teams;
 mod vips;
 mod wardrobe;
 mod wheel;
@@ -41,6 +42,7 @@ pub use rewards::RewardRequest;
 pub use store::{StoreAnswer, StoreRequest};
 pub use target::{Aim, CREATURE, Spot, Target};
 pub use tasks::TaskRequest;
+pub use teams::TeamRequest;
 pub use vips::VipRequest;
 pub use wardrobe::WardrobeRequest;
 pub use wheel::{GemRequest, WheelRequest};
@@ -199,6 +201,7 @@ pub enum Order {
     Reward(RewardRequest),
     Vip(VipRequest),
     Friends(FriendRequest),
+    Teams(TeamRequest),
     Highscores(HighscoreRequest),
     Proficiency(ProficiencyRequest),
     /// What a weapon is like, for the window of what is learned about it.
@@ -490,6 +493,7 @@ impl Order {
             Self::Reward(request) => request.write(),
             Self::Vip(request) => request.write(),
             Self::Friends(request) => request.write(),
+            Self::Teams(request) => request.write(),
             Self::Highscores(request) => request.write(),
             Self::Proficiency(request) => request.write(),
             Self::Wheel(request) => request.write(),

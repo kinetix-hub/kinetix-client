@@ -33,6 +33,8 @@ pub struct Region {
     pub label: Option<Position>,
     /// It is not for everybody, and is not explored.
     pub is_apart: bool,
+    /// The names that players give to it. Empty for most.
+    pub alias: Box<str>,
 }
 
 /// Someone to talk with, who is always around the same place.
@@ -187,6 +189,7 @@ fn region(mut fields: Fields<'_>) -> Result<Region> {
             }
             5 => region.label = Some(position(field)?),
             6 => region.is_apart = field.is_true(),
+            7 => region.alias = field.text()?.into(),
             _ => {}
         }
     }
@@ -289,7 +292,7 @@ mod tests {
     #[test]
     fn the_world_has_regions_people_and_pictures() {
         let area = group(1, &[&[8, 9][..], &group(2, b"North"), &[24, 1, 32, 3, 32, 4], &place(5, 7, 8, 7)].concat());
-        let subarea = group(1, &[&[8, 3][..], &group(2, b"Hill"), &[24, 2, 48, 1]].concat());
+        let subarea = group(1, &[&[8, 3][..], &group(2, b"Hill"), &[24, 2, 48, 1], &group(7, b"Mount")].concat());
         let person = group(2, &[group(1, b"Ann"), place(2, 1, 2, 7), vec![24, 3]].concat());
         let scale = [&[7 << 3 | 1][..], &(1.0_f64 / 16.0).to_le_bytes()].concat();
         let piece = [&[8, 1][..], &place(2, 5, 6, 4), &group(3, b"seen"), &[32, 100, 40, 50], &scale].concat();
@@ -301,6 +304,7 @@ mod tests {
         assert_eq!((north.label, north.is_apart), (Some(Position { x: 7, y: 8, z: 7 }), false));
         let hill = world.region(3).unwrap();
         assert_eq!((&*hill.name, hill.is_area, hill.label, hill.is_apart), ("Hill", false, None, true));
+        assert_eq!((&*hill.alias, &*north.alias), ("Mount", ""));
         assert_eq!((&*world.people[0].name, world.people[0].subarea), ("Ann", 3));
         let piece = &world.pieces[0];
         assert_eq!((piece.ground, piece.size, piece.density, piece.at.z), (Ground::Seen, (200, 100), 2.0, 4));

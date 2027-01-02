@@ -14,6 +14,7 @@ reset = "Reset"
 search = "Type to search"
 erase-search = "Clear all text from the search field."
 slider = "Hold Shift, Ctrl, or Ctrl+Shift to modify the slider's step size"
+get-premium = "Get Premium"
 
 [number]
 thousands = ","

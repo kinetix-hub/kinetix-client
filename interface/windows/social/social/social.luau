@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 
 local window = ui.window("social")
-local TABS = { "friends", "invitations", "search", "badges", "rules" }
+local TABS = { "join", "assemble", "friends", "invitations", "search", "badges", "rules" }
 
 local function close()
     window:close()
@@ -65,6 +65,33 @@ window:on("click", ".received-edit", show_received_menu)
 
 window:on("click", ".sent-edit", function(event)
     ask({ { id = "cancel", tr = "social.menu.cancel" } }, event.item.account)
+end)
+
+local function ask_team(what, number)
+    state.set("team-choice.ask", { what = what, number = number })
+end
+
+window:on("click", ".team-edit", function(event)
+    local team = event.item
+    local what = if team.status == "outside" then "join" else "leave"
+    ui.menu({ { id = what, tr = "social.teams.menu." .. what } }, function(id)
+        ask_team(id, team.number)
+    end)
+end)
+
+local ANSWERS = { { "accept", "accepted" }, { "invite", "invited" }, { "reject", "rejected" } }
+
+window:on("click", ".member-edit", function(event)
+    local member = event.item
+    local entries = {}
+    for _, answer in ANSWERS do
+        if member.status ~= answer[2] then
+            table.insert(entries, { id = answer[1], tr = "social.teams.menu." .. answer[1] })
+        end
+    end
+    ui.menu(entries, function(id)
+        ask_team(id, member.number)
+    end)
 end)
 
 window:on("click", ".blocked-edit", function(event)

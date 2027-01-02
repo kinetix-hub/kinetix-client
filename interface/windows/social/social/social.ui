@@ -4,6 +4,8 @@
 <dialog id="social" escapes="" pages="" title="{tr('social.title')}">
   <icon-tabs value="{social-choice.tab}" items="{social.tabs}" texts="social.tabs" hints="social.hints" />
   <column class="sheet">
+    <social-join if="{social-choice.tab == 'join'}" />
+    <social-assemble if="{social-choice.tab == 'assemble'}" />
     <social-friends if="{social-choice.tab == 'friends'}" />
     <social-invitations if="{social-choice.tab == 'invitations'}" />
     <social-search if="{social.searches}" />
@@ -13,6 +15,7 @@
   </column>
   <separator />
   <row class="answers">
+    <button id="refresh" set="{team-choice.refresh}" to="{true}" text="{tr('social.teams.refresh')}" disabled="{!teams.premium}" hint="{teams.why-not}" if="{social-choice.tab == 'join'}" />
     <button id="back" set="{social-choice.back}" to="{true}" text="{tr('common.back')}" if="{social.visits}" />
     <button id="close" text="{tr('common.close')}" />
   </row>

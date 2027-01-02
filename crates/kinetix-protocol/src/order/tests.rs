@@ -4,7 +4,7 @@
 use kinetix_core::Position;
 
 use super::*;
-use crate::message::{Openness, Outfit, PreyRenewal, StoreLink, StoreTarget};
+use crate::message::{Openness, Outfit, PreyRenewal, StoreLink, StoreTarget, TeamGoal, TeamStatus, TeamTerms};
 use crate::{SLICES, VESSELS};
 
 fn shown(target: StoreTarget) -> Order {
@@ -513,4 +513,22 @@ fn what_is_asked_about_the_highscores_is_written() {
     assert_eq!(Order::Highscores(all.clone()).write(), of_all);
     let own = HighscoreRequest { page: None, kinds: vec![], ..all };
     assert_eq!(Order::Highscores(own).write(), [0xB1, 1, 8, 255, 255, 255, 255, 1, 0, b'A', 0, 255, 20]);
+}
+
+#[test]
+fn what_is_asked_about_the_teams_is_written() {
+    let bytes = |request| Order::Teams(request).write();
+    assert_eq!((bytes(TeamRequest::Own), bytes(TeamRequest::Unlist)), (vec![0x2C, 0], vec![0x2C, 1]));
+    let judge = TeamRequest::Judge { character: 7, status: TeamStatus::Rejected };
+    assert_eq!(bytes(judge), [0x2C, 2, 7, 0, 0, 0, 4]);
+    assert_eq!(bytes(TeamRequest::All), [0x2D, 0]);
+    assert_eq!(bytes(TeamRequest::Join(7)), [0x2D, 1, 7, 0, 0, 0]);
+    assert_eq!(bytes(TeamRequest::Leave(7)), [0x2D, 2, 7, 0, 0, 0]);
+    let terms = TeamTerms { levels: (8, 100), vocations: 18, goal: TeamGoal::Hunt(7, 9), ..TeamTerms::default() };
+    let begun = [0x2C, 3, 8, 0, 100, 0, 18];
+    let open = [255, 255, 255, 255, 1, 1, 0, 0, 0, 2, 7, 0, 9, 0];
+    assert_eq!(bytes(TeamRequest::List { terms, brings_party: true }), [&begun[..], &open].concat());
+    let terms = TeamTerms { size: Some(5), places: Some(3), starts: Some(1000), goal: TeamGoal::Quest(4), ..terms };
+    let told = [5, 0, 3, 0, 0, 0xE8, 3, 0, 0, 3, 4, 0];
+    assert_eq!(bytes(TeamRequest::List { terms, brings_party: false }), [&begun[..], &told].concat());
 }

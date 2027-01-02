@@ -75,6 +75,7 @@ const WRITABLE: &[&str] = &[
     "vip-name",
     "social-choice",
     "social-marks",
+    "team-choice",
     "wheel-choice",
     "wheel-preset",
     "task-choice",

@@ -33,6 +33,7 @@ use self::hits::Hits;
 use self::hunt::Hunt;
 use self::received::Received;
 use self::shown::Timetable;
+pub use self::shown::is_in_party;
 use crate::layouts::Layouts;
 use crate::prices::Prices;
 use crate::stage::Stage;

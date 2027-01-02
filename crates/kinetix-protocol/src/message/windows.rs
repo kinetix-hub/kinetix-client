@@ -9,9 +9,6 @@ use super::layout::Part::{self, Bytes, Few, Figure, Kind, Many, Text, Ware};
 /// `None` when the message is not of a window.
 pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
     Some(match code {
-        // The team finder, for who leads and for who looks for a team.
-        0x2C => &[Kind(&[(&[0], &[TEAM, TEAM_GOAL, Many(&[Bytes(4), Text, Bytes(4)])])])],
-        0x2D => &[Kind(&[(&[0], &[Many(&[Bytes(4), Text, TEAM, TEAM_GOAL, Bytes(1)])])])],
         // These only close something.
         0xBC | 0xC9 => &[],
         0x80 => CHARACTER_SALE,
@@ -28,10 +25,6 @@ pub(super) fn layout(code: u8) -> Option<&'static [Part]> {
         _ => return None,
     })
 }
-
-/// Levels, vocations, places and when it starts, and then what it is for.
-const TEAM: Part = Bytes(13);
-const TEAM_GOAL: Part = Kind(&[(&[1, 3], &[Bytes(2)]), (&[2], &[Bytes(4)])]);
 
 const CHARACTER_SALE: &[Part] = &[Kind(&[
     (&[0], &[Text, Bytes(3), Figure, Bytes(11), Few(&[Text, Bytes(1)])]),

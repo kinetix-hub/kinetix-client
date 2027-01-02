@@ -1,0 +1,25 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- When a team begins. `of` is what was chosen and `day` what its hour means, here and where the server is. With `later`, how
+     long after it is good too. -->
+<component name="team-start" props="of day later">
+  <radio value="{of.start}" option="now" text="{tr('social.teams.at-once')}" />
+  <row class="hour">
+    <radio class="bare" value="{of.start}" option="chosen" />
+    <column class="lines" disabled="{of.start == 'now'}">
+      <row class="clock">
+        <select value="{of.hour}" items="{teams.hours}" />
+        <label text=":" />
+        <select value="{of.minute}" items="{teams.minutes}" />
+        <label class="day" text="{day.here}" />
+        <help text="{day.server}" />
+      </row>
+      <row class="offset" if="{later}">
+        <label text="{tr('social.teams.up-to')}" />
+        <select value="{of.later}" items="{teams.offsets}" texts="social.teams.offsets" />
+        <label text="{tr('social.teams.later')}" />
+      </row>
+    </column>
+    <box class="choose" set="{of.start}" to="chosen" if="{of.start == 'now'}" />
+  </row>
+</component>

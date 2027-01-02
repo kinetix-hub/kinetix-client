@@ -1,0 +1,88 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Sizes of the official TeamJoinPage.qml and TeamAssemblePage.qml. */
+social-join { flex: 1; min-height: 0; gap: var(--margin-unrelated); }
+social-assemble { flex: 1; min-height: 0; flex-direction: row; gap: var(--margin-related); }
+social-join > table, team-goal > table, team-members > table { flex: 1; }
+.half { flex: 1; flex-basis: 0; min-width: 0; gap: var(--margin-related); }
+.settings { flex: 1; min-height: 0; }
+.settings > .content, frame.half > .content { flex: 1; min-height: 0; }
+team-goal, team-members, .listed-team { flex: 1; min-height: 0; gap: var(--margin-related); }
+
+.line { gap: var(--margin-related); align-items: center; flex-shrink: 0; }
+.of-many { align-items: start; }
+.asks { width: 90px; flex-shrink: 0; text-align: right; white-space: nowrap; }
+.few { width: 50px; }
+.range { align-items: center; gap: var(--margin-tight); }
+team-callings, team-kinds { flex-direction: row; flex-wrap: wrap; width: 155px; row-gap: var(--margin-tight); column-gap: var(--margin-related); }
+team-callings > checkbox, team-kinds > checkbox { width: 75px; }
+
+/* What is left of the line goes to both sides, in the same measure as their sizes. */
+.both-sides { gap: var(--margin-unrelated); }
+.side { width: 298px; gap: var(--margin-related); }
+.other-side { flex: 1; min-width: 0; gap: var(--margin-tight); }
+.other-side .asks { width: 73px; }
+.asks-first { width: 73px; flex-shrink: 0; white-space: nowrap; }
+.between { flex: 1; }
+.other-side > .between { min-height: 6px; }
+.line > search { flex: 1; }
+
+team-start { gap: var(--margin-tight); }
+.hour { gap: var(--margin-related); }
+.bare { width: 12px; gap: 0; margin-top: 3px; align-self: start; }
+.settings .bare { margin-top: 0; align-self: center; }
+.hour > .lines { gap: var(--margin-tight); }
+.clock { align-items: center; gap: var(--margin-tight); }
+.clock > select { width: 50px; }
+.clock > .day { width: 110px; margin-left: 3px; white-space: nowrap; }
+.settings .clock > .day { width: 100px; }
+.clock > help { margin-left: 3px; }
+.offset { align-items: center; gap: var(--margin-tight); margin-left: -1px; }
+.offset > select { width: 70px; }
+.hour > .choose { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.lines:disabled > row > label { color: var(--text-disabled); }
+
+/* The tables. */
+.levels { width: 80px; }
+.size { width: 65px; }
+.callings { width: 100px; }
+.starts { width: 90px; }
+.leader { width: 100px; }
+.status { width: 60px; }
+.own-calling { width: 80px; }
+table-cell.levels, table-cell.size { justify-content: center; }
+table-cell.starts { justify-content: end; }
+.kind { color: var(--text-menu); flex-shrink: 0; }
+.activity { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+table-cell.leader { gap: var(--margin-tight); }
+.leader.rest { width: auto; }
+.who { min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.leads { width: 6px; height: 8px; margin-top: 3px; flex-shrink: 0; background-image: url(windows/social/social/leader.png); }
+table-cell.status { padding: 0; justify-content: center; align-items: center; }
+.stands.pending { width: 8px; height: 13px; background-image: url(windows/social/social/pending.png); }
+.stands.invited { width: 11px; height: 13px; background-image: url(windows/social/social/invited.png); }
+.stands.accepted { width: 12px; height: 9px; background-image: url(windows/social/social/accepted.png); }
+.stands.rejected { width: 12px; height: 9px; background-image: url(windows/social/social/rejected.png); }
+.edits { position: absolute; right: 0; top: 0; }
+icon-button.team-edit, icon-button.member-edit { width: 16px; height: 16px; }
+
+.no-teams { position: absolute; left: 0; top: 0; width: 100%; height: 100%; align-items: center; justify-content: center; gap: var(--margin-related); }
+.no-premium { width: 20px; height: 19px; background-image: url(windows/social/social/no-premium.png); }
+.no-members { position: absolute; left: 0; top: 0; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.no-members > label { text-align: center; }
+.needs-premium { padding: 7px; align-items: center; gap: var(--margin-related); }
+.needs-premium > label, .lacks-premium > label { flex: 1; min-width: 0; text-align: center; }
+
+icon-button.shares { width: 16px; height: 16px; margin-left: 3px; }
+icon-button .icon.shares { width: 11px; height: 11px; background-image: url(foundation/marks/party/member-shares.png); }
+button.wide { width: 128px; align-self: end; }
+.lacks-premium { align-items: center; gap: var(--margin-related); flex-shrink: 0; }
+.told { flex: 1; min-width: 0; }
+
+.states { width: 88px; flex-shrink: 0; text-align: right; white-space: nowrap; }
+.counts { width: 205px; flex-wrap: wrap; gap: var(--margin-related); }
+.count { width: 24px; text-align: right; }
+.counts > .of { width: 67px; white-space: nowrap; }
+.standing { gap: var(--margin-unrelated); align-items: center; }
+.stand { gap: var(--margin-tight); align-items: center; }

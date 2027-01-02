@@ -1,0 +1,7 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Opens the store where the Premium time is, or tells that the account has it. -->
+<component name="premium-button" props="has">
+  <box class="get" hint="{tr('common.get-premium')}" set="{store-choice.open}" to="premium" if="{!has}"><box class="sign" through="" /></box>
+  <box class="have" hint="{tr('common.get-premium')}" if="{has}"><box class="sign" through="" /></box>
+</component>

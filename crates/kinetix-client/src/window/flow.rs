@@ -233,7 +233,13 @@ impl App {
         requests.retain(|command| {
             !matches!(command, Command::Chat(_) | Command::Game(_) | Command::ComeBack(_) | Command::Act(_))
         });
-        let Some(entrance) = &mut self.entrance else { return };
+        let Some(entrance) = &mut self.entrance else {
+            // Without a login, a notice is always of a window of the game.
+            if requests.contains(&Command::Cancel) {
+                self.stage.close("notice");
+            }
+            return;
+        };
         entrance.look_around(&mut self.stage, waker(&self.proxy));
         entrance.lobby.show_boosted(|| self.arguments.open_game(), &mut self.stage);
         let mut asked = entrance.update(&mut self.stage);

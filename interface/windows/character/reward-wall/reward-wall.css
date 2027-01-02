@@ -75,20 +75,6 @@ reward-bar {
 /* What is told of the day under the pointer. */
 .reward-told { align-self: center; width: 492px; flex: 1; gap: var(--margin-related); }
 .reward-premium { width: 128px; flex-shrink: 0; margin: 10px; gap: var(--margin-related); }
-.reward-get, .reward-have {
-  width: 128px;
-  height: 37px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-image-source: url(components/button/pressed.png);
-  border-image-slice: 1;
-}
-.reward-get { border-image-source: url(components/button/blue.png); click-sounds: var(--button-sounds); }
-.reward-get:active { border-image-source: url(components/button/blue-pressed.png); }
-.reward-get:active > .reward-get-sign { left: 1px; top: 1px; }
-.reward-get-sign { width: 107px; height: 19px; background-image: url(windows/character/reward-wall/get-premium.png); }
-.reward-have-sign { width: 92px; height: 19px; background-image: url(windows/character/reward-wall/have-premium.png); }
 .reward-between { margin-top: 10px; }
 .reward-words { flex: 1; margin: 10px; }
 

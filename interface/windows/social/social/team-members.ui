@@ -1,0 +1,24 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<component name="team-members">
+  <table>
+    <table-head>
+      <table-title class="rest" text="{tr('social.teams.name')}" />
+      <table-title class="level" text="{tr('social.level')}" />
+      <table-title class="own-calling" text="{tr('social.vocation')}" />
+      <table-title class="status" text="{tr('social.teams.status')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in teams.assemble.members" set="{team-choice.assemble.member}" to="{one.number}" checked="{team-choice.assemble.member == one.number}">
+        <table-cell class="rest leader"><label class="who" text="{one.name}" /><box class="leads" hint="{tr('social.teams.leader')}" if="{one.leads}" /></table-cell>
+        <table-cell class="level" text="{one.level}" />
+        <table-cell class="own-calling" text="{one.vocation}" />
+        <table-cell class="status">
+          <box class="stands {one.status}" hint="{tr('social.teams.' + one.status)}" />
+          <box class="edits" if="{team-choice.assemble.member == one.number}"><icon-button class="member-edit" icon="edit" if="{!one.leads}" /></box>
+        </table-cell>
+      </table-row>
+    </table-rows>
+    <box class="no-members" if="{teams.assemble.is-empty}"><label text="{tr('social.teams.no-members')}" /></box>
+  </table>
+</component>

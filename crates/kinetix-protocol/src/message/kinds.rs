@@ -10,7 +10,8 @@ use super::{
     DailyNews, Effect, Followed, ForgeNews, Found, FriendNews, GuildAnswer, Highscores, HouseNews, Hunted, Inside,
     Item, LootPlaces, MarketDetails, MarketPrice, Mission, Monk, News, NpcTalk, Offer, OfferPage, Paper, PartyHunt,
     Passive, Player, PreyNews, ProficiencyNews, Profile, Quest, Seen, Shop, Shrine, Skills, Speech, SpellChange,
-    Standing, StoreNews, Stored, TaskNews, Thing, Toll, Unjust, VipNews, Wardrobe, WheelNews, Worn, WornImbuements,
+    Standing, StoreNews, Stored, TaskNews, TeamNews, Thing, Toll, Unjust, VipNews, Wardrobe, WheelNews, Worn,
+    WornImbuements,
 };
 use crate::login::Greeting;
 
@@ -294,6 +295,8 @@ pub enum Message {
     Vips(Box<VipNews>),
     /// The friendships between accounts.
     Friends(Box<FriendNews>),
+    /// The teams that players make to do something together.
+    Teams(Box<TeamNews>),
     /// It opens the calendar of the anniversary, or shows it again.
     Calendar(Box<Calendar>),
     Forge(Box<ForgeNews>),

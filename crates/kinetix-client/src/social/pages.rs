@@ -11,8 +11,6 @@ use crate::clock::moment;
 use crate::inspect::look;
 use crate::stage::Stage;
 
-/// Looking for others to hunt with. ASSUMED(15.40): nothing tells of them yet, so they are seen and do not open.
-const TEAMS: [&str; 2] = ["join", "assemble"];
 /// How the groups of friends are numbered. The first is of who is not a friend.
 const GROUPS: [&str; 4] = ["others", "contacts", "friends", "close"];
 /// What the player chose to see of the lists.
@@ -86,7 +84,7 @@ pub fn show(social: &Social, stage: &mut Stage) {
     let of = |is_received| social.invitations.iter().filter(move |invitation| invitation.is_received == is_received);
     let counts = [of(true).count(), of(false).count(), social.blocked.len()].map(|count| Value::Number(count as f64));
     let shown = Value::map([
-        ("tabs", tabs(social, stage)),
+        ("tabs", tabs(social)),
         ("friends", Value::List(friends.map(friend).collect())),
         ("received", Value::List(of(true).map(invitation).collect())),
         ("sent", Value::List(of(false).map(invitation).collect())),
@@ -113,15 +111,13 @@ pub fn show(social: &Social, stage: &mut Stage) {
     stage.change(MARKS, marks);
 }
 
-fn tabs(social: &Social, stage: &Stage) -> Value {
-    let why = stage.interface.translate("social.no-teams", &[]);
-    let team = |name: &str| Value::map([("name", name.into()), ("why", why.as_str().into())]);
+fn tabs(social: &Social) -> Value {
     let has_invitation = social.invitations.iter().any(|invitation| invitation.is_received);
     let page = |name: &str| {
         let calls = name == INVITATIONS && has_invitation;
         Value::map([("name", name.into()), ("calls", calls.into())])
     };
-    Value::List(TEAMS.map(team).into_iter().chain(TABS.map(page)).collect())
+    Value::List(TABS.map(page).into())
 }
 
 fn friend(friend: &Friend) -> Value {

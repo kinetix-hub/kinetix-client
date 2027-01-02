@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use kinetix_assets::Appearances;
-use kinetix_protocol::{AccountCharacter, Profile, ProfileBase, ProfilePage};
+use kinetix_protocol::{AccountCharacter, Profile, ProfileBase, ProfilePage, TeamRequest};
 
 use super::*;
 use crate::arguments::Arguments;
@@ -222,7 +222,7 @@ fn the_button_shines_until_the_window_is_seen() {
 fn tab_goes_through_the_pages() {
     let mut client = Client::at(RULES);
     assert!(client.stage.interface.turn(false));
-    assert_eq!(client.step(), orders(&[FriendRequest::Friends]));
+    assert_eq!(client.step(), [Order::Teams(TeamRequest::All)]);
     assert!(client.stage.interface.turn(true));
     client.step();
     assert_eq!(client.stage.text(TAB), RULES);

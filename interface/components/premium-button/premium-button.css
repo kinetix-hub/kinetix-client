@@ -1,0 +1,16 @@
+/* Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+premium-button { width: 128px; height: 37px; flex-shrink: 0; }
+premium-button > box {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url(components/button/pressed.png);
+  border-image-slice: 1;
+}
+premium-button > .get { border-image-source: url(components/button/blue.png); click-sounds: var(--button-sounds); }
+premium-button > .get:active { border-image-source: url(components/button/blue-pressed.png); }
+premium-button > .get:active > .sign { left: 1px; top: 1px; }
+premium-button > .get > .sign { width: 107px; height: 19px; background-image: url(components/premium-button/get.png); }
+premium-button > .have > .sign { width: 92px; height: 19px; background-image: url(components/premium-button/have.png); }

@@ -1,0 +1,16 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- What a new team is for. -->
+<component name="team-goal">
+  <row class="line of-many"><label class="asks" text="{tr('social.teams.kind')}" /><team-kinds of="{team-choice.assemble.kinds}" /></row>
+  <row class="line"><label class="asks" text="{tr('social.teams.search')}" /><search value="{team-choice.assemble.search}" /></row>
+  <table>
+    <table-rows class="untitled">
+      <table-row for="one in teams.goals" set="{team-choice.assemble.chosen}" to="{one.number}" checked="{team-choice.assemble.chosen == one.number}">
+        <table-cell class="rest"><label class="kind" text="{one.title}" /><label class="activity" text="{one.name}" /><help text="{one.about}" if="{one.about}" /></table-cell>
+      </table-row>
+    </table-rows>
+  </table>
+  <checkbox value="{team-choice.assemble.brings-party}" text="{tr('social.teams.brings-party')}" disabled="{!teams.in-party}" />
+  <button class="wide" text="{tr('social.teams.assemble')}" set="{team-choice.list}" to="{true}" disabled="{!team-choice.assemble.chosen}" if="{teams.premium}" />
+</component>

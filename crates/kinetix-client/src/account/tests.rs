@@ -227,6 +227,14 @@ fn a_session_that_ends_goes_back_to_the_characters() {
     player.step();
     // The keys are for the game now.
     assert!(player.is_open(&[]) && player.stage.interface.keyboard() == Keyboard::Game);
+    // What a window of the game tells can be put away.
+    for key in [Key::Enter, Key::Escape] {
+        fail_with(&mut player.stage, "Something is wrong.");
+        player.step();
+        assert!(player.is_open(&["notice"]));
+        assert!(player.stage.interface.texts().any(|text| text == "Something is wrong."));
+        assert!(player.key(key).is_none() && player.is_open(&[]));
+    }
     player.entrance.over(&mut player.stage, &Over::Link(Ended::Closed), true);
     player.step();
     assert!(player.is_open(&["characters"]));

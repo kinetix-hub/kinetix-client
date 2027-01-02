@@ -2326,8 +2326,8 @@ searches = false
 visits = false
 can-search = true
 tabs = [
-    { name = "join", why = "Not possible yet." },
-    { name = "assemble", why = "Not possible yet." },
+    { name = "join" },
+    { name = "assemble" },
     { name = "friends" },
     { name = "invitations", calls = true },
     { name = "search" },
@@ -2367,6 +2367,80 @@ rules = [
     { group = 2, name = "friends", characters = true, account = true, inspection = false, characters-held = false, account-held = true, inspection-held = false },
     { group = 1, name = "contacts", characters = false, account = true, inspection = false, characters-held = false, account-held = true, inspection-held = false },
     { group = 0, name = "others", characters = false, account = true, inspection = false, characters-held = false, account-held = false, inspection-held = false },
+]
+
+[team-choice.join]
+level = "84"
+least = ""
+most = "10"
+start = "chosen"
+hour = "20"
+minute = "15"
+later = "60"
+search = ""
+chosen = 2
+vocations = { druid = false, knight = true, paladin = false, sorcerer = false, monk = false }
+kinds = { boss = true, hunt = true, quest = true, other = true }
+
+[team-choice.assemble]
+least = "67"
+most = "100"
+size = "5"
+free = "2"
+start = "now"
+hour = "--"
+minute = "--"
+search = "dr"
+chosen = 3
+member = 2
+brings-party = true
+vocations = { druid = true, knight = true, paladin = true, sorcerer = true, monk = true }
+kinds = { boss = true, hunt = true, quest = false, other = true }
+
+[teams]
+premium = true
+in-party = false
+hours = ["--", "00", "01", "02", "20", "21", "22", "23"]
+minutes = ["--", "00", "15", "30", "45"]
+offsets = ["0", "15", "30", "60", "120", "180", "360", "720"]
+goals = [
+    { number = 1, title = "Boss", name = "Dreadful Dragon" },
+    { number = 2, title = "Hunt", name = "-- unspecified --" },
+    { number = 3, title = "Hunt", name = "Dragon Lair under the Old Mountains", about = "Drag East, DL" },
+    { number = 4, title = "Hunt", name = "Drefia" },
+    { number = 5, title = "Hunt", name = "Drillworm Caves" },
+    { number = 6, title = "Hunt", name = "Dry Coast" },
+    { number = 7, title = "Other", name = "-- unspecified --" },
+]
+
+[teams.join]
+is-empty = false
+day = { here = "Mon 2027-01-04", server = "Tue 2027-01-05, 00:15 CET" }
+rows = [
+    { number = 1, title = "Hunt", name = "Dragon Lair under the Old Mountains", about = "Drag East, DL", levels = "67-100", size = "2/5", vocations = "Druid, Knight", starts = "Mon 20:15", starts-hint = "Local: Mon 2027-01-04, 20:15\nServer: Tue 2027-01-05, 00:15 CET", leader = "Aurora Knight", leads = false, status = "pending", can-edit = true },
+    { number = 2, title = "Boss", name = "Dreadful Dragon", levels = "> 50", size = "1", vocations = "All Vocations", starts = "Immediately", leader = "Ana", leads = false, status = "invited", can-edit = true },
+    { number = 3, title = "Quest", name = "The Long Road", levels = "Any", size = "3/4", vocations = "Knight", starts = "Immediately", leader = "Ana da Silva", leads = true, status = "accepted", can-edit = false },
+    { number = 4, title = "Other", name = "-- unspecified --", levels = "< 30", size = "1/2", vocations = "Monk", starts = "Mon 21:00", leader = "Dorn", leads = false, status = "rejected", can-edit = false },
+    { number = 5, title = "Hunt", name = "Drefia", levels = "Any", size = "1/4", vocations = "All Vocations", starts = "Mon 21:00", leader = "Caio", leads = false, status = "outside", can-edit = true },
+]
+
+[teams.assemble]
+is-listed = false
+is-empty = true
+activity = "Hunt: Dragon Lair under the Old Mountains"
+day = { here = "Not selected", server = "Not selected" }
+counts = { druid = 0, knight = 1, paladin = 0, sorcerer = 1, monk = 0 }
+others = 1
+size = 5
+accepted = 2
+invited = 1
+pending = 1
+rejected = 0
+members = [
+    { number = 2, name = "Bento of the Long Walks", leads = false, level = 84, vocation = "Paladin", status = "pending" },
+    { number = 3, name = "Caio", leads = false, level = 91, vocation = "Druid", status = "invited" },
+    { number = 1, name = "Ana da Silva", leads = true, level = 80, vocation = "Knight", status = "accepted" },
+    { number = 4, name = "Dorn", leads = false, level = 78, vocation = "Sorcerer", status = "accepted" },
 ]
 
 [friend-question]

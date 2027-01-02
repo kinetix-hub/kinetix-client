@@ -33,6 +33,8 @@ pub struct Race {
     pub is_hunted: bool,
     /// Bosses are not in the bestiary.
     pub is_boss: bool,
+    /// A boss that nobody looks for company against, as it is part of another one.
+    pub is_apart: bool,
 }
 
 /// The creatures of the bestiary and the bosses, by their numbers.
@@ -97,6 +99,7 @@ fn race(mut fields: Fields<'_>, is_boss: bool) -> Result<Race, &'static str> {
                 race.name = if is_written { name.into() } else { capitalized(name).into() };
             }
             3 => look(&mut race, field.message()?)?,
+            4 if is_boss => race.is_apart = field.is_true(),
             4 => race.difficulty = field.small()?,
             5 => race.rarity = field.small()?,
             7 => race.is_hunted = field.small::<u8>()? != 0,

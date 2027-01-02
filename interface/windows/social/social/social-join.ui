@@ -1,0 +1,57 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The teams of others. -->
+<component name="social-join">
+  <frame class="sought-teams" caption="{tr('social.teams.filter')}">
+    <row class="both-sides">
+      <column class="side">
+        <row class="line"><label class="asks" text="{tr('social.teams.level')}" /><input class="few" value="{team-choice.join.level}" most="4" /></row>
+        <row class="line of-many"><label class="asks" text="{tr('social.teams.callings')}" /><team-callings of="{team-choice.join.vocations}" /></row>
+        <box class="between" />
+        <row class="line of-many"><label class="asks" text="{tr('social.teams.kind')}" /><team-kinds of="{team-choice.join.kinds}" /></row>
+      </column>
+      <column class="other-side">
+        <row class="line">
+          <label class="asks" text="{tr('social.teams.size')}" />
+          <row class="range"><input class="few" value="{team-choice.join.least}" most="3" /><label text="-" /><input class="few" value="{team-choice.join.most}" most="3" /></row>
+        </row>
+        <row class="line of-many"><label class="asks" text="{tr('social.teams.start')}" /><team-start of="{team-choice.join}" day="{teams.join.day}" later="yes" /></row>
+        <box class="between" />
+        <row class="line"><label class="asks-first" text="{tr('social.teams.search')}" /><search value="{team-choice.join.search}" /></row>
+      </column>
+    </row>
+  </frame>
+  <table>
+    <table-head>
+      <table-title class="rest" text="{tr('social.teams.activity')}" />
+      <table-title class="levels" text="{tr('social.level')}" />
+      <table-title class="size" text="{tr('social.teams.size-title')}" />
+      <table-title class="callings" text="{tr('social.teams.callings-title')}" />
+      <table-title class="starts" text="{tr('social.teams.start-title')}" />
+      <table-title class="leader" text="{tr('social.teams.leader')}" />
+      <table-title class="status" text="{tr('social.teams.status')}" />
+    </table-head>
+    <table-rows>
+      <table-row for="one in teams.join.rows" set="{team-choice.join.chosen}" to="{one.number}" checked="{team-choice.join.chosen == one.number}">
+        <table-cell class="rest"><label class="kind" text="{one.title}" /><label class="activity" text="{one.name}" /><help text="{one.about}" if="{one.about}" /></table-cell>
+        <table-cell class="levels" text="{one.levels}" />
+        <table-cell class="size" text="{one.size}" />
+        <table-cell class="callings" text="{one.vocations}" />
+        <table-cell class="starts" text="{one.starts}" hint="{one.starts-hint}" />
+        <table-cell class="leader"><label class="who" text="{one.leader}" /><box class="leads" hint="{tr('social.teams.leader')}" if="{one.leads}" /></table-cell>
+        <table-cell class="status">
+          <box class="stands {one.status}" hint="{tr('social.teams.' + one.status)}" />
+          <box class="edits" if="{team-choice.join.chosen == one.number}"><icon-button class="team-edit" icon="edit" if="{one.can-edit}" /></box>
+        </table-cell>
+      </table-row>
+    </table-rows>
+    <row class="no-teams" if="{teams.join.is-empty}">
+      <box class="no-premium" if="{!teams.premium}" />
+      <label text="{tr('social.teams.none-' + teams.premium)}" />
+    </row>
+  </table>
+  <row class="needs-premium raised" if="{!teams.premium}">
+    <label text="{tr('social.teams.needs-premium')}" />
+    <premium-button has="{false}" />
+  </row>
+</component>

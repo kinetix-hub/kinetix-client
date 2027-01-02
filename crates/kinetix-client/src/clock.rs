@@ -117,6 +117,29 @@ pub fn berlin_morning(year: u32, month: u32, day: u32) -> Option<u32> {
     at.timestamp().as_second().try_into().ok()
 }
 
+fn to_local(at: u32) -> Zoned {
+    Timestamp::from_second(at.into()).unwrap_or_default().to_zoned(TimeZone::system())
+}
+
+/// The day of the week, from 1 for Monday, and the hour and the minute.
+pub fn of_week(at: u32) -> (i8, i8, i8) {
+    let at = to_local(at);
+    (at.weekday().to_monday_one_offset(), at.hour(), at.minute())
+}
+
+/// The day of the week there, from 1 for Monday.
+pub fn of_week_in_berlin(at: u32) -> i8 {
+    to_berlin(at).weekday().to_monday_one_offset()
+}
+
+/// The next time that the clock tells this hour, which is today or tomorrow.
+pub fn next_at(hour: i8, minute: i8, now: u32) -> Option<u32> {
+    let today = to_local(now);
+    let at = today.with().hour(hour).minute(minute).second(0).subsec_nanosecond(0).build().ok()?;
+    let at = if at < today { at.tomorrow().ok()? } else { at };
+    at.timestamp().as_second().try_into().ok()
+}
+
 fn written(at: i64, how: &str) -> String {
     Timestamp::from_second(at).unwrap_or_default().to_zoned(TimeZone::system()).strftime(how).to_string()
 }
@@ -136,6 +159,19 @@ mod tests {
         let (january, february) = (weeks_of(2027, 1), weeks_of(2027, 2));
         assert_eq!((january[0], january[4], january.len()), ((2026, 12, 28), (2027, 1, 1), 42));
         assert_eq!((february[0], february[7]), ((2027, 1, 25), (2027, 2, 1)));
+    }
+
+    #[test]
+    fn an_hour_that_passed_is_of_tomorrow() {
+        let now = 1_800_000_000;
+        let (day, hour, minute) = of_week(now);
+        // Half an hour, which every clock of the world goes by, and no day changes its hour in this week.
+        let past = next_at(hour, minute, now - 60).unwrap();
+        assert!(past <= now && past > now - 60);
+        let next = next_at(hour, minute, now + 60).unwrap();
+        assert_eq!((next - past, of_week(next)), (86_400, (day % 7 + 1, hour, minute)));
+        assert_eq!(next_at(24, 0, now), None);
+        assert_eq!(of_week_in_berlin(berlin_morning(2027, 1, 4).unwrap()), 1);
     }
 
     #[test]

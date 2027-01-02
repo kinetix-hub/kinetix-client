@@ -33,7 +33,7 @@
   <wheel-workshop of="{wheel.workshop}" frame="{wheel.frame}" if="{wheel-choice.page == 'workshop'}" />
   <separator class="wheel-line" />
   <row class="wheel-bottom">
-    <box class="wheel-to-store" set="{store-choice.open}" to="premium" hint="{tr('wheel.get-premium')}" if="{wheel.head.needs-premium}"><box class="sign" through="" /></box>
+    <box class="wheel-to-store" set="{store-choice.open}" to="premium" hint="{tr('common.get-premium')}" if="{wheel.head.needs-premium}"><box class="sign" through="" /></box>
     <balance class="wheel-long" amount="{wheel.foot.gold}" coin="gold" if="{wheel.head.is-own}" />
     <balance class="wheel-long" amount="{wheel.foot.lesser}" coin="lesser-fragments" if="{wheel.head.is-own}" />
     <balance class="wheel-long" amount="{wheel.foot.greater}" coin="greater-fragments" if="{wheel.head.is-own}" />

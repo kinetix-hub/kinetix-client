@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 //! Packs small pictures into one texture. Only its edge is kept: how far down it is used, from side to side. Each picture goes
-//! where it ends highest.
+//! where it ends high and leaves little empty below it.
 
 use crate::images::Region;
 
@@ -62,19 +62,23 @@ impl Atlas {
     pub fn reserve(&mut self, width: u32, height: u32) -> Option<(u32, u32)> {
         let (left, top) = (0..self.edge.len())
             .filter_map(|first| self.top_at(first, width))
-            .filter(|(_, top)| top + height <= self.height)
-            .min_by_key(|(left, top)| (*top, *left))?;
+            .filter(|(_, top, _)| top + height <= self.height)
+            .min_by_key(|(left, top, empty)| (top * width + empty, *left))
+            .map(|(left, top, _)| (left, top))?;
         self.cover(Step { left, width, bottom: top + height });
         Some((left, top))
     }
 
-    /// Where something this wide would be with its left side at the beginning of a step.
-    fn top_at(&self, first: usize, width: u32) -> Option<(u32, u32)> {
+    /// Where something this wide would be with its left side at the beginning of a step, and how much would stay empty
+    /// below it.
+    fn top_at(&self, first: usize, width: u32) -> Option<(u32, u32, u32)> {
         let steps = self.edge.get(first..)?;
         let left = steps.first()?.left;
         let end = left.checked_add(width).filter(|end| *end <= self.width)?;
-        let top = steps.iter().take_while(|step| step.left < end).map(|step| step.bottom).max()?;
-        Some((left, top))
+        let below = || steps.iter().take_while(|step| step.left < end);
+        let top = below().map(|step| step.bottom).max()?;
+        let empty = below().map(|step| (top - step.bottom) * (step.width.min(end - step.left))).sum();
+        Some((left, top, empty))
     }
 
     /// What is below the picture is no longer on the edge.

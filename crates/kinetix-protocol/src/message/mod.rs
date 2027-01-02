@@ -38,6 +38,7 @@ mod quests;
 mod rewards;
 mod store;
 mod tasks;
+mod teams;
 mod things;
 mod vips;
 mod wardrobe;
@@ -107,6 +108,8 @@ pub use tasks::{
     Bounties, Bounty, BountyPlace, BountyStage, RerollClaim, TalismanGift, TaskNews, TaskOffer, TaskOfferState,
     TaskWare, WeeklyDelivery, WeeklyKill, WeeklyTasks,
 };
+pub(crate) use teams::{AT_ONCE, UNSET};
+pub use teams::{ListedTeam, OwnTeam, TeamGoal, TeamMember, TeamNews, TeamStatus, TeamTerms};
 pub use things::{Creature, Echo, Icon, Item, Kind, Outfit, Podium, Thing};
 pub use vips::{Vip, VipGroup, VipNews, VipState};
 pub use wardrobe::{CreaturePodium, Dressed, Garment, Skin, Source, Wardrobe};
@@ -250,6 +253,8 @@ impl<T: ItemTypes> Messages<'_, T> {
             0x5A => input.calendar()?,
             0xB1 => input.highscores()?,
             0xD2..=0xD4 => input.vips(code)?,
+            0x2C => input.own_team()?,
+            0x2D => input.listed_teams()?,
             0x74 => input.friends()?.unwrap_or(Message::Later(code)),
             0xEB => self.shrine()?,
             0xEC => Message::ShrineClosed,

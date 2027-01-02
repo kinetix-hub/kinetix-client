@@ -9,8 +9,7 @@
       <box class="reward-loop active-{rewards.begins-again}" />
       <row class="reward-told">
         <column class="reward-premium">
-          <box class="reward-get" hint="{tr('rewards.get-premium')}" set="{store-choice.open}" to="premium" if="{!rewards.premium}"><box class="reward-get-sign" through="" /></box>
-          <box class="reward-have" hint="{tr('rewards.get-premium')}" if="{rewards.premium}"><box class="reward-have-sign" through="" /></box>
+          <premium-button has="{rewards.premium}" />
           <label class="reward-lines" text="{tr('rewards.premium-' + rewards.premium)}" />
         </column>
         <vertical-separator class="reward-between" />

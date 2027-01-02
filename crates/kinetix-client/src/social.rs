@@ -4,6 +4,7 @@
 //! The Social window: the friends of the account, the invitations, the accounts of others, the badges and who sees what.
 
 mod pages;
+mod teams;
 #[cfg(test)]
 mod tests;
 
@@ -16,6 +17,7 @@ use crate::account;
 use crate::cyclopedia::{self, Character};
 use crate::game::Game;
 use crate::stage::Stage;
+use teams::Teams;
 
 pub const WINDOW: &str = "social";
 /// Where the chosen page is, which a key may choose too.
@@ -34,7 +36,7 @@ pub const INVITATIONS: &str = "invitations";
 pub const SEARCH: &str = "search";
 pub const BADGES: &str = "badges";
 pub const RULES: &str = "rules";
-const TABS: [&str; 5] = [FRIENDS, INVITATIONS, SEARCH, BADGES, RULES];
+const TABS: [&str; 7] = [teams::JOIN, teams::ASSEMBLE, FRIENDS, INVITATIONS, SEARCH, BADGES, RULES];
 /// Shorter names are not searched for, as in the official client.
 const SHORTEST: usize = 2;
 
@@ -55,6 +57,7 @@ enum Search {
 #[derive(Default)]
 pub struct Social {
     is_open: bool,
+    teams: Teams,
     tab: String,
     friends: Vec<Friend>,
     invitations: Vec<Invitation>,
@@ -91,6 +94,7 @@ fn written(stage: &Stage) -> String {
 
 impl Social {
     pub fn hear(&mut self, message: &Message) {
+        self.teams.hear(message);
         if let Some(visited) = &mut self.visited {
             visited.hear(message);
         }
@@ -126,6 +130,7 @@ impl Social {
     }
 
     pub fn close(&mut self, stage: &mut Stage) {
+        self.teams.leave(stage);
         *self = Self::default();
         leave(stage);
     }
@@ -135,9 +140,10 @@ impl Social {
         let is_open = stage.interface.is_open(WINDOW);
         if is_open != self.is_open {
             if !is_open {
-                let shines = self.shines;
+                let (shines, mut teams) = (self.shines, std::mem::take(&mut self.teams));
+                teams.leave(stage);
                 self.close(stage);
-                self.shines = shines;
+                (self.shines, self.teams) = (shines, teams);
             }
             self.is_open = is_open;
             if is_open {
@@ -167,10 +173,10 @@ impl Social {
         requests.extend(self.follow_boxes(stage));
         if let Some(problem) = self.problem.take() {
             let why = match problem {
-                Problem::NoMainCharacter => "social.no-main-character".to_owned(),
-                Problem::Told(why) => stage.interface.server_text(&why),
+                Problem::NoMainCharacter => stage.interface.translate("social.no-main-character", &[]),
+                Problem::Told(why) => why,
             };
-            account::fail(stage, &why);
+            account::fail_with(stage, &why);
         }
         if self.language != stage.interface.language() {
             (self.language, self.is_stale) = (stage.interface.language().to_owned(), true);
@@ -178,7 +184,8 @@ impl Social {
         if std::mem::take(&mut self.is_stale) {
             pages::show(self, stage);
         }
-        requests.into_iter().map(Order::Friends).chain(orders.unwrap_or_default()).collect()
+        let teams = self.teams.update(&self.tab, game, stage).into_iter().map(Order::Teams);
+        requests.into_iter().map(Order::Friends).chain(teams).chain(orders.unwrap_or_default()).collect()
     }
 
     fn begin(&mut self, stage: &mut Stage) {

@@ -14,6 +14,7 @@ reset = "Resetar"
 search = "Buscar"
 erase-search = "Limpar todo o texto da busca."
 slider = "Segure Shift, Ctrl ou Ctrl+Shift para mudar o tamanho do passo"
+get-premium = "Obter Premium"
 
 [number]
 thousands = "."

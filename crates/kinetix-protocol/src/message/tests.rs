@@ -20,6 +20,7 @@ mod quests;
 mod rewards;
 mod store;
 mod tasks;
+mod teams;
 mod vips;
 mod wardrobe;
 mod wheel;

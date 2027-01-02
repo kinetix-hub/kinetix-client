@@ -1,0 +1,58 @@
+<!-- Kinetix Client - Copyright (C) 2026 Lucas Giovanni (https://github.com/lucasgiovannibr) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The team of the player. -->
+<component name="social-assemble">
+  <column class="half">
+    <frame class="settings" caption="{tr('social.teams.settings')}">
+      <row class="line">
+        <label class="asks" text="{tr('social.teams.levels')}" />
+        <row class="range">
+          <input class="few" value="{team-choice.assemble.least}" most="4" /><label text="-" /><input class="few" value="{team-choice.assemble.most}" most="4" />
+          <icon-button class="shares" icon="shares" set="{team-choice.share}" to="{true}" hint="{tr('social.teams.share')}" />
+        </row>
+      </row>
+      <row class="line of-many"><label class="asks" text="{tr('social.teams.callings')}" /><team-callings of="{team-choice.assemble.vocations}" /></row>
+      <box class="gap" />
+      <row class="line"><label class="asks" text="{tr('social.teams.size')}" /><input class="few" value="{team-choice.assemble.size}" most="3" /></row>
+      <row class="line"><label class="asks" text="{tr('social.teams.free')}" /><input class="few" value="{team-choice.assemble.free}" most="3" /></row>
+      <separator />
+      <row class="line of-many"><label class="asks" text="{tr('social.teams.start')}" /><team-start of="{team-choice.assemble}" day="{teams.assemble.day}" /></row>
+      <team-goal if="{!teams.assemble.is-listed}" />
+      <column class="listed-team" if="{teams.assemble.is-listed}">
+        <row class="line of-many"><label class="asks" text="{tr('social.teams.chosen')}" /><label class="told" text="{teams.assemble.activity}" /></row>
+        <button class="wide" text="{tr('social.teams.update')}" set="{team-choice.list}" to="{true}" if="{teams.premium}" />
+        <button class="wide" text="{tr('social.teams.unlist')}" set="{team-choice.unlist}" to="{true}" />
+      </column>
+      <row class="lacks-premium" if="{!teams.premium}"><label text="{tr('social.teams.needs-premium')}" /><premium-button has="{false}" /></row>
+    </frame>
+    <frame caption="{tr('social.teams.info')}" if="{teams.assemble.is-listed}"><label text="{tr('social.teams.about')}" /></frame>
+  </column>
+  <frame class="half" caption="{tr('social.teams.team')}">
+    <row class="line of-many">
+      <label class="states" text="{tr('social.teams.composition')}" />
+      <row class="counts">
+        <label class="count" text="{teams.assemble.counts.druid}" /><label class="of" text="x {tr('spell-list.vocations.druid')}" />
+        <label class="count" text="{teams.assemble.counts.knight}" /><label class="of" text="x {tr('spell-list.vocations.knight')}" />
+        <label class="count" text="{teams.assemble.counts.paladin}" /><label class="of" text="x {tr('spell-list.vocations.paladin')}" />
+        <label class="count" text="{teams.assemble.counts.sorcerer}" /><label class="of" text="x {tr('spell-list.vocations.sorcerer')}" />
+        <label class="count" text="{teams.assemble.counts.monk}" /><label class="of" text="x {tr('spell-list.vocations.monk')}" />
+        <label class="count" text="{teams.assemble.others}" if="{teams.assemble.others}" /><label class="of" text="x {tr('social.teams.any')}" if="{teams.assemble.others}" />
+      </row>
+    </row>
+    <row class="line">
+      <label class="states" text="{tr('social.teams.standing')}" />
+      <row class="standing">
+        <row class="stand">
+          <label class="count" text="{teams.assemble.accepted}" />
+          <label text="+" if="{teams.assemble.others}" /><label text="{teams.assemble.others}" if="{teams.assemble.others}" />
+          <label text="/" if="{teams.assemble.size}" /><label text="{teams.assemble.size}" if="{teams.assemble.size}" />
+          <box class="stands accepted" hint="{tr('social.teams.accepted')}" />
+        </row>
+        <row class="stand"><label text="{teams.assemble.invited}" /><box class="stands invited" hint="{tr('social.teams.invited')}" /></row>
+        <row class="stand"><label text="{teams.assemble.pending}" /><box class="stands pending" hint="{tr('social.teams.pending')}" /></row>
+        <row class="stand"><label text="{teams.assemble.rejected}" /><box class="stands rejected" hint="{tr('social.teams.rejected')}" /></row>
+      </row>
+    </row>
+    <team-members />
+  </frame>
+</component>
