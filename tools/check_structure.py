@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-ROOT_FOLDERS = {".github", "addons", "config", "crates", "docs", "interface", "locales", "packaging", "tests", "tools"}
+ROOT_FOLDERS = {".github", "addons", "assets", "config", "crates", "docs", "interface", "locales", "packaging", "tests", "tools"}
 ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", "CHANGELOG.md", "Cargo.lock", "Cargo.toml", "LICENSE",
     "README.md", "clippy.toml", "deny.toml", "rust-toolchain.toml", "rustfmt.toml",
@@ -53,7 +53,8 @@ def file_problems(path):
     elif path.parts[0] not in ROOT_FOLDERS:
         yield f"is in '{path.parts[0]}', a folder that was not planned"
     bad = {part.split(".")[0].lower() for part in path.parts} & FORBIDDEN_NAMES
-    if bad:
+    # An image named 'new' is the mark that says it.
+    if bad and path.parts[0] != "assets":
         yield f"is named '{bad.pop()}', which does not say what it is"
     if path.suffix not in LICENSED and path.suffix not in MOST_LINES:
         return
@@ -86,7 +87,6 @@ def image_problems():
     # The ones that the client opens by itself, such as the pointers of the mouse.
     for source in ROOT.glob("crates/*/src/**/*.rs"):
         used.update(re.findall(r'"((?:foundation|components|windows)/[a-z0-9/-]+\.png)"', source.read_text(encoding="utf-8")))
-    # The images are not published, so this part only runs where they are.
     for path in sorted(images.rglob("*")):
         if path.is_file() and path.relative_to(images).as_posix() not in used:
             yield f"{path.relative_to(ROOT).as_posix()}: nothing uses this image"

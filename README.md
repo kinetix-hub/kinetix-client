@@ -22,9 +22,9 @@ open are in the same file: a new account, buying coins, the manual and the other
 The files of the game are read from `assets/things/`, or from the folder given with `--things`, and its
 sounds from `assets/sounds/`, or the one given with `--sounds`. They are not here either, and without the sounds the client is only silent.
 
-The images of the interface belong to the original game and are not here. They are read from `assets/images/`; without
-them the windows open without frames. Their folders are the same as those of `interface/`: the images of the button are
-in `assets/images/components/button/`.
+The images of the interface come with the project, in `assets/images/`. They belong to the original game, and the license of
+the client does not cover them. Their folders are the same as those of `interface/`: the images of the button are in
+`assets/images/components/button/`.
 
 ## Change the interface
 

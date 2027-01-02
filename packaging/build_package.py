@@ -24,7 +24,7 @@ SOURCE = "https://github.com/kinetix-hub/kinetix-client"
 SYSTEMS = {"Windows": ("windows-x64", "x86_64-pc-windows-msvc", "Kinetix.exe"), "Linux": ("linux-x64", "x86_64-unknown-linux-gnu", "kinetix")}
 # What a player can change, and that a new version does not take away without a copy.
 CHANGEABLE = ("interface", "locales", "addons", "config")
-FOLDERS = ["interface", "locales", "addons"]
+FOLDERS = ["interface", "locales", "addons", "assets/images"]
 FILES = ["LICENSE", "config/client.example.toml"]
 OWN_ASSETS = ["spells.json", "spell-previews.json"]
 NOTICES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
@@ -123,7 +123,7 @@ def copy(source, to):
 def main():
     asked = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     asked.add_argument("--config", type=Path, help="where the server is; without it the player has to write one")
-    asked.add_argument("--things", type=Path, help="files of the game, which go in with the images of the interface")
+    asked.add_argument("--things", type=Path, help="files of the game")
     asked.add_argument("--sounds", type=Path, help="sounds of the game")
     asked.add_argument("--folder-only", action="store_true", help="does not make the .zip")
     asked.add_argument("--installer", action="store_true", help="makes the installer of Windows too, with Inno Setup 6")
@@ -160,9 +160,8 @@ def main():
     missing = []
     if asked.things:
         copy(asked.things, folder / "assets/things")
-        copy(ROOT / "assets/images", folder / "assets/images")
     else:
-        missing.append("The files of the original game are not here: they go in `assets/things/`, and the images of the interface in\n`assets/images/`.\n\n")
+        missing.append("The files of the original game are not here: they go in `assets/things/`.\n\n")
     if asked.sounds:
         copy(asked.sounds, folder / "assets/sounds")
     if not asked.config:

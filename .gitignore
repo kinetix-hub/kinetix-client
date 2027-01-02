@@ -17,8 +17,9 @@
 # Where this computer connects; `client.example.toml` is the model
 /config/client.toml
 
-# Files of the original game, which are never published
-/assets/
+# Files of the original game. Only the images of the interface are published
+/assets/*
+!/assets/images/
 
 # Internal working notes, kept off the public repository
 /interno/
